@@ -5,6 +5,8 @@ import { assetTitle } from '@/app/assets/lib/asset-display';
 export const MIN_OPTIMAL_LOAD_RATIO = 0.6;
 export const MAX_OPTIMAL_LOAD_RATIO = 0.8;
 export const TARGET_OPTIMAL_LOAD_RATIO = 0.7;
+/** Safety buffer percentage included in server-computed order weights. */
+export const ORDER_WEIGHT_SAFETY_MARGIN_PCT = 10;
 
 export type TruckSuggestionDirection = 'smaller' | 'larger';
 

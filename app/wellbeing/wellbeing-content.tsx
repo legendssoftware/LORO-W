@@ -9,7 +9,9 @@ import {
   usePulseExecutive,
   usePulseInsights,
   usePulsePeople,
+  usePulseTrends,
 } from '@/api/hooks/use-pulse';
+import { WellbeingTrendsPanel } from './components/wellbeing-trends-panel';
 import type { PulseNamedPerson } from '@/api/types/pulse';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -133,6 +135,10 @@ export function WellbeingContent() {
     { from: range.from, to: range.to, branchUid, country: countryParam },
     isTokenReady && allowed && tab === 'correlations'
   );
+  const trends = usePulseTrends(
+    { from: range.from, to: range.to, branchUid, country: countryParam },
+    isTokenReady && allowed && tab === 'trends'
+  );
 
   const branchOptions = useMemo(() => {
     const list = branches.data ?? [];
@@ -198,6 +204,9 @@ export function WellbeingContent() {
             </TabsTrigger>
             <TabsTrigger value="insights" className={tabTriggerClass} data-tour="wellbeing-tab-insights">
               <Sparkles className="size-4" /> {t('chrome.wellbeing.tabs.insights')}
+            </TabsTrigger>
+            <TabsTrigger value="trends" className={tabTriggerClass} data-tour="wellbeing-tab-trends">
+              <TrendingUp className="size-4" /> Trends &amp; Why
             </TabsTrigger>
             <TabsTrigger value="executive" className={tabTriggerClass} data-tour="wellbeing-tab-executive">
               <HeartPulse className="size-4" /> {t('chrome.wellbeing.tabs.executive')}
@@ -307,6 +316,9 @@ export function WellbeingContent() {
                 ))}
               </>
             )}
+          </TabsContent>
+          <TabsContent value="trends" className="space-y-4" data-tour="wellbeing-trends">
+            <WellbeingTrendsPanel data={trends.data} isLoading={trends.isLoading} />
           </TabsContent>
           <TabsContent value="executive" data-tour="wellbeing-executive">
             {executive.isLoading ? (

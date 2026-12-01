@@ -640,6 +640,11 @@ export function AssignDeliveryDialog({ open, onOpenChange }: AssignDeliveryDialo
                                   ? ` · ${weightLabel}`
                                   : ''}
                               </span>
+                              {order.deliveryAddress?.trim() ? (
+                                <span className="text-muted-foreground block truncate text-[11px]">
+                                  Deliver to: {order.deliveryAddress.trim()}
+                                </span>
+                              ) : null}
                             </span>
                           </button>
                         </li>

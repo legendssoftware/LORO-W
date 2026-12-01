@@ -7,14 +7,17 @@ import {
   cancelDelivery,
   createDeliveriesBatch,
   createDelivery,
+  editRoute,
   getDelivery,
   getDeliveryPdf,
   listAssignableOrders,
   listDeliveries,
   listDrivers,
+  logRouteInconvenience,
   markRouteReady,
   planRoute,
   reassignDelivery,
+  setRouteSleepover,
 } from '@/api/endpoints/epod';
 import type {
   AcceptRoutePlanBody,
@@ -25,9 +28,12 @@ import type {
   DeliveryListQuery,
   DeliveryStatus,
   DeliverySummary,
+  EditRouteBody,
+  LogInconvenienceBody,
   PlanRouteBody,
   ReadyRouteBody,
   ReassignDeliveryBody,
+  SleepoverRouteBody,
 } from '@/api/types/epod';
 
 export const EPOD_QUERY_KEY = ['epod'] as const;
@@ -177,6 +183,45 @@ export function useAcceptRoutePlanMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: AcceptRoutePlanBody) => acceptRoutePlan(client, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'detail'] });
+    },
+  });
+}
+
+/** Manually edits route stop order and optional route metadata. */
+export function useEditRouteMutation() {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: EditRouteBody) => editRoute(client, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'detail'] });
+    },
+  });
+}
+
+/** Logs inconvenience delay minutes on a route and refreshes ETAs. */
+export function useLogRouteInconvenienceMutation() {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: LogInconvenienceBody) => logRouteInconvenience(client, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'detail'] });
+    },
+  });
+}
+
+/** Toggles overnight sleepover tracking on a route. */
+export function useSetRouteSleepoverMutation() {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SleepoverRouteBody) => setRouteSleepover(client, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'list'] });
       queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'detail'] });

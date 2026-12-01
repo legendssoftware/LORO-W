@@ -75,6 +75,8 @@ export interface StockTakeAttempt {
   label: string;
   quantity: number;
   deltaFromPrevious: number | null;
+  countedBy?: string | null;
+  countedAt?: string | null;
 }
 
 export interface StockTakeMetrics {
@@ -108,6 +110,7 @@ export interface StockTakeLine {
   attemptCount: number;
   status: StockTakeLineStatus;
   attempts: StockTakeAttempt[];
+  countedBy?: string | null;
   countedAt: string | null;
   fourthCountReplacedThird: boolean;
 }
