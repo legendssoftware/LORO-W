@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { IntakeFormSnapshot } from '@/api/types/approvals';
 import {
   JOB_INFORMATION_FIELDS,
@@ -105,9 +106,13 @@ const PAYLOAD_SECRET_KEYS = new Set([
  */
 export function formatIntakeFieldValue(
   value: string | number | boolean | undefined,
+  options?: { t?: TFunction; locale?: string },
 ): string | undefined {
   if (value === undefined || value === null || value === '') return undefined;
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'boolean') {
+    if (options?.t) return value ? options.t('actions.yes') : options.t('actions.no');
+    return value ? 'Yes' : 'No';
+  }
   if (typeof value === 'number') return Number.isFinite(value) ? String(value) : undefined;
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
@@ -115,7 +120,7 @@ export function formatIntakeFieldValue(
   if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
     const parsed = Date.parse(trimmed);
     if (!Number.isNaN(parsed)) {
-      return new Date(parsed).toLocaleDateString('en-ZA', {
+      return new Date(parsed).toLocaleDateString(options?.locale ?? 'en-ZA', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -125,20 +130,42 @@ export function formatIntakeFieldValue(
   return trimmed;
 }
 
-export function formatApprovalTypeLabel(type?: string | null): string {
+export function formatApprovalTypeLabel(type?: string | null, t?: TFunction): string {
   if (!type?.trim()) return '—';
-  if (type.toLowerCase() === 'user_access') return 'Employee access';
+  if (type.toLowerCase() === 'user_access') {
+    return t ? t('approvals.employeeAccess') : 'Employee access';
+  }
   return type.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-/** Turns camelCase / snake_case keys into a readable label. */
-export function humanizeIntakeFieldLabel(name: string): string {
+/** Turns camelCase / snake_case keys into a readable label, translating known keys when `t` is provided. */
+export function humanizeIntakeFieldLabel(name: string, t?: TFunction): string {
+  if (t) {
+    const key = `approvals.fieldLabels.${name}`;
+    const translated = t(key, { defaultValue: '' });
+    if (translated) return translated;
+  }
   const spaced = name
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/[_-]+/g, ' ')
     .trim();
   if (!spaced) return name;
   return spaced.replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function translateKnownPayloadValue(name: string, value: string, t?: TFunction): string {
+  if (!t) return value;
+  const lower = value.toLowerCase();
+  if (name === 'status') {
+    return t(`approvals.statusValues.${lower}`, { defaultValue: value });
+  }
+  if (name === 'priority') {
+    return t(`approvals.priorityValues.${lower}`, { defaultValue: value });
+  }
+  if (name === 'category' || name === 'claimCategory' || name === 'source' || name === 'requestSource') {
+    return t(`approvals.categoryValues.${lower}`, { defaultValue: value });
+  }
+  return value;
 }
 
 /**
@@ -195,14 +222,17 @@ export function collectIntakeFormSections(
   return sections;
 }
 
-function formatPayloadScalar(value: unknown): string | undefined {
+function formatPayloadScalar(
+  value: unknown,
+  options?: { t?: TFunction; locale?: string },
+): string | undefined {
   if (value == null) return undefined;
   if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    return formatIntakeFieldValue(value);
+    return formatIntakeFieldValue(value, options);
   }
   if (Array.isArray(value)) {
     const parts = value
-      .map((item) => formatPayloadScalar(item))
+      .map((item) => formatPayloadScalar(item, options))
       .filter((item): item is string => Boolean(item));
     return parts.length > 0 ? parts.join(', ') : undefined;
   }
@@ -216,6 +246,8 @@ export function collectApprovalPayloadRows(params: {
   entityData?: Record<string, unknown> | null;
   metadata?: Record<string, unknown> | null;
   skipKeys?: Iterable<string>;
+  t?: TFunction;
+  locale?: string;
 }): IntakeFormRow[] {
   const skip = new Set(
     [...(params.skipKeys ?? [])].map((key) => key.toLowerCase()),
@@ -233,13 +265,13 @@ export function collectApprovalPayloadRows(params: {
       const key = name.toLowerCase();
       if (PAYLOAD_SECRET_KEYS.has(name) || PAYLOAD_SECRET_KEYS.has(key)) continue;
       if (skip.has(key) || seen.has(key)) continue;
-      const value = formatPayloadScalar(raw);
-      if (!value) continue;
+      const formatted = formatPayloadScalar(raw, { t: params.t, locale: params.locale });
+      if (!formatted) continue;
       seen.add(key);
       rows.push({
         name,
-        label: humanizeIntakeFieldLabel(name),
-        value,
+        label: humanizeIntakeFieldLabel(name, params.t),
+        value: translateKnownPayloadValue(name, formatted, params.t),
       });
     }
   }
@@ -264,6 +296,8 @@ export function collectRecordFieldSections(params: {
   record?: Record<string, unknown> | null;
   skipKeys?: Iterable<string>;
   detailsTitle?: string;
+  t?: TFunction;
+  locale?: string;
 }): ApprovalPayloadSection[] {
   const record = params.record;
   if (!record) return [];
@@ -282,27 +316,29 @@ export function collectRecordFieldSections(params: {
       const nestedRows = collectApprovalPayloadRows({
         entityData: raw,
         skipKeys: params.skipKeys,
+        t: params.t,
+        locale: params.locale,
       });
       if (nestedRows.length === 0) continue;
       nestedSections.push({
-        title: NESTED_SECTION_TITLES[name] ?? humanizeIntakeFieldLabel(name),
+        title: NESTED_SECTION_TITLES[name] ?? humanizeIntakeFieldLabel(name, params.t),
         rows: nestedRows,
       });
       continue;
     }
-    const value = formatPayloadScalar(raw);
-    if (!value) continue;
+    const formatted = formatPayloadScalar(raw, { t: params.t, locale: params.locale });
+    if (!formatted) continue;
     scalarRows.push({
       name,
-      label: humanizeIntakeFieldLabel(name),
-      value,
+      label: humanizeIntakeFieldLabel(name, params.t),
+      value: translateKnownPayloadValue(name, formatted, params.t),
     });
   }
 
   const sections: ApprovalPayloadSection[] = [];
   if (scalarRows.length > 0) {
     sections.push({
-      title: params.detailsTitle ?? 'Details',
+      title: params.detailsTitle ?? (params.t ? params.t('approvals.detailsSection') : 'Details'),
       rows: scalarRows,
     });
   }
@@ -318,6 +354,8 @@ export function collectApprovalPayloadSections(params: {
   metadata?: Record<string, unknown> | null;
   skipKeys?: Iterable<string>;
   detailsTitle?: string;
+  t?: TFunction;
+  locale?: string;
 }): ApprovalPayloadSection[] {
   const merged: Record<string, unknown> = {};
   for (const record of [params.entityData, params.metadata]) {
@@ -330,5 +368,7 @@ export function collectApprovalPayloadSections(params: {
     record: merged,
     skipKeys: params.skipKeys,
     detailsTitle: params.detailsTitle,
+    t: params.t,
+    locale: params.locale,
   });
 }

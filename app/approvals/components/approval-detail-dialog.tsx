@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { format, parseISO } from 'date-fns';
+import { parseISO } from 'date-fns';
 import {
   Calendar,
   Check,
@@ -63,12 +63,13 @@ import {
   resolveApprovalAmount,
 } from '@/app/approvals/approval-display';
 import { ApprovalSourceOpenButton } from '@/app/approvals/components/approval-source-open-button';
+import { formatWithLocale } from '@/lib/i18n/date-locale';
 import { cn } from '@/lib/utils';
 
-function formatDateTime(value?: string): string {
+function formatDateTime(value?: string, locale = 'en'): string {
   if (!value) return '—';
   try {
-    return format(parseISO(value), 'd MMM yyyy HH:mm');
+    return formatWithLocale(parseISO(value), 'd MMM yyyy HH:mm', locale);
   } catch {
     return value;
   }
@@ -138,7 +139,8 @@ export function ApprovalDetailDialog({
   onOpenChange: (open: boolean) => void;
   canAct: boolean;
 }) {
-  const { t } = useTranslation('screens');
+  const { t, i18n } = useTranslation('screens');
+  const activeLocale = i18n.resolvedLanguage ?? i18n.language ?? 'en';
   const detailQuery = useApproval(approval?.uid ?? null, {
     enabled: open && approval?.uid != null,
   });
@@ -166,14 +168,19 @@ export function ApprovalDetailDialog({
         : collectRecordFieldSections({
             record: record?.sourceRecord,
             detailsTitle: sourceSectionTitle(sourceItem, t),
+            t,
+            locale: activeLocale,
           }),
-    [intakeForm, record?.sourceRecord, sourceItem, t],
+    [activeLocale, intakeForm, record?.sourceRecord, sourceItem, t],
   );
   const payloadSections = useMemo(() => {
     const sourceKeys = record?.sourceRecord ? Object.keys(record.sourceRecord) : [];
     return collectApprovalPayloadSections({
       entityData: record?.entityData,
       metadata: record?.metadata,
+      detailsTitle: t('approvals.detailsSection'),
+      t,
+      locale: activeLocale,
       skipKeys: [
         'userId',
         'claimId',
@@ -185,7 +192,7 @@ export function ApprovalDetailDialog({
         ...sourceKeys,
       ],
     });
-  }, [record?.entityData, record?.metadata, record?.sourceRecord, intakeForm]);
+  }, [activeLocale, record?.entityData, record?.metadata, record?.sourceRecord, intakeForm, t]);
   const amountLabel = record
     ? formatApprovalAmount(resolveApprovalAmount(record), record.currency)
     : undefined;
@@ -195,7 +202,7 @@ export function ApprovalDetailDialog({
     <ApprovalSourceOpenButton href={sourceHref} entityType={sourceType} />
   );
   const deadlineLabel = record?.deadline
-    ? `${formatDateTime(record.deadline)}${record.isOverdue ? ' (overdue)' : ''}`
+    ? `${formatDateTime(record.deadline, activeLocale)}${record.isOverdue ? ` ${t('approvals.overdueSuffix')}` : ''}`
     : undefined;
 
   async function handleAction(action: 'approve' | 'reject') {
@@ -216,14 +223,14 @@ export function ApprovalDetailDialog({
         <DialogHeader>
           <DialogTitle>{t('approvals.details')}</DialogTitle>
           <DialogDescription>
-            {record?.approvalReference || (record ? `APR-${record.uid}` : 'Loading…')}
+            {record?.approvalReference || (record ? `APR-${record.uid}` : t('approvals.loading'))}
           </DialogDescription>
         </DialogHeader>
 
         {detailQuery.isLoading && !detailQuery.data ? (
           <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
             <Loader2Icon className="size-4 animate-spin" />
-            Loading full details…
+            {t('approvals.loadingFullDetails')}
           </div>
         ) : record ? (
           <div className="space-y-6">
@@ -232,14 +239,18 @@ export function ApprovalDetailDialog({
                 variant="outline"
                 className={cn('uppercase', approvalStatusClassName(record.status))}
               >
-                {record.status}
+                {t(`approvals.statusValues.${String(record.status).toLowerCase()}`, {
+                  defaultValue: record.status,
+                })}
               </Badge>
               {record.priority ? (
                 <Badge
                   variant="outline"
                   className={cn('uppercase', approvalPriorityClassName(record.priority))}
                 >
-                  {record.priority}
+                  {t(`approvals.priorityValues.${String(record.priority).toLowerCase()}`, {
+                    defaultValue: record.priority,
+                  })}
                 </Badge>
               ) : null}
               {record.isUrgent ? (
@@ -247,7 +258,7 @@ export function ApprovalDetailDialog({
                   variant="outline"
                   className={cn('uppercase', approvalPriorityClassName('urgent'))}
                 >
-                  Urgent
+                  {t('approvals.urgent')}
                 </Badge>
               ) : null}
             </div>
@@ -266,7 +277,7 @@ export function ApprovalDetailDialog({
                 <DetailFieldRow label={t('approvals.fieldTitle')} value={record.title} icon={FileText} />
                 <DetailFieldRow
                   label={t('approvals.type')}
-                  value={formatApprovalTypeLabel(record.type)}
+                  value={formatApprovalTypeLabel(record.type, t)}
                   icon={FileText}
                 />
                 <DetailFieldRow
@@ -276,7 +287,7 @@ export function ApprovalDetailDialog({
                 />
                 <DetailFieldRow
                   label={t('approvals.submitted')}
-                  value={formatDateTime(record.submittedAt ?? record.createdAt)}
+                  value={formatDateTime(record.submittedAt ?? record.createdAt, activeLocale)}
                   icon={Calendar}
                 />
                 {record.approver ? (
@@ -295,7 +306,9 @@ export function ApprovalDetailDialog({
                 {record.requestSource ? (
                   <DetailFieldRow
                     label={t('approvals.requestSource')}
-                    value={record.requestSource}
+                    value={t(`approvals.categoryValues.${String(record.requestSource).toLowerCase()}`, {
+                      defaultValue: record.requestSource,
+                    })}
                     icon={FileText}
                   />
                 ) : null}

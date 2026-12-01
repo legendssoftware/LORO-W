@@ -189,8 +189,8 @@ export function orgRangeIsoFromUtcCalendarStoredRange(
 }
 
 /** Wall-calendar label in UTC (matches Overview day display intent). */
-export function formatUtcCalendarLabel(d: Date): string {
-  return d.toLocaleDateString('en-US', {
+export function formatUtcCalendarLabel(d: Date, locale = 'en-US'): string {
+  return d.toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

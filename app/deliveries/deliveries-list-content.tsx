@@ -192,7 +192,8 @@ function groupDeliveriesByRoute(deliveries: readonly DeliverySummary[]): Deliver
 }
 
 export function DeliveriesListContent() {
-  const { t } = useTranslation('screens');
+  const { t, i18n } = useTranslation('screens');
+  const activeLocale = i18n.resolvedLanguage ?? i18n.language ?? 'en';
   const { isTokenReady } = useTokenReady();
   const { backendUserData } = useSessionSync();
   const canDispatch = canDispatchDeliveries(backendUserData);
@@ -346,7 +347,7 @@ export function DeliveriesListContent() {
               data-tour="deliveries-assign"
             >
               <PackagePlus className="size-4" />
-              Assign delivery
+              {t('deliveries.assignDelivery')}
             </Button>
           ) : null
         }
@@ -368,7 +369,7 @@ export function DeliveriesListContent() {
 
           {!query.isLoading && !query.isError && rows.length === 0 ? (
             <p className="text-muted-foreground p-4 text-sm">
-              {hasSearch ? 'No deliveries match this search.' : 'No deliveries match these filters.'}
+              {hasSearch ? t('deliveries.noMatchSearch') : t('deliveries.noMatchFilters')}
             </p>
           ) : null}
 
@@ -380,11 +381,11 @@ export function DeliveriesListContent() {
                   <TableHead>{t('tables.invoice')}</TableHead>
                   <TableHead>{t('tables.client')}</TableHead>
                   <TableHead>{t('tables.route')}</TableHead>
-                  <TableHead>Arrival</TableHead>
+                  <TableHead>{t('deliveries.arrival')}</TableHead>
                   <TableHead>{t('tables.status')}</TableHead>
                   <TableHead>{t('tables.rating')}</TableHead>
-                  <TableHead>Weight</TableHead>
-                  {canDispatch ? <TableHead>Loading Status</TableHead> : null}
+                  <TableHead>{t('deliveries.weight')}</TableHead>
+                  {canDispatch ? <TableHead>{t('deliveries.loadingStatus')}</TableHead> : null}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -399,8 +400,8 @@ export function DeliveriesListContent() {
                       className="cursor-pointer"
                       aria-label={
                         isMultiStop
-                          ? `Open ${row.deliveryNumber} (${stopCount} invoices)`
-                          : `Open ${row.deliveryNumber}`
+                          ? `${row.deliveryNumber} (${stopCount})`
+                          : row.deliveryNumber
                       }
                       onClick={() => setSelectedUid(row.uid)}
                       onKeyDown={(event) => {
@@ -430,8 +431,10 @@ export function DeliveriesListContent() {
                           <>
                             <span>{group.invoiceLabels[0]}</span>
                             <span className="text-muted-foreground block text-xs">
-                              +{group.invoiceLabels.length - 1} more ({group.invoiceLabels.length}{' '}
-                              invoices)
+                              {t('deliveries.moreInvoices', {
+                                count: group.invoiceLabels.length - 1,
+                                total: group.invoiceLabels.length,
+                              })}
                             </span>
                           </>
                         )}
@@ -452,7 +455,7 @@ export function DeliveriesListContent() {
                           <>
                             <span>{group.clientNames[0]}</span>
                             <span className="text-muted-foreground block text-xs">
-                              +{group.clientNames.length - 1} more clients
+                              {t('deliveries.moreClients', { count: group.clientNames.length - 1 })}
                             </span>
                           </>
                         )}
@@ -462,12 +465,12 @@ export function DeliveriesListContent() {
                         {isMultiStop ? (
                           <span className="text-muted-foreground mt-0.5 flex items-center gap-1 text-xs">
                             <MapPin className="size-3 shrink-0" aria-hidden />
-                            {stopCount} stops
+                            {t('deliveries.stopCount', { count: stopCount })}
                           </span>
                         ) : row.stopSequence != null ? (
                           <span className="text-muted-foreground mt-0.5 flex items-center gap-1 text-xs">
                             <MapPin className="size-3 shrink-0" aria-hidden />
-                            Stop {row.stopSequence}
+                            {t('deliveries.stopNumber', { number: row.stopSequence })}
                           </span>
                         ) : null}
                         {row.truckRegistration?.trim() ? (
@@ -479,7 +482,7 @@ export function DeliveriesListContent() {
                         {row.departureFuelLitres != null ? (
                           <span className="text-muted-foreground mt-0.5 flex items-center gap-1 text-xs">
                             <Fuel className="size-3 shrink-0" aria-hidden />
-                            {row.departureFuelLitres} L filled
+                            {t('deliveries.filledFuel', { litres: row.departureFuelLitres })}
                           </span>
                         ) : null}
                       </TableCell>
@@ -488,18 +491,19 @@ export function DeliveriesListContent() {
                           row.estimatedWindowStart,
                           row.estimatedWindowEnd,
                           row.scheduledDate,
+                          activeLocale,
                         )}
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline" className={deliveryStatusClassName(group.status)}>
-                          {formatDeliveryStatus(group.status)}
+                          {formatDeliveryStatus(group.status, t)}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         {group.avgRating == null ? '—' : `${group.avgRating}/5`}
                       </TableCell>
                       <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
-                        {formatWeightKg(group.totalWeightKg)}
+                        {formatWeightKg(group.totalWeightKg, activeLocale)}
                       </TableCell>
                       {canDispatch ? (
                         <TableCell>
@@ -511,19 +515,14 @@ export function DeliveriesListContent() {
                                   variant="outline"
                                   className={cn('h-9', loadedReadyButtonClassName)}
                                   disabled
-                                  aria-label="Loaded — warehouse load already acknowledged"
-                                  title={
-                                    group.loadedAt
-                                      ? `Loaded at ${formatDeliveryTimestamp(group.loadedAt)}`
-                                      : 'Warehouse load is marked loaded and ready'
-                                  }
+                                  aria-label={t('deliveries.loaded')}
                                 >
                                   <PackageCheck className="size-4 shrink-0" aria-hidden />
-                                  Loaded
+                                  {t('deliveries.loaded')}
                                 </Button>
                                 {group.loadedAt ? (
                                   <span className="text-muted-foreground text-[11px] leading-tight">
-                                    {formatDeliveryTimestamp(group.loadedAt)}
+                                    {formatDeliveryTimestamp(group.loadedAt, activeLocale)}
                                   </span>
                                 ) : null}
                               </div>
@@ -533,19 +532,17 @@ export function DeliveriesListContent() {
                                 variant="outline"
                                 className={cn('h-9', loadingCancelledButtonClassName)}
                                 disabled
-                                aria-label="Loading cancelled — delivery was cancelled before loading"
-                                title="Delivery was cancelled before warehouse loading"
+                                aria-label={t('deliveries.loadingCancelled')}
                               >
                                 <PackageX className="size-4 shrink-0" aria-hidden />
-                                Loading cancelled
+                                {t('deliveries.loadingCancelled')}
                               </Button>
                             ) : group.canMarkReady ? (
                               <Button
                                 type="button"
                                 variant="outline"
                                 className={cn('h-9', markLoadedButtonClassName)}
-                                aria-label="Mark as Loaded — warehouse load acknowledgment"
-                                title="Opens the invoice load checklist for this route, then texts the customer and driver"
+                                aria-label={t('deliveries.markAsLoaded')}
                                 onClick={(event) => {
                                   event.stopPropagation();
                                   setMarkLoadedTarget({
@@ -556,7 +553,7 @@ export function DeliveriesListContent() {
                                 }}
                               >
                                 <PackageCheck className="size-4 shrink-0" aria-hidden />
-                                Mark as Loaded
+                                {t('deliveries.markAsLoaded')}
                               </Button>
                             ) : null}
                             {group.canPlan ? (
@@ -571,13 +568,8 @@ export function DeliveriesListContent() {
                                 )}
                                 aria-label={
                                   group.anyPlanned
-                                    ? 'Route planned — click to review or re-plan'
-                                    : 'Plan route — Google-optimized stop order for all stops on this truck'
-                                }
-                                title={
-                                  group.anyPlanned
-                                    ? 'Route order has been planned and saved. Click to review or re-plan.'
-                                    : 'Opens a proposed stop order from Google Directions for all stops on this truck'
+                                    ? t('deliveries.routePlanned')
+                                    : t('deliveries.planRoute')
                                 }
                                 onClick={(event) => {
                                   event.stopPropagation();
@@ -589,7 +581,7 @@ export function DeliveriesListContent() {
                                 }}
                               >
                                 <Route className="size-4 shrink-0" aria-hidden />
-                                {group.anyPlanned ? 'Route planned' : 'Plan route'}
+                                {group.anyPlanned ? t('deliveries.routePlanned') : t('deliveries.planRoute')}
                               </Button>
                             ) : !group.allLoaded &&
                               group.status !== 'cancelled' &&

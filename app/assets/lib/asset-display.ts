@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { LucideIcon } from 'lucide-react';
 import { Armchair, Car, Laptop, Package } from 'lucide-react';
 import type { AssetCategory, AssetRecord } from '@/api/types/asset';
@@ -30,14 +31,18 @@ export function assetCategoryIcon(category?: AssetCategory | null): LucideIcon {
   }
 }
 
-export function assetCategoryLabel(category?: AssetCategory | null): string {
-  return ASSET_CATEGORY_OPTIONS.find((option) => option.value === category)?.label ?? 'Other';
+export function assetCategoryLabel(category?: AssetCategory | null, t?: TFunction): string {
+  const fallback = ASSET_CATEGORY_OPTIONS.find((option) => option.value === category)?.label ?? 'Other';
+  if (t) {
+    return t(`assets.categories.${category ?? 'OTHER'}`, { defaultValue: fallback });
+  }
+  return fallback;
 }
 
-export function assetTitle(asset: AssetRecord): string {
+export function assetTitle(asset: AssetRecord, t?: TFunction): string {
   const named = asset.displayName?.trim();
   if (named) return named;
-  return `${asset.brand ?? ''} ${asset.modelNumber ?? ''}`.trim() || `Asset ${asset.uid}`;
+  return `${asset.brand ?? ''} ${asset.modelNumber ?? ''}`.trim() || (t ? t('assets.assetNumber', { uid: asset.uid }) : `Asset ${asset.uid}`);
 }
 
 /** True when the signed-in user is the asset owner. Assigned vehicles they do not own return false. */
@@ -53,10 +58,10 @@ export function userOwnsAsset(
   return Number.isFinite(uid) && uid > 0 && asset.owner?.uid === uid;
 }
 
-export function assetOwnerLabel(asset: AssetRecord): string {
+export function assetOwnerLabel(asset: AssetRecord, t?: TFunction): string {
   const name = `${asset.owner?.name ?? ''} ${asset.owner?.surname ?? ''}`.trim();
   if (name) return name;
-  return asset.owner?.email?.trim() || 'Unassigned';
+  return asset.owner?.email?.trim() || (t ? t('assets.unassigned') : 'Unassigned');
 }
 
 export function assetMatchesSearch(asset: AssetRecord, query: string): boolean {

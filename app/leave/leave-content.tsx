@@ -17,6 +17,7 @@ import {
 import type { LeaveRecord } from '@/api/types/leave';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
 import { Button } from '@/components/ui/button';
+import { DatePickerField } from '@/components/ui/date-picker-field';
 import {
   ChartContainer,
   ChartTooltip,
@@ -30,7 +31,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { IconField, IconInput } from '@/components/icon-field';
 import {
   Select,
@@ -193,8 +193,13 @@ export function LeaveContent() {
     }
   }
 
+  const leaveTypeLabel = (value: string) =>
+    t(`leave.types.${value}`, { defaultValue: value });
+  const leaveStatusLabel = (value: string) =>
+    t(`leave.statuses.${value}`, { defaultValue: value });
+
   const chartData = (reportQuery.data?.byStatus ?? []).map((item) => ({
-    name: item.name,
+    name: leaveStatusLabel(item.name),
     count: item.value,
   }));
 
@@ -217,9 +222,9 @@ export function LeaveContent() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">
-                  <CircleDot className="size-4" aria-hidden />{t('actions.allStatuses')}</SelectItem>
+                  {t('actions.allStatuses')}</SelectItem>
                 {STATUSES.map((item) => (
-                  <SelectItem key={item} value={item}>{item}</SelectItem>
+                  <SelectItem key={item} value={item}>{leaveStatusLabel(item)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -240,8 +245,8 @@ export function LeaveContent() {
                 </SelectContent>
               </Select>
             ) : null}
-            <Input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="w-[160px]" aria-label={t('leave.fromDate')} />
-            <Input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="w-[160px]" aria-label={t('leave.toDate')} />
+            <DatePickerField value={startDate} onChange={(next) => setStartDate(next ?? '')} className="w-[180px]" aria-label={t('leave.fromDate')} />
+            <DatePickerField value={endDate} onChange={(next) => setEndDate(next ?? '')} className="w-[180px]" aria-label={t('leave.toDate')} />
           </div>
         }
         isLoading={!ready || listQuery.isLoading}
@@ -280,9 +285,9 @@ export function LeaveContent() {
                     {personName(row)}
                   </span>
                 </TableCell>
-                <TableCell>{row.leaveType}</TableCell>
+                <TableCell>{leaveTypeLabel(row.leaveType)}</TableCell>
                 <TableCell>{String(row.startDate).slice(0, 10)} – {String(row.endDate).slice(0, 10)}</TableCell>
-                <TableCell>{row.status}</TableCell>
+                <TableCell>{leaveStatusLabel(row.status)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -302,18 +307,17 @@ export function LeaveContent() {
                 <SelectContent>
                   {LEAVE_TYPES.map((item) => (
                     <SelectItem key={item} value={item}>
-                      <CalendarDays className="size-4" aria-hidden />
-                      {item}
+                      {leaveTypeLabel(item)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </IconField>
             <IconField icon={CalendarDays} label={t('leave.start')}>
-              <IconInput icon={CalendarDays} type="date" value={form.startDate} onChange={(event) => setForm((current) => ({ ...current, startDate: event.target.value }))} aria-label={t('leave.startDate')} />
+              <DatePickerField value={form.startDate} onChange={(next) => setForm((current) => ({ ...current, startDate: next ?? '' }))} aria-label={t('leave.startDate')} />
             </IconField>
             <IconField icon={CalendarDays} label={t('leave.end')}>
-              <IconInput icon={CalendarDays} type="date" value={form.endDate} onChange={(event) => setForm((current) => ({ ...current, endDate: event.target.value }))} aria-label={t('leave.endDate')} />
+              <DatePickerField value={form.endDate} onChange={(next) => setForm((current) => ({ ...current, endDate: next ?? '' }))} aria-label={t('leave.endDate')} />
             </IconField>
             <IconField icon={MessageSquare} label={t('leave.motivation')}>
               <IconInput icon={MessageSquare} value={form.motivation} placeholder={t('leave.motivationPlaceholder')} onChange={(event) => setForm((current) => ({ ...current, motivation: event.target.value }))} />
@@ -330,8 +334,8 @@ export function LeaveContent() {
           <DialogHeader><DialogTitle>{t('leave.dialogTitle')}</DialogTitle></DialogHeader>
           {selected ? (
             <div className="space-y-2 text-sm">
-              <p>{personName(selected)} · {selected.leaveType}</p>
-              <p>{String(selected.startDate).slice(0, 10)} – {String(selected.endDate).slice(0, 10)} · {selected.status}</p>
+              <p>{personName(selected)} · {leaveTypeLabel(selected.leaveType)}</p>
+              <p>{String(selected.startDate).slice(0, 10)} – {String(selected.endDate).slice(0, 10)} · {leaveStatusLabel(selected.status)}</p>
               {selected.motivation ? <p>{selected.motivation}</p> : null}
               <IconField icon={MessageSquare} label={t('leave.reason')}>
                 <IconInput icon={MessageSquare} value={reason} placeholder={t('leave.reasonPlaceholder')} onChange={(event) => setReason(event.target.value)} />

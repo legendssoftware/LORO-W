@@ -20,6 +20,7 @@ import {
   PROJECT_TYPE_VALUES,
 } from '@/lib/project-constants';
 import { Button } from '@/components/ui/button';
+import { DatePickerField } from '@/components/ui/date-picker-field';
 import {
   Dialog,
   DialogContent,
@@ -523,7 +524,10 @@ export function CreateProjectDialog({
                     <FormItem>
                       <FormLabel>{t('forms.projects.startDate')}</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <DatePickerField
+                          value={field.value ?? null}
+                          onChange={(next) => field.onChange(next ?? '')}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -536,7 +540,10 @@ export function CreateProjectDialog({
                     <FormItem>
                       <FormLabel>{t('forms.projects.endDate')}</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <DatePickerField
+                          value={field.value ?? null}
+                          onChange={(next) => field.onChange(next ?? '')}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -549,7 +556,10 @@ export function CreateProjectDialog({
                     <FormItem className="sm:col-span-2">
                       <FormLabel>{t('forms.projects.expectedCompletion')}</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <DatePickerField
+                          value={field.value ?? null}
+                          onChange={(next) => field.onChange(next ?? '')}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

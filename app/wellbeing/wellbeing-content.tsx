@@ -206,7 +206,7 @@ export function WellbeingContent() {
               <Sparkles className="size-4" /> {t('chrome.wellbeing.tabs.insights')}
             </TabsTrigger>
             <TabsTrigger value="trends" className={tabTriggerClass} data-tour="wellbeing-tab-trends">
-              <TrendingUp className="size-4" /> Trends &amp; Why
+              <TrendingUp className="size-4" /> {t('chrome.wellbeing.tabs.trends')}
             </TabsTrigger>
             <TabsTrigger value="executive" className={tabTriggerClass} data-tour="wellbeing-tab-executive">
               <HeartPulse className="size-4" /> {t('chrome.wellbeing.tabs.executive')}

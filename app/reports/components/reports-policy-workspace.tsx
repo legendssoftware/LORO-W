@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DatePickerField } from '@/components/ui/date-picker-field';
 import { Input } from '@/components/ui/input';
 import { Map as MapView, MapControls, MapMarker, MarkerContent } from '@/components/ui/map';
 import {
@@ -194,7 +195,7 @@ export function PolicyReviewsPanel({ enabled, canManage }: { enabled: boolean; c
         {canManage ? (
           <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
             <Input placeholder="Employee Clerk id" value={clerkId} onChange={(event) => setClerkId(event.target.value)} />
-            <Input type="date" value={weekStart} onChange={(event) => setWeekStart(event.target.value)} />
+            <DatePickerField value={weekStart} onChange={(next) => setWeekStart(next ?? '')} />
             <Button
               type="button"
               disabled={!clerkId || !weekStart || createReview.isPending}

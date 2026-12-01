@@ -16,6 +16,7 @@ import {
   type StandardListViewMode,
 } from '@/components/standard-list';
 import { Button } from '@/components/ui/button';
+import { DateTimePickerField } from '@/components/ui/date-time-picker-field';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -303,12 +304,10 @@ export function NewsContent() {
             />
           </IconField>
           <IconField icon={Calendar} label={t('forms.news.publishingDate')}>
-            <IconInput
-              icon={Calendar}
-              type="datetime-local"
+            <DateTimePickerField
               value={publishingDate}
-              onChange={(event) => setPublishingDate(event.target.value)}
-              placeholder={t('forms.news.publishingDatePlaceholder')}
+              onChange={setPublishingDate}
+              aria-label={t('forms.news.publishingDate')}
             />
           </IconField>
           <DialogFooter>

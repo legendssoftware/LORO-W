@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type {
   DeliveryCancellationReason,
   DeliveryCancellationSide,
@@ -38,20 +39,24 @@ const CANCELLATION_REASON_LABELS: Record<DeliveryCancellationReason, string> = {
   driver_other: 'Other (type reason)',
 };
 
-export function formatDeliveryStatus(status: DeliveryStatus): string {
+export function formatDeliveryStatus(status: DeliveryStatus, t?: TFunction): string {
+  if (t) return t(`deliveries.status.${status}`, { defaultValue: STATUS_LABELS[status] ?? status });
   return STATUS_LABELS[status] ?? status;
 }
 
-export function formatDeliveryException(exception: DeliveryException | null): string {
+export function formatDeliveryException(exception: DeliveryException | null, t?: TFunction): string {
   if (!exception) return '—';
+  if (t) return t(`deliveries.exceptions.${exception}`, { defaultValue: EXCEPTION_LABELS[exception] ?? exception });
   return EXCEPTION_LABELS[exception] ?? exception;
 }
 
-export function formatCancellationSide(side: DeliveryCancellationSide): string {
+export function formatCancellationSide(side: DeliveryCancellationSide, t?: TFunction): string {
+  if (t) return t(`deliveries.cancellationSides.${side}`, { defaultValue: CANCELLATION_SIDE_LABELS[side] ?? side });
   return CANCELLATION_SIDE_LABELS[side] ?? side;
 }
 
-export function formatCancellationReason(reason: DeliveryCancellationReason): string {
+export function formatCancellationReason(reason: DeliveryCancellationReason, t?: TFunction): string {
+  if (t) return t(`deliveries.cancellationReasons.${reason}`, { defaultValue: CANCELLATION_REASON_LABELS[reason] ?? reason });
   return CANCELLATION_REASON_LABELS[reason] ?? reason;
 }
 
@@ -60,18 +65,19 @@ export function formatArrivalWindow(
   start: string | null | undefined,
   end: string | null | undefined,
   scheduledDate: string,
+  locale = 'en-GB',
 ): string {
   if (!start || !end) return scheduledDate || '—';
   const startDate = new Date(start);
   const endDate = new Date(end);
   if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) return scheduledDate || '—';
-  const day = new Intl.DateTimeFormat('en-GB', {
+  const day = new Intl.DateTimeFormat(locale, {
     timeZone: 'Africa/Johannesburg',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   }).format(startDate);
-  const clock = new Intl.DateTimeFormat('en-US', {
+  const clock = new Intl.DateTimeFormat(locale, {
     timeZone: 'Africa/Johannesburg',
     hour: 'numeric',
     minute: '2-digit',
@@ -114,32 +120,31 @@ export const routePlannedButtonClassName =
   'gap-1.5 border-emerald-500/50 bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/25 hover:text-emerald-900 dark:border-emerald-400/40 dark:bg-emerald-500/20 dark:text-emerald-200 dark:hover:bg-emerald-500/30 dark:hover:text-emerald-100';
 
 /** Human label for a delivery type. Exhaustive so new types fail at compile time. */
-export function formatDeliveryType(kind: DeliveryKind | string | null | undefined): string {
-  switch (kind as DeliveryKind) {
+export function formatDeliveryType(kind: DeliveryKind | string | null | undefined, t?: TFunction): string {
+  const key = kind === 'ibt' ? 'branch_to_branch' : (kind as DeliveryKind | undefined);
+  switch (key) {
     case 'branch_to_branch':
-      return 'Branch to Branch';
+      return t ? t('deliveries.types.branch_to_branch', { defaultValue: 'Branch to Branch' }) : 'Branch to Branch';
     case 'branch_to_customer':
-      return 'Branch to Customer';
+      return t ? t('deliveries.types.branch_to_customer', { defaultValue: 'Branch to Customer' }) : 'Branch to Customer';
     case 'hq_to_customer':
-      return 'HQ to Customer';
+      return t ? t('deliveries.types.hq_to_customer', { defaultValue: 'HQ to Customer' }) : 'HQ to Customer';
     case 'branch_to_hq':
-      return 'Branch to HQ';
+      return t ? t('deliveries.types.branch_to_hq', { defaultValue: 'Branch to HQ' }) : 'Branch to HQ';
     case 'customer_to_branch':
-      return 'Customer to Branch';
+      return t ? t('deliveries.types.customer_to_branch', { defaultValue: 'Customer to Branch' }) : 'Customer to Branch';
     case 'customer_to_hq':
-      return 'Customer to HQ';
-    default: {
-      if (kind === 'ibt') return 'Branch to Branch';
-      return 'Branch to Customer';
-    }
+      return t ? t('deliveries.types.customer_to_hq', { defaultValue: 'Customer to HQ' }) : 'Customer to HQ';
+    default:
+      return t ? t('deliveries.types.branch_to_customer', { defaultValue: 'Branch to Customer' }) : 'Branch to Customer';
   }
 }
 
 /** Formats a weight in kg cleanly (e.g. `1,240 kg` or `1,240.5 kg`). */
-export function formatWeightKg(weightKg: number | null | undefined): string {
+export function formatWeightKg(weightKg: number | null | undefined, locale = 'en-ZA'): string {
   if (weightKg == null || !Number.isFinite(weightKg) || weightKg <= 0) return '—';
   const rounded = Math.round(weightKg * 100) / 100;
-  return `${rounded.toLocaleString('en-ZA', { maximumFractionDigits: 2 })} kg`;
+  return `${rounded.toLocaleString(locale, { maximumFractionDigits: 2 })} kg`;
 }
 
 /** `-25.995, 28.123` for a captured GPS pair, or an em dash when the stop has none. */
@@ -149,11 +154,11 @@ export function formatCoordinates(lat: number | null, lng: number | null): strin
 }
 
 /** Local date and time for an ISO timestamp from the API. */
-export function formatDeliveryTimestamp(value: string | null): string {
+export function formatDeliveryTimestamp(value: string | null, locale = 'en-ZA'): string {
   if (!value?.trim()) return '—';
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return '—';
-  return parsed.toLocaleString('en-ZA', {
+  return parsed.toLocaleString(locale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',

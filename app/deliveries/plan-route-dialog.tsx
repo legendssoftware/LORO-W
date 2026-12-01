@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, MapPinned, RefreshCw, Route } from 'lucide-react';
 import { useEditRouteMutation, usePlanRouteMutation } from '@/api/hooks';
 import type { PlannedRouteStop } from '@/api/types/epod';
 import { Button } from '@/components/ui/button';
+import { DatePickerField } from '@/components/ui/date-picker-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -144,11 +145,10 @@ export function PlanRouteDialog({ open, onOpenChange, target }: PlanRouteDialogP
               <Label htmlFor="edit-route-date" className="text-xs">
                 Scheduled date
               </Label>
-              <Input
+              <DatePickerField
                 id="edit-route-date"
-                type="date"
                 value={editedScheduledDate}
-                onChange={(e) => setEditedScheduledDate(e.target.value)}
+                onChange={(next) => setEditedScheduledDate(next ?? '')}
               />
             </div>
           </div>

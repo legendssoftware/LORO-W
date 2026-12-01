@@ -12,6 +12,7 @@ import {
 import type { WarningRecord, WarningSeverity, WarningStatus } from '@/api/types/warnings';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
 import { Button } from '@/components/ui/button';
+import { DatePickerField } from '@/components/ui/date-picker-field';
 import {
   Dialog,
   DialogContent,
@@ -80,7 +81,7 @@ export function WarningsContent() {
 
   async function submitCreate() {
     if (!form.recipientClerkId || !form.reason.trim() || !form.expiresAt) {
-      toast.error('Person, reason, and expiry are required');
+      toast.error(t('warnings.requiredFields'));
       return;
     }
     try {
@@ -92,7 +93,7 @@ export function WarningsContent() {
       });
       setCreateOpen(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not issue warning');
+      toast.error(error instanceof Error ? error.message : t('warnings.couldNotIssue'));
     }
   }
 
@@ -105,7 +106,7 @@ export function WarningsContent() {
       });
       setSelected(null);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not update warning');
+      toast.error(error instanceof Error ? error.message : t('warnings.couldNotUpdate'));
     }
   }
 
@@ -113,12 +114,17 @@ export function WarningsContent() {
     if (!selected) return;
     try {
       await deleteMutation.mutateAsync(selected.uid);
-      toast.success('Warning deleted');
+      toast.success(t('warnings.deleted'));
       setSelected(null);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not delete warning');
+      toast.error(error instanceof Error ? error.message : t('warnings.couldNotDelete'));
     }
   }
+
+  const warningStatusLabel = (value: string) =>
+    t(`warnings.status.${value}`, { defaultValue: value });
+  const warningSeverityLabel = (value: string) =>
+    t(`warnings.severity.${value}`, { defaultValue: value });
 
   return (
     <>
@@ -126,7 +132,7 @@ export function WarningsContent() {
         tourId="warnings"
         title={t('pages.warnings.title')}
         description={t('pages.warnings.description')}
-        actions={<Button type="button" onClick={() => setCreateOpen(true)}><Plus className="size-4" aria-hidden />Issue warning</Button>}
+        actions={<Button type="button" onClick={() => setCreateOpen(true)}><Plus className="size-4" aria-hidden />{t('warnings.issueWarning')}</Button>}
         filters={
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger className="w-[180px]">
@@ -135,11 +141,10 @@ export function WarningsContent() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">
-                <CircleDot className="size-4" aria-hidden />
                 {t('forms.warnings.allStatuses')}
               </SelectItem>
               {STATUSES.map((item) => (
-                <SelectItem key={item} value={item}>{item}</SelectItem>
+                <SelectItem key={item} value={item}>{warningStatusLabel(item)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -149,7 +154,7 @@ export function WarningsContent() {
         error={listQuery.error}
         onRetry={() => void listQuery.refetch()}
         isEmpty={rows.length === 0}
-        emptyMessage="No warnings match this filter."
+        emptyMessage={t('warnings.empty')}
       >
         <Table>
           <TableHeader>
@@ -176,8 +181,8 @@ export function WarningsContent() {
                     {personName(row)}
                   </span>
                 </TableCell>
-                <TableCell>{row.severity}</TableCell>
-                <TableCell>{row.status}</TableCell>
+                <TableCell>{warningSeverityLabel(row.severity)}</TableCell>
+                <TableCell>{warningStatusLabel(row.status)}</TableCell>
                 <TableCell className="max-w-xs truncate">{row.reason}</TableCell>
               </TableRow>
             ))}
@@ -187,7 +192,7 @@ export function WarningsContent() {
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Issue warning</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t('warnings.issueWarning')}</DialogTitle></DialogHeader>
           <div className="grid gap-3">
             <IconField icon={UserRound} label={t('forms.warnings.person')}>
               <Select value={form.recipientClerkId} onValueChange={(value) => setForm((current) => ({ ...current, recipientClerkId: value }))}>
@@ -214,8 +219,7 @@ export function WarningsContent() {
                 <SelectContent>
                   {SEVERITIES.map((item) => (
                     <SelectItem key={item} value={item}>
-                      <AlertTriangle className="size-4" aria-hidden />
-                      {item}
+                      {warningSeverityLabel(item)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -225,30 +229,30 @@ export function WarningsContent() {
               <IconInput icon={AlertTriangle} value={form.reason} placeholder={t('forms.warnings.reasonPlaceholder')} onChange={(event) => setForm((current) => ({ ...current, reason: event.target.value }))} />
             </IconField>
             <IconField icon={CircleDot} label={t('forms.warnings.expires')}>
-              <IconInput icon={CircleDot} type="date" value={form.expiresAt} aria-label={t('forms.warnings.expiryDate')} onChange={(event) => setForm((current) => ({ ...current, expiresAt: event.target.value }))} />
+              <DatePickerField value={form.expiresAt} aria-label={t('forms.warnings.expiryDate')} onChange={(next) => setForm((current) => ({ ...current, expiresAt: next ?? '' }))} />
             </IconField>
           </div>
           <DialogFooter>
-            <Button type="button" onClick={() => void submitCreate()} disabled={createMutation.isPending}>Save</Button>
+            <Button type="button" onClick={() => void submitCreate()} disabled={createMutation.isPending}>{t('actions.save')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={selected != null} onOpenChange={(open) => { if (!open) setSelected(null); }}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Warning</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t('warnings.warningTitle')}</DialogTitle></DialogHeader>
           {selected ? (
             <div className="space-y-2 text-sm">
-              <p>{personName(selected)} · {selected.severity} · {selected.status}</p>
+              <p>{personName(selected)} · {warningSeverityLabel(selected.severity)} · {warningStatusLabel(selected.status)}</p>
               <IconField icon={AlertTriangle} label={t('forms.warnings.reason')}>
                 <IconInput icon={AlertTriangle} value={editReason} placeholder={t('forms.warnings.reasonUpdatePlaceholder')} onChange={(event) => setEditReason(event.target.value)} />
               </IconField>
             </div>
           ) : null}
           <DialogFooter>
-            <Button type="button" onClick={() => void saveEdit()} disabled={updateMutation.isPending}>Save</Button>
+            <Button type="button" onClick={() => void saveEdit()} disabled={updateMutation.isPending}>{t('actions.save')}</Button>
             {canDeleteWarnings(backendUserData?.accessLevel) ? (
-              <Button type="button" variant="destructive" onClick={() => void remove()}>Delete</Button>
+              <Button type="button" variant="destructive" onClick={() => void remove()}>{t('actions.delete')}</Button>
             ) : null}
           </DialogFooter>
         </DialogContent>
