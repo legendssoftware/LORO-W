@@ -350,8 +350,11 @@ export {
   useDeliveryDrivers,
   useDeliveryPdfMutation,
   useAcceptRoutePlanMutation,
+  useEditRouteMutation,
+  useLogRouteInconvenienceMutation,
   useMarkRouteReadyMutation,
   usePlanRouteMutation,
+  useSetRouteSleepoverMutation,
 } from './use-epod';
 export {
   TAKEOFF_QUERY_KEY,
