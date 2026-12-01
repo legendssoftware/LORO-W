@@ -17,7 +17,7 @@ import {
 import { getCountryFlag } from '@/lib/utils/country-flags';
 import { PERFORMANCE_COUNTRY_ORDER } from '@/app/performance/lib/constants';
 import { cn } from '@/lib/utils';
-import { describePersonStatus, describeTrend, moodLabel } from '../lib/pulse-explain';
+import { describePersonStatus, describeTrend, MOOD_EXPLANATIONS, moodLabel, RISK_REASON_EXPLANATIONS } from '../lib/pulse-explain';
 import { PULSE_TONE_STYLES, getScoreTone } from '../lib/pulse-tone';
 import { WellbeingPersonInfoModal } from './wellbeing-person-info-modal';
 
@@ -341,8 +341,8 @@ function PersonCard({
           {status.detail ? <span className="font-normal text-muted-foreground"> · {status.detail}</span> : null}
         </p>
         <p className="text-xs text-muted-foreground">
-          {t('chrome.wellbeing.columns.morning')}: {moodLabel(person.morningMood)} · {t('chrome.wellbeing.columns.evening')}: {moodLabel(person.eveningMood)}
-          {person.riskReason ? ` · ${person.riskReason.replaceAll('_', ' ')}` : ''}
+          {t('chrome.wellbeing.columns.morning')}: {person.morningMood ? t(MOOD_EXPLANATIONS[person.morningMood].labelKey) : moodLabel(person.morningMood)} · {t('chrome.wellbeing.columns.evening')}: {person.eveningMood ? t(MOOD_EXPLANATIONS[person.eveningMood].labelKey) : moodLabel(person.eveningMood)}
+          {person.riskReason ? ` · ${t(RISK_REASON_EXPLANATIONS[person.riskReason].labelKey)}` : ''}
         </p>
         {person.comments ? <p className="mt-1 text-xs">{person.comments}</p> : null}
         </div>

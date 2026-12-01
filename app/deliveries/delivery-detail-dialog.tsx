@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -28,13 +29,14 @@ export function DeliveryDetailDialog({
   onOpenChange,
   onRequestCancel,
 }: DeliveryDetailDialogProps) {
+  const { t } = useTranslation('screens');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} className={LEAD_DETAIL_DIALOG_CONTENT_CLASS}>
         <DetailDialogCloseButton />
         <DialogHeader>
-          <DialogTitle>Delivery</DialogTitle>
-          <DialogDescription className="sr-only">Delivery details</DialogDescription>
+          <DialogTitle>{t('deliveries.title')}</DialogTitle>
+          <DialogDescription className="sr-only">{t('deliveries.detailsSrOnly')}</DialogDescription>
         </DialogHeader>
         {uid != null ? (
           <DeliveryDetailContent

@@ -186,13 +186,37 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
   const unmatched = result?.rollup.lines.filter((line) => !line.matched) ?? [];
   const nextDisabled = step === 'Systems' ? sections.length === 0 : step === 'Measurements' ? measurementsIncomplete : false;
 
+  const stepLabel = (s: TakeoffStep) => {
+    switch (s) {
+      case 'Systems':
+        return t('takeoff.steps.systems');
+      case 'Measurements':
+        return t('takeoff.steps.measurements');
+      case 'Review':
+        return t('takeoff.steps.review');
+      case 'Save':
+        return t('takeoff.steps.save');
+      default: {
+        const exhaustive: never = s;
+        return exhaustive;
+      }
+    }
+  };
+
+  const formatLocalizedUnit = (unit: string) => {
+    const formatted = formatTakeoffUnit(unit);
+    if (formatted === 'm2' || formatted === 'm²') return t('takeoff.units.m2');
+    if (formatted === 'linear m') return t('takeoff.units.linearM');
+    return formatted;
+  };
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         {TAKEOFF_STEPS.map((label, index) => (
           <li key={label} className="flex items-center gap-2">
             {index > 0 ? <span className="text-muted-foreground">/</span> : null}
-            <span className={cn(label === step ? 'font-medium' : 'text-muted-foreground')}>{label}</span>
+            <span className={cn(label === step ? 'font-medium' : 'text-muted-foreground')}>{stepLabel(label)}</span>
           </li>
         ))}
       </ol>
@@ -207,21 +231,21 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
         <div>
           {step !== 'Systems' ? (
             <Button type="button" variant="outline" onClick={goBack} disabled={save.isPending}>
-              Prev
+              {t('takeoff.prev')}
             </Button>
           ) : null}
         </div>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={onCancel} disabled={save.isPending}>
-            Cancel
+            {t('actions.cancel')}
           </Button>
           {step === 'Save' ? (
             <Button type="button" disabled={!sections.length || save.isPending} onClick={() => void onSave()}>
-              {save.isPending ? 'Saving…' : 'Save takeoff'}
+              {save.isPending ? t('takeoff.saving') : t('takeoff.saveTakeoff')}
             </Button>
           ) : (
             <Button type="button" disabled={nextDisabled} onClick={goNext}>
-              Proceed
+              {t('takeoff.proceed')}
             </Button>
           )}
         </div>
@@ -234,7 +258,7 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
       case 'Systems':
         return (
           <div className="flex flex-col gap-3">
-            <p className="text-muted-foreground text-xs">Choose one or more systems.</p>
+            <p className="text-muted-foreground text-xs">{t('takeoff.chooseSystems')}</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {systems.map((system) => (
                 <Button
@@ -249,7 +273,7 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
                 >
                   <span>
                     <span className="block">{system.name}</span>
-                    <span className="text-muted-foreground text-xs">{formatTakeoffUnit(system.unit)}</span>
+                    <span className="text-muted-foreground text-xs">{formatLocalizedUnit(system.unit)}</span>
                   </span>
                 </Button>
               ))}
@@ -262,9 +286,9 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
                     <li key={section.key} className="flex items-center justify-between gap-2 rounded-md border border-foreground/25 px-3 py-2 text-sm">
                       <span>
                         {system?.name ?? section.systemCode}
-                        <span className="text-muted-foreground ml-2 text-xs">Section {index + 1}</span>
+                        <span className="text-muted-foreground ml-2 text-xs">{t('takeoff.sectionNumber', { number: index + 1 })}</span>
                       </span>
-                      <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove system" onClick={() => removeSection(section.key)}>
+                      <Button type="button" variant="ghost" size="icon-sm" aria-label={t('takeoff.removeSystem')} onClick={() => removeSection(section.key)}>
                         <XIcon className="size-4" />
                       </Button>
                     </li>
@@ -277,14 +301,14 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
       case 'Measurements':
         return (
           <div className="flex flex-col gap-4">
-            {sections.length === 0 ? <p className="text-muted-foreground text-sm">Choose a system to start.</p> : null}
+            {sections.length === 0 ? <p className="text-muted-foreground text-sm">{t('takeoff.chooseSystemToStart')}</p> : null}
             {sections.map((section, index) => {
               const system = systemsByCode.get(section.systemCode);
               return (
                 <Card key={section.key}>
                   <CardHeader className="flex-row items-center justify-between">
                     <CardTitle className="text-base">{system?.name ?? section.systemCode}</CardTitle>
-                    <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove system" onClick={() => removeSection(section.key)}>
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label={t('takeoff.removeSystem')} onClick={() => removeSection(section.key)}>
                       <XIcon className="size-4" />
                     </Button>
                   </CardHeader>
@@ -299,11 +323,11 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
                           inputMode="decimal"
                           value={section.inputs[field.key] ?? ''}
                           onChange={(event) => updateInput(section.key, field.key, event.target.value)}
-                          placeholder="e.g. 12"
+                          placeholder={t('takeoff.exampleMeasurement')}
                         />
                       </div>
                     ))}
-                    <p className="text-muted-foreground text-xs sm:col-span-2">Section {index + 1}</p>
+                    <p className="text-muted-foreground text-xs sm:col-span-2">{t('takeoff.sectionNumber', { number: index + 1 })}</p>
                   </CardContent>
                 </Card>
               );
@@ -313,17 +337,17 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
       case 'Review':
         return (
           <div className="flex flex-col gap-3">
-            {calculate.isPending ? <p className="text-muted-foreground text-sm">Calculating…</p> : null}
+            {calculate.isPending ? <p className="text-muted-foreground text-sm">{t('takeoff.calculating')}</p> : null}
             {calculate.isError ? <p className="text-destructive text-sm">{getQueryErrorMessage(calculate.error)}</p> : null}
             {result ? (
               <Card>
                 <CardHeader>
-                  <CardTitle>Materials</CardTitle>
+                  <CardTitle>{t('takeoff.materials')}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
                   {unmatched.length > 0 ? (
                     <p className="text-destructive text-sm">
-                      Unmatched codes, so this cannot be issued until they exist on a product: {unmatched.map((line) => line.productCode).join(', ')}
+                      {t('takeoff.unmatchedCodes', { codes: unmatched.map((line) => line.productCode).join(', ') })}
                     </p>
                   ) : null}
                   <Table>
@@ -342,10 +366,10 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
                           <TableCell>{line.productCode}</TableCell>
                           <TableCell>
                             {line.description}
-                            {!line.matched ? <span className="text-destructive ml-2 text-xs">No catalogue match</span> : null}
+                            {!line.matched ? <span className="text-destructive ml-2 text-xs">{t('takeoff.noCatalogueMatch')}</span> : null}
                           </TableCell>
                           <TableCell className="text-right">
-                            {formatQty(line.qty)} {formatTakeoffUnit(line.unit)}
+                            {formatQty(line.qty)} {formatLocalizedUnit(line.unit)}
                           </TableCell>
                           <TableCell className="text-right">{formatTakeoffMoney(line.each)}</TableCell>
                           <TableCell className="text-right">{formatTakeoffMoney(line.total)}</TableCell>
@@ -355,22 +379,22 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
                   </Table>
                   <div className="ml-auto flex w-full max-w-xs flex-col gap-1 text-sm">
                     <div className="flex justify-between">
-                      <span>Subtotal</span>
+                      <span>{t('takeoff.subtotal')}</span>
                       <span>{formatTakeoffMoney(result.rollup.subTotal)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>VAT</span>
+                      <span>{t('takeoff.vat')}</span>
                       <span>{formatTakeoffMoney(result.rollup.vat)}</span>
                     </div>
                     <div className="flex justify-between font-medium">
-                      <span>Total</span>
+                      <span>{t('takeoff.total')}</span>
                       <span>{formatTakeoffMoney(result.rollup.total)}</span>
                     </div>
                   </div>
                 </CardContent>
               </Card>
             ) : (
-              <p className="text-muted-foreground text-sm">Materials appear here after the measurements are calculated.</p>
+              <p className="text-muted-foreground text-sm">{t('takeoff.materialsPlaceholder')}</p>
             )}
           </div>
         );
@@ -378,20 +402,20 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
         return (
           <Card>
             <CardHeader>
-              <CardTitle>Save</CardTitle>
+              <CardTitle>{t('takeoff.steps.save')}</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 md:grid-cols-3">
               <div className="flex flex-col gap-1">
-                <Label htmlFor="takeoff-reference">Reference</Label>
+                <Label htmlFor="takeoff-reference">{t('takeoff.reference')}</Label>
                 <Input
                   id="takeoff-reference"
                   value={reference}
                   onChange={(event) => setReference(event.target.value)}
-                  placeholder="e.g. Site A ceiling"
+                  placeholder={t('takeoff.referencePlaceholder')}
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="takeoff-client">Client</Label>
+                <Label htmlFor="takeoff-client">{t('takeoff.client')}</Label>
                 <Popover
                   modal
                   open={clientPickerOpen}
@@ -420,14 +444,14 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
                             <StoreIcon className="size-4 shrink-0 text-muted-foreground" />
                           )
                         ) : null}
-                        <span className="truncate">{selectedClient?.name ?? 'Choose a client'}</span>
+                        <span className="truncate">{selectedClient?.name ?? t('takeoff.chooseClient')}</span>
                       </span>
                       <ChevronDownIcon className="ml-2 size-4 shrink-0 opacity-50" />
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
                     <Command shouldFilter={false}>
-                      <CommandInput placeholder="Search clients…" value={clientSearch} onValueChange={setClientSearch} />
+                      <CommandInput placeholder={t('takeoff.searchClients')} value={clientSearch} onValueChange={setClientSearch} />
                       <CommandList className="max-h-[200px]">
                         <CommandGroup className="p-2">
                           <button
@@ -439,12 +463,12 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
                             }}
                           >
                             <XIcon className="size-4 shrink-0 text-muted-foreground" />
-                            Choose later
+                            {t('takeoff.chooseLater')}
                           </button>
                           {clients.length === 0 ? (
-                            <p className="text-muted-foreground py-3 text-center text-xs sm:py-4 sm:text-sm">No clients available</p>
+                            <p className="text-muted-foreground py-3 text-center text-xs sm:py-4 sm:text-sm">{t('takeoff.noClientsAvailable')}</p>
                           ) : filteredClients.length === 0 ? (
-                            <p className="text-muted-foreground py-3 text-center text-xs sm:py-4 sm:text-sm">No clients found.</p>
+                            <p className="text-muted-foreground py-3 text-center text-xs sm:py-4 sm:text-sm">{t('takeoff.noClientsFound')}</p>
                           ) : (
                             filteredClients.map((client) => (
                               <button
@@ -472,12 +496,12 @@ export function TakeoffBuilderContent({ open, onSaved, onCancel }: TakeoffBuilde
                 </Popover>
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="takeoff-notes">Notes</Label>
+                <Label htmlFor="takeoff-notes">{t('takeoff.notes')}</Label>
                 <Textarea
                   id="takeoff-notes"
                   value={notes}
                   onChange={(event) => setNotes(event.target.value)}
-                  placeholder="Optional notes"
+                  placeholder={t('takeoff.notesPlaceholder')}
                 />
               </div>
               {save.isError ? <p className="text-destructive text-sm md:col-span-3">{getQueryErrorMessage(save.error)}</p> : null}

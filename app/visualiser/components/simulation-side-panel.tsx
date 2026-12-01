@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import {
   AlertTriangle,
@@ -752,6 +753,7 @@ function ZoneAccordionRow({
  * Simulation settings dialog. Results render in a sidebar on the map.
  */
 export function SimulationSidePanel() {
+  const { t } = useTranslation('screens');
   const {
     panelOpen,
     closePanel,
@@ -1523,23 +1525,24 @@ export function SimulationSidePanel() {
     >
       <DialogContent className="flex max-h-[min(90vh,40rem)] w-full max-w-xl flex-col overflow-hidden sm:max-w-xl">
       <DialogHeader className="pr-8">
-        <DialogTitle>Store turnover simulation</DialogTitle>
+        <DialogTitle>{t('simulation.title')}</DialogTitle>
         <DialogDescription>
-          {(settings.radiusMeters / 1000).toFixed(0)} km pool × brand turnovers →{' '}
-          {captureLowPctDisplay}% / {captureHighPctDisplay}% potential.
+          {t('simulation.subtitle', {
+            km: (settings.radiusMeters / 1000).toFixed(0),
+            low: captureLowPctDisplay,
+            high: captureHighPctDisplay,
+          })}
         </DialogDescription>
       </DialogHeader>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-1">
           <div className="space-y-4 text-sm">
             <p className="text-muted-foreground text-xs leading-relaxed">
-              Type a city, suburb, town, or region. It does not have to be a
-              place already on the map. Leave it empty to use the whole loaded
-              map.
+              {t('simulation.intro')}
             </p>
 
             <div className="space-y-2">
-              <p className="text-xs font-medium">What to simulate</p>
+              <p className="text-xs font-medium">{t('simulation.whatToSimulate')}</p>
               <div className="flex max-w-md flex-wrap gap-1">
                 {MODE_OPTIONS.map((opt) => (
                   <Button
@@ -1550,13 +1553,13 @@ export function SimulationSidePanel() {
                     className="h-7 flex-1 text-[11px]"
                     onClick={() => setMode(opt.value)}
                   >
-                    {opt.label}
+                    {t(`simulation.modes.${opt.value}`)}
                   </Button>
                 ))}
               </div>
               <div className="max-w-md space-y-1">
                 <Label htmlFor="sim-area" className="text-[11px]">
-                  Area
+                  {t('simulation.area')}
                 </Label>
                 <SimulationAreaInput
                   value={selectedArea}
@@ -1570,8 +1573,7 @@ export function SimulationSidePanel() {
                   }}
                 />
                 <p className="text-muted-foreground text-[10px] leading-snug">
-                  Type any area. Suggestions are places already on the map.
-                  Empty means every loaded store.
+                  {t('simulation.areaHint')}
                 </p>
               </div>
             </div>
@@ -1579,7 +1581,7 @@ export function SimulationSidePanel() {
             <div className="grid grid-cols-2 gap-x-4 gap-y-2">
               <div className="space-y-1">
                 <Label htmlFor="sim-radius" className="text-[11px]">
-                  Radius (km)
+                  {t('simulation.radiusKm')}
                 </Label>
                 <GroupedNumberInput
                   id="sim-radius"
@@ -1598,7 +1600,7 @@ export function SimulationSidePanel() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="sim-sep" className="text-[11px]">
-                  Dist to Branch
+                  {t('simulation.distToBranch')}
                 </Label>
                 <GroupedNumberInput
                   id="sim-sep"
@@ -1613,7 +1615,7 @@ export function SimulationSidePanel() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="sim-cap-low" className="text-[11px]">
-                  Capture low %
+                  {t('simulation.captureLowPct')}
                 </Label>
                 <GroupedNumberInput
                   id="sim-cap-low"
@@ -1631,7 +1633,7 @@ export function SimulationSidePanel() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="sim-cap-high" className="text-[11px]">
-                  Capture high %
+                  {t('simulation.captureHighPct')}
                 </Label>
                 <GroupedNumberInput
                   id="sim-cap-high"
@@ -1649,7 +1651,7 @@ export function SimulationSidePanel() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="sim-topn" className="text-[11px]">
-                  Top N opportunities
+                  {t('simulation.topNOpportunities')}
                 </Label>
                 <GroupedNumberInput
                   id="sim-topn"
@@ -1664,7 +1666,7 @@ export function SimulationSidePanel() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="sim-revenue-sqm" className="text-[11px]">
-                  Revenue / sqm (ZAR/mo)
+                  {t('simulation.revenuePerSqm')}
                 </Label>
                 <GroupedNumberInput
                   id="sim-revenue-sqm"
@@ -1688,11 +1690,10 @@ export function SimulationSidePanel() {
                   htmlFor="sim-suggest-size"
                   className="text-[11px] leading-snug"
                 >
-                  Suggest store size from turnover
+                  {t('simulation.suggestStoreSize')}
                 </Label>
                 <p className="text-muted-foreground text-[10px] leading-snug">
-                  Recommend a BitDrywall format and office size from modelled
-                  monthly turnover.
+                  {t('simulation.suggestStoreSizeHint')}
                 </p>
               </div>
               <Switch
@@ -1712,7 +1713,7 @@ export function SimulationSidePanel() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-medium">Brand turnover (R / month)</p>
+              <p className="text-xs font-medium">{t('simulation.brandTurnover')}</p>
               <div className="grid gap-1.5 sm:grid-cols-2">
                 {EDITABLE_BRANDS.map((brand) => (
                   <div
@@ -1755,7 +1756,7 @@ export function SimulationSidePanel() {
                 ) : (
                   <Save className="size-3.5" />
                 )}
-                {savePrefsMutation.isPending ? 'Saving…' : 'Save settings'}
+                {savePrefsMutation.isPending ? t('simulation.saving') : t('simulation.saveSettings')}
               </Button>
               <Button
                 type="button"
@@ -1766,7 +1767,7 @@ export function SimulationSidePanel() {
                 disabled={savePrefsMutation.isPending}
               >
                 <RotateCcw className="size-3.5" />
-                Reset defaults
+                {t('simulation.resetDefaults')}
               </Button>
             </div>
           </div>
@@ -1788,7 +1789,7 @@ export function SimulationSidePanel() {
           ) : (
             <Sparkles className="size-3.5" />
           )}
-          {isRunning ? 'Running…' : 'Start simulation'}
+          {isRunning ? t('simulation.running') : t('simulation.startSimulation')}
         </Button>
       </div>
       </DialogContent>
@@ -1796,7 +1797,7 @@ export function SimulationSidePanel() {
     {isActive && result ? (
       <aside className="bg-background/95 absolute top-3 right-3 bottom-3 z-30 flex w-[min(100%-1.5rem,22rem)] flex-col overflow-hidden rounded-lg border shadow-lg backdrop-blur">
         <div className="shrink-0 border-b px-3 py-2">
-          <p className="text-sm font-semibold">Simulation results</p>
+          <p className="text-sm font-semibold">{t('simulation.resultsTitle')}</p>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
           <div className="space-y-4 text-sm">
@@ -1804,7 +1805,7 @@ export function SimulationSidePanel() {
               <div className="rounded-md border border-amber-500/30 bg-amber-50/50 px-2.5 py-2 text-[11px] text-amber-900 dark:bg-amber-950/20 dark:text-amber-100">
                 <div className="mb-1 flex items-center gap-1 font-medium">
                   <AlertTriangle className="size-3" />
-                  Data quality
+                  {t('simulation.dataQuality')}
                 </div>
                 <ul className="list-disc space-y-0.5 pl-3.5">
                   {result.warnings.slice(0, 3).map((w) => (

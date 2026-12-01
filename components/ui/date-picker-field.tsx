@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CalendarIcon } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ export function DatePickerField({
   'aria-invalid'?: boolean;
   'aria-describedby'?: string;
 }) {
+  const { t } = useTranslation('screens');
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(() => formatIsoToDisplay(value));
   const selected = parseFlexibleDate(value ?? '') ?? undefined;
@@ -108,7 +110,11 @@ export function DatePickerField({
             variant="outline"
             size="icon"
             disabled={disabled}
-            aria-label={ariaLabel ? `${ariaLabel} calendar` : 'Open calendar'}
+            aria-label={
+              ariaLabel
+                ? `${ariaLabel} ${t('common.calendar', { defaultValue: 'calendar' })}`
+                : t('common.openCalendar', { defaultValue: 'Open calendar' })
+            }
             className="size-9 shrink-0"
           >
             <CalendarIcon className="size-4" />

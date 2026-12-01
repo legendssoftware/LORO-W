@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -19,6 +20,7 @@ import { VEHICLE_DESIGNATION_LABELS } from '@/api/types/asset';
 import { getBranchDisplayLabel } from '@/api/types/branch';
 import { SearchableUserPicker } from '@/components/filters/searchable-filter-comboboxes';
 import { Button } from '@/components/ui/button';
+import { DatePickerField } from '@/components/ui/date-picker-field';
 import {
   Dialog,
   DialogContent,
@@ -274,6 +276,7 @@ export function AssetFormDialog({
   onCreate: (payload: CreateAssetPayload) => Promise<void>;
   onUpdate: (uid: number, payload: UpdateAssetPayload) => Promise<void>;
 }) {
+  const { t } = useTranslation('screens');
   const form = useForm<AssetFormValues>({
     resolver: zodResolver(assetFormSchema),
     defaultValues: emptyValues(defaultOwnerUid, defaultBranchUid),
@@ -349,7 +352,7 @@ export function AssetFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={cn(ASSET_MODAL_CONTENT_CLASS)}>
         <DialogHeader className="shrink-0 border-b border-border px-6 py-4">
-          <DialogTitle>{mode === 'create' ? 'Add asset' : 'Edit asset'}</DialogTitle>
+          <DialogTitle>{mode === 'create' ? t('assets.addAsset') : t('assets.editAsset')}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form
@@ -367,7 +370,7 @@ export function AssetFormDialog({
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Category</FormLabel>
+                    <FormLabel>{t('assets.fields.category')}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger>
@@ -377,7 +380,7 @@ export function AssetFormDialog({
                       <SelectContent>
                         {ASSET_CATEGORY_OPTIONS.map((option) => (
                           <SelectItem key={option.value} value={option.value}>
-                            {option.label}
+                            {t(`assets.categories.${option.value}`, { defaultValue: option.label })}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -391,7 +394,7 @@ export function AssetFormDialog({
                 name="displayName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Display name</FormLabel>
+                    <FormLabel>{t('assets.fields.displayName')}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -404,7 +407,7 @@ export function AssetFormDialog({
                 name="brand"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Brand</FormLabel>
+                    <FormLabel>{t('assets.fields.brand')}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -417,7 +420,7 @@ export function AssetFormDialog({
                 name="modelNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Model</FormLabel>
+                    <FormLabel>{t('assets.fields.model')}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -430,7 +433,7 @@ export function AssetFormDialog({
                 name="serialNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Serial number</FormLabel>
+                    <FormLabel>{t('assets.fields.serialNumber')}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -443,9 +446,9 @@ export function AssetFormDialog({
                 name="purchaseDate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Purchase date</FormLabel>
+                    <FormLabel>{t('assets.fields.purchaseDate')}</FormLabel>
                     <FormControl>
-                      <Input type="date" {...field} />
+                      <DatePickerField value={field.value ?? null} onChange={(next) => field.onChange(next ?? '')} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -458,7 +461,7 @@ export function AssetFormDialog({
                     name="vehicleSizeClass"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Size</FormLabel>
+                        <FormLabel>{t('assets.fields.size')}</FormLabel>
                         <Select value={field.value} onValueChange={field.onChange}>
                           <FormControl>
                             <SelectTrigger>
@@ -468,7 +471,9 @@ export function AssetFormDialog({
                           <SelectContent>
                             {SIZE_OPTIONS.map((option) => (
                               <SelectItem key={option.value} value={option.value}>
-                                {option.label}
+                                {t(`assets.vehicleSizes.${String(option.value).toLowerCase()}`, {
+                                  defaultValue: option.label,
+                                })}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -482,7 +487,7 @@ export function AssetFormDialog({
                     name="fuelType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Fuel</FormLabel>
+                        <FormLabel>{t('assets.fields.fuel')}</FormLabel>
                         <Select value={field.value} onValueChange={field.onChange}>
                           <FormControl>
                             <SelectTrigger>
@@ -490,8 +495,8 @@ export function AssetFormDialog({
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="petrol">Petrol</SelectItem>
-                            <SelectItem value="diesel">Diesel</SelectItem>
+                            <SelectItem value="petrol">{t('assets.fuelTypes.petrol')}</SelectItem>
+                            <SelectItem value="diesel">{t('assets.fuelTypes.diesel')}</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -503,7 +508,7 @@ export function AssetFormDialog({
                     name="ratedKmPerLitre"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Rated km/L</FormLabel>
+                        <FormLabel>{t('assets.fields.ratedKmPerL')}</FormLabel>
                         <FormControl>
                           <Input inputMode="decimal" {...field} />
                         </FormControl>
@@ -516,7 +521,7 @@ export function AssetFormDialog({
                     name="tankCapacityLitres"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Tank capacity (L)</FormLabel>
+                        <FormLabel>{t('assets.fields.tankCapacity')}</FormLabel>
                         <FormControl>
                           <Input inputMode="decimal" {...field} />
                         </FormControl>
@@ -529,7 +534,7 @@ export function AssetFormDialog({
                     name="vehicleDesignation"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Designation</FormLabel>
+                        <FormLabel>{t('assets.fields.designation')}</FormLabel>
                         <Select value={field.value} onValueChange={field.onChange}>
                           <FormControl>
                             <SelectTrigger>
@@ -553,7 +558,7 @@ export function AssetFormDialog({
                     name="tonnageKg"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Tonnage / payload (kg)</FormLabel>
+                        <FormLabel>{t('assets.fields.tonnageKg')}</FormLabel>
                         <FormControl>
                           <Input inputMode="decimal" placeholder="e.g. 3500" {...field} />
                         </FormControl>
@@ -566,9 +571,9 @@ export function AssetFormDialog({
                     name="tareWeightKg"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Tare weight (kg)</FormLabel>
+                        <FormLabel>{t('assets.fields.tareWeightKg')}</FormLabel>
                         <FormControl>
-                          <Input inputMode="decimal" placeholder="Optional" {...field} />
+                          <Input inputMode="decimal" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -579,9 +584,9 @@ export function AssetFormDialog({
                     name="grossVehicleMassKg"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>GVM (kg)</FormLabel>
+                        <FormLabel>{t('assets.fields.gvmKg')}</FormLabel>
                         <FormControl>
-                          <Input inputMode="decimal" placeholder="Optional" {...field} />
+                          <Input inputMode="decimal" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -592,9 +597,9 @@ export function AssetFormDialog({
                     name="cargoVolumeM3"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Cargo volume (m³)</FormLabel>
+                        <FormLabel>{t('assets.fields.cargoVolumeM3')}</FormLabel>
                         <FormControl>
-                          <Input inputMode="decimal" placeholder="Optional" {...field} />
+                          <Input inputMode="decimal" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -605,9 +610,9 @@ export function AssetFormDialog({
                     name="maxPalletCapacity"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Max pallets</FormLabel>
+                        <FormLabel>{t('assets.fields.maxPallets')}</FormLabel>
                         <FormControl>
-                          <Input inputMode="numeric" placeholder="Optional" {...field} />
+                          <Input inputMode="numeric" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -618,9 +623,9 @@ export function AssetFormDialog({
                     name="axleCount"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Axles</FormLabel>
+                        <FormLabel>{t('assets.fields.axles')}</FormLabel>
                         <FormControl>
-                          <Input inputMode="numeric" placeholder="Optional" {...field} />
+                          <Input inputMode="numeric" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -631,7 +636,7 @@ export function AssetFormDialog({
                     name="registrationPlate"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Registration</FormLabel>
+                        <FormLabel>{t('assets.fields.registration')}</FormLabel>
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
@@ -653,7 +658,7 @@ export function AssetFormDialog({
                         onChange={(event) => field.onChange(event.target.checked)}
                       />
                     </FormControl>
-                    <FormLabel className="!mt-0">Insured</FormLabel>
+                    <FormLabel className="!mt-0">{t('assets.insured')}</FormLabel>
                   </FormItem>
                 )}
               />
@@ -664,7 +669,7 @@ export function AssetFormDialog({
                     name="insuranceProvider"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Insurance provider</FormLabel>
+                        <FormLabel>{t('assets.fields.insuranceProvider')}</FormLabel>
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
@@ -677,9 +682,9 @@ export function AssetFormDialog({
                     name="insuranceExpiryDate"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Insurance expiry</FormLabel>
+                        <FormLabel>{t('assets.fields.insuranceExpiry')}</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <DatePickerField value={field.value ?? null} onChange={(next) => field.onChange(next ?? '')} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -694,15 +699,15 @@ export function AssetFormDialog({
                     name="ownerUid"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Owner</FormLabel>
+                        <FormLabel>{t('assets.fields.owner')}</FormLabel>
                         <SearchableUserPicker
                           users={users}
                           branches={branchesQuery.data ?? []}
                           selectedUid={field.value || 'all'}
                           onUidChange={bindUidChange((uid) => field.onChange(uid === 'all' ? '' : uid))}
-                          allOptionLabel="Select owner"
-                          searchPlaceholder="Search people…"
-                          emptyMessage="No person found."
+                          allOptionLabel={t('actions.allUsers')}
+                          searchPlaceholder={t('actions.searchUsers')}
+                          emptyMessage={t('actions.noUserFound')}
                           triggerClassName="w-full bg-background border-border"
                           searchQuery={searchQuery}
                           onSearchQueryChange={setSearchQuery}
@@ -717,17 +722,17 @@ export function AssetFormDialog({
                     name="branchUid"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Branch</FormLabel>
+                        <FormLabel>{t('assets.fields.branch')}</FormLabel>
                         <Select value={field.value || undefined} onValueChange={field.onChange}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select branch" />
+                              <SelectValue placeholder={t('actions.selectBranch')} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             {(branchesQuery.data ?? []).map((branch) => (
                               <SelectItem key={branch.uid} value={String(branch.uid)}>
-                                {getBranchDisplayLabel(branch) || `Branch ${branch.uid}`}
+                                {getBranchDisplayLabel(branch) || `${t('assets.fields.branch')} ${branch.uid}`}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -741,7 +746,7 @@ export function AssetFormDialog({
             </div>
             <DialogFooter className="shrink-0 border-t border-border px-6 py-4">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
-                Cancel
+                {t('actions.cancel')}
               </Button>
               <Button
                 type="submit"
@@ -749,7 +754,7 @@ export function AssetFormDialog({
                 className="bg-violet-600 text-white hover:bg-violet-700"
               >
                 {isPending ? <Loader2Icon className="size-4 animate-spin" /> : null}
-                {mode === 'create' ? 'Add asset' : 'Save'}
+                {mode === 'create' ? t('assets.addAsset') : t('actions.save')}
               </Button>
             </DialogFooter>
           </form>

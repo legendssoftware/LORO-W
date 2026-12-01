@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { FileText, Plus, Search, UserRound } from 'lucide-react';
 import { useApiClient, useSessionSync, useTokenReady, useUsers } from '@/api/hooks';
@@ -43,6 +43,7 @@ export function DocumentsContent() {
   const [file, setFile] = useState<File | null>(null);
   const [ownerUid, setOwnerUid] = useState('');
   const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const client = useApiClient();
   const queryClient = useQueryClient();
   const users = useUsers({ enabled: ready && canManageDocuments(backendUserData?.accessLevel) });
@@ -70,7 +71,7 @@ export function DocumentsContent() {
 
   async function upload() {
     if (!title.trim() || !file || !ownerUid) {
-      toast.error('Title, file, and person are required');
+      toast.error(t('documents.requiredFields'));
       return;
     }
     const person = (users.data ?? []).find((user) => String(user.uid) === ownerUid);
@@ -84,14 +85,14 @@ export function DocumentsContent() {
           ...(person?.clerkUserId ? { ownerClerkUserId: person.clerkUserId } : {}),
         });
       }
-      toast.success('Document uploaded');
+      toast.success(t('documents.uploaded'));
       setOpen(false);
       setTitle('');
       setFile(null);
       setOwnerUid('');
       await queryClient.invalidateQueries({ queryKey: ['docs', 'library'] });
     } catch (error: unknown) {
-      toast.error(getQueryErrorMessage(error, 'Could not upload'));
+      toast.error(getQueryErrorMessage(error, t('documents.uploadFailed')));
     } finally {
       setUploading(false);
     }
@@ -109,7 +110,7 @@ export function DocumentsContent() {
           window.open(url, '_blank', 'noopener,noreferrer');
         }}
       >
-        Download
+        {t('documents.download')}
       </Button>
     );
   }
@@ -124,7 +125,7 @@ export function DocumentsContent() {
           canManageDocuments(backendUserData?.accessLevel) ? (
             <Button type="button" onClick={() => setOpen(true)}>
               <Plus className="size-4" aria-hidden />
-              Attach document
+              {t('documents.attachDocument')}
             </Button>
           ) : undefined
         }
@@ -140,9 +141,9 @@ export function DocumentsContent() {
                 <SelectValue placeholder={t('tables.source')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All sources</SelectItem>
-                <SelectItem value="library">Library</SelectItem>
-                <SelectItem value="bucket">Bucket</SelectItem>
+                <SelectItem value="all">{t('documents.allSources')}</SelectItem>
+                <SelectItem value="library">{t('documents.library')}</SelectItem>
+                <SelectItem value="bucket">{t('documents.bucket')}</SelectItem>
               </SelectContent>
             </Select>
             <ListViewToggle value={viewMode} onChange={setViewMode} />
@@ -168,7 +169,7 @@ export function DocumentsContent() {
         error={list.error}
         onRetry={() => void list.refetch()}
         isEmpty={filteredRows.length === 0}
-        emptyMessage="No documents match this filter."
+        emptyMessage={t('documents.empty')}
       >
         {viewMode === 'list' ? (
           <Table>
@@ -188,13 +189,13 @@ export function DocumentsContent() {
                     <TableCell>
                       <span className="flex items-center gap-2">
                         <FileText className="size-4 text-muted-foreground" aria-hidden />
-                        {row.title ?? 'Untitled'}
+                        {row.title ?? t('documents.untitled')}
                       </span>
                     </TableCell>
                     <TableCell>{row.fileType ?? '—'}</TableCell>
                     <TableCell>
                       <Badge variant={row.source === 'bucket' ? 'secondary' : 'outline'}>
-                        {row.source === 'bucket' ? 'Bucket' : 'Library'}
+                        {row.source === 'bucket' ? t('documents.bucket') : t('documents.library')}
                       </Badge>
                     </TableCell>
                     <TableCell>{renderDownload(row.url)}</TableCell>
@@ -212,13 +213,13 @@ export function DocumentsContent() {
                   <div className="flex items-start gap-3">
                     <FileText className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-foreground">{row.title ?? 'Untitled'}</p>
+                      <p className="truncate font-medium text-foreground">{row.title ?? t('documents.untitled')}</p>
                       <p className="mt-1 text-sm text-muted-foreground">{row.fileType ?? '—'}</p>
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant={row.source === 'bucket' ? 'secondary' : 'outline'}>
-                      {row.source === 'bucket' ? 'Bucket' : 'Library'}
+                      {row.source === 'bucket' ? t('documents.bucket') : t('documents.library')}
                     </Badge>
                     {renderDownload(row.url)}
                   </div>
@@ -244,7 +245,7 @@ export function DocumentsContent() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <FileText className="size-4" aria-hidden />
-              Attach document
+              {t('documents.attachDocument')}
             </DialogTitle>
           </DialogHeader>
           <div className="grid gap-3">
@@ -257,11 +258,27 @@ export function DocumentsContent() {
               />
             </IconField>
             <IconField icon={FileText} label={t('forms.documents.file')}>
-              <Input
-                type="file"
-                aria-label={t('forms.documents.fileAria')}
-                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              />
+              <div className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  className="sr-only"
+                  aria-label={t('forms.documents.fileAria')}
+                  onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  className="h-7 shrink-0 px-2.5 text-xs"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {t('documents.chooseFile')}
+                </Button>
+                <span className="min-w-0 truncate text-muted-foreground">
+                  {file ? file.name : t('documents.noFileChosen')}
+                </span>
+              </div>
             </IconField>
             <IconField icon={UserRound} label={t('forms.documents.person')}>
               <Select value={ownerUid} onValueChange={setOwnerUid}>
@@ -282,7 +299,7 @@ export function DocumentsContent() {
           </div>
           <DialogFooter>
             <Button type="button" disabled={uploading} onClick={() => void upload()}>
-              Save
+              {t('actions.save')}
             </Button>
           </DialogFooter>
         </DialogContent>
