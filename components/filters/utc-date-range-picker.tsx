@@ -73,7 +73,8 @@ export function UtcDateRangePicker({
   defaultPreset = 'today',
   commitOnSelect = false,
 }: UtcDateRangePickerProps) {
-  const { t } = useTranslation('screens');
+  const { t, i18n } = useTranslation('screens');
+  const activeLocale = i18n.resolvedLanguage ?? i18n.language ?? 'en';
   const [dateRangePopoverOpen, setDateRangePopoverOpen] = useState(false);
   const [draft, setDraft] = useState<DateRange | undefined>({
     from: startDate,
@@ -99,8 +100,8 @@ export function UtcDateRangePicker({
   const rangeLabel = useAllTime
     ? t('actions.allTime')
     : formatUtcYmd(startDate) === formatUtcYmd(endDate)
-      ? formatUtcCalendarLabel(startDate)
-      : `${formatUtcCalendarLabel(startDate)} – ${formatUtcCalendarLabel(endDate)}`;
+      ? formatUtcCalendarLabel(startDate, activeLocale)
+      : `${formatUtcCalendarLabel(startDate, activeLocale)} – ${formatUtcCalendarLabel(endDate, activeLocale)}`;
 
   const handleDatePopoverOpenChange = useCallback(
     (open: boolean) => {

@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Megaphone, Plus, Eye, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useApiClient } from '@/api/hooks/use-api-client';
+import { DateTimePickerField } from '@/components/ui/date-time-picker-field';
 import { useSessionSync } from '@/api/hooks/use-session-sync';
 import { useTokenReady } from '@/api/hooks/use-token-ready';
 import {
@@ -288,12 +289,14 @@ export function OrganisationNoticesSection() {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="notice-show-from">Show from</Label>
-                <Input
+                <DateTimePickerField
                   id="notice-show-from"
-                  type="datetime-local"
                   value={toDateTimeLocalValue(form.showFrom)}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, showFrom: fromDateTimeLocalValue(e.target.value) }))
+                  onChange={(next) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      showFrom: next ? fromDateTimeLocalValue(next) : prev.showFrom,
+                    }))
                   }
                 />
               </div>
@@ -356,14 +359,13 @@ export function OrganisationNoticesSection() {
               {form.showUntil ? (
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="notice-show-until">Show until (last day to show)</Label>
-                  <Input
+                  <DateTimePickerField
                     id="notice-show-until"
-                    type="datetime-local"
                     value={toDateTimeLocalValue(form.showUntil)}
-                    onChange={(e) =>
+                    onChange={(next) =>
                       setForm((prev) => ({
                         ...prev,
-                        showUntil: e.target.value ? fromDateTimeLocalValue(e.target.value) : null,
+                        showUntil: next ? fromDateTimeLocalValue(next) : null,
                       }))
                     }
                   />

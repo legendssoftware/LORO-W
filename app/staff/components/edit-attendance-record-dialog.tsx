@@ -17,7 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { TimePickerField } from '@/components/ui/time-picker-field';
 import { Label } from '@/components/ui/label';
 import type { MonthlyCalendarAttendanceRecord } from '@/api/types/attendance';
 
@@ -121,20 +121,18 @@ export function EditAttendanceRecordDialog({
         <div className="grid gap-4 py-2">
           <div className="grid gap-2">
             <Label htmlFor="edit-att-check-in">Check-in</Label>
-            <Input
+            <TimePickerField
               id="edit-att-check-in"
-              type="time"
               value={checkIn}
-              onChange={(e) => setCheckIn(e.target.value)}
+              onChange={setCheckIn}
             />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="edit-att-check-out">Check-out</Label>
-            <Input
+            <TimePickerField
               id="edit-att-check-out"
-              type="time"
               value={checkOut}
-              onChange={(e) => setCheckOut(e.target.value)}
+              onChange={setCheckOut}
             />
             <p className="text-xs text-muted-foreground">Leave empty for an incomplete day.</p>
           </div>

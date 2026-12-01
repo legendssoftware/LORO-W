@@ -77,7 +77,8 @@ export function DeliveryDetailContent({
   /** When set, clicking Cancel delivery closes the detail modal and opens the host's focused cancel modal. */
   onRequestCancel?: (target: CancelDeliveryTarget) => void;
 }) {
-  const { t } = useTranslation('screens');
+  const { t, i18n } = useTranslation('screens');
+  const activeLocale = i18n.resolvedLanguage ?? i18n.language ?? 'en';
   const router = useRouter();
   const embedded = onClose != null;
   const query = useDelivery(uid);
@@ -226,14 +227,14 @@ export function DeliveryDetailContent({
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{delivery.deliveryNumber}</h1>
           <p className="text-muted-foreground text-sm">
-            {delivery.clientName || 'No client'}
-            {delivery.routeCode ? ` · Route ${delivery.routeCode}` : ''}
+            {delivery.clientName || t('deliveries.noClient')}
+            {delivery.routeCode ? ` · ${t('deliveries.routeLabel', { code: delivery.routeCode })}` : ''}
             {` · ${delivery.scheduledDate}`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className={deliveryStatusClassName(delivery.status)}>
-            {formatDeliveryStatus(delivery.status)}
+            {formatDeliveryStatus(delivery.status, t)}
           </Badge>
           {delivery.routeReady ? (
             <Button
@@ -241,19 +242,17 @@ export function DeliveryDetailContent({
               variant="outline"
               className={cn(loadedReadyButtonClassName)}
               disabled
-              aria-label="Loaded — warehouse load already acknowledged"
-              title="Warehouse load is marked loaded and ready"
+              aria-label={t('deliveries.loaded')}
             >
               <PackageCheck className="size-4 shrink-0" aria-hidden />
-              Loaded
+              {t('deliveries.loaded')}
             </Button>
           ) : showReady ? (
             <Button
               type="button"
               variant="outline"
               className={cn(markLoadedButtonClassName)}
-              aria-label="Mark as Loaded — warehouse load acknowledgment"
-              title="Opens the invoice load checklist, then texts the customer and driver"
+              aria-label={t('deliveries.markAsLoaded')}
               onClick={() =>
                 setMarkLoadedTarget({
                   driverUid: delivery.driverUid,
@@ -263,7 +262,7 @@ export function DeliveryDetailContent({
               }
             >
               <PackageCheck className="size-4 shrink-0" aria-hidden />
-              Mark as Loaded
+              {t('deliveries.markAsLoaded')}
             </Button>
           ) : null}
           {showPlanRoute ? (
@@ -275,13 +274,8 @@ export function DeliveryDetailContent({
               )}
               aria-label={
                 delivery.routePlanned
-                  ? 'Route planned — click to review or re-plan'
-                  : 'Plan route — Google-optimized stop order'
-              }
-              title={
-                delivery.routePlanned
-                  ? 'Route order has been planned and saved. Click to review or re-plan.'
-                  : 'Opens a proposed stop order from Google Directions'
+                  ? t('deliveries.routePlanned')
+                  : t('deliveries.planRoute')
               }
               onClick={() =>
                 setPlanRouteTarget({
@@ -292,16 +286,16 @@ export function DeliveryDetailContent({
               }
             >
               <Route className="size-4 shrink-0" aria-hidden />
-              {delivery.routePlanned ? 'Route planned' : 'Plan route'}
+              {delivery.routePlanned ? t('deliveries.routePlanned') : t('deliveries.planRoute')}
             </Button>
           ) : null}
           {onClose ? (
             <Button type="button" variant="outline" onClick={onClose}>
-              Back
+              {t('actions.back')}
             </Button>
           ) : (
             <Button variant="outline" asChild>
-              <Link href="/deliveries">Back</Link>
+              <Link href="/deliveries">{t('actions.back')}</Link>
             </Button>
           )}
         </div>
@@ -310,101 +304,101 @@ export function DeliveryDetailContent({
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Stop</CardTitle>
+            <CardTitle className="text-base">{t('deliveries.stopSection')}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
-            <DetailRow label="Address" value={delivery.clientAddress || '—'} />
-            <DetailRow label="Contact" value={delivery.contactName || '—'} />
-            <DetailRow label="Phone" value={delivery.contactPhone || '—'} />
-            <DetailRow label="Invoice No." value={delivery.invoiceNumber || '—'} />
-            <DetailRow label="Order" value={delivery.orderNumber || (delivery.orderUid != null ? `#${delivery.orderUid}` : '—')} />
+            <DetailRow label={t('deliveries.fields.address')} value={delivery.clientAddress || '—'} />
+            <DetailRow label={t('deliveries.fields.contact')} value={delivery.contactName || '—'} />
+            <DetailRow label={t('deliveries.fields.phone')} value={delivery.contactPhone || '—'} />
+            <DetailRow label={t('deliveries.fields.invoiceNo')} value={delivery.invoiceNumber || '—'} />
+            <DetailRow label={t('deliveries.fields.order')} value={delivery.orderNumber || (delivery.orderUid != null ? `#${delivery.orderUid}` : '—')} />
             <DetailRow
-              label="Truck"
+              label={t('deliveries.fields.truck')}
               value={
                 delivery.truckRegistration?.trim() ||
-                (delivery.vehicleAssetUid != null ? `Asset #${delivery.vehicleAssetUid}` : '—')
+                (delivery.vehicleAssetUid != null ? t('deliveries.assetFallback', { uid: delivery.vehicleAssetUid }) : '—')
               }
             />
             <DetailRow
-              label="Fuel when left"
+              label={t('deliveries.fields.fuelWhenLeft')}
               value={
                 delivery.departureFuelLitres != null
                   ? `${delivery.departureFuelLitres} L`
                   : '—'
               }
             />
-            <DetailRow label="Driver" value={delivery.driverName?.trim() || '—'} />
-            <DetailRow label="Delivery type" value={formatDeliveryType(delivery.deliveryKind)} />
-            <DetailRow label="Invoice weight" value={formatWeightKg(delivery.totalWeightKg)} />
-            <DetailRow label="GL code" value={delivery.glCode?.trim() || '—'} />
-            <DetailRow label="Client location" value={formatCoordinates(delivery.latitude, delivery.longitude)} />
+            <DetailRow label={t('deliveries.fields.driver')} value={delivery.driverName?.trim() || '—'} />
+            <DetailRow label={t('deliveries.fields.deliveryType')} value={formatDeliveryType(delivery.deliveryKind, t)} />
+            <DetailRow label={t('deliveries.fields.invoiceWeight')} value={formatWeightKg(delivery.totalWeightKg, activeLocale)} />
+            <DetailRow label={t('deliveries.fields.glCode')} value={delivery.glCode?.trim() || '—'} />
+            <DetailRow label={t('deliveries.fields.clientLocation')} value={formatCoordinates(delivery.latitude, delivery.longitude)} />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Proof</CardTitle>
+            <CardTitle className="text-base">{t('deliveries.proofSection')}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             <DetailRow
-              label="Loaded"
+              label={t('deliveries.fields.loaded')}
               value={
                 delivery.routeReady
                   ? delivery.routeReadyAt
-                    ? `Loaded · ${formatDeliveryTimestamp(delivery.routeReadyAt)}`
-                    : 'Loaded (dispatch ready)'
+                    ? t('deliveries.loadedAt', { time: formatDeliveryTimestamp(delivery.routeReadyAt, activeLocale) })
+                    : t('deliveries.loadedDispatchReady')
                   : delivery.status === 'cancelled'
-                    ? 'Loading cancelled'
-                    : 'Not loaded'
+                    ? t('deliveries.loadingCancelled')
+                    : t('deliveries.notLoaded')
               }
             />
             <DetailRow
-              label="Credit note passed"
-              value={delivery.creditNotePassed ? 'Yes' : 'No'}
+              label={t('deliveries.fields.creditNotePassed')}
+              value={delivery.creditNotePassed ? t('actions.yes') : t('actions.no')}
             />
             <DetailRow
-              label="GRV done"
-              value={delivery.grvDone ? 'Yes' : 'No'}
+              label={t('deliveries.fields.grvDone')}
+              value={delivery.grvDone ? t('actions.yes') : t('actions.no')}
             />
             <DetailRow
-              label="Driver pickup"
-              value={delivery.routePickupAcknowledged ? 'Signed' : 'Not signed'}
+              label={t('deliveries.fields.driverPickup')}
+              value={delivery.routePickupAcknowledged ? t('deliveries.signed') : t('deliveries.notSigned')}
             />
             <DetailRow
-              label="Delivery signatures"
+              label={t('deliveries.fields.deliverySignatures')}
               value={
                 delivery.steps.signed
-                  ? 'Client & driver signed'
+                  ? t('deliveries.clientAndDriverSigned')
                   : delivery.steps.clientSigned || delivery.steps.driverSigned
-                    ? 'Partial'
+                    ? t('deliveries.partial')
                     : '—'
               }
             />
-            <DetailRow label="Exception" value={formatDeliveryException(delivery.exception)} />
-            <DetailRow label="Packaging" value={delivery.packagingCondition || '—'} />
-            <DetailRow label="Receiver" value={delivery.receiverName || '—'} />
-            <DetailRow label="Company" value={delivery.receiverCompany || '—'} />
-            <DetailRow label="Position" value={delivery.receiverPosition || '—'} />
-            <DetailRow label="Arrived" value={formatDeliveryTimestamp(delivery.arrivalAt)} />
-            <DetailRow label="Arrival GPS" value={formatCoordinates(delivery.arrivalLat, delivery.arrivalLng)} />
-            <DetailRow label="Submitted" value={formatDeliveryTimestamp(delivery.submittedAt)} />
-            <DetailRow label="Submit GPS" value={formatCoordinates(delivery.submitLat, delivery.submitLng)} />
+            <DetailRow label={t('deliveries.fields.exception')} value={formatDeliveryException(delivery.exception, t)} />
+            <DetailRow label={t('deliveries.fields.packaging')} value={delivery.packagingCondition || '—'} />
+            <DetailRow label={t('deliveries.fields.receiver')} value={delivery.receiverName || '—'} />
+            <DetailRow label={t('deliveries.fields.company')} value={delivery.receiverCompany || '—'} />
+            <DetailRow label={t('deliveries.fields.position')} value={delivery.receiverPosition || '—'} />
+            <DetailRow label={t('deliveries.fields.arrived')} value={formatDeliveryTimestamp(delivery.arrivalAt, activeLocale)} />
+            <DetailRow label={t('deliveries.fields.arrivalGps')} value={formatCoordinates(delivery.arrivalLat, delivery.arrivalLng)} />
+            <DetailRow label={t('deliveries.fields.submitted')} value={formatDeliveryTimestamp(delivery.submittedAt, activeLocale)} />
+            <DetailRow label={t('deliveries.fields.submitGps')} value={formatCoordinates(delivery.submitLat, delivery.submitLng)} />
           </CardContent>
         </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Rating</CardTitle>
+          <CardTitle className="text-base">{t('deliveries.ratingSection')}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           {delivery.ratingScore == null ? (
-            <p className="text-muted-foreground text-sm">Not rated yet.</p>
+            <p className="text-muted-foreground text-sm">{t('deliveries.notRatedYet')}</p>
           ) : (
             <>
-              <DetailRow label="Score" value={`${delivery.ratingScore} / 5`} />
-              <DetailRow label="Comment" value={delivery.ratingComment?.trim() || '—'} />
-              <DetailRow label="Rated" value={formatDeliveryTimestamp(delivery.ratedAt)} />
+              <DetailRow label={t('deliveries.fields.score')} value={`${delivery.ratingScore} / 5`} />
+              <DetailRow label={t('deliveries.fields.comment')} value={delivery.ratingComment?.trim() || '—'} />
+              <DetailRow label={t('deliveries.fields.rated')} value={formatDeliveryTimestamp(delivery.ratedAt, activeLocale)} />
             </>
           )}
         </CardContent>
@@ -414,26 +408,26 @@ export function DeliveryDetailContent({
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <div>
             <CardTitle className="text-base">
-              Invoices ({routeInvoices.length})
+              {t('deliveries.invoicesTitle', { count: routeInvoices.length })}
             </CardTitle>
             <p className="text-muted-foreground mt-0.5 text-xs">
-              Click an invoice to view its line items.
+              {t('deliveries.clickInvoiceToView')}
             </p>
           </div>
         </CardHeader>
         <CardContent>
           {routeInvoices.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No invoices linked to this route.</p>
+            <p className="text-muted-foreground text-sm">{t('deliveries.noInvoicesLinked')}</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('tables.invoice')}</TableHead>
                   <TableHead>{t('tables.client')}</TableHead>
-                  <TableHead>Stop</TableHead>
+                  <TableHead>{t('deliveries.stopHeader')}</TableHead>
                   <TableHead>{t('tables.status')}</TableHead>
-                  <TableHead className="text-right">Weight</TableHead>
-                  {canDispatch ? <TableHead className="text-right">Actions</TableHead> : null}
+                  <TableHead className="text-right">{t('deliveries.weight')}</TableHead>
+                  {canDispatch ? <TableHead className="text-right">{t('deliveries.actionsHeader')}</TableHead> : null}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -445,7 +439,7 @@ export function DeliveryDetailContent({
                       key={inv.uid}
                       tabIndex={0}
                       className="cursor-pointer"
-                      aria-label={`View items for ${invLabel}`}
+                      aria-label={invLabel}
                       onClick={() => setSelectedInvoiceUid(inv.uid)}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
@@ -465,15 +459,15 @@ export function DeliveryDetailContent({
                       </TableCell>
                       <TableCell>{inv.clientName || '—'}</TableCell>
                       <TableCell className="text-muted-foreground text-sm">
-                        {inv.stopSequence != null ? `Stop ${inv.stopSequence}` : '—'}
+                        {inv.stopSequence != null ? t('deliveries.stopNumber', { number: inv.stopSequence }) : '—'}
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline" className={deliveryStatusClassName(inv.status)}>
-                          {formatDeliveryStatus(inv.status)}
+                          {formatDeliveryStatus(inv.status, t)}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right text-muted-foreground whitespace-nowrap">
-                        {formatWeightKg(inv.totalWeightKg)}
+                        {formatWeightKg(inv.totalWeightKg, activeLocale)}
                       </TableCell>
                       {canDispatch ? (
                         <TableCell
@@ -490,7 +484,7 @@ export function DeliveryDetailContent({
                                 onClick={() => setReassignTarget(inv)}
                               >
                                 <ArrowRightLeft className="size-3.5" aria-hidden />
-                                Reassign
+                                {t('deliveries.reassign')}
                               </Button>
                               <Button
                                 type="button"
@@ -506,7 +500,7 @@ export function DeliveryDetailContent({
                                 }
                               >
                                 <XCircle className="size-3.5" aria-hidden />
-                                Remove
+                                {t('deliveries.remove')}
                               </Button>
                             </div>
                           ) : (
@@ -526,12 +520,12 @@ export function DeliveryDetailContent({
       {delivery.status === 'recorded' ? (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle className="text-base">Proof of delivery</CardTitle>
+            <CardTitle className="text-base">{t('deliveries.proofOfDelivery')}</CardTitle>
             {pdfUrl ? (
               <Button asChild size="sm" variant="outline">
                 <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="size-3.5" />
-                  Open in new tab
+                  {t('deliveries.openInNewTab')}
                 </a>
               </Button>
             ) : null}
@@ -542,7 +536,7 @@ export function DeliveryDetailContent({
                 <p className="text-muted-foreground text-xs">
                   {delivery.deliveryNumber}.pdf
                   {delivery.receiverName
-                    ? ` · Signed by ${delivery.receiverName}${delivery.receiverCompany ? `, ${delivery.receiverCompany}` : ''}`
+                    ? ` · ${t('deliveries.signedBy', { name: `${delivery.receiverName}${delivery.receiverCompany ? `, ${delivery.receiverCompany}` : ''}` })}`
                     : ''}
                 </p>
                 <iframe
@@ -565,10 +559,10 @@ export function DeliveryDetailContent({
                   className="bg-violet-600 text-white hover:bg-violet-700"
                   disabled={pdf.isPending}
                   onClick={() => void pdf.mutateAsync()}
-                  aria-label="Load the ePOD document"
+                  aria-label={t('deliveries.loadEpodPdf')}
                 >
                   <FileText className="size-4" />
-                  Load ePOD PDF
+                  {t('deliveries.loadEpodPdf')}
                 </Button>
               </div>
             )}
@@ -578,7 +572,7 @@ export function DeliveryDetailContent({
 
       {delivery.status === 'cancelled' && delivery.cancellationReason ? (
         <p className="text-destructive text-sm">
-          Cancelled: {formatCancellationReason(delivery.cancellationReason)}
+          {t('deliveries.cancelledReason', { reason: formatCancellationReason(delivery.cancellationReason, t) })}
           {delivery.cancellationNote ? ` — ${delivery.cancellationNote}` : ''}
         </p>
       ) : null}
@@ -595,9 +589,9 @@ export function DeliveryDetailContent({
               invoiceNumber: delivery.invoiceNumber || delivery.orderNumber,
             })
           }
-          aria-label="Cancel this delivery"
+          aria-label={t('deliveries.cancelDelivery')}
         >
-          Cancel delivery
+          {t('deliveries.cancelDelivery')}
         </Button>
       ) : null}
     </div>

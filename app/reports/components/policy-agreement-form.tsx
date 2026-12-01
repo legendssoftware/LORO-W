@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { DatePickerField } from '@/components/ui/date-picker-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -55,7 +56,7 @@ export function PolicyAgreementForm({ clerkUserId }: { clerkUserId: string }) {
         </div>
         <div className="space-y-1">
           <Label htmlFor={`effective-${clerkUserId}`}>Effective date</Label>
-          <Input id={`effective-${clerkUserId}`} type="date" value={effectiveDate} onChange={(event) => setEffectiveDate(event.target.value)} />
+          <DatePickerField id={`effective-${clerkUserId}`} value={effectiveDate} onChange={(next) => setEffectiveDate(next ?? '')} />
         </div>
       </div>
       {agreement.data?.positionKey === 'branch_team_leader' ? (

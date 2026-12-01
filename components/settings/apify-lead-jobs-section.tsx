@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useApiClient } from '@/api/hooks/use-api-client';
+import { TimePickerField } from '@/components/ui/time-picker-field';
 import {
   useBranches,
   getBranchDisplayLabel,
@@ -1022,11 +1023,10 @@ export function ApifyLeadJobsSection({ orgTimezone }: ApifyLeadJobsSectionProps)
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label htmlFor="apify-job-time">Time ({timeZone})</Label>
-                  <Input
+                  <TimePickerField
                     id="apify-job-time"
-                    type="time"
                     value={form.time}
-                    onChange={(e) => setForm((s) => ({ ...s, time: e.target.value }))}
+                    onChange={(next) => setForm((s) => ({ ...s, time: next }))}
                   />
                 </div>
                 <div className="grid gap-2">

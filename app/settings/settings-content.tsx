@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { DatePickerField } from '@/components/ui/date-picker-field';
+import { DateTimePickerField } from '@/components/ui/date-time-picker-field';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApiClient } from '@/api/hooks/use-api-client';
 import { useSessionSync, getSessionSyncQueryKey } from '@/api/hooks/use-session-sync';
@@ -2629,12 +2631,11 @@ export function SettingsContent() {
                     </label>
                     <div className="space-y-2">
                       <Label htmlFor="hu">{t('forms.until')}</Label>
-                      <Input
+                      <DateTimePickerField
                         id="hu"
-                        type="datetime-local"
                         value={hoursForm.holidayUntil}
-                        onChange={(e) =>
-                          setHoursForm((s) => ({ ...s, holidayUntil: e.target.value }))
+                        onChange={(next) =>
+                          setHoursForm((s) => ({ ...s, holidayUntil: next }))
                         }
                       />
                     </div>
@@ -2725,14 +2726,13 @@ export function SettingsContent() {
                       >
                         <div className="space-y-1">
                           <Label className="text-xs">{t('forms.date')}</Label>
-                          <Input
-                            type="date"
+                          <DatePickerField
                             value={row.date}
-                            onChange={(e) =>
+                            onChange={(next) =>
                               setHoursForm((s) => {
-                                const next = [...s.specialHours];
-                                next[idx] = { ...next[idx], date: e.target.value };
-                                return { ...s, specialHours: next };
+                                const nextRows = [...s.specialHours];
+                                nextRows[idx] = { ...nextRows[idx], date: next ?? '' };
+                                return { ...s, specialHours: nextRows };
                               })
                             }
                           />

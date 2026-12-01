@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useApiClient } from '@/api/hooks/use-api-client';
+import { DateTimePickerField } from '@/components/ui/date-time-picker-field';
 import { useSessionSync } from '@/api/hooks/use-session-sync';
 import { useTokenReady } from '@/api/hooks/use-token-ready';
 import {
@@ -795,13 +796,12 @@ export function OrganisationBannersSection() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="banner-starts-at">Start time</Label>
-              <Input
+              <DateTimePickerField
                 id="banner-starts-at"
-                type="datetime-local"
                 value={toDateTimeLocalValue(form.startsAt)}
-                onChange={(e) => {
-                  if (!e.target.value) return;
-                  setForm((prev) => ({ ...prev, startsAt: fromDateTimeLocalValue(e.target.value) }));
+                onChange={(next) => {
+                  if (!next) return;
+                  setForm((prev) => ({ ...prev, startsAt: fromDateTimeLocalValue(next) }));
                 }}
               />
             </div>
@@ -821,14 +821,13 @@ export function OrganisationBannersSection() {
             {form.endsAt ? (
               <div className="space-y-2 md:col-span-2">
                 <Label htmlFor="banner-ends-at">End time</Label>
-                <Input
+                <DateTimePickerField
                   id="banner-ends-at"
-                  type="datetime-local"
                   value={toDateTimeLocalValue(form.endsAt)}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     setForm((prev) => ({
                       ...prev,
-                      endsAt: e.target.value ? fromDateTimeLocalValue(e.target.value) : null,
+                      endsAt: next ? fromDateTimeLocalValue(next) : null,
                     }))
                   }
                 />

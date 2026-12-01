@@ -3,6 +3,7 @@
 import { useTranslation } from 'react-i18next';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { Button } from '@/components/ui/button';
+import { DatePickerField } from '@/components/ui/date-picker-field';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -520,28 +521,26 @@ export function LeadFormBody({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <Label htmlFor={`${idPrefix}-last-contact`}>{t('leads.form.lastContact')}</Label>
-          <Input
+          <DatePickerField
             id={`${idPrefix}-last-contact`}
-            type="date"
-            value={form.lastContactDate || ''}
-            onChange={(e) =>
+            value={form.lastContactDate || null}
+            onChange={(next) =>
               setForm((f) => ({
                 ...f,
-                lastContactDate: e.target.value || undefined,
+                lastContactDate: next || undefined,
               }))
             }
           />
         </div>
         <div className="grid gap-2">
           <Label htmlFor={`${idPrefix}-next-followup`}>{t('leads.form.nextFollowUp')}</Label>
-          <Input
+          <DatePickerField
             id={`${idPrefix}-next-followup`}
-            type="date"
-            value={form.nextFollowUpDate || ''}
-            onChange={(e) =>
+            value={form.nextFollowUpDate || null}
+            onChange={(next) =>
               setForm((f) => ({
                 ...f,
-                nextFollowUpDate: e.target.value || undefined,
+                nextFollowUpDate: next || undefined,
               }))
             }
           />

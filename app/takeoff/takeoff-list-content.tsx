@@ -44,7 +44,7 @@ export function TakeoffListContent() {
           )}
           onClick={() => setCreateOpen(true)}
         >
-          New takeoff
+          {t('takeoff.newTakeoff')}
         </Button>
       </div>
 
@@ -57,7 +57,7 @@ export function TakeoffListContent() {
       ) : null}
 
       {!query.isLoading && rows.length === 0 ? (
-        <p className="text-muted-foreground text-sm">No takeoffs yet.</p>
+        <p className="text-muted-foreground text-sm">{t('takeoff.empty')}</p>
       ) : null}
 
       {rows.length > 0 ? (
@@ -76,7 +76,7 @@ export function TakeoffListContent() {
               <TableRow key={row.uid}>
                 <TableCell>
                   <Link className="font-medium underline-offset-4 hover:underline" href={`/takeoff/${row.uid}`}>
-                    {row.reference?.trim() || `Takeoff ${row.uid}`}
+                    {row.reference?.trim() || t('takeoff.fallbackRef', { uid: row.uid })}
                   </Link>
                 </TableCell>
                 <TableCell>{row.clientName || '—'}</TableCell>
