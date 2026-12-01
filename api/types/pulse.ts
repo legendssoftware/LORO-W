@@ -162,3 +162,42 @@ export interface PulseCorrelationsResponse {
   to: string;
   findings: PulseCorrelationRow[];
 }
+
+export interface PulseTrendPoint {
+  date: string;
+  morningScore: number | null;
+  eveningScore: number | null;
+  responses: number;
+  lowMoodCount: number;
+}
+
+export interface PulseContributorDriver {
+  contributor: string;
+  count: number;
+  avgScore: number;
+  lowMoodSharePct: number;
+}
+
+export interface PulseDayOfWeekPoint {
+  day: string;
+  avgScore: number | null;
+  responses: number;
+}
+
+export interface PulseWhyHypothesis {
+  severity: 'positive' | 'attention' | 'action';
+  title: string;
+  detail: string;
+  evidenceCount: number;
+}
+
+export interface PulseTrendsResponse {
+  from: string;
+  to: string;
+  source: 'gemini' | 'deterministic';
+  series: PulseTrendPoint[];
+  contributors: PulseContributorDriver[];
+  dayOfWeek: PulseDayOfWeekPoint[];
+  why: PulseWhyHypothesis[];
+  disclaimer: string;
+}

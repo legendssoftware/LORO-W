@@ -182,6 +182,10 @@ export interface DeliverySummary {
   routePlannedAt?: string | null;
   routePickupAcknowledgedAt?: string | null;
   routePickupSignatureUrl?: string | null;
+  inconvenienceMinutes?: number;
+  inconvenienceReason?: string | null;
+  isOvernightSleepover?: boolean;
+  sleepoverResumeAt?: string | null;
 }
 
 export interface DeliveryDetail extends DeliverySummary {
@@ -206,6 +210,13 @@ export interface DeliveryDetail extends DeliverySummary {
   cancellationNote: string | null;
   cancelledAt: string | null;
   cancelledByUid: number | null;
+  ibtTransferRef?: string | null;
+  ibtGrvNumber?: string | null;
+  ibtGoodsCondition?: string | null;
+  ibtVerifiedByUid?: number | null;
+  ibtVerifiedAt?: string | null;
+  lastStepVerifiedAt?: string | null;
+  lastStepVerificationNotes?: string | null;
 }
 
 export interface CancelDeliveryBody {
@@ -222,6 +233,41 @@ export interface ReassignDeliveryBody {
   scheduledDate: string;
   departureFuelLitres?: number;
   stopSequence?: number;
+  deliveryAddress?: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+/** PATCH /epod/routes — manually edit route stop order and optional metadata. */
+export interface EditRouteBody {
+  driverUid: number;
+  routeCode: string;
+  scheduledDate: string;
+  stops: Array<{ deliveryUid: number; stopSequence: number }>;
+  newDriverUid?: number;
+  newVehicleAssetUid?: number;
+  newRouteCode?: string;
+  newScheduledDate?: string;
+}
+
+export interface LogInconvenienceBody {
+  driverUid: number;
+  routeCode: string;
+  scheduledDate: string;
+  minutes: number;
+  reason: 'traffic' | 'loading_delay' | 'breakdown' | 'customer_wait' | 'weather' | 'other';
+  notes?: string;
+}
+
+export interface SleepoverRouteBody {
+  driverUid: number;
+  routeCode: string;
+  scheduledDate: string;
+  active: boolean;
+  resumeAt?: string;
+  latitude?: number;
+  longitude?: number;
+  notes?: string;
 }
 
 /** Anonymized pin on the public tracking map. No client name or address. */
@@ -267,6 +313,7 @@ export interface DeliveryListQuery {
   date?: string;
   driverUid?: number;
   status?: DeliveryStatus;
+  kindGroup?: 'ibt' | 'customer';
 }
 
 export interface DriverOption {
@@ -288,6 +335,8 @@ export interface AssignableOrder {
   clientName: string;
   itemCount: number;
   weightKg?: number | null;
+  rawWeightKg?: number | null;
+  deliveryAddress?: string | null;
   glCode?: string | null;
   assignedDeliveryUid?: number | null;
   assignedDeliveryNumber?: string | null;
@@ -315,6 +364,10 @@ export interface CreateDeliveryBody {
   bitDisclaimerAccepted?: boolean;
   /** Optional when deliveryKind is bit. */
   customsToBit?: boolean;
+  /** Optional explicit delivery address override. Defaults to ERP delivery address. */
+  deliveryAddress?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface CreateDeliveryOrderRef {
@@ -325,6 +378,9 @@ export interface CreateDeliveryOrderRef {
   deliveryKind?: DeliveryKind;
   bitDisclaimerAccepted?: boolean;
   customsToBit?: boolean;
+  deliveryAddress?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 /** POST /epod/deliveries/batch — up to 20 orders on one truck/route. */

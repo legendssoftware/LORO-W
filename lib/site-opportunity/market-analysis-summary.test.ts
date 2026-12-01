@@ -50,15 +50,22 @@ describe('buildMarketAnalysisSummary', () => {
     expect(summary.monthlyPool).toBe(8_714_900_000);
 
     expect(summary.rollup.scd.qty).toBe(52);
-    expect(summary.rollup.scd.amount).toBe(103_095_600_000);
-    expect(formatMarketAnalysisPercent(summary.rollup.scd.share)).toBe('99%');
+    expect(summary.rollup.scd.amount).toBe(1_483_200_000);
+    expect(formatMarketAnalysisPercent(summary.rollup.scd.share)).toBe('1%');
     expect(summary.rollup.hardwares.qty).toBe(2873);
-    expect(summary.rollup.hardwares.amount).toBe(1_483_200_000);
+    expect(summary.rollup.hardwares.amount).toBe(103_095_600_000);
     expect(formatMarketAnalysisPercent(summary.rollup.hardwares.share)).toBe(
-      '1%',
+      '99%',
     );
     expect(summary.rollup.totals.qty).toBe(2925);
     expect(summary.rollup.totals.amount).toBe(104_578_800_000);
+
+    expect(summary.directSummary.storeCount).toBe(52);
+    expect(summary.directSummary.monthlyPool).toBe(123_600_000);
+    expect(summary.directSummary.annualPool).toBe(1_483_200_000);
+    expect(summary.indirectSummary.storeCount).toBe(2873);
+    expect(summary.indirectSummary.monthlyPool).toBe(8_591_300_000);
+    expect(summary.indirectSummary.annualPool).toBe(103_095_600_000);
 
     const builders = summary.indirect.rows.find(
       (row) => row.description === 'BUILDERS WAREHOUSE',

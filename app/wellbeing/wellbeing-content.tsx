@@ -9,7 +9,9 @@ import {
   usePulseExecutive,
   usePulseInsights,
   usePulsePeople,
+  usePulseTrends,
 } from '@/api/hooks/use-pulse';
+import { WellbeingTrendsPanel } from './components/wellbeing-trends-panel';
 import type { PulseNamedPerson } from '@/api/types/pulse';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -133,6 +135,10 @@ export function WellbeingContent() {
     { from: range.from, to: range.to, branchUid, country: countryParam },
     isTokenReady && allowed && tab === 'correlations'
   );
+  const trends = usePulseTrends(
+    { from: range.from, to: range.to, branchUid, country: countryParam },
+    isTokenReady && allowed && tab === 'trends'
+  );
 
   const branchOptions = useMemo(() => {
     const list = branches.data ?? [];
@@ -196,16 +202,19 @@ export function WellbeingContent() {
             <TabsTrigger value="today" className={tabTriggerClass}>
               <LayoutDashboard className="size-4" /> {t('chrome.wellbeing.tabs.today')}
             </TabsTrigger>
-            <TabsTrigger value="insights" className={tabTriggerClass}>
+            <TabsTrigger value="insights" className={tabTriggerClass} data-tour="wellbeing-tab-insights">
               <Sparkles className="size-4" /> {t('chrome.wellbeing.tabs.insights')}
+            </TabsTrigger>
+            <TabsTrigger value="trends" className={tabTriggerClass} data-tour="wellbeing-tab-trends">
+              <TrendingUp className="size-4" /> Trends &amp; Why
             </TabsTrigger>
             <TabsTrigger value="executive" className={tabTriggerClass} data-tour="wellbeing-tab-executive">
               <HeartPulse className="size-4" /> {t('chrome.wellbeing.tabs.executive')}
             </TabsTrigger>
-            <TabsTrigger value="correlations" className={tabTriggerClass}>
+            <TabsTrigger value="correlations" className={tabTriggerClass} data-tour="wellbeing-tab-correlations">
               <TrendingUp className="size-4" /> {t('chrome.wellbeing.tabs.correlations')}
             </TabsTrigger>
-            <TabsTrigger value="admin" className={tabTriggerClass}>
+            <TabsTrigger value="admin" className={tabTriggerClass} data-tour="wellbeing-tab-admin">
               <ClipboardCheck className="size-4" /> {t('chrome.wellbeing.tabs.admin')}
             </TabsTrigger>
           </TabsList>
@@ -280,7 +289,7 @@ export function WellbeingContent() {
               </>
             )}
           </TabsContent>
-          <TabsContent value="insights" className="space-y-4">
+          <TabsContent value="insights" className="space-y-4" data-tour="wellbeing-insights">
             {insights.isLoading ? (
               <Skeleton className="h-40 w-full" />
             ) : (
@@ -308,6 +317,9 @@ export function WellbeingContent() {
               </>
             )}
           </TabsContent>
+          <TabsContent value="trends" className="space-y-4" data-tour="wellbeing-trends">
+            <WellbeingTrendsPanel data={trends.data} isLoading={trends.isLoading} />
+          </TabsContent>
           <TabsContent value="executive" data-tour="wellbeing-executive">
             {executive.isLoading ? (
               <Skeleton className="h-40 w-full" data-tour="wellbeing-radial" />
@@ -332,7 +344,7 @@ export function WellbeingContent() {
               </div>
             )}
           </TabsContent>
-          <TabsContent value="correlations" className="space-y-3">
+          <TabsContent value="correlations" className="space-y-3" data-tour="wellbeing-correlations">
             <p className="text-xs text-muted-foreground">
               {t('chrome.wellbeing.correlationsHint')}
             </p>

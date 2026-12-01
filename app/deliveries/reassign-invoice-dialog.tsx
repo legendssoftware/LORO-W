@@ -72,6 +72,7 @@ export function ReassignInvoiceDialog({
   const [routeCode, setRouteCode] = useState('');
   const [scheduledDate, setScheduledDate] = useState<string | null>(todayDateString());
   const [departureFuelLitres, setDepartureFuelLitres] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
 
   const dayDeliveriesQuery = useDeliveries(
     scheduledDate ? { date: scheduledDate } : {},
@@ -87,6 +88,7 @@ export function ReassignInvoiceDialog({
       setDepartureFuelLitres(
         delivery.departureFuelLitres != null ? String(delivery.departureFuelLitres) : '',
       );
+      setDeliveryAddress(delivery.clientAddress ?? '');
       reassign.reset();
     }
   }, [open, delivery?.uid]);
@@ -247,6 +249,9 @@ export function ReassignInvoiceDialog({
         routeCode: routeCode.trim(),
         scheduledDate,
         ...(parsedFuel !== undefined ? { departureFuelLitres: parsedFuel } : {}),
+        ...(deliveryAddress.trim() && deliveryAddress.trim() !== (delivery.clientAddress ?? '').trim()
+          ? { deliveryAddress: deliveryAddress.trim() }
+          : {}),
       },
     });
     onOpenChange(false);
@@ -410,6 +415,17 @@ export function ReassignInvoiceDialog({
                 />
               </div>
             </div>
+          </div>
+
+          <div className="min-w-0 space-y-1.5">
+            <Label htmlFor="reassign-address">Delivery address</Label>
+            <Input
+              id="reassign-address"
+              value={deliveryAddress}
+              onChange={(event) => setDeliveryAddress(event.target.value)}
+              placeholder="Delivery street address"
+              aria-label="Delivery address"
+            />
           </div>
 
           <div className="min-w-0 space-y-1.5">

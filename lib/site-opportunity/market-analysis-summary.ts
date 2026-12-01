@@ -58,15 +58,30 @@ export type MarketAnalysisSection = {
 export type MarketAnalysisRollupRow = {
   label: string;
   qty: number;
-  /** Matches Excel D24/D25 (cross-wired annual pool). */
+  /** Annualised segment pool (monthly turnoverAll × 12). */
   amount: number;
+  share: number;
+};
+
+export type MarketAnalysisSegmentSummary = {
+  segment: 'DIRECT' | 'INDIRECT';
+  label: string;
+  storeCount: number;
+  monthlyPool: number;
+  annualPool: number;
+  monthly5: number;
+  monthly20: number;
+  annual5: number;
+  annual20: number;
   share: number;
 };
 
 export type MarketAnalysisSummary = {
   direct: MarketAnalysisSection;
   indirect: MarketAnalysisSection;
-  /** SCD / HARDWARES / TOTALS block (Excel rows 24–26). */
+  directSummary: MarketAnalysisSegmentSummary;
+  indirectSummary: MarketAnalysisSegmentSummary;
+  /** SCD / HARDWARES / TOTALS combined rollup block. */
   rollup: {
     scd: MarketAnalysisRollupRow;
     hardwares: MarketAnalysisRollupRow;
@@ -231,28 +246,52 @@ export function buildMarketAnalysisSummary(
   const directTotals = sumSection('DIRECT', directRows);
   const indirectTotals = sumSection('INDIRECT', indirectRows);
 
-  // Excel rows 24–25 intentionally cross-wire annual amounts:
-  // SCD amount = hardwares monthly × 12; HARDWARES amount = direct monthly × 12.
-  const scdAmount = indirectTotals.turnoverAll * 12;
-  const hardwaresAmount = directTotals.turnoverAll * 12;
+  const scdAmount = directTotals.turnoverAll * 12;
+  const hardwaresAmount = indirectTotals.turnoverAll * 12;
   const rollupTotalAmount = scdAmount + hardwaresAmount;
   const rollupTotalQty = directTotals.qty + indirectTotals.qty;
+  const scdShare = rollupTotalAmount > 0 ? scdAmount / rollupTotalAmount : 0;
+  const hardwaresShare = rollupTotalAmount > 0 ? hardwaresAmount / rollupTotalAmount : 0;
 
   return {
     direct: { rows: directRows, totals: directTotals },
     indirect: { rows: indirectRows, totals: indirectTotals },
+    directSummary: {
+      segment: 'DIRECT',
+      label: 'Direct competition (SCD)',
+      storeCount: directTotals.qty,
+      monthlyPool: directTotals.turnoverAll,
+      annualPool: scdAmount,
+      monthly5: directTotals.monthly5,
+      monthly20: directTotals.monthly20,
+      annual5: directTotals.fullYear5,
+      annual20: directTotals.fullYear20,
+      share: scdShare,
+    },
+    indirectSummary: {
+      segment: 'INDIRECT',
+      label: 'Indirect competition (Hardwares)',
+      storeCount: indirectTotals.qty,
+      monthlyPool: indirectTotals.turnoverAll,
+      annualPool: hardwaresAmount,
+      monthly5: indirectTotals.monthly5,
+      monthly20: indirectTotals.monthly20,
+      annual5: indirectTotals.fullYear5 * 12,
+      annual20: indirectTotals.fullYear20 * 12,
+      share: hardwaresShare,
+    },
     rollup: {
       scd: {
         label: 'SCD - SPECIALIST CEILING DISTRIBUTOR',
         qty: directTotals.qty,
         amount: scdAmount,
-        share: rollupTotalAmount > 0 ? scdAmount / rollupTotalAmount : 0,
+        share: scdShare,
       },
       hardwares: {
         label: 'HARDWARES',
         qty: indirectTotals.qty,
         amount: hardwaresAmount,
-        share: rollupTotalAmount > 0 ? hardwaresAmount / rollupTotalAmount : 0,
+        share: hardwaresShare,
       },
       totals: {
         label: 'TOTALS',

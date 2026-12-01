@@ -288,6 +288,7 @@ function BranchDialog({
                           <th className="py-2 pr-3 font-medium">Product</th>
                           <th className="py-2 pr-3 font-medium">System</th>
                           <th className="py-2 pr-3 font-medium">Counts</th>
+                          <th className="py-2 pr-3 font-medium">Counted by</th>
                           <th className="py-2 pr-3 font-medium">Final</th>
                           <th className="py-2 pr-3 font-medium">Variance</th>
                           <th className="py-2 font-medium">Status</th>
@@ -302,6 +303,7 @@ function BranchDialog({
                             </td>
                             <td className="py-2 pr-3">{line.systemQuantity}</td>
                             <td className="py-2 pr-3 text-xs">{countSummary(line)}</td>
+                            <td className="py-2 pr-3 text-xs text-muted-foreground">{line.countedBy ?? '—'}</td>
                             <td className="py-2 pr-3">{line.finalQuantity ?? '—'}</td>
                             <td className={cn('py-2 pr-3', varianceClass(line.variance))}>{line.variance == null ? '—' : signed(line.variance)}</td>
                             <td className="py-2"><Badge variant="outline">{STATUS_LABEL[line.status]}</Badge></td>
@@ -357,6 +359,7 @@ function ProductAudit({ line, onBack }: { line: StockTakeLine; onBack: () => voi
               <th className="py-2 pr-3 font-medium">Activity</th>
               <th className="py-2 pr-3 font-medium">Quantity</th>
               <th className="py-2 pr-3 font-medium">Change</th>
+              <th className="py-2 pr-3 font-medium">Counted by</th>
               <th className="py-2 font-medium">Recorded</th>
             </tr>
           </thead>
@@ -365,20 +368,28 @@ function ProductAudit({ line, onBack }: { line: StockTakeLine; onBack: () => voi
               <td className="py-2 pr-3">System quantity</td>
               <td className="py-2 pr-3">{line.systemQuantity}</td>
               <td className="py-2 pr-3">—</td>
+              <td className="py-2 pr-3 text-xs text-muted-foreground">System</td>
               <td className="py-2 text-xs text-muted-foreground">Quantity the count was compared with</td>
             </tr>
-            {line.attempts.map((attempt) => (
-              <tr key={attempt.sequence} className="border-t border-border">
-                <td className="py-2 pr-3">{attempt.label}</td>
-                <td className="py-2 pr-3">{attempt.quantity}</td>
-                <td className={cn('py-2 pr-3', varianceClass(attempt.deltaFromPrevious))}>{attempt.deltaFromPrevious == null ? '—' : signed(attempt.deltaFromPrevious)}</td>
-                <td className="py-2 text-xs text-muted-foreground">{attempt.sequence === line.attempts.length && line.countedAt ? format(new Date(line.countedAt), 'd MMM yyyy HH:mm') : 'Time not stored'}</td>
-              </tr>
-            ))}
+            {line.attempts.map((attempt) => {
+              const recordedAt =
+                attempt.countedAt ??
+                (attempt.sequence === line.attempts.length ? line.countedAt : null);
+              return (
+                <tr key={attempt.sequence} className="border-t border-border">
+                  <td className="py-2 pr-3">{attempt.label}</td>
+                  <td className="py-2 pr-3">{attempt.quantity}</td>
+                  <td className={cn('py-2 pr-3', varianceClass(attempt.deltaFromPrevious))}>{attempt.deltaFromPrevious == null ? '—' : signed(attempt.deltaFromPrevious)}</td>
+                  <td className="py-2 pr-3 text-xs">{attempt.countedBy ?? line.countedBy ?? '—'}</td>
+                  <td className="py-2 text-xs text-muted-foreground">{recordedAt ? format(new Date(recordedAt), 'd MMM yyyy HH:mm') : 'Time not stored'}</td>
+                </tr>
+              );
+            })}
             <tr className="border-t border-border">
               <td className="py-2 pr-3 inline-flex items-center gap-1">{line.finalQuantity != null ? <CheckCircle2 className="size-3.5 text-green-500" /> : <AlertTriangle className="size-3.5 text-amber-500" />} Final recorded</td>
               <td className="py-2 pr-3">{line.finalQuantity ?? '—'}</td>
               <td className={cn('py-2 pr-3', varianceClass(line.variance))}>{line.variance == null ? '—' : signed(line.variance)}{line.variancePercent != null ? ` (${signed(line.variancePercent)}%)` : ''}</td>
+              <td className="py-2 pr-3 text-xs text-muted-foreground">{line.countedBy ?? '—'}</td>
               <td className="py-2 text-xs text-muted-foreground">{STATUS_LABEL[line.status]}{line.fourthCountReplacedThird ? ' · fourth count replaced the stored third' : ''}</td>
             </tr>
           </tbody>
