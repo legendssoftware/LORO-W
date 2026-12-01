@@ -11,12 +11,15 @@ import type {
   DeliveryListResponse,
   DeliveryPdfResponse,
   DriverOption,
+  EditRouteBody,
+  LogInconvenienceBody,
   PlanRouteBody,
   PlannedRouteResponse,
   PublicDelivery,
   PublicRatingResponse,
   ReadyRouteBody,
   ReassignDeliveryBody,
+  SleepoverRouteBody,
   SubmitDeliveryRatingBody,
 } from '@/api/types/epod';
 
@@ -34,6 +37,7 @@ export async function listDeliveries(
       ...(query.date ? { date: query.date } : {}),
       ...(query.driverUid != null ? { driverUid: query.driverUid } : {}),
       ...(query.status ? { status: query.status } : {}),
+      ...(query.kindGroup ? { kindGroup: query.kindGroup } : {}),
     },
   });
   return data ?? { deliveries: [] };
@@ -87,6 +91,33 @@ export async function acceptRoutePlan(
   body: AcceptRoutePlanBody,
 ): Promise<DeliveryListResponse> {
   const { data } = await client.post<DeliveryListResponse>('/epod/routes/plan/accept', body);
+  return data ?? { deliveries: [] };
+}
+
+/** PATCH /epod/routes — manually edits route stop order and optional route metadata. */
+export async function editRoute(
+  client: AxiosInstance,
+  body: EditRouteBody,
+): Promise<DeliveryListResponse> {
+  const { data } = await client.patch<DeliveryListResponse>('/epod/routes', body);
+  return data ?? { deliveries: [] };
+}
+
+/** POST /epod/routes/inconvenience — logs delay minutes on a route and refreshes ETAs. */
+export async function logRouteInconvenience(
+  client: AxiosInstance,
+  body: LogInconvenienceBody,
+): Promise<DeliveryListResponse> {
+  const { data } = await client.post<DeliveryListResponse>('/epod/routes/inconvenience', body);
+  return data ?? { deliveries: [] };
+}
+
+/** POST /epod/routes/sleepover — toggles overnight sleepover tracking on a route. */
+export async function setRouteSleepover(
+  client: AxiosInstance,
+  body: SleepoverRouteBody,
+): Promise<DeliveryListResponse> {
+  const { data } = await client.post<DeliveryListResponse>('/epod/routes/sleepover', body);
   return data ?? { deliveries: [] };
 }
 

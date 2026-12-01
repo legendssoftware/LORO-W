@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Dialog,
@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Table,
   TableBody,
@@ -32,6 +33,7 @@ import {
   formatMarketAnalysisZar,
   type MarketAnalysisBrandRow,
   type MarketAnalysisSection,
+  type MarketAnalysisSegmentSummary,
 } from '@/lib/site-opportunity/market-analysis-summary';
 import type {
   VisualiserLayerId,
@@ -159,12 +161,44 @@ function BrandRow({
   );
 }
 
+function SegmentKpiStrip({ summary }: { summary: MarketAnalysisSegmentSummary }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="rounded-lg border bg-card p-3">
+        <p className="text-[11px] font-medium text-muted-foreground uppercase">Stores</p>
+        <p className="mt-1 text-lg font-semibold tabular-nums">
+          {formatMarketAnalysisNumber(summary.storeCount)}
+        </p>
+      </div>
+      <div className="rounded-lg border bg-card p-3">
+        <p className="text-[11px] font-medium text-muted-foreground uppercase">Monthly pool</p>
+        <p className="mt-1 text-lg font-semibold tabular-nums">
+          {formatZarShort(summary.monthlyPool)}
+        </p>
+      </div>
+      <div className="rounded-lg border bg-card p-3">
+        <p className="text-[11px] font-medium text-muted-foreground uppercase">Annual pool (×12)</p>
+        <p className="mt-1 text-lg font-semibold tabular-nums">
+          {formatZarShort(summary.annualPool)}
+        </p>
+      </div>
+      <div className="rounded-lg border bg-card p-3">
+        <p className="text-[11px] font-medium text-muted-foreground uppercase">Pool share</p>
+        <p className="mt-1 text-lg font-semibold tabular-nums">
+          {formatMarketAnalysisPercent(summary.share)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function MapSummaryModal({
   open,
   onOpenChange,
   points,
   counts,
 }: MapSummaryModalProps) {
+  const [segmentTab, setSegmentTab] = useState<'direct' | 'indirect' | 'combined'>('direct');
   const mapQuery = useCompetitorsMapData({ enabled: open });
   const missingQuery = useCompetitorsMissingGeocode({ enabled: open });
 
@@ -229,19 +263,42 @@ export function MapSummaryModal({
               <Skeleton className="h-24 w-full" />
             </div>
           ) : (
-            <>
-              <MarketAnalysisTable
-                title="Direct competition"
-                section={analysis.direct}
-                groupLabel="Full year"
-              />
+            <Tabs
+              value={segmentTab}
+              onValueChange={(val) => setSegmentTab(val as 'direct' | 'indirect' | 'combined')}
+              className="space-y-4"
+            >
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="direct">
+                  Direct ({formatMarketAnalysisNumber(analysis.directSummary.storeCount)})
+                </TabsTrigger>
+                <TabsTrigger value="indirect">
+                  Indirect — Hardwares ({formatMarketAnalysisNumber(analysis.indirectSummary.storeCount)})
+                </TabsTrigger>
+                <TabsTrigger value="combined">
+                  Combined ({formatMarketAnalysisNumber(analysis.competitorCount)})
+                </TabsTrigger>
+              </TabsList>
 
-              <MarketAnalysisTable
-                title="Indirect competition — hardwares"
-                section={analysis.indirect}
-                groupLabel="Hardwares"
-              />
+              <TabsContent value="direct" className="space-y-4">
+                <SegmentKpiStrip summary={analysis.directSummary} />
+                <MarketAnalysisTable
+                  title="Direct competition"
+                  section={analysis.direct}
+                  groupLabel="Full year"
+                />
+              </TabsContent>
 
+              <TabsContent value="indirect" className="space-y-4">
+                <SegmentKpiStrip summary={analysis.indirectSummary} />
+                <MarketAnalysisTable
+                  title="Indirect competition — hardwares"
+                  section={analysis.indirect}
+                  groupLabel="Hardwares"
+                />
+              </TabsContent>
+
+              <TabsContent value="combined" className="space-y-6">
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold tracking-wide uppercase">
                   Market pool summary
@@ -399,7 +456,8 @@ export function MapSummaryModal({
                   </p>
                 )}
               </section>
-            </>
+              </TabsContent>
+            </Tabs>
           )}
         </div>
       </DialogContent>

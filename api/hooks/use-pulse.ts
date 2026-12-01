@@ -9,6 +9,7 @@ import {
   getPulseInsights,
   getPulseMe,
   getPulsePeople,
+  getPulseTrends,
   savePulseContactFeedback,
   submitPulse,
 } from '@/api/endpoints/pulse';
@@ -69,6 +70,18 @@ export function usePulsePeople(
   return useQuery({
     queryKey: ['pulse', 'people', params],
     queryFn: () => getPulsePeople(client, params),
+    enabled,
+  });
+}
+
+export function usePulseTrends(
+  params: { from?: string; to?: string; branchUid?: number; country?: string },
+  enabled = true
+) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: ['pulse', 'trends', params],
+    queryFn: () => getPulseTrends(client, params),
     enabled,
   });
 }

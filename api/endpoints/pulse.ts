@@ -9,6 +9,7 @@ import type {
   PulseContactFeedbackResponse,
   PulseSubmitBody,
   PulseSubmitResponse,
+  PulseTrendsResponse,
   SavePulseContactFeedbackBody,
 } from '@/api/types/pulse';
 
@@ -67,6 +68,14 @@ export async function getPulseExecutive(
   params: { from?: string; to?: string; branchUid?: number; country?: string } = {}
 ): Promise<PulseExecutiveResponse> {
   const { data } = await client.get<PulseExecutiveResponse>('/pulse/executive', { params });
+  return data;
+}
+
+export async function getPulseTrends(
+  client: AxiosInstance,
+  params: { from?: string; to?: string; branchUid?: number; country?: string } = {}
+): Promise<PulseTrendsResponse> {
+  const { data } = await client.get<PulseTrendsResponse>('/pulse/trends', { params });
   return data;
 }
 
