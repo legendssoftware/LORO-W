@@ -44,8 +44,16 @@ export function enrichCatchmentsWithDashboardRevenue(
       masterBranches,
       usedStoreKeys,
     );
-    if (store?.totalRevenue == null || !Number.isFinite(store.totalRevenue)) {
-      return catchment;
+
+    const openingDate =
+      typeof store?.openingDate === 'string' && store.openingDate.trim()
+        ? store.openingDate.trim().slice(0, 10)
+        : catchment.openingDate ?? null;
+
+    // Still attach openingDate when sales match by store but revenue is empty.
+    if (!store || store.totalRevenue == null || !Number.isFinite(store.totalRevenue)) {
+      if (openingDate === (catchment.openingDate ?? null)) return catchment;
+      return { ...catchment, openingDate };
     }
 
     usedStoreKeys.add(salesPerStoreKey(store));
@@ -60,6 +68,7 @@ export function enrichCatchmentsWithDashboardRevenue(
       ...catchment,
       actualRevenueZAR,
       revenueGapZAR: catchment.potentialHighZAR - actualRevenueZAR,
+      openingDate,
     };
   });
 }

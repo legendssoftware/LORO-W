@@ -58,15 +58,15 @@ export function ProductImageUploadField({
   }
 
   return (
-    <IconField icon={ImageIcon} label={label} className="sm:col-span-2">
+    <IconField icon={ImageIcon} label={label} className="sm:col-span-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <div className="flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted">
+        <div className="flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted sm:h-40 sm:w-56">
           {previewSrc ? (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded CDN / API URLs vary
             <img
               src={previewSrc}
               alt=""
-              className="size-full object-cover"
+              className="size-full object-contain p-2"
               onError={() => setPreviewFailed(true)}
             />
           ) : (

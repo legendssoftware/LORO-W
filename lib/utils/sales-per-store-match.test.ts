@@ -69,7 +69,13 @@ describe('sales-per-store-match (country-scoped)', () => {
       branches,
       {
         salesPerStore: [
-          { storeId: '015', storeName: 'BitSandton', totalRevenue: 500_000, countryCode: 'SA' },
+          {
+            storeId: '015',
+            storeName: 'BitSandton',
+            totalRevenue: 500_000,
+            countryCode: 'SA',
+            openingDate: '2024-03-15',
+          },
         ],
       },
       { startDate: '2026-11-01', endDate: '2026-11-26' },
@@ -77,5 +83,6 @@ describe('sales-per-store-match (country-scoped)', () => {
 
     expect(result[0]?.actualRevenueZAR).toBe(500_000);
     expect(result[0]?.revenueGapZAR).toBe(400_000 - 500_000);
+    expect(result[0]?.openingDate).toBe('2024-03-15');
   });
 });

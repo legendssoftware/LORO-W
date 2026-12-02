@@ -153,8 +153,8 @@ export const PRODUCT_IDENTITY_FIELDS: ProductField[] = [
 ];
 
 export const PRODUCT_PRICE_FIELDS: ProductField[] = [
-  { key: 'price', label: 'Price', placeholder: '0.00', icon: Banknote, kind: 'number' },
-  { key: 'salePrice', label: 'Sale price', placeholder: '0.00', icon: BadgePercent, kind: 'number' },
+  { key: 'price', label: 'Price (ZAR)', placeholder: '0.00', icon: Banknote, kind: 'number' },
+  { key: 'salePrice', label: 'Sale price (ZAR)', placeholder: '0.00', icon: BadgePercent, kind: 'number' },
   { key: 'discount', label: 'Discount %', placeholder: '0', icon: Percent, kind: 'number' },
   { key: 'taxPercent', label: 'Tax %', placeholder: '15', icon: Percent, kind: 'number' },
   { key: 'promotionStartDate', label: 'Promotion starts', placeholder: 'Start date', icon: Calendar, kind: 'datetime' },
@@ -171,7 +171,7 @@ export const PRODUCT_PACK_FIELDS: ProductField[] = [
   { key: 'packageQuantity', label: 'Package quantity', placeholder: '1', icon: Package, kind: 'number' },
   { key: 'packageDetails', label: 'Package details', placeholder: 'e.g. 12 units per box', icon: Boxes, kind: 'text' },
   { key: 'itemsPerPack', label: 'Items per pack', placeholder: '1', icon: Layers, kind: 'number' },
-  { key: 'packPrice', label: 'Pack price', placeholder: '0.00', icon: Banknote, kind: 'number' },
+  { key: 'packPrice', label: 'Pack price (ZAR)', placeholder: '0.00', icon: Banknote, kind: 'number' },
   { key: 'packWeight', label: 'Pack weight (kg)', placeholder: '0', icon: Scale, kind: 'number' },
   { key: 'weight', label: 'Item weight (kg)', placeholder: '0', icon: Scale, kind: 'number' },
   { key: 'packDimensions', label: 'Pack dimensions', placeholder: 'L x W x H', icon: Ruler, kind: 'text' },
@@ -179,8 +179,8 @@ export const PRODUCT_PACK_FIELDS: ProductField[] = [
 
 export const PRODUCT_PALLET_FIELDS: ProductField[] = [
   { key: 'packsPerPallet', label: 'Packs per pallet', placeholder: '1', icon: Layers, kind: 'number' },
-  { key: 'palletPrice', label: 'Pallet price', placeholder: '0.00', icon: Banknote, kind: 'number' },
-  { key: 'palletSalePrice', label: 'Pallet sale price', placeholder: '0.00', icon: BadgePercent, kind: 'number' },
+  { key: 'palletPrice', label: 'Pallet price (ZAR)', placeholder: '0.00', icon: Banknote, kind: 'number' },
+  { key: 'palletSalePrice', label: 'Pallet sale price (ZAR)', placeholder: '0.00', icon: BadgePercent, kind: 'number' },
   { key: 'palletWeight', label: 'Pallet weight (kg)', placeholder: '0', icon: Scale, kind: 'number' },
   { key: 'palletStockQuantity', label: 'Pallet stock', placeholder: '0', icon: Boxes, kind: 'number' },
   { key: 'palletReorderPoint', label: 'Pallet reorder point', placeholder: '1', icon: Warehouse, kind: 'number' },

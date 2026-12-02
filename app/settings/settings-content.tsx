@@ -315,6 +315,12 @@ type SpecialHourRow = {
   reason: string;
 };
 
+type ClosedPeriodRow = {
+  closedFrom: string;
+  reopenOn: string;
+  reason: string;
+};
+
 function normalizeSpecialHours(
   list: OrganisationHoursRecord['specialHours'] | undefined
 ): SpecialHourRow[] {
@@ -323,6 +329,17 @@ function normalizeSpecialHours(
     date: x.date,
     openTime: x.openTime,
     closeTime: x.closeTime,
+    reason: x.reason ?? '',
+  }));
+}
+
+function normalizeClosedPeriods(
+  list: OrganisationHoursRecord['closedPeriods'] | undefined
+): ClosedPeriodRow[] {
+  if (!list?.length) return [];
+  return list.map((x) => ({
+    closedFrom: x.closedFrom,
+    reopenOn: x.reopenOn,
     reason: x.reason ?? '',
   }));
 }
@@ -913,6 +930,7 @@ export function SettingsContent() {
     weekly: { ...defaultWeekly } as OrganisationHoursWeeklySchedule,
     schedule: defaultHoursSchedule(),
     specialHours: [] as SpecialHourRow[],
+    closedPeriods: [] as ClosedPeriodRow[],
   });
 
   useEffect(() => {
@@ -928,6 +946,7 @@ export function SettingsContent() {
       weekly: { ...defaultWeekly, ...h.weeklySchedule },
       schedule: mergeHoursSchedule(h.schedule),
       specialHours: normalizeSpecialHours(h.specialHours),
+      closedPeriods: normalizeClosedPeriods(h.closedPeriods),
     });
   }, [hoursQuery.data]);
 
@@ -949,6 +968,18 @@ export function SettingsContent() {
             date: row.date,
             openTime: row.openTime,
             closeTime: row.closeTime,
+            ...(row.reason.trim() ? { reason: row.reason.trim() } : {}),
+          })),
+        closedPeriods: hoursForm.closedPeriods
+          .filter(
+            (row) =>
+              row.closedFrom.trim() !== '' &&
+              row.reopenOn.trim() !== '' &&
+              row.reopenOn > row.closedFrom
+          )
+          .map((row) => ({
+            closedFrom: row.closedFrom,
+            reopenOn: row.reopenOn,
             ...(row.reason.trim() ? { reason: row.reason.trim() } : {}),
           })),
       }),
@@ -1257,6 +1288,7 @@ export function SettingsContent() {
       weekly: { ...defaultWeekly, ...h.weeklySchedule },
       schedule: mergeHoursSchedule(h.schedule),
       specialHours: normalizeSpecialHours(h.specialHours),
+      closedPeriods: normalizeClosedPeriods(h.closedPeriods),
     });
   }, [hoursQuery.data]);
 
@@ -2713,6 +2745,100 @@ export function SettingsContent() {
                     </div>
                   </CollapsibleContent>
                 </Collapsible>
+                <Separator />
+                <Row
+                  title={t('chrome.sections.hours.closedPeriods')}
+                  description={t('chrome.sections.hours.closedPeriodsHint')}
+                >
+                  <div className="space-y-3">
+                    {hoursForm.closedPeriods.map((row, idx) => (
+                      <div
+                        key={idx}
+                        className="grid gap-3 rounded-md border border-gray-100 p-3 md:grid-cols-[1fr_1fr_1fr_auto]"
+                      >
+                        <div className="space-y-1">
+                          <Label className="text-xs">{t('forms.closedFrom')}</Label>
+                          <DatePickerField
+                            value={row.closedFrom}
+                            onChange={(next) =>
+                              setHoursForm((s) => {
+                                const nextRows = [...s.closedPeriods];
+                                nextRows[idx] = { ...nextRows[idx], closedFrom: next ?? '' };
+                                return { ...s, closedPeriods: nextRows };
+                              })
+                            }
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs">{t('forms.reopenOn')}</Label>
+                          <DatePickerField
+                            value={row.reopenOn}
+                            onChange={(next) =>
+                              setHoursForm((s) => {
+                                const nextRows = [...s.closedPeriods];
+                                nextRows[idx] = { ...nextRows[idx], reopenOn: next ?? '' };
+                                return { ...s, closedPeriods: nextRows };
+                              })
+                            }
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs">{t('forms.reasonOptional')}</Label>
+                          <Input
+                            value={row.reason}
+                            onChange={(e) =>
+                              setHoursForm((s) => {
+                                const next = [...s.closedPeriods];
+                                next[idx] = { ...next[idx], reason: e.target.value };
+                                return { ...s, closedPeriods: next };
+                              })
+                            }
+                            placeholder={t('placeholders.closedPeriodReason')}
+                          />
+                        </div>
+                        <div className="flex items-end justify-end">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="text-destructive hover:text-destructive"
+                            aria-label={t('chrome.sections.hours.removeRow')}
+                            onClick={() =>
+                              setHoursForm((s) => ({
+                                ...s,
+                                closedPeriods: s.closedPeriods.filter((_, i) => i !== idx),
+                              }))
+                            }
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="gap-2"
+                      onClick={() =>
+                        setHoursForm((s) => ({
+                          ...s,
+                          closedPeriods: [
+                            ...s.closedPeriods,
+                            {
+                              closedFrom: '',
+                              reopenOn: '',
+                              reason: '',
+                            },
+                          ],
+                        }))
+                      }
+                    >
+                      <Plus className="size-4" />
+                      {t('chrome.sections.hours.addClosedPeriodRow')}
+                    </Button>
+                  </div>
+                </Row>
                 <Separator />
                 <Row
                   title={t('chrome.sections.hours.specialHours')}
