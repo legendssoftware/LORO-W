@@ -99,12 +99,20 @@ export async function getWarnings(
   return { warnings: normalizeWarningsList(data as UserWarningsResponse) };
 }
 
-/** Normalize list payloads whether nested or flat. */
+/** Normalize list payloads whether nested, paginated (`data: Warning[]`), or flat. */
 export function normalizeWarningsList(
-  res: UserWarningsResponse | { data?: { warnings?: WarningRecord[] }; warnings?: WarningRecord[] }
+  res:
+    | UserWarningsResponse
+    | WarningRecord[]
+    | {
+        data?: WarningRecord[] | { warnings?: WarningRecord[] };
+        warnings?: WarningRecord[];
+      }
 ): WarningRecord[] {
+  if (Array.isArray(res)) return res;
   if (Array.isArray(res.warnings)) return res.warnings;
-  const nested = (res as { data?: { warnings?: WarningRecord[] } }).data?.warnings;
-  if (Array.isArray(nested)) return nested;
+  const data = (res as { data?: WarningRecord[] | { warnings?: WarningRecord[] } }).data;
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === 'object' && Array.isArray(data.warnings)) return data.warnings;
   return [];
 }

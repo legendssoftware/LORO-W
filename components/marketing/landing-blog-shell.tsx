@@ -7,7 +7,7 @@ import { LandingSiteHeader } from '@/components/marketing/landing-site-header';
 
 export function LandingBlogShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen w-full min-w-0 flex-1 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black text-zinc-100">
+    <div className="landing-surface min-h-screen w-full min-w-0 flex-1 bg-background text-foreground">
       <div className="flex min-h-screen w-full flex-col">
         <FadeIn duration={0.8}>
           <LandingSiteHeader productHref="/#features" solutionsHref="/#solutions" />
