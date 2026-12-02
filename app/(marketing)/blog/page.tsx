@@ -21,15 +21,15 @@ export default function BlogIndexPage() {
           <li key={post.slug}>
             <Link
               href={`/blog/${post.slug}`}
-              className="group block rounded-xl border border-white/10 bg-zinc-900/30 p-5 hover:border-purple-500/40 transition-colors"
+              className="group block rounded-xl border border-border bg-card p-5 hover:border-sky-400/50 transition-colors"
             >
-              <time dateTime={post.publishedAt} className="text-xs text-zinc-500">
+              <time dateTime={post.publishedAt} className="text-xs text-muted-foreground">
                 {post.publishedAt}
               </time>
-              <h2 className="font-body text-lg text-white font-medium mt-1 group-hover:text-purple-300">
+              <h2 className="font-body text-lg text-foreground font-medium mt-1 group-hover:text-sky-600 dark:group-hover:text-sky-400">
                 {post.title}
               </h2>
-              <p className="font-body text-sm text-zinc-400 mt-2">{post.description}</p>
+              <p className="font-body text-sm text-muted-foreground mt-2">{post.description}</p>
             </Link>
           </li>
         ))}

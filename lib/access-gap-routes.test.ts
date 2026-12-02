@@ -22,7 +22,7 @@ describe('web API gap routes', () => {
 
   it('matches controller roles for elevated and restricted staff', () => {
     expect(canAccess('/warnings', 'support')).toBe(true);
-    expect(canAccess('/warnings', 'hr')).toBe(false);
+    expect(canAccess('/warnings', 'hr')).toBe(true);
     expect(canAccess('/usage', 'developer')).toBe(true);
     expect(canAccess('/usage', 'user')).toBe(false);
     expect(canAccess('/products', 'admin')).toBe(true);

@@ -525,6 +525,9 @@ export { Snowflake as SnowflakeIcon } from 'lucide-react';
 /** Timer / clock for business hours (from Lucide) */
 export { Clock as ClockIcon } from 'lucide-react';
 
+/** Headset / support call (from Lucide) */
+export { Headset as HeadsetIcon } from 'lucide-react';
+
 /** Wifi / connectivity (diagram center) */
 export function WifiIcon(p: { className?: string; size?: number }) {
   return (
@@ -533,6 +536,33 @@ export function WifiIcon(p: { className?: string; size?: number }) {
       <path d="M8.5 16.429a5 5 0 0 1 7 0" />
       <path d="M2 8.82a15 15 0 0 1 20 0" />
       <path d="M12 20h.01" />
+    </svg>
+  );
+}
+
+/** Apple logo for App Store CTA */
+export function AppleIcon(p: { className?: string; size?: number }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={p.className} {...sizeProps(p.size)} aria-hidden>
+      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 2.89 1.98-.07.04-1.73 1.01-1.71 3.02.03 2.39 2.1 3.18 2.13 3.2-.02.06-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+    </svg>
+  );
+}
+
+/** Google Play triangle mark for Play Store CTA */
+export function GooglePlayIcon(p: { className?: string; size?: number }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={p.className} {...sizeProps(p.size)} aria-hidden>
+      <path d="M3.6 2.3c-.3.2-.5.6-.5 1v17.4c0 .4.2.8.5 1l.1.1 9.6-9.6v-.4L3.7 2.2l-.1.1zm12.1 7L13 11.9l2.8 2.8 3.5-2c.6-.3.6-1.2 0-1.6l-3.6-2zm-1.4 3.1-2.7 2.7 3.6 3.6c.5.5 1.3.2 1.6-.4l-2.5-5.9zm-2.7-2.8L8.9 4.2l7.1 4.1-2.4 1.4z" />
+    </svg>
+  );
+}
+
+/** Simple star for social proof rating */
+export function StarIcon(p: { className?: string; size?: number }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={p.className} {...sizeProps(p.size)} aria-hidden>
+      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
     </svg>
   );
 }

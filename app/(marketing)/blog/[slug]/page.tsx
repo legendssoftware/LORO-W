@@ -56,13 +56,13 @@ export default async function BlogPostPage({ params }: PageProps) {
       />
       <BlogBackLink />
       <article>
-        <time dateTime={post.publishedAt} className="font-body text-xs text-zinc-500">
+        <time dateTime={post.publishedAt} className="font-body text-xs text-muted-foreground">
           {post.publishedAt}
         </time>
-        <h1 className="font-body text-3xl font-normal tracking-tight text-white mt-2 mb-4">
+        <h1 className="font-body text-3xl font-normal tracking-tight text-foreground mt-2 mb-4">
           {post.title}
         </h1>
-        <p className="font-body text-zinc-400 mb-8">{post.description}</p>
+        <p className="font-body text-muted-foreground mb-8">{post.description}</p>
         <MarkdownBody content={post.content} />
       </article>
       <MarketingCta />

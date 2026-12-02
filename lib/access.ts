@@ -369,13 +369,14 @@ const LEAVE_ACCESS_LEVELS = new Set<string>([
 
 const LEAVE_DECIDE_LEVELS = new Set<string>(["admin", "manager", "owner"]);
 
-/** WarningsController list roles. HR is not on the server. */
+/** WarningsController list/manage roles (delete stays admin/owner). */
 const WARNINGS_ACCESS_LEVELS = new Set<string>([
     "admin",
     "manager",
     "support",
     "developer",
     "owner",
+    "hr",
 ]);
 
 const ATTENDANCE_REPORT_SEND_LEVELS = new Set<string>(["admin", "owner", "hr"]);

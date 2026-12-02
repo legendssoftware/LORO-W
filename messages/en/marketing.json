@@ -199,6 +199,7 @@
     "research": "Research",
     "myAccount": "My Account",
     "demoCall": "DEMO CALL",
+    "supportCall": "Support call",
     "connecting": "CONNECTING...",
     "endCall": "END CALL",
     "retryCall": "RETRY CALL",
@@ -207,6 +208,7 @@
     "closeMenu": "Close menu"
   },
   "footer": {
+    "helpTitle": "How can we help? Contact us.",
     "tagline": "Field sales software for South Africa—visits, routes, and pipeline.",
     "taglineShort": "Field sales software for South Africa.",
     "rights": "All rights reserved.",
@@ -240,13 +242,31 @@
     }
   },
   "landing": {
-    "headline": "Field sales that scales.",
-    "headlineItalic": "Visits, routes, pipeline.",
+    "headline": "Get a grip on your field sales future with",
+    "headlineItalic": "LORO.",
     "subheadline": "Plan routes, prove visits, and grow pipeline in one platform—built for South African B2B teams with ERP-ready orders and live maps.",
-    "community": "Join LORO Community with 90+ members",
+    "community": "4.9/5 from 200+ reviews",
+    "getStarted": "Get Started",
+    "watchDemo": "Watch Demo",
     "tryAndroidApp": "Try Our Android App",
     "myAccount": "My account",
     "liveSync": "Live sync",
+    "heroMetrics": {
+      "sales": { "label": "Sales", "value": "R 125k", "sub": "Live today" },
+      "growth": { "label": "Growth", "value": "+24%", "sub": "This period" },
+      "leads": { "label": "Leads", "value": "86", "sub": "In pipeline" }
+    },
+    "integrationsTitle": "Integrate with the tools you already love.",
+    "integrations": {
+      "sage": "Sage",
+      "acumatica": "Acumatica",
+      "sap": "SAP",
+      "erp": "In-house ERP",
+      "clerk": "Clerk"
+    },
+    "reachTitle": "Field teams across",
+    "reachTitleItalic": "South Africa.",
+    "reachBody": "From distributors to multi-branch manufacturers—LORO keeps visits, routes, and pipeline connected wherever your reps work.",
     "statsTitle": "Built for scale.",
     "statsTitleItalic": "Trusted by real teams.",
     "stats": {
@@ -272,35 +292,40 @@
     "liveSalesDashboard": "Live Sales | Dashboard",
     "quotesOrders": "Quotes & Orders",
     "activeCount": "23 active",
+    "suiteTitle": "Six reasons field teams choose LORO.",
+    "suiteBody": "Everything your reps and managers need—visits, routes, pipeline, tasks, analytics, and ERP-ready orders—in one place.",
+    "viewMoreServices": "View more solutions",
     "featuresTitle": "Powerful Features,",
     "featuresTitleItalic": "Thoughtfully Designed",
     "featuresBody": "Everything you need for comfort, clarity, and efficiency—in one place.",
     "features": {
       "smartLead": {
         "title": "Smart Lead Management",
-        "desc": "Capture, qualify, and convert leads with AI-powered scoring. Prioritise the best opportunities and never let a hot lead go cold. Your pipeline stays full and your team stays focused."
+        "desc": "Capture, qualify, and convert leads with AI-powered scoring. Prioritise the best opportunities and never let a hot lead go cold."
       },
       "pipelineByStage": {
         "title": "Pipeline by Stage",
-        "desc": "A visual pipeline with drag-and-drop and full deal tracking. Move opportunities through stages at a glance and see exactly where every deal stands. Perfect for team alignment and forecasting."
+        "desc": "A visual pipeline with drag-and-drop and full deal tracking. See exactly where every deal stands."
       },
       "taskProject": {
         "title": "Task & Project Management",
-        "desc": "Smart assignment, clear priorities, and real-time progress across the team. Assign work, set due dates, and track completion so nothing slips through the cracks."
+        "desc": "Smart assignment, clear priorities, and real-time progress so nothing slips through the cracks."
       },
       "liveAnalytics": {
         "title": "Live Analytics",
-        "desc": "Real-time dashboards and ERP-backed metrics in one place. Understand performance, spot trends, and make decisions with up-to-date data—no spreadsheets required."
+        "desc": "Real-time dashboards and ERP-backed metrics—spot trends without spreadsheets."
       },
       "erpIntegration": {
         "title": "ERP Integration",
-        "desc": "Live sales and quotes with full visibility at a glance. Your existing ERP stays the source of truth while LORO keeps the field and office in sync."
+        "desc": "Live sales and quotes with full visibility. Your ERP stays the source of truth."
       },
       "workflowAutomation": {
         "title": "Workflow Automation",
-        "desc": "Schedule tasks and automate follow-ups across devices. Set rules once and let the system handle reminders, status updates, and routine steps so your team can focus on closing."
+        "desc": "Schedule tasks and automate follow-ups so your team can focus on closing."
       }
     },
+    "spotlightTitle": "Unlock the power of LORO with",
+    "spotlightTitleItalic": "key features.",
     "controlTitle": "Every Detail,",
     "controlTitleItalic": "Precisely Controlled",
     "controlBody": "One platform for routing, ERP, scheduling, and a minimal interface.",
@@ -334,19 +359,91 @@
       "visits": "Visits",
       "gprTracking": "GPR Tracking"
     },
-    "ctaTitle": "See Your Data.",
-    "ctaTitleItalic": "Control Your Operations.",
-    "ctaBody": "One app for the field and the office. Get started in minutes.",
+    "pricingTitle": "Our best",
+    "pricingTitleItalic": "pricing.",
+    "pricingBody": "Flexible field sales software for teams in South Africa—scale users and branches as you grow.",
+    "pricingCta": "Get Started",
+    "pricing": {
+      "trial": {
+        "name": "App Trial",
+        "price": "Free",
+        "period": "to start",
+        "features": [
+          "Mobile app for reps",
+          "Visit logging & evidence",
+          "Core pipeline access",
+          "Offline-ready field sync",
+          "Route planning basics",
+          "Map view for visits"
+        ]
+      },
+      "growing": {
+        "name": "Growing teams",
+        "price": "Custom",
+        "period": "per user",
+        "features": [
+          "Per-user licensing",
+          "Branch and role setup",
+          "Visits, pipeline & planning",
+          "Live analytics dashboards",
+          "B2B store & quotes",
+          "Standard support"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "price": "Custom",
+        "period": "organisation",
+        "features": [
+          "Dedicated onboarding",
+          "ERP and integration review",
+          "Custom targets and exports",
+          "Multi-branch rollout",
+          "Competitor map intel",
+          "Priority support & SLAs"
+        ]
+      }
+    },
+    "testimonialsTitle": "What they said about",
+    "testimonialsTitleItalic": "LORO.",
+    "testimonials": {
+      "one": {
+        "quote": "We replaced Friday spreadsheet merges with live visit proof and pipeline—managers finally see the field without chasing WhatsApp updates.",
+        "name": "Sales Director",
+        "role": "Field-first distributor"
+      },
+      "two": {
+        "quote": "Reps plan routes and log visits in one app. Orders stay aligned with the customer and product data finance already trusts.",
+        "name": "Operations Lead",
+        "role": "Multi-branch wholesaler"
+      },
+      "three": {
+        "quote": "One dashboard for visits, leads, and period progress. Coaching uses the same data reps entered on site.",
+        "name": "Regional Manager",
+        "role": "B2B manufacturer"
+      }
+    },
+    "ctaTitle": "Embrace the journey to",
+    "ctaTitleItalic": "excellence.",
+    "ctaBody": "One app for the field and the office. Download LORO and get started in minutes.",
     "downloadApp": "Download App",
+    "stores": {
+      "downloadOn": "Download on the",
+      "getItOn": "Get it on",
+      "appStore": "App Store",
+      "googlePlay": "Google Play"
+    },
     "imageAlt": {
       "app": "Loro app",
       "dashboard": "Loro dashboard",
       "analytics": "Loro analytics",
       "control": "Loro control",
-      "office": "Modern office"
+      "office": "Modern office",
+      "suite": "Field sales professional using LORO",
+      "spotlight": "Managers reviewing LORO analytics"
     },
     "faq": {
-      "title": "Field sales software —",
+      "title": "FAQs:",
       "titleItalic": "common questions",
       "lead": "Answers for teams comparing LORO with other field sales platforms in South Africa.",
       "blogLink": "Read the field sales blog",
@@ -383,7 +480,7 @@
         },
         "getStarted": {
           "question": "How do we get started?",
-          "answer": "Create an account at sign-up, or download the Android app. Managers configure branches and targets; reps plan routes and log visits from day one."
+          "answer": "Create an account at sign-up, or download the mobile app. Managers configure branches and targets; reps plan routes and log visits from day one."
         }
       }
     }

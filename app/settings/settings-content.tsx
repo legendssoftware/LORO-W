@@ -338,10 +338,44 @@ function normalizeClosedPeriods(
 ): ClosedPeriodRow[] {
   if (!list?.length) return [];
   return list.map((x) => ({
-    closedFrom: x.closedFrom,
-    reopenOn: x.reopenOn,
+    closedFrom: typeof x.closedFrom === 'string' ? x.closedFrom.slice(0, 10) : '',
+    reopenOn: typeof x.reopenOn === 'string' ? x.reopenOn.slice(0, 10) : '',
     reason: x.reason ?? '',
   }));
+}
+
+function isClosedPeriodRowComplete(row: ClosedPeriodRow): boolean {
+  return (
+    row.closedFrom.trim() !== '' &&
+    row.reopenOn.trim() !== '' &&
+    row.reopenOn > row.closedFrom
+  );
+}
+
+function todayYmdInTimezone(timezone: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone || 'Africa/Johannesburg',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+/** Active closed period for today, if any ([closedFrom, reopenOn)). */
+function findActiveClosedPeriod(
+  periods: ClosedPeriodRow[],
+  timezone: string
+): ClosedPeriodRow | null {
+  const today = todayYmdInTimezone(timezone);
+  for (const period of periods) {
+    if (!isClosedPeriodRowComplete(period)) continue;
+    if (today >= period.closedFrom && today < period.reopenOn) return period;
+  }
+  return null;
 }
 
 function holidayUntilToLocalInput(val: string | Date | null | undefined): string {
@@ -932,10 +966,14 @@ export function SettingsContent() {
     specialHours: [] as SpecialHourRow[],
     closedPeriods: [] as ClosedPeriodRow[],
   });
+  const [hoursFormDirty, setHoursFormDirty] = useState(false);
 
-  useEffect(() => {
-    const h = hoursQuery.data;
-    if (!h) return;
+  const setHoursFormUser: typeof setHoursForm = (updater) => {
+    setHoursFormDirty(true);
+    setHoursForm(updater);
+  };
+
+  const applyHoursFromRecord = useCallback((h: OrganisationHoursRecord) => {
     const tz = h.timezone ?? 'Africa/Johannesburg';
     setHoursForm({
       openTime: hoursToHHmm(h.openTime, tz) || '07:00',
@@ -948,11 +986,39 @@ export function SettingsContent() {
       specialHours: normalizeSpecialHours(h.specialHours),
       closedPeriods: normalizeClosedPeriods(h.closedPeriods),
     });
-  }, [hoursQuery.data]);
+    setHoursFormDirty(false);
+  }, []);
+
+  useEffect(() => {
+    const h = hoursQuery.data;
+    if (!h || hoursFormDirty) return;
+    applyHoursFromRecord(h);
+  }, [hoursQuery.data, hoursFormDirty, applyHoursFromRecord]);
+
+  const activeClosedPeriod = findActiveClosedPeriod(
+    hoursForm.closedPeriods,
+    hoursForm.timezone
+  );
 
   const saveHoursMut = useMutation({
-    mutationFn: async () =>
-      patchOrganisationHoursDefault(client, orgRef, {
+    mutationFn: async () => {
+      const incompleteClosed = hoursForm.closedPeriods.some(
+        (row) =>
+          (row.closedFrom.trim() !== '' ||
+            row.reopenOn.trim() !== '' ||
+            row.reason.trim() !== '') &&
+          !isClosedPeriodRowComplete(row)
+      );
+      if (incompleteClosed) {
+        throw new Error(
+          t('chrome.sections.hours.closedPeriodIncomplete', {
+            defaultValue:
+              'Each closed period needs Closed from and Reopen on (reopen must be after closed from).',
+          })
+        );
+      }
+
+      return patchOrganisationHoursDefault(client, orgRef, {
         openTime: hoursForm.openTime,
         closeTime: hoursForm.closeTime,
         timezone: hoursForm.timezone,
@@ -971,21 +1037,25 @@ export function SettingsContent() {
             ...(row.reason.trim() ? { reason: row.reason.trim() } : {}),
           })),
         closedPeriods: hoursForm.closedPeriods
-          .filter(
-            (row) =>
-              row.closedFrom.trim() !== '' &&
-              row.reopenOn.trim() !== '' &&
-              row.reopenOn > row.closedFrom
-          )
+          .filter(isClosedPeriodRowComplete)
           .map((row) => ({
             closedFrom: row.closedFrom,
             reopenOn: row.reopenOn,
             ...(row.reason.trim() ? { reason: row.reason.trim() } : {}),
           })),
-      }),
-    onSuccess: () => {
+      });
+    },
+    onSuccess: (saved) => {
       toast.success('Hours saved');
+      if (saved) {
+        queryClient.setQueryData<OrganisationHoursRecord | null>(
+          settingsOrgHoursKey(orgRef),
+          saved
+        );
+        applyHoursFromRecord(saved);
+      }
       queryClient.invalidateQueries({ queryKey: settingsOrgHoursKey(orgRef) });
+      invalidateProfile();
     },
     onError: (e: Error) => toast.error(e.message || 'Failed to save'),
   });
@@ -1278,19 +1348,8 @@ export function SettingsContent() {
   const resetHours = useCallback(() => {
     const h = hoursQuery.data;
     if (!h) return;
-    const tz = h.timezone ?? 'Africa/Johannesburg';
-    setHoursForm({
-      openTime: hoursToHHmm(h.openTime, tz) || '07:00',
-      closeTime: hoursToHHmm(h.closeTime, tz) || '16:30',
-      timezone: tz,
-      holidayMode: h.holidayMode ?? false,
-      holidayUntil: holidayUntilToLocalInput(h.holidayUntil),
-      weekly: { ...defaultWeekly, ...h.weeklySchedule },
-      schedule: mergeHoursSchedule(h.schedule),
-      specialHours: normalizeSpecialHours(h.specialHours),
-      closedPeriods: normalizeClosedPeriods(h.closedPeriods),
-    });
-  }, [hoursQuery.data]);
+    applyHoursFromRecord(h);
+  }, [hoursQuery.data, applyHoursFromRecord]);
 
   const resetBranchForm = useCallback(async () => {
     setBranchFormDirty(false);
@@ -2591,7 +2650,7 @@ export function SettingsContent() {
                         id="ot"
                         value={hoursForm.openTime}
                         onChange={(e) =>
-                          setHoursForm((s) => ({ ...s, openTime: e.target.value }))
+                          setHoursFormUser((s) => ({ ...s, openTime: e.target.value }))
                         }
                         placeholder={t('placeholders.openTime')}
                       />
@@ -2602,7 +2661,7 @@ export function SettingsContent() {
                         id="ct"
                         value={hoursForm.closeTime}
                         onChange={(e) =>
-                          setHoursForm((s) => ({ ...s, closeTime: e.target.value }))
+                          setHoursFormUser((s) => ({ ...s, closeTime: e.target.value }))
                         }
                         placeholder={t('placeholders.closeTime')}
                       />
@@ -2613,7 +2672,7 @@ export function SettingsContent() {
                         id="htz"
                         value={hoursForm.timezone}
                         onChange={(e) =>
-                          setHoursForm((s) => ({ ...s, timezone: e.target.value }))
+                          setHoursFormUser((s) => ({ ...s, timezone: e.target.value }))
                         }
                         placeholder={t('placeholders.timezone')}
                       />
@@ -2637,7 +2696,7 @@ export function SettingsContent() {
                           type="checkbox"
                           checked={hoursForm.weekly[key]}
                           onChange={(e) =>
-                            setHoursForm((s) => ({
+                            setHoursFormUser((s) => ({
                               ...s,
                               weekly: { ...s.weekly, [key]: e.target.checked },
                             }))
@@ -2656,7 +2715,7 @@ export function SettingsContent() {
                         type="checkbox"
                         checked={hoursForm.holidayMode}
                         onChange={(e) =>
-                          setHoursForm((s) => ({ ...s, holidayMode: e.target.checked }))
+                          setHoursFormUser((s) => ({ ...s, holidayMode: e.target.checked }))
                         }
                       />
                       {t('chrome.sections.hours.holidayModeActive')}
@@ -2667,7 +2726,7 @@ export function SettingsContent() {
                         id="hu"
                         value={hoursForm.holidayUntil}
                         onChange={(next) =>
-                          setHoursForm((s) => ({ ...s, holidayUntil: next }))
+                          setHoursFormUser((s) => ({ ...s, holidayUntil: next }))
                         }
                       />
                     </div>
@@ -2695,7 +2754,7 @@ export function SettingsContent() {
                             <Input
                               value={hoursForm.schedule[key].start}
                               onChange={(e) =>
-                                setHoursForm((s) => ({
+                                setHoursFormUser((s) => ({
                                   ...s,
                                   schedule: {
                                     ...s.schedule,
@@ -2712,7 +2771,7 @@ export function SettingsContent() {
                             <Input
                               value={hoursForm.schedule[key].end}
                               onChange={(e) =>
-                                setHoursForm((s) => ({
+                                setHoursFormUser((s) => ({
                                   ...s,
                                   schedule: {
                                     ...s.schedule,
@@ -2729,7 +2788,7 @@ export function SettingsContent() {
                               type="checkbox"
                               checked={hoursForm.schedule[key].closed}
                               onChange={(e) =>
-                                setHoursForm((s) => ({
+                                setHoursFormUser((s) => ({
                                   ...s,
                                   schedule: {
                                     ...s.schedule,
@@ -2751,9 +2810,24 @@ export function SettingsContent() {
                   description={t('chrome.sections.hours.closedPeriodsHint')}
                 >
                   <div className="space-y-3">
+                    {activeClosedPeriod ? (
+                      <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+                        <p className="font-medium">
+                          {t('chrome.sections.hours.closedPeriodActive')}
+                          {activeClosedPeriod.reason
+                            ? ` — ${activeClosedPeriod.reason}`
+                            : ''}
+                        </p>
+                        <p className="text-xs opacity-90">
+                          {t('chrome.sections.hours.closedPeriodActiveUntil', {
+                            date: activeClosedPeriod.reopenOn,
+                          })}
+                        </p>
+                      </div>
+                    ) : null}
                     {hoursForm.closedPeriods.map((row, idx) => (
                       <div
-                        key={idx}
+                        key={`closed-period-${idx}-${row.closedFrom}-${row.reopenOn}`}
                         className="grid gap-3 rounded-md border border-gray-100 p-3 md:grid-cols-[1fr_1fr_1fr_auto]"
                       >
                         <div className="space-y-1">
@@ -2761,7 +2835,7 @@ export function SettingsContent() {
                           <DatePickerField
                             value={row.closedFrom}
                             onChange={(next) =>
-                              setHoursForm((s) => {
+                              setHoursFormUser((s) => {
                                 const nextRows = [...s.closedPeriods];
                                 nextRows[idx] = { ...nextRows[idx], closedFrom: next ?? '' };
                                 return { ...s, closedPeriods: nextRows };
@@ -2774,7 +2848,7 @@ export function SettingsContent() {
                           <DatePickerField
                             value={row.reopenOn}
                             onChange={(next) =>
-                              setHoursForm((s) => {
+                              setHoursFormUser((s) => {
                                 const nextRows = [...s.closedPeriods];
                                 nextRows[idx] = { ...nextRows[idx], reopenOn: next ?? '' };
                                 return { ...s, closedPeriods: nextRows };
@@ -2787,7 +2861,7 @@ export function SettingsContent() {
                           <Input
                             value={row.reason}
                             onChange={(e) =>
-                              setHoursForm((s) => {
+                              setHoursFormUser((s) => {
                                 const next = [...s.closedPeriods];
                                 next[idx] = { ...next[idx], reason: e.target.value };
                                 return { ...s, closedPeriods: next };
@@ -2804,7 +2878,7 @@ export function SettingsContent() {
                             className="text-destructive hover:text-destructive"
                             aria-label={t('chrome.sections.hours.removeRow')}
                             onClick={() =>
-                              setHoursForm((s) => ({
+                              setHoursFormUser((s) => ({
                                 ...s,
                                 closedPeriods: s.closedPeriods.filter((_, i) => i !== idx),
                               }))
@@ -2821,7 +2895,7 @@ export function SettingsContent() {
                       size="sm"
                       className="gap-2"
                       onClick={() =>
-                        setHoursForm((s) => ({
+                        setHoursFormUser((s) => ({
                           ...s,
                           closedPeriods: [
                             ...s.closedPeriods,
@@ -2855,7 +2929,7 @@ export function SettingsContent() {
                           <DatePickerField
                             value={row.date}
                             onChange={(next) =>
-                              setHoursForm((s) => {
+                              setHoursFormUser((s) => {
                                 const nextRows = [...s.specialHours];
                                 nextRows[idx] = { ...nextRows[idx], date: next ?? '' };
                                 return { ...s, specialHours: nextRows };
@@ -2868,7 +2942,7 @@ export function SettingsContent() {
                           <Input
                             value={row.openTime}
                             onChange={(e) =>
-                              setHoursForm((s) => {
+                              setHoursFormUser((s) => {
                                 const next = [...s.specialHours];
                                 next[idx] = { ...next[idx], openTime: e.target.value };
                                 return { ...s, specialHours: next };
@@ -2883,7 +2957,7 @@ export function SettingsContent() {
                           <Input
                             value={row.closeTime}
                             onChange={(e) =>
-                              setHoursForm((s) => {
+                              setHoursFormUser((s) => {
                                 const next = [...s.specialHours];
                                 next[idx] = { ...next[idx], closeTime: e.target.value };
                                 return { ...s, specialHours: next };
@@ -2898,7 +2972,7 @@ export function SettingsContent() {
                           <Input
                             value={row.reason}
                             onChange={(e) =>
-                              setHoursForm((s) => {
+                              setHoursFormUser((s) => {
                                 const next = [...s.specialHours];
                                 next[idx] = { ...next[idx], reason: e.target.value };
                                 return { ...s, specialHours: next };
@@ -2915,7 +2989,7 @@ export function SettingsContent() {
                             className="text-destructive hover:text-destructive"
                             aria-label={t('chrome.sections.hours.removeRow')}
                             onClick={() =>
-                              setHoursForm((s) => ({
+                              setHoursFormUser((s) => ({
                                 ...s,
                                 specialHours: s.specialHours.filter((_, i) => i !== idx),
                               }))
@@ -2932,7 +3006,7 @@ export function SettingsContent() {
                       size="sm"
                       className="gap-2"
                       onClick={() =>
-                        setHoursForm((s) => ({
+                        setHoursFormUser((s) => ({
                           ...s,
                           specialHours: [
                             ...s.specialHours,
