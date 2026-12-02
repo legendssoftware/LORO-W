@@ -2,6 +2,12 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 
 /** FAQ item ids — order matches HOME_FAQS (JSON-LD stays English in lib/seo/home-faqs.ts). */
 const FAQ_IDS = [
@@ -21,41 +27,52 @@ export function LandingFaqSection() {
   return (
     <section
       id="faq"
-      className="relative w-full py-16 md:py-24 bg-gradient-to-b from-zinc-950 via-zinc-900 to-black"
+      className="relative flex min-h-screen w-full flex-col justify-center bg-background py-16 md:py-24"
       aria-labelledby="landing-faq-heading"
     >
-      <div className="container mx-auto px-4 md:px-6 max-w-3xl">
+      <div className="container mx-auto max-w-3xl px-4 md:px-6">
         <h2
           id="landing-faq-heading"
-          className="font-body text-2xl font-normal tracking-tight text-white sm:text-3xl mb-3 text-center"
+          className="font-body mb-3 text-center text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
         >
           {t('landing.faq.title')}{' '}
-          <span className="font-serif italic">{t('landing.faq.titleItalic')}</span>
+          <span className="font-serif italic font-normal">
+            {t('landing.faq.titleItalic')}
+          </span>
         </h2>
-        <p className="font-body text-sm text-zinc-400 text-center mb-10">
+        <p className="font-body mb-10 text-center text-sm text-muted-foreground">
           {t('landing.faq.lead')}
         </p>
-        <dl className="space-y-6">
+        <Accordion
+          type="single"
+          collapsible
+          defaultValue={FAQ_IDS[0]}
+          className="space-y-3"
+        >
           {FAQ_IDS.map((id) => (
-            <div
+            <AccordionItem
               key={id}
-              className="rounded-xl border border-white/10 bg-zinc-900/30 px-5 py-4"
+              value={id}
+              className="rounded-2xl border border-border bg-muted/40 px-5 border-b-0"
             >
-              <dt className="font-body text-base font-medium text-white mb-2">
+              <AccordionTrigger className="font-body py-4 text-left text-base font-medium text-foreground hover:no-underline">
                 {t(`landing.faq.items.${id}.question`)}
-              </dt>
-              <dd className="font-body text-sm text-zinc-400 leading-relaxed">
+              </AccordionTrigger>
+              <AccordionContent className="font-body pb-4 text-sm leading-relaxed text-muted-foreground">
                 {t(`landing.faq.items.${id}.answer`)}
-              </dd>
-            </div>
+              </AccordionContent>
+            </AccordionItem>
           ))}
-        </dl>
-        <p className="text-center mt-8 text-sm text-zinc-500">
-          <Link href="/blog" className="text-purple-400 hover:text-purple-300 underline">
+        </Accordion>
+        <p className="mt-8 text-center text-sm text-muted-foreground">
+          <Link href="/blog" className="text-sky-600 underline hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300">
             {t('landing.faq.blogLink')}
           </Link>{' '}
           {t('landing.faq.or')}{' '}
-          <Link href="/compare/skynamo" className="text-purple-400 hover:text-purple-300 underline">
+          <Link
+            href="/compare/skynamo"
+            className="text-sky-600 underline hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300"
+          >
             {t('landing.faq.compareLink')}
           </Link>
           .

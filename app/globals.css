@@ -309,6 +309,50 @@ body > [id^="clerk"] {
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
+
+/**
+ * Landing / marketing public surfaces — softer light (less glare) and richer dark
+ * without changing signed-in app chrome tokens.
+ */
+.landing-surface {
+  --background: oklch(0.965 0.008 250);
+  --foreground: oklch(0.22 0.015 260);
+  --card: oklch(0.985 0.004 250);
+  --card-foreground: oklch(0.22 0.015 260);
+  --muted: oklch(0.94 0.01 250);
+  --muted-foreground: oklch(0.48 0.02 260);
+  --border: oklch(0.88 0.012 250);
+  --input: oklch(0.88 0.012 250);
+  --secondary: oklch(0.94 0.01 250);
+  --secondary-foreground: oklch(0.22 0.015 260);
+  --accent: oklch(0.94 0.01 250);
+  --accent-foreground: oklch(0.22 0.015 260);
+  --primary: oklch(0.28 0.02 260);
+  --primary-foreground: oklch(0.98 0.005 250);
+  --popover: oklch(0.985 0.004 250);
+  --popover-foreground: oklch(0.22 0.015 260);
+}
+
+.dark .landing-surface {
+  --background: oklch(0.155 0.012 260);
+  --foreground: oklch(0.9 0.01 250);
+  --card: oklch(0.205 0.014 260);
+  --card-foreground: oklch(0.9 0.01 250);
+  --muted: oklch(0.22 0.014 260);
+  --muted-foreground: oklch(0.68 0.015 250);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 14%);
+  --secondary: oklch(0.24 0.014 260);
+  --secondary-foreground: oklch(0.9 0.01 250);
+  --accent: oklch(0.24 0.014 260);
+  --accent-foreground: oklch(0.9 0.01 250);
+  /* Soft off-white CTA — less glare than pure white primary */
+  --primary: oklch(0.86 0.01 250);
+  --primary-foreground: oklch(0.18 0.015 260);
+  --popover: oklch(0.205 0.014 260);
+  --popover-foreground: oklch(0.9 0.01 250);
+}
+
 /* Visualiser map marker popups — strip MapLibre solid white shell */
 .visualiser-map .maplibregl-popup-content {
   background: transparent;

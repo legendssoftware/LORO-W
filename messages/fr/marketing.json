@@ -204,7 +204,8 @@
     "retryCall": "RÉESSAYER L’APPEL",
     "getStarted": "Commencer",
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "supportCall": "Support call"
   },
   "footer": {
     "tagline": "Logiciel de vente terrain pour l’Afrique du Sud — visites, tournées et pipeline.",
@@ -229,7 +230,8 @@
     "vsRepsly": "vs Repsly",
     "vsZoho": "vs Zoho CRM",
     "getStarted": "Commencer",
-    "signIn": "Se connecter"
+    "signIn": "Se connecter",
+    "helpTitle": "How can we help? Contact us."
   },
   "shell": {
     "navLabel": "Marketing",
@@ -343,7 +345,9 @@
       "dashboard": "Tableau de bord Loro",
       "analytics": "Analyses Loro",
       "control": "Contrôle Loro",
-      "office": "Bureau moderne"
+      "office": "Bureau moderne",
+      "suite": "Field sales professional using LORO",
+      "spotlight": "Managers reviewing LORO analytics"
     },
     "faq": {
       "title": "Logiciel de vente terrain —",
@@ -386,6 +390,111 @@
           "answer": "Créez un compte via l’inscription ou téléchargez l’application Android. Les managers configurent les agences et les objectifs ; les commerciaux planifient leurs tournées et enregistrent leurs visites dès le premier jour."
         }
       }
+    },
+    "getStarted": "Get Started",
+    "watchDemo": "Watch Demo",
+    "heroMetrics": {
+      "sales": {
+        "label": "Sales",
+        "value": "R 125k",
+        "sub": "Live today"
+      },
+      "growth": {
+        "label": "Growth",
+        "value": "+24%",
+        "sub": "This period"
+      },
+      "leads": {
+        "label": "Leads",
+        "value": "86",
+        "sub": "In pipeline"
+      }
+    },
+    "integrationsTitle": "Integrate with the tools you already love.",
+    "integrations": {
+      "sage": "Sage",
+      "acumatica": "Acumatica",
+      "sap": "SAP",
+      "erp": "In-house ERP",
+      "clerk": "Clerk"
+    },
+    "reachTitle": "Field teams across",
+    "reachTitleItalic": "South Africa.",
+    "reachBody": "From distributors to multi-branch manufacturers—LORO keeps visits, routes, and pipeline connected wherever your reps work.",
+    "suiteTitle": "Six reasons field teams choose LORO.",
+    "suiteBody": "Everything your reps and managers need—visits, routes, pipeline, tasks, analytics, and ERP-ready orders—in one place.",
+    "viewMoreServices": "View more solutions",
+    "spotlightTitle": "Unlock the power of LORO with",
+    "spotlightTitleItalic": "key features.",
+    "pricingTitle": "Our best",
+    "pricingTitleItalic": "pricing.",
+    "pricingBody": "Flexible field sales software for teams in South Africa—scale users and branches as you grow.",
+    "pricingCta": "Get Started",
+    "pricing": {
+      "trial": {
+        "name": "App Trial",
+        "price": "Free",
+        "period": "to start",
+        "features": [
+          "Mobile app for reps",
+          "Visit logging & evidence",
+          "Core pipeline access",
+          "Offline-ready field sync",
+          "Route planning basics",
+          "Map view for visits"
+        ]
+      },
+      "growing": {
+        "name": "Growing teams",
+        "price": "Custom",
+        "period": "per user",
+        "features": [
+          "Per-user licensing",
+          "Branch and role setup",
+          "Visits, pipeline & planning",
+          "Live analytics dashboards",
+          "B2B store & quotes",
+          "Standard support"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "price": "Custom",
+        "period": "organisation",
+        "features": [
+          "Dedicated onboarding",
+          "ERP and integration review",
+          "Custom targets and exports",
+          "Multi-branch rollout",
+          "Competitor map intel",
+          "Priority support & SLAs"
+        ]
+      }
+    },
+    "testimonialsTitle": "What they said about",
+    "testimonialsTitleItalic": "LORO.",
+    "testimonials": {
+      "one": {
+        "quote": "We replaced Friday spreadsheet merges with live visit proof and pipeline—managers finally see the field without chasing WhatsApp updates.",
+        "name": "Sales Director",
+        "role": "Field-first distributor"
+      },
+      "two": {
+        "quote": "Reps plan routes and log visits in one app. Orders stay aligned with the customer and product data finance already trusts.",
+        "name": "Operations Lead",
+        "role": "Multi-branch wholesaler"
+      },
+      "three": {
+        "quote": "One dashboard for visits, leads, and period progress. Coaching uses the same data reps entered on site.",
+        "name": "Regional Manager",
+        "role": "B2B manufacturer"
+      }
+    },
+    "stores": {
+      "downloadOn": "Download on the",
+      "getItOn": "Get it on",
+      "appStore": "App Store",
+      "googlePlay": "Google Play"
     }
   },
   "onboarding": {
