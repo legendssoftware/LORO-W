@@ -48,6 +48,7 @@ const REST_GROUPS: ApprovalTypeGroup[] = [
       { value: 'credit_note', label: 'Credit note' },
       { value: 'customer_refund', label: 'Customer refund' },
       { value: 'journal_entry', label: 'Journal entry' },
+      { value: 'payroll_journal', label: 'Payroll journal' },
       { value: 'payment_request', label: 'Payment request' },
       { value: 'depreciation', label: 'Depreciation' },
       { value: 'financial_report', label: 'Financial report' },
