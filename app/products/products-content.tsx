@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Package, Plus, Search } from 'lucide-react';
+import { Monitor, Package, Plus, Search, Smartphone } from 'lucide-react';
 import { useApiClient, useSessionSync, useTokenReady } from '@/api/hooks';
 import {
   archiveStaffProduct,
-  bulkUpdateProducts,
   getStaffProduct,
   listStaffProducts,
   restoreStaffProduct,
@@ -41,10 +40,75 @@ import {
   type ProductFormValues,
 } from '@/lib/product-admin-form';
 import { DEFAULT_PRODUCT_IMAGE_URL, getProductImageUri } from '@/lib/product-display';
+import { formatZarAmount } from '@/lib/utils/zar-fx';
+import { cn } from '@/lib/utils';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
 const PAGE_SIZE_KEY = 'loro:products-page-size';
+const UNCATEGORISED = '__uncategorised__';
+
+type PriceRangeKey = 'all' | '0-100' | '100-500' | '500-2000' | '2000-10000' | '10000+';
+
+const PRICE_RANGES: Array<{ value: PriceRangeKey; label: string; min: number; max: number | null }> = [
+  { value: 'all', label: 'All prices', min: 0, max: null },
+  { value: '0-100', label: 'Under R 100', min: 0, max: 100 },
+  { value: '100-500', label: 'R 100 – R 500', min: 100, max: 500 },
+  { value: '500-2000', label: 'R 500 – R 2 000', min: 500, max: 2000 },
+  { value: '2000-10000', label: 'R 2 000 – R 10 000', min: 2000, max: 10000 },
+  { value: '10000+', label: 'Over R 10 000', min: 10000, max: null },
+];
+
+function productPrice(price: StaffProduct['price']): number | null {
+  if (price == null || price === '') return null;
+  const amount = Number(price);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+function formatProductPrice(price: StaffProduct['price']): string {
+  const amount = productPrice(price);
+  if (amount == null) return '—';
+  return formatZarAmount(amount);
+}
+
+function productCategoryLabel(category: string | undefined): string {
+  const trimmed = category?.trim();
+  return trimmed ? trimmed : 'Uncategorised';
+}
+
+function matchesPriceRange(price: StaffProduct['price'], range: PriceRangeKey): boolean {
+  if (range === 'all') return true;
+  const amount = productPrice(price);
+  if (amount == null) return false;
+  const preset = PRICE_RANGES.find((row) => row.value === range);
+  if (!preset) return true;
+  if (amount < preset.min) return false;
+  if (preset.max != null && amount >= preset.max) return false;
+  return true;
+}
+
+function ProductSourceBadge({ isErp }: { isErp: boolean }) {
+  if (isErp) {
+    return (
+      <Badge
+        variant="outline"
+        className="border-red-500/40 bg-red-500/15 text-red-600 dark:text-red-400"
+      >
+        <Monitor className="size-3" aria-hidden />
+        ERP
+      </Badge>
+    );
+  }
+  return (
+    <Badge
+      variant="outline"
+      className="border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+    >
+      <Smartphone className="size-3" aria-hidden />
+      LORO
+    </Badge>
+  );
+}
 
 function ProductThumb({ product, className }: { product: StaffProduct; className?: string }) {
   const [failed, setFailed] = useState(false);
@@ -54,7 +118,7 @@ function ProductThumb({ product, className }: { product: StaffProduct; className
     <img
       src={src}
       alt=""
-      className={className}
+      className={cn('object-contain bg-muted', className)}
       onError={() => setFailed(true)}
     />
   );
@@ -72,6 +136,8 @@ export function ProductsContent() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [sourceFilter, setSourceFilter] = useState<'all' | 'erp' | 'loro'>('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [priceRangeFilter, setPriceRangeFilter] = useState<PriceRangeKey>('all');
   const [viewMode, setViewMode] = useState<StandardListViewMode>('list');
   const [editingUid, setEditingUid] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
@@ -91,16 +157,40 @@ export function ProductsContent() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['products', 'admin'] }),
   });
   const allRows = list.data?.rows ?? [];
-  const rows =
-    sourceFilter === 'all'
-      ? allRows
-      : allRows.filter((row) => {
-          const erp = isErpCatalogueProduct(row);
-          return sourceFilter === 'erp' ? erp : !erp;
-        });
+  const categoryOptions = useMemo(() => {
+    const categories = new Set<string>();
+    let hasUncategorised = false;
+    for (const row of allRows) {
+      const trimmed = row.category?.trim();
+      if (trimmed) categories.add(trimmed);
+      else hasUncategorised = true;
+    }
+    return {
+      names: Array.from(categories).sort((a, b) => a.localeCompare(b)),
+      hasUncategorised,
+    };
+  }, [allRows]);
+  const rows = allRows.filter((row) => {
+    if (sourceFilter !== 'all') {
+      const erp = isErpCatalogueProduct(row);
+      if (sourceFilter === 'erp' ? !erp : erp) return false;
+    }
+    if (categoryFilter !== 'all') {
+      const trimmed = row.category?.trim();
+      if (categoryFilter === UNCATEGORISED) {
+        if (trimmed) return false;
+      } else if (trimmed !== categoryFilter) {
+        return false;
+      }
+    }
+    if (!matchesPriceRange(row.price, priceRangeFilter)) return false;
+    return true;
+  });
   const meta = list.data?.meta;
   const total = meta?.total ?? rows.length;
   const totalPages = Math.max(meta?.totalPages ?? 1, 1);
+  const hasActiveFilters =
+    sourceFilter !== 'all' || categoryFilter !== 'all' || priceRangeFilter !== 'all' || Boolean(debouncedSearch);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -113,6 +203,15 @@ export function ProductsContent() {
   useEffect(() => {
     if (detail.data) setValues(productToForm(detail.data));
   }, [detail.data]);
+
+  useEffect(() => {
+    if (categoryFilter === 'all') return;
+    if (categoryFilter === UNCATEGORISED) {
+      if (!categoryOptions.hasUncategorised) setCategoryFilter('all');
+      return;
+    }
+    if (!categoryOptions.names.includes(categoryFilter)) setCategoryFilter('all');
+  }, [categoryFilter, categoryOptions]);
 
   if (ready && !canAccessProductsAdmin(backendUserData?.accessLevel)) {
     return <FeatureDenied title={t('pages.products.title')} />;
@@ -152,36 +251,62 @@ export function ProductsContent() {
         title={t('pages.products.title')}
         description={t('pages.products.description')}
         actions={
-          <>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const updates = rows
-                  .filter((row) => row.uid != null)
-                  .slice(0, 20)
-                  .map((row) => ({ ref: row.uid!, data: { price: Number(row.price) || 0 } }));
-                void bulkUpdateProducts(client, updates).then(
-                  () => toast.success('Bulk edit saved'),
-                  (error: unknown) => toast.error(getQueryErrorMessage(error, 'Bulk edit failed')),
-                );
-              }}
-            >
-              Save current prices
-            </Button>
-            <Button type="button" onClick={openCreate}>
-              <Plus className="size-4" aria-hidden />
-              New product
-            </Button>
-          </>
+          <Button type="button" onClick={openCreate}>
+            <Plus className="size-4" aria-hidden />
+            New product
+          </Button>
         }
         filters={
           <>
             <Select
+              value={categoryFilter}
+              onValueChange={(value) => {
+                setCategoryFilter(value);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All categories</SelectItem>
+                {categoryOptions.hasUncategorised ? (
+                  <SelectItem value={UNCATEGORISED}>Uncategorised</SelectItem>
+                ) : null}
+                {categoryOptions.names.map((name) => (
+                  <SelectItem key={name} value={name}>
+                    {name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
+              value={priceRangeFilter}
+              onValueChange={(value) => {
+                if (PRICE_RANGES.some((row) => row.value === value)) {
+                  setPriceRangeFilter(value as PriceRangeKey);
+                  setPage(1);
+                }
+              }}
+            >
+              <SelectTrigger className="w-[170px]">
+                <SelectValue placeholder="Price range" />
+              </SelectTrigger>
+              <SelectContent>
+                {PRICE_RANGES.map((range) => (
+                  <SelectItem key={range.value} value={range.value}>
+                    {range.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
               value={sourceFilter}
               onValueChange={(value) => {
-                if (value === 'all' || value === 'erp' || value === 'loro') setSourceFilter(value);
+                if (value === 'all' || value === 'erp' || value === 'loro') {
+                  setSourceFilter(value);
+                  setPage(1);
+                }
               }}
             >
               <SelectTrigger className="w-[140px]">
@@ -216,7 +341,9 @@ export function ProductsContent() {
         error={list.error}
         onRetry={() => void list.refetch()}
         isEmpty={rows.length === 0 && page <= 1}
-        emptyMessage={debouncedSearch ? 'No products match that search.' : 'No products in the catalogue.'}
+        emptyMessage={
+          hasActiveFilters ? 'No products match those filters.' : 'No products in the catalogue.'
+        }
       >
         {viewMode === 'list' ? (
           <Table>
@@ -224,8 +351,8 @@ export function ProductsContent() {
               <TableRow>
                 <TableHead className="w-14" />
                 <TableHead>{t('tables.name')}</TableHead>
-                <TableHead>{t('tables.sku')}</TableHead>
                 <TableHead>{t('tables.category')}</TableHead>
+                <TableHead>{t('tables.sku')}</TableHead>
                 <TableHead>{t('tables.source')}</TableHead>
                 <TableHead>{t('tables.price')}</TableHead>
               </TableRow>
@@ -233,6 +360,7 @@ export function ProductsContent() {
             <TableBody>
               {rows.map((row) => {
                 const erp = isErpCatalogueProduct(row);
+                const category = productCategoryLabel(row.category);
                 return (
                   <TableRow
                     key={row.uid ?? row.productRef ?? row.name}
@@ -242,24 +370,33 @@ export function ProductsContent() {
                     <TableCell>
                       <ProductThumb
                         product={row}
-                        className="size-10 rounded-md border border-border object-cover bg-muted"
+                        className="size-10 rounded-md border border-border p-0.5"
                       />
                     </TableCell>
                     <TableCell>
-                      <span className="flex items-center gap-2">
-                        <Package className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                        {row.name}
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-2 font-medium text-foreground">
+                          <Package className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                          <span className="truncate">{row.name}</span>
+                        </p>
+                        <p className="mt-0.5 truncate pl-6 text-xs text-muted-foreground">{category}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <span className={row.category?.trim() ? 'text-foreground' : 'text-muted-foreground'}>
+                        {category}
                       </span>
                     </TableCell>
                     <TableCell>{row.sku ?? '—'}</TableCell>
-                    <TableCell>{row.category ?? '—'}</TableCell>
                     <TableCell>
-                      <Badge variant={erp ? 'secondary' : 'outline'}>{erp ? 'ERP' : 'LORO'}</Badge>
-                      {erp && row.productReferenceCode ? (
-                        <span className="ml-2 text-xs text-muted-foreground">{row.productReferenceCode}</span>
-                      ) : null}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <ProductSourceBadge isErp={erp} />
+                        {erp && row.productReferenceCode ? (
+                          <span className="text-xs text-muted-foreground">{row.productReferenceCode}</span>
+                        ) : null}
+                      </div>
                     </TableCell>
-                    <TableCell>{row.price ?? '—'}</TableCell>
+                    <TableCell>{formatProductPrice(row.price)}</TableCell>
                   </TableRow>
                 );
               })}
@@ -272,24 +409,26 @@ export function ProductsContent() {
           >
             {rows.map((row) => {
               const erp = isErpCatalogueProduct(row);
+              const category = productCategoryLabel(row.category);
               return (
                 <StandardEntityCard
                   key={row.uid ?? row.productRef ?? row.name}
                   onClick={() => openEdit(row)}
                 >
-                  <ProductThumb
-                    product={row}
-                    className="h-36 w-full rounded-md border border-border object-cover bg-muted"
-                  />
                   <div className="min-w-0">
                     <p className="truncate font-medium text-foreground">{row.name}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {row.sku ?? '—'} · {row.category ?? '—'}
-                    </p>
+                    <p className="mt-1 truncate text-sm text-muted-foreground">{category}</p>
+                    {row.sku ? (
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">{row.sku}</p>
+                    ) : null}
                   </div>
+                  <ProductThumb
+                    product={row}
+                    className="h-36 w-full rounded-md border border-border p-2"
+                  />
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant={erp ? 'secondary' : 'outline'}>{erp ? 'ERP' : 'LORO'}</Badge>
-                    <span className="text-sm font-medium text-foreground">{row.price ?? '—'}</span>
+                    <ProductSourceBadge isErp={erp} />
+                    <span className="text-sm font-medium text-foreground">{formatProductPrice(row.price)}</span>
                   </div>
                 </StandardEntityCard>
               );

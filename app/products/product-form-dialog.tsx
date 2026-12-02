@@ -2,7 +2,7 @@
 
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { CircleDot, Fingerprint, Layers, Package, Ruler, Shield } from 'lucide-react';
+import { CircleDot, Fingerprint, Layers, Package, Ruler, Shield, Tag } from 'lucide-react';
 import { ProductImageUploadField } from '@/app/products/product-image-upload-field';
 import { IconField, IconInput, IconTextarea } from '@/components/icon-field';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,8 @@ import {
   type ProductFormValues,
 } from '@/lib/product-admin-form';
 
+const IDENTITY_AFTER_IMAGE = PRODUCT_IDENTITY_FIELDS.filter((field) => field.key !== 'name');
+
 function FieldControl({
   field,
   values,
@@ -36,7 +38,7 @@ function FieldControl({
   const value = String(values[field.key] ?? '');
   if (field.kind === 'textarea') {
     return (
-      <IconField icon={field.icon} label={field.label} className="sm:col-span-2">
+      <IconField icon={field.icon} label={field.label} className="sm:col-span-3">
         <IconTextarea icon={field.icon} value={value} placeholder={field.placeholder} onChange={(event) => onChange(field.key, event.target.value)} />
       </IconField>
     );
@@ -73,7 +75,7 @@ function FieldGrid({
         <Icon className="size-4 text-muted-foreground" aria-hidden />
         {title}
       </h3>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         {fields.map((field) => (
           <FieldControl key={field.key} field={field} values={values} onChange={onChange} />
         ))}
@@ -167,34 +169,58 @@ export function ProductFormDialog({
   const { t } = useTranslation('screens');
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-5xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Package className="size-4" aria-hidden />
             {title}
           </DialogTitle>
         </DialogHeader>
-        <FieldGrid title="Identity" icon={Package} fields={PRODUCT_IDENTITY_FIELDS} values={values} onChange={onChange} />
-        <ProductImageUploadField
-          label="Product image"
-          value={values.imageUrl}
-          onChange={(url) => onChange('imageUrl', url)}
-          disabled={saving}
-        />
-        <div className="grid gap-3 sm:grid-cols-2">
+
+        <section className="flex flex-col gap-3">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Package className="size-4 text-muted-foreground" aria-hidden />
+            Identity
+          </h3>
+          <IconField icon={Tag} label="Name">
+            <IconInput
+              icon={Tag}
+              value={values.name}
+              placeholder="e.g. 2kg braai pack"
+              onChange={(event) => onChange('name', event.target.value)}
+            />
+          </IconField>
+          <ProductImageUploadField
+            label="Product image"
+            value={values.imageUrl}
+            onChange={(url) => onChange('imageUrl', url)}
+            disabled={saving}
+          />
+          <div className="grid gap-3 sm:grid-cols-3">
+            {IDENTITY_AFTER_IMAGE.map((field) => (
+              <FieldControl key={field.key} field={field} values={values} onChange={onChange} />
+            ))}
+          </div>
+        </section>
+
+        <div className="grid gap-3 sm:grid-cols-3">
           <IconSelect icon={CircleDot} label={t('forms.products.status')} value={values.status} placeholder={t('forms.products.statusPlaceholder')} options={PRODUCT_STATUSES} onChange={(value) => onChange('status', value)} />
           {values.productRef ? (
             <IconField icon={Fingerprint} label={t('forms.products.productReference')}>
               <IconInput icon={Fingerprint} value={values.productRef} placeholder={t('forms.products.productReferencePlaceholder')} readOnly />
             </IconField>
           ) : null}
+          <ToggleRow icon={CircleDot} label={t('forms.products.onPromotion')} checked={values.isOnPromotion} onChange={(checked) => onToggle('isOnPromotion', checked)} />
         </div>
+
         <FieldGrid title="Pricing" icon={Package} fields={PRODUCT_PRICE_FIELDS} values={values} onChange={onChange} />
-        <ToggleRow icon={CircleDot} label={t('forms.products.onPromotion')} checked={values.isOnPromotion} onChange={(checked) => onToggle('isOnPromotion', checked)} />
         <FieldGrid title="Stock" icon={Package} fields={PRODUCT_STOCK_FIELDS} values={values} onChange={onChange} />
-        <ToggleRow icon={Package} label={t('forms.products.trackStock')} checked={values.trackStock} onChange={(checked) => onToggle('trackStock', checked)} />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <ToggleRow icon={Package} label={t('forms.products.trackStock')} checked={values.trackStock} onChange={(checked) => onToggle('trackStock', checked)} />
+          <IconSelect icon={Package} label={t('forms.products.packageUnit')} value={values.packageUnit} placeholder={t('forms.products.unitPlaceholder')} options={PACKAGE_UNITS} onChange={(value) => onChange('packageUnit', value)} />
+        </div>
+
         <FieldGrid title="Pack" icon={Layers} fields={PRODUCT_PACK_FIELDS} values={values} onChange={onChange} />
-        <IconSelect icon={Package} label={t('forms.products.packageUnit')} value={values.packageUnit} placeholder={t('forms.products.unitPlaceholder')} options={PACKAGE_UNITS} onChange={(value) => onChange('packageUnit', value)} />
         <FieldGrid title="Pallet" icon={Layers} fields={PRODUCT_PALLET_FIELDS} values={values} onChange={onChange} />
         <ProductImageUploadField
           label="Pallet image"
@@ -202,15 +228,13 @@ export function ProductFormDialog({
           onChange={(url) => onChange('palletImageUrl', url)}
           disabled={saving}
         />
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-3">
           <ToggleRow icon={Layers} label={t('forms.products.palletAvailable')} checked={values.palletAvailable} onChange={(checked) => onToggle('palletAvailable', checked)} />
           <ToggleRow icon={CircleDot} label={t('forms.products.palletOnPromotion')} checked={values.palletOnPromotion} onChange={(checked) => onToggle('palletOnPromotion', checked)} />
         </div>
         <FieldGrid title="Specifications" icon={Ruler} fields={PRODUCT_SPEC_FIELDS} values={values} onChange={onChange} />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-3">
           <IconSelect icon={Shield} label={t('forms.products.warrantyUnit')} value={values.warrantyUnit} placeholder={t('forms.products.unitPlaceholder')} options={WARRANTY_UNITS} onChange={(value) => onChange('warrantyUnit', value)} />
-        </div>
-        <div className="grid gap-2 sm:grid-cols-2">
           <ToggleRow icon={Package} label={t('forms.products.fragile')} checked={values.isFragile} onChange={(checked) => onToggle('isFragile', checked)} />
           <ToggleRow icon={Shield} label={t('forms.products.specialHandling')} checked={values.requiresSpecialHandling} onChange={(checked) => onToggle('requiresSpecialHandling', checked)} />
         </div>

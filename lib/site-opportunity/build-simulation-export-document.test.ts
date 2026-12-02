@@ -58,6 +58,7 @@ function catchmentFixture(): BranchCatchmentOpportunity {
     opportunityScore: 88,
     actualRevenueZAR: 900_000,
     revenueGapZAR: 100_000,
+    openingDate: '2025-06-01',
     captureTimeline: buildCaptureTimeline(potentialLowZAR, potentialHighZAR),
     monthsToTargetMid: 18,
     floorSizeSqm: 320,
@@ -164,6 +165,10 @@ describe('buildSimulationExportDocument', () => {
     expect(catchment.simulatedMonthlyZAR).toBeGreaterThan(0);
     expect(catchment.actualMonthlyZAR).toBe(900_000);
     expect(catchment.varianceZAR).not.toBeNull();
+    expect(catchment.openingDate).toBe('2025-06-01');
+    expect(catchment.monthsOpen).not.toBeNull();
+    expect(catchment.periodLabel).toBeTruthy();
+    expect(catchment.projectionStatus).not.toBe('neutral');
     expect(catchment.floorSizeSqm).toBe(320);
     expect(catchment.nearestBranchKm).toBeNull();
     expect(catchment.storeFormat).not.toBeNull();

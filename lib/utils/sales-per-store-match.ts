@@ -6,6 +6,8 @@ export interface SalesPerStoreRow {
   storeName?: string;
   totalRevenue?: number;
   countryCode?: string;
+  /** Branch trading open date from ERP tblmultistore (YYYY-MM-DD). */
+  openingDate?: string | null;
 }
 
 export interface MasterBranchRow {

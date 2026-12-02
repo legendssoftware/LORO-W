@@ -192,6 +192,12 @@ export interface OrganisationHoursRecord {
     closeTime: string;
     reason?: string;
   }[];
+  /** closedFrom inclusive; reopenOn = first open day (exclusive end). */
+  closedPeriods?: {
+    closedFrom: string;
+    reopenOn: string;
+    reason?: string;
+  }[];
   organisationUid: string;
 }
 
@@ -204,6 +210,7 @@ export type PatchOrganisationHoursBody = Partial<{
   holidayMode: boolean;
   holidayUntil: string | null;
   specialHours: OrganisationHoursRecord['specialHours'];
+  closedPeriods: OrganisationHoursRecord['closedPeriods'];
 }>;
 
 export interface PatchOrganisationProfileBody {

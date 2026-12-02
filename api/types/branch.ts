@@ -29,6 +29,8 @@ export interface BranchListItem {
   logoUrl?: string | null;
   /** Retail floor area in square metres — visualiser capacity simulation. */
   floorSizeSqm?: number | null;
+  /** Branch trading open date from ERP tblmultistore (YYYY-MM-DD). */
+  openingDate?: string | null;
   /** Internal-sales user who owns outbound company-phone calls from this branch. */
   primaryInternalSalesUserUid?: number | null;
 }

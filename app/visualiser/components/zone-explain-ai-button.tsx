@@ -23,7 +23,7 @@ type ZoneExplainAiButtonProps = {
 };
 
 /**
- * Opens a dialog with a Gemini (or fallback) explanation of a catchment / opportunity.
+ * Opens a dialog with a critical LLM (or fallback) challenge of a catchment / opportunity.
  */
 export function ZoneExplainAiButton({
   payload,
@@ -45,7 +45,7 @@ export function ZoneExplainAiButton({
       setSource(result.source);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'Could not generate explanation';
+        error instanceof Error ? error.message : 'Could not generate challenge brief';
       toast.error(message);
       setOpen(false);
     } finally {
@@ -63,7 +63,7 @@ export function ZoneExplainAiButton({
         onClick={() => void handleOpen()}
       >
         <Sparkles className="size-3.5" />
-        Explain with AI
+        Challenge with AI
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -71,20 +71,20 @@ export function ZoneExplainAiButton({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base">
               <Sparkles className="size-4 text-amber-600" />
-              AI briefing — {payload.title}
+              Critical challenge — {payload.title}
             </DialogTitle>
             <DialogDescription>
               {source === 'fallback'
-                ? 'Generated from zone numbers (AI unavailable). Simulation only — not a forecast.'
+                ? 'Deterministic challenge from zone numbers (LLM unavailable). Simulation only — not a forecast.'
                 : source === 'ai'
-                  ? 'Gemini summary of this simulation zone. Simulation only — not a forecast.'
-                  : 'Loading explanation…'}
+                  ? 'Risks-first challenge of this simulation zone. Not a forecast — pressure-test before lease.'
+                  : 'Loading challenge…'}
             </DialogDescription>
           </DialogHeader>
           {loading ? (
             <div className="text-muted-foreground flex items-center gap-2 py-8 text-sm">
               <Loader2 className="size-4 animate-spin" />
-              Analysing zone…
+              Stress-testing zone…
             </div>
           ) : (
             <div className="space-y-4">
@@ -92,12 +92,11 @@ export function ZoneExplainAiButton({
                 {explanation}
               </p>
               <p className="border-border bg-muted/50 text-muted-foreground rounded-md border px-3 py-2 text-xs leading-relaxed">
-                This is a simulation only — modelled estimates, not a guarantee
-                of revenue or site performance. Do not rely on it alone for
-                investment or lease decisions. Confirm the site in person
-                (footfall, access, neighbours, competition, demographics) and
-                do your own due diligence. LORO is not liable for losses from
-                acting solely on this briefing.
+                Simulation only. Challenge location, water/utilities, stock
+                resources, and manpower before any lease or fit-out. Visit the
+                stand, validate drive-time and cannibalization, and set a
+                90-day kill test. LORO is not liable for losses from acting
+                solely on this briefing.
               </p>
             </div>
           )}
