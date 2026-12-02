@@ -16,14 +16,21 @@ export type ExplainZonePayload = {
   competitionLabel?: string;
   competitorNames?: string[];
   monthsToMature?: number | null;
+  /** Branch trading open date (YYYY-MM-DD). */
+  openingDate?: string | null;
+  monthsOpen?: number | null;
+  periodLabel?: string | null;
+  periodStatus?: 'green' | 'yellow' | 'red' | 'neutral';
+  periodExpectedZAR?: number | null;
 };
 
 export type ExplainZoneResponse = {
   explanation: string;
   source: 'ai' | 'fallback';
+  challengeQuestions?: string[];
 };
 
-/** POST /map/explain-zone — Gemini (or fallback) summary for a simulation zone. */
+/** POST /map/explain-zone — critical LLM (or fallback) challenge for a simulation zone. */
 export async function explainMapZone(
   client: AxiosInstance,
   payload: ExplainZonePayload,

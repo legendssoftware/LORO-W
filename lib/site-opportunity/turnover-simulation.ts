@@ -415,6 +415,70 @@ export function projectionTrafficDotClass(status: ProjectionTrafficStatus): stri
   }
 }
 
+/** Short label for period projected-vs-actual traffic light. */
+export function projectionTrafficStatusLabel(status: ProjectionTrafficStatus): string {
+  switch (status) {
+    case 'green':
+      return 'On target';
+    case 'yellow':
+      return 'Almost on target';
+    case 'red':
+      return 'Behind projection';
+    case 'neutral':
+      return 'No period match';
+    default: {
+      const _exhaustive: never = status;
+      return _exhaustive;
+    }
+  }
+}
+
+export function projectionTrafficBadgeClass(status: ProjectionTrafficStatus): string {
+  switch (status) {
+    case 'green':
+      return 'bg-green-500/15 text-green-800 dark:text-green-200';
+    case 'yellow':
+      return 'bg-amber-400/20 text-amber-900 dark:text-amber-100';
+    case 'red':
+      return 'bg-red-500/15 text-red-800 dark:text-red-200';
+    case 'neutral':
+      return 'bg-muted text-muted-foreground';
+    default: {
+      const _exhaustive: never = status;
+      return _exhaustive;
+    }
+  }
+}
+
+/** Format ERP opening_date YYYY-MM-DD for UI (e.g. 7 Jul 2025). */
+export function formatOpeningDateLabel(openingDate: string | null | undefined): string | null {
+  if (!openingDate?.trim()) return null;
+  const iso = openingDate.trim().slice(0, 10);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (!year || !month || !day) return iso;
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ] as const;
+  const monthLabel = months[month - 1];
+  if (!monthLabel) return iso;
+  return `${day} ${monthLabel} ${year}`;
+}
+
 export function projectionTrafficRowClass(status: ProjectionTrafficStatus, isCurrent: boolean): string {
   if (!isCurrent) return '';
   switch (status) {

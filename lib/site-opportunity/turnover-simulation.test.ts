@@ -4,9 +4,11 @@ import { buildCaptureTimeline } from '@/lib/site-opportunity/compute/capture-pha
 import {
   buildPeriodProjectionStatus,
   buildTurnoverSimulation,
+  formatOpeningDateLabel,
   milestoneIndexForMonthsOpen,
   monthsOpenSince,
   projectionTrafficStatus,
+  projectionTrafficStatusLabel,
   type TurnoverMilestone,
 } from '@/lib/site-opportunity/turnover-simulation';
 
@@ -100,6 +102,15 @@ describe('buildPeriodProjectionStatus', () => {
     expect(status.monthsOpen).toBe(7);
     expect(status.currentMilestone?.label).toBe('6–12 months');
     expect(status.status).toBe('yellow');
+  });
+});
+
+describe('formatOpeningDateLabel', () => {
+  it('formats ISO dates for display', () => {
+    expect(formatOpeningDateLabel('2025-07-07')).toBe('7 Jul 2025');
+    expect(formatOpeningDateLabel(null)).toBeNull();
+    expect(projectionTrafficStatusLabel('red')).toBe('Behind projection');
+    expect(projectionTrafficStatusLabel('green')).toBe('On target');
   });
 });
 

@@ -100,8 +100,11 @@ import {
 import {
   buildTurnoverSimulation,
   branchSimulationTextClass,
+  formatOpeningDateLabel,
+  projectionTrafficBadgeClass,
   projectionTrafficDotClass,
   projectionTrafficRowClass,
+  projectionTrafficStatusLabel,
   type TurnoverSimulation,
 } from '@/lib/site-opportunity/turnover-simulation';
 import { cn } from '@/lib/utils';
@@ -305,6 +308,144 @@ function rerankGreenfield(
     .map((z, i) => ({ ...z, rank: i + 1 }));
 }
 
+/** Age-matched open date + traffic status — shown near top of catchment detail. */
+function BranchOpenStatusCard({ detailSim }: { detailSim: TurnoverSimulation }) {
+  const { periodStatus } = detailSim;
+  const openingLabel = formatOpeningDateLabel(periodStatus.openingDate);
+  const status = periodStatus.status;
+  const hasOpening =
+    periodStatus.monthsOpen != null || periodStatus.openingDate != null;
+
+  if (!hasOpening) {
+    return (
+      <p className="text-muted-foreground text-[10px]">
+        Opening date not set on ERP — period traffic light unavailable.
+      </p>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        'rounded-md border px-2.5 py-2',
+        status !== 'neutral'
+          ? projectionTrafficBadgeClass(status)
+          : 'bg-muted/40',
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-[10px] font-medium uppercase tracking-wide opacity-80">
+            Branch open
+          </p>
+          <p className="text-xs font-semibold leading-snug">
+            {openingLabel ?? 'Date not set'}
+            {periodStatus.monthsOpen != null
+              ? ` · ${periodStatus.monthsOpen} mo open`
+              : ''}
+          </p>
+          {periodStatus.currentMilestone ? (
+            <p className="text-[10px] leading-snug opacity-90">
+              Current period: {periodStatus.currentMilestone.label}
+              {periodStatus.projectedExpectedZAR != null
+                ? ` · expected ${formatZarShort(periodStatus.projectedExpectedZAR)}/mo`
+                : ''}
+            </p>
+          ) : null}
+        </div>
+        <span className="bg-background/50 inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold">
+          <span
+            className={cn(
+              'size-2 shrink-0 rounded-sm',
+              projectionTrafficDotClass(status),
+            )}
+            aria-hidden
+          />
+          {projectionTrafficStatusLabel(status)}
+        </span>
+      </div>
+      {status !== 'neutral' && detailSim.actualMonthlyZAR != null ? (
+        <p className="mt-1.5 text-[10px] leading-snug opacity-90">
+          Actual {formatZarShort(detailSim.actualMonthlyZAR)}/mo vs period band{' '}
+          {periodStatus.projectedLowZAR != null &&
+          periodStatus.projectedHighZAR != null
+            ? `${formatZarShort(periodStatus.projectedLowZAR)} – ${formatZarShort(periodStatus.projectedHighZAR)}`
+            : '—'}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function PeriodProjectedActualTable({
+  detailSim,
+}: {
+  detailSim: TurnoverSimulation;
+}) {
+  const { periodStatus } = detailSim;
+  const status = periodStatus.status;
+
+  return (
+    <div>
+      <p className="mb-1 text-xs font-medium">Period · projected vs actual</p>
+      <div className="text-muted-foreground space-y-0.5 text-[10px]">
+        <div className="text-muted-foreground/80 grid grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_12px] gap-1 border-b border-dashed pb-0.5 font-medium">
+          <span>Period</span>
+          <span>Projected</span>
+          <span>Actual</span>
+          <span className="sr-only">Status</span>
+        </div>
+        <ul>
+          {detailSim.milestones.map((m, index) => {
+            const isCurrent = periodStatus.currentMilestoneIndex === index;
+            const rowStatus = isCurrent ? status : 'neutral';
+            const showActual =
+              isCurrent && detailSim.actualMonthlyZAR != null;
+            return (
+              <li
+                key={m.label}
+                className={cn(
+                  'grid grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_12px] items-center gap-1 border-b border-dashed py-0.5 last:border-0',
+                  projectionTrafficRowClass(rowStatus, isCurrent),
+                )}
+              >
+                <span className="truncate">{m.label}</span>
+                <span className="truncate">
+                  {formatZarShort(m.lowMonthlyZAR)} –{' '}
+                  {formatZarShort(m.highMonthlyZAR)}
+                </span>
+                <span className="truncate">
+                  {showActual
+                    ? formatZarShort(detailSim.actualMonthlyZAR!)
+                    : isCurrent
+                      ? '—'
+                      : ''}
+                </span>
+                <span
+                  className={cn(
+                    'inline-block size-2.5 shrink-0 rounded-sm',
+                    isCurrent
+                      ? projectionTrafficDotClass(rowStatus)
+                      : 'bg-transparent',
+                  )}
+                  title={
+                    isCurrent
+                      ? projectionTrafficStatusLabel(rowStatus)
+                      : undefined
+                  }
+                  aria-label={
+                    isCurrent ? `Projection status: ${rowStatus}` : undefined
+                  }
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function ZoneDetailBody({
   zone,
   detailSim,
@@ -381,6 +522,11 @@ function ZoneDetailBody({
       .map((s) => s.name)
       .slice(0, 12),
     monthsToMature: zone.monthsToTargetMid ?? null,
+    openingDate: detailSim.periodStatus.openingDate,
+    monthsOpen: detailSim.periodStatus.monthsOpen,
+    periodLabel: detailSim.periodStatus.currentMilestone?.label ?? null,
+    periodStatus: detailSim.periodStatus.status,
+    periodExpectedZAR: detailSim.periodStatus.projectedExpectedZAR,
   };
 
   return (
@@ -424,6 +570,15 @@ function ZoneDetailBody({
           </p>
         </div>
       </div>
+
+      {isCatchment ? <BranchOpenStatusCard detailSim={detailSim} /> : null}
+
+      <div>
+        <p className="mb-1 text-xs font-medium">Monthly turnover trend</p>
+        <SimulationTrendChart timeline={zone.captureTimeline} />
+      </div>
+
+      <PeriodProjectedActualTable detailSim={detailSim} />
 
       {isCatchment ? (
         <>
@@ -473,7 +628,11 @@ function ZoneDetailBody({
               </p>
             </div>
             <div className="bg-muted/40 rounded p-1.5">
-              <p className="text-muted-foreground">Variance vs model</p>
+              <p className="text-muted-foreground">
+                {detailSim.periodStatus.projectedExpectedZAR != null
+                  ? 'Variance vs period'
+                  : 'Variance vs model'}
+              </p>
               <p
                 className={cn(
                   'text-xs font-semibold',
@@ -651,87 +810,6 @@ function ZoneDetailBody({
         )}
       </div>
 
-      <div>
-        <p className="mb-1 text-xs font-medium">Monthly turnover trend</p>
-        <SimulationTrendChart timeline={zone.captureTimeline} />
-        {isCatchment && detailSim.periodStatus.monthsOpen != null ? (
-          <p className="text-muted-foreground mt-2 text-[10px]">
-            Open {detailSim.periodStatus.monthsOpen} mo
-            {detailSim.periodStatus.openingDate
-              ? ` (since ${detailSim.periodStatus.openingDate})`
-              : ''}
-            {detailSim.periodStatus.currentMilestone
-              ? ` · ${detailSim.periodStatus.currentMilestone.label}`
-              : ''}
-          </p>
-        ) : null}
-        <div className="text-muted-foreground mt-2 space-y-0.5 text-[10px]">
-          <div className="text-muted-foreground/80 grid grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_12px] gap-1 border-b border-dashed pb-0.5 font-medium">
-            <span>Period</span>
-            <span>Projected</span>
-            <span>Actual</span>
-            <span className="sr-only">Status</span>
-          </div>
-          <ul>
-            {detailSim.milestones.map((m, index) => {
-              const isCurrent =
-                detailSim.periodStatus.currentMilestoneIndex === index;
-              const status = isCurrent
-                ? detailSim.periodStatus.status
-                : 'neutral';
-              const showActual =
-                isCurrent && detailSim.actualMonthlyZAR != null;
-              return (
-                <li
-                  key={m.label}
-                  className={cn(
-                    'grid grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_12px] items-center gap-1 border-b border-dashed py-0.5 last:border-0',
-                    projectionTrafficRowClass(status, isCurrent),
-                  )}
-                >
-                  <span className="truncate">{m.label}</span>
-                  <span className="truncate">
-                    {formatZarShort(m.lowMonthlyZAR)} –{' '}
-                    {formatZarShort(m.highMonthlyZAR)}
-                  </span>
-                  <span className="truncate">
-                    {showActual
-                      ? formatZarShort(detailSim.actualMonthlyZAR!)
-                      : isCurrent
-                        ? '—'
-                        : ''}
-                  </span>
-                  <span
-                    className={cn(
-                      'inline-block size-2.5 shrink-0 rounded-sm',
-                      isCurrent
-                        ? projectionTrafficDotClass(status)
-                        : 'bg-transparent',
-                    )}
-                    title={
-                      isCurrent
-                        ? status === 'green'
-                          ? 'On target'
-                          : status === 'yellow'
-                            ? 'Almost on target'
-                            : status === 'red'
-                              ? 'Behind projection'
-                              : 'No actual or opening date'
-                        : undefined
-                    }
-                    aria-label={
-                      isCurrent
-                        ? `Projection status: ${status}`
-                        : undefined
-                    }
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </div>
-
       <ZoneExplainAiButton payload={explainPayload} />
     </div>
   );
@@ -762,6 +840,25 @@ function ZoneAccordionRow({
           suggestBitDrywallStoreFormat(sim.simulatedMonthlyZAR),
         )
       : null;
+  const openingLabel = formatOpeningDateLabel(sim.periodStatus.openingDate);
+  const periodBits =
+    zone.kind === 'catchment'
+      ? [
+          openingLabel
+            ? `Open ${openingLabel}`
+            : sim.periodStatus.monthsOpen != null
+              ? `Open ${sim.periodStatus.monthsOpen} mo`
+              : null,
+          sim.periodStatus.monthsOpen != null && openingLabel
+            ? `${sim.periodStatus.monthsOpen} mo`
+            : null,
+          sim.periodStatus.status !== 'neutral'
+            ? projectionTrafficStatusLabel(sim.periodStatus.status)
+            : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : '';
 
   return (
     <Collapsible
@@ -786,6 +883,27 @@ function ZoneAccordionRow({
                 {formatZarShort(zone.addressablePoolZAR)}/mo · {intensity.label}
                 {storeFormatSummary ? ` · ${storeFormatSummary}` : ''}
               </p>
+              {periodBits ? (
+                <p
+                  className={cn(
+                    'mt-0.5 flex items-center gap-1 text-[10px] leading-snug',
+                    sim.periodStatus.status !== 'neutral'
+                      ? branchSimulationTextClass(sim)
+                      : 'text-muted-foreground',
+                  )}
+                >
+                  {sim.periodStatus.status !== 'neutral' ? (
+                    <span
+                      className={cn(
+                        'inline-block size-1.5 shrink-0 rounded-sm',
+                        projectionTrafficDotClass(sim.periodStatus.status),
+                      )}
+                      aria-hidden
+                    />
+                  ) : null}
+                  {periodBits}
+                </p>
+              ) : null}
             </div>
             <div className="flex shrink-0 items-start gap-1">
               <div className="text-right text-[10px]">
@@ -1492,7 +1610,7 @@ export function SimulationSidePanel() {
           (c) => c.actualRevenueZAR != null && c.actualRevenueZAR > 0,
         ).length;
         computed = { ...computed, catchments: enriched };
-        if (matched === 0) {
+        if (matched === 0 && enriched.length > 0) {
           erpErr =
             'ERP sales loaded but no branches matched store codes/names — modelled potential only.';
         }
