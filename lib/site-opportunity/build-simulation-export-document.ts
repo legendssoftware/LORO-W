@@ -149,6 +149,7 @@ function mapZone(
     actualRevenueZAR: zone.kind === 'catchment' ? zone.actualRevenueZAR : null,
     actualRevenueMonthLabel: erpMonthLabel,
     repTargetMonthlyZAR: settings.repTargetMonthlyZAR,
+    openingDate: zone.kind === 'catchment' ? zone.openingDate : null,
   });
   const storeSuggestion = showStoreFormat
     ? suggestBitDrywallStoreFormat(sim.simulatedMonthlyZAR)
@@ -185,6 +186,10 @@ function mapZone(
     varianceZAR: sim.varianceZAR ?? null,
     variancePct: sim.variancePct ?? null,
     monthsToMature: zone.monthsToTargetMid,
+    openingDate: sim.periodStatus.openingDate,
+    monthsOpen: sim.periodStatus.monthsOpen,
+    periodLabel: sim.periodStatus.currentMilestone?.label ?? null,
+    projectionStatus: sim.periodStatus.status,
     nearestBranchKm: zone.kind === 'greenfield' ? zone.nearestBranchKm : null,
     floorSizeSqm: zone.kind === 'catchment' ? (zone.floorSizeSqm ?? null) : null,
     capacityCeilingZAR:
@@ -203,12 +208,13 @@ function mapZone(
       turnoverZAR: row.turnoverZAR,
     })),
     competitors,
-    milestones: sim.milestones.map((m) => ({
+    milestones: sim.milestones.map((m, index) => ({
       label: m.label,
       month: m.month,
       lowZAR: m.lowMonthlyZAR,
       midZAR: m.midMonthlyZAR,
       highZAR: m.highMonthlyZAR,
+      isCurrentPeriod: sim.periodStatus.currentMilestoneIndex === index,
     })),
     captureTimeline: zone.captureTimeline.map((point) => ({
       month: point.month,

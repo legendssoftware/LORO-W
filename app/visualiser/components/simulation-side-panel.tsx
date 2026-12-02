@@ -100,8 +100,11 @@ import {
 import {
   buildTurnoverSimulation,
   branchSimulationTextClass,
+  projectionTrafficDotClass,
+  projectionTrafficRowClass,
   type TurnoverSimulation,
 } from '@/lib/site-opportunity/turnover-simulation';
+import { cn } from '@/lib/utils';
 import {
   branchGapToModelZAR,
   branchLabelForId,
@@ -133,7 +136,6 @@ import {
   currentMonthLabel,
   monthlyDateRange,
 } from '@/lib/utils/sales-per-store-match';
-import { cn } from '@/lib/utils';
 
 const EDITABLE_BRANDS: HardwareBrandKey[] = [
   'BUCO',
@@ -652,20 +654,82 @@ function ZoneDetailBody({
       <div>
         <p className="mb-1 text-xs font-medium">Monthly turnover trend</p>
         <SimulationTrendChart timeline={zone.captureTimeline} />
-        <ul className="text-muted-foreground mt-2 space-y-0.5 text-[10px]">
-          {detailSim.milestones.map((m) => (
-            <li
-              key={m.label}
-              className="flex justify-between gap-2 border-b border-dashed py-0.5 last:border-0"
-            >
-              <span>{m.label}</span>
-              <span>
-                {formatZarShort(m.lowMonthlyZAR)} –{' '}
-                {formatZarShort(m.highMonthlyZAR)}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {isCatchment && detailSim.periodStatus.monthsOpen != null ? (
+          <p className="text-muted-foreground mt-2 text-[10px]">
+            Open {detailSim.periodStatus.monthsOpen} mo
+            {detailSim.periodStatus.openingDate
+              ? ` (since ${detailSim.periodStatus.openingDate})`
+              : ''}
+            {detailSim.periodStatus.currentMilestone
+              ? ` · ${detailSim.periodStatus.currentMilestone.label}`
+              : ''}
+          </p>
+        ) : null}
+        <div className="text-muted-foreground mt-2 space-y-0.5 text-[10px]">
+          <div className="text-muted-foreground/80 grid grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_12px] gap-1 border-b border-dashed pb-0.5 font-medium">
+            <span>Period</span>
+            <span>Projected</span>
+            <span>Actual</span>
+            <span className="sr-only">Status</span>
+          </div>
+          <ul>
+            {detailSim.milestones.map((m, index) => {
+              const isCurrent =
+                detailSim.periodStatus.currentMilestoneIndex === index;
+              const status = isCurrent
+                ? detailSim.periodStatus.status
+                : 'neutral';
+              const showActual =
+                isCurrent && detailSim.actualMonthlyZAR != null;
+              return (
+                <li
+                  key={m.label}
+                  className={cn(
+                    'grid grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_12px] items-center gap-1 border-b border-dashed py-0.5 last:border-0',
+                    projectionTrafficRowClass(status, isCurrent),
+                  )}
+                >
+                  <span className="truncate">{m.label}</span>
+                  <span className="truncate">
+                    {formatZarShort(m.lowMonthlyZAR)} –{' '}
+                    {formatZarShort(m.highMonthlyZAR)}
+                  </span>
+                  <span className="truncate">
+                    {showActual
+                      ? formatZarShort(detailSim.actualMonthlyZAR!)
+                      : isCurrent
+                        ? '—'
+                        : ''}
+                  </span>
+                  <span
+                    className={cn(
+                      'inline-block size-2.5 shrink-0 rounded-sm',
+                      isCurrent
+                        ? projectionTrafficDotClass(status)
+                        : 'bg-transparent',
+                    )}
+                    title={
+                      isCurrent
+                        ? status === 'green'
+                          ? 'On target'
+                          : status === 'yellow'
+                            ? 'Almost on target'
+                            : status === 'red'
+                              ? 'Behind projection'
+                              : 'No actual or opening date'
+                        : undefined
+                    }
+                    aria-label={
+                      isCurrent
+                        ? `Projection status: ${status}`
+                        : undefined
+                    }
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
 
       <ZoneExplainAiButton payload={explainPayload} />

@@ -51,7 +51,11 @@ export interface SimulationExportMilestone {
   lowZAR: number;
   midZAR: number;
   highZAR: number;
+  /** True when this band matches months since opening_date. */
+  isCurrentPeriod?: boolean;
 }
+
+export type SimulationExportTrafficStatus = 'green' | 'yellow' | 'red' | 'neutral';
 
 export interface SimulationExportProductMix {
   category: string;
@@ -92,6 +96,10 @@ export interface SimulationExportZone {
   varianceZAR: number | null;
   variancePct: number | null;
   monthsToMature: number | null;
+  openingDate: string | null;
+  monthsOpen: number | null;
+  periodLabel: string | null;
+  projectionStatus: SimulationExportTrafficStatus;
   nearestBranchKm: number | null;
   floorSizeSqm: number | null;
   capacityCeilingZAR: number | null;

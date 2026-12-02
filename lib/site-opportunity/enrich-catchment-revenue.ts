@@ -56,10 +56,16 @@ export function enrichCatchmentsWithDashboardRevenue(
       endDate,
     );
 
+    const openingDate =
+      typeof store.openingDate === 'string' && store.openingDate.trim()
+        ? store.openingDate.trim().slice(0, 10)
+        : catchment.openingDate ?? null;
+
     return {
       ...catchment,
       actualRevenueZAR,
       revenueGapZAR: catchment.potentialHighZAR - actualRevenueZAR,
+      openingDate,
     };
   });
 }

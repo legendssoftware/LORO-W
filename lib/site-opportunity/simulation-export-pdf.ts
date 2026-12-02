@@ -776,6 +776,7 @@ function addSiteHeader(
     `${zone.competitorCount} competitors`,
     `${zone.clientCount} clients`,
     zone.monthsToMature != null ? `~${zone.monthsToMature} mo to mature` : null,
+    zone.monthsOpen != null ? `Open ${zone.monthsOpen} mo` : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -815,7 +816,16 @@ function addSiteHeader(
             : '—',
         },
         {
-          label: 'Variance vs model',
+          label: 'Period vs projected',
+          value:
+            zone.periodLabel != null
+              ? `${zone.periodLabel} · ${zone.projectionStatus}`
+              : zone.projectionStatus !== 'neutral'
+                ? zone.projectionStatus
+                : '—',
+        },
+        {
+          label: 'Variance vs period',
           value:
             zone.varianceZAR != null
               ? `${formatShort(zone.varianceZAR)}${
@@ -854,14 +864,32 @@ function addSitePage(
   addTrendChart(ctx, zone.captureTimeline);
 
   if (zone.milestones.length > 0) {
+    const periodNote =
+      zone.monthsOpen != null
+        ? `Open ${zone.monthsOpen} mo${zone.periodLabel ? ` · ${zone.periodLabel}` : ''}${
+            zone.projectionStatus !== 'neutral'
+              ? ` · ${zone.projectionStatus}`
+              : ''
+          }`
+        : null;
+    if (periodNote) {
+      addParagraph(ctx, periodNote, true);
+    }
     addTable(ctx, {
+      head: [['Period', 'Projected', 'Actual']],
       body: zone.milestones.map((m) => [
-        m.label,
+        m.isCurrentPeriod ? `${m.label} ★` : m.label,
         `${formatShort(m.lowZAR)} – ${formatShort(m.highZAR)}`,
+        m.isCurrentPeriod && zone.actualMonthlyZAR != null
+          ? formatShort(zone.actualMonthlyZAR)
+          : m.isCurrentPeriod
+            ? '—'
+            : '',
       ]),
       columnStyles: {
-        0: { cellWidth: 50, textColor: COLOR_MUTED },
-        1: { cellWidth: CONTENT_W - 50, halign: 'right', fontStyle: 'bold' },
+        0: { cellWidth: 42, textColor: COLOR_MUTED },
+        1: { cellWidth: (CONTENT_W - 42) * 0.55, halign: 'right', fontStyle: 'bold' },
+        2: { cellWidth: (CONTENT_W - 42) * 0.45, halign: 'right', fontStyle: 'bold' },
       },
       alternateRowStyles: { fillColor: [255, 255, 255] },
       styles: { fontSize: 8, cellPadding: 1.1 },

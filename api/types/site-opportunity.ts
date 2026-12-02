@@ -116,6 +116,8 @@ export interface BranchCatchmentOpportunity {
   opportunityScore: number;
   actualRevenueZAR?: number | null;
   revenueGapZAR?: number | null;
+  /** Branch trading open date from ERP tblmultistore (YYYY-MM-DD). */
+  openingDate?: string | null;
   captureTimeline: CaptureTimelinePoint[];
   monthsToTargetMid: number | null;
   /** Branch retail floor area (sqm) when set on the branch record. */
