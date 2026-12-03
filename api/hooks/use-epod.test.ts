@@ -90,7 +90,7 @@ function delivery(
     estimatedWindowEnd: null,
     loadedChecked: false,
     glCode: null,
-    deliveryKind: 'standard',
+    deliveryKind: 'branch_to_customer',
     bitDisclaimerAccepted: false,
     customsToBit: false,
     creditNotePassed: false,
