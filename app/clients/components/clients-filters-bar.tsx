@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleDot, Filter, Layers } from 'lucide-react';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import {
   SearchableOptionListPicker,
   type SearchableOptionRow,
@@ -73,7 +74,7 @@ export function ClientsFilterControls({
       CLIENT_CATEGORY_PRESETS.filter((o) => o.value !== 'all').map((opt) => ({
         value: opt.value,
         label: t(opt.labelKey),
-        icon: <Layers className="size-4 shrink-0" />,
+        icon: filterGlyphNode(opt.value, 'client-category'),
       })),
     [t]
   );

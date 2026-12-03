@@ -13,6 +13,7 @@ import { StoreCartSheet } from '@/app/store/components/store-cart-sheet';
 import { StoreOrdersStrip } from '@/app/store/components/store-orders-strip';
 import { StoreFiltersBar } from '@/app/store/components/store-filters-bar';
 import type { SearchableOptionRow } from '@/components/filters/searchable-filter-comboboxes';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import { LoadingSpinner } from '@/components/loading-spinner';
 import { Button } from '@/components/ui/button';
 
@@ -37,10 +38,10 @@ export function StoreContent({ client }: { client: ClientProfileData }) {
     }
     return Array.from(categories)
       .sort((a, b) => a.localeCompare(b))
-      .map((category) => ({
+      .map((category, index) => ({
         value: category,
         label: category,
-        icon: null,
+        icon: filterGlyphNode(category, 'category', index),
       }));
   }, [categoriesData]);
 

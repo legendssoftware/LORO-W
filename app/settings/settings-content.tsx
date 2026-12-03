@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { DatePickerField } from '@/components/ui/date-picker-field';
-import { DateTimePickerField } from '@/components/ui/date-time-picker-field';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApiClient } from '@/api/hooks/use-api-client';
 import { useSessionSync, getSessionSyncQueryKey } from '@/api/hooks/use-session-sync';
@@ -95,6 +94,7 @@ import {
 } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
 import { appPageMainClass } from '@/lib/page-shell';
+import { formatIsoToDisplay } from '@/lib/user-form/date-input';
 import toast from 'react-hot-toast';
 import {
   Building2,
@@ -315,12 +315,6 @@ type SpecialHourRow = {
   reason: string;
 };
 
-type ClosedPeriodRow = {
-  closedFrom: string;
-  reopenOn: string;
-  reason: string;
-};
-
 function normalizeSpecialHours(
   list: OrganisationHoursRecord['specialHours'] | undefined
 ): SpecialHourRow[] {
@@ -331,25 +325,6 @@ function normalizeSpecialHours(
     closeTime: x.closeTime,
     reason: x.reason ?? '',
   }));
-}
-
-function normalizeClosedPeriods(
-  list: OrganisationHoursRecord['closedPeriods'] | undefined
-): ClosedPeriodRow[] {
-  if (!list?.length) return [];
-  return list.map((x) => ({
-    closedFrom: typeof x.closedFrom === 'string' ? x.closedFrom.slice(0, 10) : '',
-    reopenOn: typeof x.reopenOn === 'string' ? x.reopenOn.slice(0, 10) : '',
-    reason: x.reason ?? '',
-  }));
-}
-
-function isClosedPeriodRowComplete(row: ClosedPeriodRow): boolean {
-  return (
-    row.closedFrom.trim() !== '' &&
-    row.reopenOn.trim() !== '' &&
-    row.reopenOn > row.closedFrom
-  );
 }
 
 function todayYmdInTimezone(timezone: string): string {
@@ -365,25 +340,26 @@ function todayYmdInTimezone(timezone: string): string {
   }
 }
 
-/** Active closed period for today, if any ([closedFrom, reopenOn)). */
-function findActiveClosedPeriod(
-  periods: ClosedPeriodRow[],
-  timezone: string
-): ClosedPeriodRow | null {
-  const today = todayYmdInTimezone(timezone);
-  for (const period of periods) {
-    if (!isClosedPeriodRowComplete(period)) continue;
-    if (today >= period.closedFrom && today < period.reopenOn) return period;
+function toYmdInput(val: string | Date | null | undefined): string {
+  if (val == null || val === '') return '';
+  if (val instanceof Date) {
+    if (Number.isNaN(val.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${val.getFullYear()}-${pad(val.getMonth() + 1)}-${pad(val.getDate())}`;
   }
-  return null;
+  const match = val.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : '';
 }
 
-function holidayUntilToLocalInput(val: string | Date | null | undefined): string {
-  if (val == null) return '';
-  const d = typeof val === 'string' ? new Date(val) : val;
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+/** Today is inside [holidayFrom, holidayUntil]. An empty end stays closed from the start on. */
+function isHolidayActive(holidayFrom: string, holidayUntil: string, timezone: string): boolean {
+  const from = holidayFrom.trim();
+  if (!from) return false;
+  const today = todayYmdInTimezone(timezone);
+  if (today < from) return false;
+  const until = holidayUntil.trim();
+  if (!until) return true;
+  return today <= until;
 }
 
 function Row({
@@ -592,7 +568,9 @@ export function SettingsContent() {
         const hydrated: OrganisationHoursRecord = {
           ...row,
           weeklySchedule: weekly,
-          holidayMode: row.holidayMode ?? false,
+          holidayFrom: row.holidayFrom ?? null,
+          holidayUntil: toYmdInput(row.holidayUntil) || null,
+          holidayReason: row.holidayReason ?? null,
           organisationUid: row.organisationUid ?? orgRef,
         };
         queryClient.setQueryData<OrganisationHoursRecord | null>(
@@ -959,12 +937,12 @@ export function SettingsContent() {
     openTime: '07:00',
     closeTime: '16:30',
     timezone: 'Africa/Johannesburg',
-    holidayMode: false,
+    holidayFrom: '',
     holidayUntil: '',
+    holidayReason: '',
     weekly: { ...defaultWeekly } as OrganisationHoursWeeklySchedule,
     schedule: defaultHoursSchedule(),
     specialHours: [] as SpecialHourRow[],
-    closedPeriods: [] as ClosedPeriodRow[],
   });
   const [hoursFormDirty, setHoursFormDirty] = useState(false);
 
@@ -979,12 +957,12 @@ export function SettingsContent() {
       openTime: hoursToHHmm(h.openTime, tz) || '07:00',
       closeTime: hoursToHHmm(h.closeTime, tz) || '16:30',
       timezone: tz,
-      holidayMode: h.holidayMode ?? false,
-      holidayUntil: holidayUntilToLocalInput(h.holidayUntil),
+      holidayFrom: toYmdInput(h.holidayFrom),
+      holidayUntil: toYmdInput(h.holidayUntil),
+      holidayReason: h.holidayReason ?? '',
       weekly: { ...defaultWeekly, ...h.weeklySchedule },
       schedule: mergeHoursSchedule(h.schedule),
       specialHours: normalizeSpecialHours(h.specialHours),
-      closedPeriods: normalizeClosedPeriods(h.closedPeriods),
     });
     setHoursFormDirty(false);
   }, []);
@@ -995,25 +973,21 @@ export function SettingsContent() {
     applyHoursFromRecord(h);
   }, [hoursQuery.data, hoursFormDirty, applyHoursFromRecord]);
 
-  const activeClosedPeriod = findActiveClosedPeriod(
-    hoursForm.closedPeriods,
+  const holidayActive = isHolidayActive(
+    hoursForm.holidayFrom,
+    hoursForm.holidayUntil,
     hoursForm.timezone
   );
 
   const saveHoursMut = useMutation({
     mutationFn: async () => {
-      const incompleteClosed = hoursForm.closedPeriods.some(
-        (row) =>
-          (row.closedFrom.trim() !== '' ||
-            row.reopenOn.trim() !== '' ||
-            row.reason.trim() !== '') &&
-          !isClosedPeriodRowComplete(row)
-      );
-      if (incompleteClosed) {
+      const from = hoursForm.holidayFrom.trim();
+      const until = hoursForm.holidayUntil.trim();
+      if ((from && !until) || (!from && until) || (from && until && until < from)) {
         throw new Error(
-          t('chrome.sections.hours.closedPeriodIncomplete', {
+          t('chrome.sections.hours.holidayIncomplete', {
             defaultValue:
-              'Each closed period needs Closed from and Reopen on (reopen must be after closed from).',
+              'A holiday needs a start date and an end date, and the end must be on or after the start.',
           })
         );
       }
@@ -1022,10 +996,9 @@ export function SettingsContent() {
         openTime: hoursForm.openTime,
         closeTime: hoursForm.closeTime,
         timezone: hoursForm.timezone,
-        holidayMode: hoursForm.holidayMode,
-        holidayUntil: hoursForm.holidayUntil
-          ? new Date(hoursForm.holidayUntil).toISOString()
-          : null,
+        holidayFrom: from || null,
+        holidayUntil: until || null,
+        holidayReason: hoursForm.holidayReason.trim() || null,
         weeklySchedule: hoursForm.weekly,
         schedule: hoursForm.schedule,
         specialHours: hoursForm.specialHours
@@ -1034,13 +1007,6 @@ export function SettingsContent() {
             date: row.date,
             openTime: row.openTime,
             closeTime: row.closeTime,
-            ...(row.reason.trim() ? { reason: row.reason.trim() } : {}),
-          })),
-        closedPeriods: hoursForm.closedPeriods
-          .filter(isClosedPeriodRowComplete)
-          .map((row) => ({
-            closedFrom: row.closedFrom,
-            reopenOn: row.reopenOn,
             ...(row.reason.trim() ? { reason: row.reason.trim() } : {}),
           })),
       });
@@ -2708,28 +2674,109 @@ export function SettingsContent() {
                   </div>
                 </Row>
                 <Separator />
-                <Row title={t('chrome.sections.hours.holidayMode')} description={t('chrome.sections.hours.holidayModeHint')}>
+                <Row title={t('chrome.sections.hours.holiday')} description={t('chrome.sections.hours.holidayHint')}>
                   <div className="space-y-3">
-                    <label className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={hoursForm.holidayMode}
+                    {holidayActive ? (
+                      <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+                        <p className="font-medium">
+                          {t('chrome.sections.hours.holidayActive')}
+                          {hoursForm.holidayReason.trim()
+                            ? ` — ${hoursForm.holidayReason.trim()}`
+                            : ''}
+                        </p>
+                        <p className="text-xs opacity-90">
+                          {hoursForm.holidayUntil
+                            ? t('chrome.sections.hours.holidayActiveUntil', {
+                                date: formatIsoToDisplay(hoursForm.holidayUntil) || hoursForm.holidayUntil,
+                              })
+                            : t('chrome.sections.hours.holidayActiveOpenEnded', {
+                                date: formatIsoToDisplay(hoursForm.holidayFrom) || hoursForm.holidayFrom,
+                              })}
+                        </p>
+                      </div>
+                    ) : null}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-xs">{t('forms.starts')}</Label>
+                        <DatePickerField
+                          value={hoursForm.holidayFrom}
+                          onChange={(next) =>
+                            setHoursFormUser((s) => ({ ...s, holidayFrom: next ?? '' }))
+                          }
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs">{t('forms.ends')}</Label>
+                        <DatePickerField
+                          value={hoursForm.holidayUntil}
+                          onChange={(next) =>
+                            setHoursFormUser((s) => ({ ...s, holidayUntil: next ?? '' }))
+                          }
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">{t('forms.reasonOptional')}</Label>
+                      <Input
+                        value={hoursForm.holidayReason}
                         onChange={(e) =>
-                          setHoursFormUser((s) => ({ ...s, holidayMode: e.target.checked }))
+                          setHoursFormUser((s) => ({ ...s, holidayReason: e.target.value }))
                         }
-                      />
-                      {t('chrome.sections.hours.holidayModeActive')}
-                    </label>
-                    <div className="space-y-2">
-                      <Label htmlFor="hu">{t('forms.until')}</Label>
-                      <DateTimePickerField
-                        id="hu"
-                        value={hoursForm.holidayUntil}
-                        onChange={(next) =>
-                          setHoursFormUser((s) => ({ ...s, holidayUntil: next }))
-                        }
+                        placeholder={t('placeholders.holidayReason')}
                       />
                     </div>
+                    {hoursForm.holidayFrom.trim() && hoursForm.holidayUntil.trim() ? (
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          {t('chrome.sections.hours.holidaySaved')}
+                        </p>
+                        <div className="grid gap-3 rounded-md border border-border bg-muted/20 p-3 sm:grid-cols-[1fr_1fr_1.2fr_auto] sm:items-center">
+                          <div className="space-y-0.5">
+                            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                              {t('forms.starts')}
+                            </p>
+                            <p className="text-sm font-medium text-foreground">
+                              {formatIsoToDisplay(hoursForm.holidayFrom) || hoursForm.holidayFrom}
+                            </p>
+                          </div>
+                          <div className="space-y-0.5">
+                            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                              {t('forms.ends')}
+                            </p>
+                            <p className="text-sm font-medium text-foreground">
+                              {formatIsoToDisplay(hoursForm.holidayUntil) || hoursForm.holidayUntil}
+                            </p>
+                          </div>
+                          <div className="space-y-0.5 min-w-0">
+                            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                              {t('forms.reasonOptional')}
+                            </p>
+                            <p className="truncate text-sm text-foreground">
+                              {hoursForm.holidayReason.trim() || '—'}
+                            </p>
+                          </div>
+                          <div className="flex justify-end">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="text-destructive hover:text-destructive"
+                              aria-label={t('chrome.sections.hours.clearHoliday')}
+                              onClick={() =>
+                                setHoursFormUser((s) => ({
+                                  ...s,
+                                  holidayFrom: '',
+                                  holidayUntil: '',
+                                  holidayReason: '',
+                                }))
+                              }
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 </Row>
                 <Separator />
@@ -2804,115 +2851,6 @@ export function SettingsContent() {
                     </div>
                   </CollapsibleContent>
                 </Collapsible>
-                <Separator />
-                <Row
-                  title={t('chrome.sections.hours.closedPeriods')}
-                  description={t('chrome.sections.hours.closedPeriodsHint')}
-                >
-                  <div className="space-y-3">
-                    {activeClosedPeriod ? (
-                      <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
-                        <p className="font-medium">
-                          {t('chrome.sections.hours.closedPeriodActive')}
-                          {activeClosedPeriod.reason
-                            ? ` — ${activeClosedPeriod.reason}`
-                            : ''}
-                        </p>
-                        <p className="text-xs opacity-90">
-                          {t('chrome.sections.hours.closedPeriodActiveUntil', {
-                            date: activeClosedPeriod.reopenOn,
-                          })}
-                        </p>
-                      </div>
-                    ) : null}
-                    {hoursForm.closedPeriods.map((row, idx) => (
-                      <div
-                        key={`closed-period-${idx}-${row.closedFrom}-${row.reopenOn}`}
-                        className="grid gap-3 rounded-md border border-gray-100 p-3 md:grid-cols-[1fr_1fr_1fr_auto]"
-                      >
-                        <div className="space-y-1">
-                          <Label className="text-xs">{t('forms.closedFrom')}</Label>
-                          <DatePickerField
-                            value={row.closedFrom}
-                            onChange={(next) =>
-                              setHoursFormUser((s) => {
-                                const nextRows = [...s.closedPeriods];
-                                nextRows[idx] = { ...nextRows[idx], closedFrom: next ?? '' };
-                                return { ...s, closedPeriods: nextRows };
-                              })
-                            }
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs">{t('forms.reopenOn')}</Label>
-                          <DatePickerField
-                            value={row.reopenOn}
-                            onChange={(next) =>
-                              setHoursFormUser((s) => {
-                                const nextRows = [...s.closedPeriods];
-                                nextRows[idx] = { ...nextRows[idx], reopenOn: next ?? '' };
-                                return { ...s, closedPeriods: nextRows };
-                              })
-                            }
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs">{t('forms.reasonOptional')}</Label>
-                          <Input
-                            value={row.reason}
-                            onChange={(e) =>
-                              setHoursFormUser((s) => {
-                                const next = [...s.closedPeriods];
-                                next[idx] = { ...next[idx], reason: e.target.value };
-                                return { ...s, closedPeriods: next };
-                              })
-                            }
-                            placeholder={t('placeholders.closedPeriodReason')}
-                          />
-                        </div>
-                        <div className="flex items-end justify-end">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="text-destructive hover:text-destructive"
-                            aria-label={t('chrome.sections.hours.removeRow')}
-                            onClick={() =>
-                              setHoursFormUser((s) => ({
-                                ...s,
-                                closedPeriods: s.closedPeriods.filter((_, i) => i !== idx),
-                              }))
-                            }
-                          >
-                            <Trash2 className="size-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="gap-2"
-                      onClick={() =>
-                        setHoursFormUser((s) => ({
-                          ...s,
-                          closedPeriods: [
-                            ...s.closedPeriods,
-                            {
-                              closedFrom: '',
-                              reopenOn: '',
-                              reason: '',
-                            },
-                          ],
-                        }))
-                      }
-                    >
-                      <Plus className="size-4" />
-                      {t('chrome.sections.hours.addClosedPeriodRow')}
-                    </Button>
-                  </div>
-                </Row>
                 <Separator />
                 <Row
                   title={t('chrome.sections.hours.specialHours')}

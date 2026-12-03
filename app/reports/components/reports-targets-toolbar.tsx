@@ -2,14 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDownWideNarrow,
-  Coins,
   Download,
   Filter,
   Loader2,
   MapPinned,
   Tags,
 } from 'lucide-react';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import type { BranchListItem } from '@/api/types/branch';
 import {
   reportsFilterPortalHighZ,
@@ -21,6 +20,7 @@ import {
   type SearchableOptionRow,
 } from '@/components/filters/searchable-filter-comboboxes';
 import { UtcDateRangePicker } from '@/components/filters/utc-date-range-picker';
+import { allCountriesFlagNode } from '@/lib/filter-glyphs';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -162,7 +162,7 @@ function ReportsTargetsFilterControls({
       SORT_OPTIONS.filter((o) => o.value !== 'name').map((o) => ({
         value: o.value,
         label: t(o.labelKey),
-        icon: <ArrowDownWideNarrow className="size-4 shrink-0" />,
+        icon: filterGlyphNode(o.value, 'sort'),
       })),
     [t]
   );
@@ -172,7 +172,7 @@ function ReportsTargetsFilterControls({
       CURRENCY_VIEW_OPTIONS.map((o) => ({
         value: o.value,
         label: t(o.labelKey),
-        icon: <Coins className="size-4 shrink-0" />,
+        icon: filterGlyphNode(o.value, 'currency'),
       })),
     [t]
   );
@@ -286,7 +286,7 @@ function ReportsTargetsFilterControls({
             onCurrencyViewChange(v as ReportsTargetsCurrencyView)
           }
           placeholderLabelWhenAll="Currency: Target (set)"
-          triggerIcon={<Coins className="size-4" />}
+          triggerIcon={filterGlyphNode(currencyView, 'currency')}
           triggerClassName={pickerTriggerClass}
           searchPlaceholder="Search currency…"
         />
@@ -299,6 +299,7 @@ function ReportsTargetsFilterControls({
             onValueChange={(v) => onCountryChange?.(v)}
             placeholderLabelWhenAll={t('chrome.reports.allCountries')}
             searchPlaceholder={t('chrome.reports.searchCountries')}
+            triggerIcon={allCountriesFlagNode()}
             triggerClassName={pickerTriggerClass}
           />
           {selectedCountry !== 'all' ? (
@@ -339,7 +340,7 @@ function ReportsTargetsFilterControls({
             includeAllOption
             allOptionValue="all"
             placeholderLabelWhenAll="Sort: Name"
-            triggerIcon={<ArrowDownWideNarrow className="size-4" />}
+            triggerIcon={filterGlyphNode(sortMetric === 'name' ? 'name' : sortMetric, 'sort')}
             triggerClassName={pickerTriggerClass}
             searchPlaceholder="Search sort…"
           />

@@ -242,9 +242,9 @@
     }
   },
   "landing": {
-    "headline": "Ventas en campo que escalan.",
-    "headlineItalic": "Visitas, rutas, pipeline.",
-    "subheadline": "Planifique rutas, demuestre visitas y haga crecer el pipeline en una sola plataforma—creada para equipos B2B sudafricanos, con pedidos listos para ERP y mapas en vivo.",
+    "headline": "Deje de perder negocios entre WhatsApp y hojas de cálculo—gestione las ventas de campo en",
+    "headlineItalic": "LORO.",
+    "subheadline": "Sustituya herramientas fragmentadas por un CRM de ventas que une visitas, pipeline, mapas en vivo y pedidos ERP—para que los reps vendan y los managers prevean con pruebas.",
     "community": "Únase a la comunidad LORO con más de 90 miembros",
     "tryAndroidApp": "Pruebe nuestra app Android",
     "myAccount": "Mi cuenta",
@@ -347,7 +347,8 @@
       "control": "Control de Loro",
       "office": "Oficina moderna",
       "suite": "Field sales professional using LORO",
-      "spotlight": "Managers reviewing LORO analytics"
+      "spotlight": "Managers reviewing LORO analytics",
+      "hero": "Equipo de campo colaborando en el sitio"
     },
     "faq": {
       "title": "Software de ventas en campo —",

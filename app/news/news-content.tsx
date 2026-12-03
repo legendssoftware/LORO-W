@@ -23,6 +23,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canAccessNews } from '@/lib/access';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
+import { filterGlyphClass, filterGlyphNode } from '@/lib/filter-glyphs';
+import { cn } from '@/lib/utils';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -126,15 +128,20 @@ export function NewsContent() {
                 }
               }}
             >
-              <SelectTrigger className="w-[180px]">
-                <Newspaper className="size-4 text-muted-foreground" aria-hidden />
+              <SelectTrigger className="w-[180px] gap-2">
+                {categoryFilter === 'all'
+                  ? <Newspaper className="size-4 text-muted-foreground" aria-hidden />
+                  : filterGlyphNode(categoryFilter, 'news')}
                 <SelectValue placeholder={t('forms.news.category')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All categories</SelectItem>
+                <SelectItem value="all">
+                  <Newspaper className="size-4 text-muted-foreground" aria-hidden />
+                  All categories
+                </SelectItem>
                 {NEWS_CATEGORIES.map((item) => (
                   <SelectItem key={item.value} value={item.value}>
-                    <item.icon className="size-4" aria-hidden />
+                    <item.icon className={cn('size-4', filterGlyphClass(item.value, 'news'))} aria-hidden />
                     {t(item.labelKey)}
                   </SelectItem>
                 ))}
@@ -281,14 +288,14 @@ export function NewsContent() {
           </IconField>
           <IconField icon={Newspaper} label={t('forms.news.category')}>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="w-full">
-                <Newspaper className="size-4 text-muted-foreground" aria-hidden />
+              <SelectTrigger className="w-full gap-2">
+                {filterGlyphNode(category, 'news')}
                 <SelectValue placeholder={t('forms.news.categoryPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
                 {NEWS_CATEGORIES.map((item) => (
                   <SelectItem key={item.value} value={item.value}>
-                    <item.icon className="size-4" aria-hidden />
+                    <item.icon className={cn('size-4', filterGlyphClass(item.value, 'news'))} aria-hidden />
                     {t(item.labelKey)}
                   </SelectItem>
                 ))}

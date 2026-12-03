@@ -70,13 +70,21 @@ export function LandingPage() {
           </FadeIn>
 
           <main className="flex-1">
-            {/* Hero — copy + CTAs + social proof only */}
+            {/* Hero — full-bleed cover + copy / CTAs */}
             <MotionSection
-              className="relative -mt-16 flex min-h-screen flex-col justify-center overflow-hidden bg-gradient-to-b from-muted/60 via-background to-background py-24 dark:from-muted/30 md:py-28"
+              className="relative -mt-16 flex min-h-screen flex-col justify-center overflow-hidden py-24 md:py-28"
               duration={0.8}
             >
+              <Image
+                src={LANDING_IMAGES.heroAbstract}
+                alt={t('landing.imageAlt.hero')}
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-center"
+              />
               <div
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_100%,rgba(148,163,184,0.12),transparent)] dark:bg-[radial-gradient(ellipse_70%_50%_at_50%_100%,rgba(100,116,139,0.18),transparent)]"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/75"
                 aria-hidden
               />
 
@@ -88,15 +96,15 @@ export function LandingPage() {
                     staggerChildren={0.1}
                   >
                     <StaggerItem>
-                      <h1 className="font-body text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-5xl lg:text-6xl">
+                      <h1 className="font-body text-3xl font-semibold tracking-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
                         {t('landing.headline')}{' '}
-                        <span className="font-serif italic font-normal text-foreground/90">
+                        <span className="font-serif italic font-normal text-white/90">
                           {t('landing.headlineItalic')}
                         </span>
                       </h1>
                     </StaggerItem>
                     <StaggerItem>
-                      <p className="font-body mx-auto max-w-[560px] text-sm text-muted-foreground md:text-base">
+                      <p className="font-body mx-auto max-w-[560px] text-sm text-white/80 md:text-base">
                         {t('landing.subheadline')}
                       </p>
                     </StaggerItem>
@@ -112,7 +120,7 @@ export function LandingPage() {
                         <Button
                           asChild
                           variant="outline"
-                          className="font-body rounded-xl border-border bg-card/80 text-foreground hover:bg-muted"
+                          className="font-body rounded-xl border-white/40 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white"
                           size="lg"
                         >
                           <Link href="#features">{t('landing.watchDemo')}</Link>
@@ -125,14 +133,14 @@ export function LandingPage() {
                           {['SM', 'JT', 'PR', 'AK'].map((initials) => (
                             <div
                               key={initials}
-                              className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-gradient-to-br from-slate-300 to-slate-400 text-[10px] font-medium text-slate-800 dark:from-slate-600 dark:to-slate-500 dark:text-slate-100"
+                              className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white/30 bg-gradient-to-br from-slate-300 to-slate-400 text-[10px] font-medium text-slate-800"
                             >
                               {initials}
                             </div>
                           ))}
                         </div>
-                        <p className="font-body flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <span className="text-amber-400" aria-hidden>
+                        <p className="font-body flex items-center gap-1.5 text-xs text-white/75">
+                          <span className="text-amber-300" aria-hidden>
                             ★★★★★
                           </span>
                           {t('landing.community')}

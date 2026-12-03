@@ -64,6 +64,7 @@ import {
 } from '@/lib/lead-form-utils';
 import { LEAD_ENTRY_TYPE_FILTER_OPTIONS } from '@/lib/leads-scope';
 import { cn } from '@/lib/utils';
+import { filterGlyphClass } from '@/lib/filter-glyphs';
 import { statusFilterIconClass } from '@/lib/status-filter-icon';
 import {
   Tooltip,
@@ -221,7 +222,7 @@ export function LeadsFilterControls({
         return {
           value: opt.value,
           label: t(opt.labelKey),
-          icon: <Icon className="size-4 shrink-0" size={16} />,
+          icon: <Icon className={cn('size-4 shrink-0', filterGlyphClass(opt.value, 'lead'))} size={16} />,
         };
       }),
     [t]
@@ -234,9 +235,9 @@ export function LeadsFilterControls({
         label: opt.label,
         icon:
           opt.value === 'import' ? (
-            <UploadIcon className="size-4 shrink-0" aria-hidden />
+            <UploadIcon className={cn('size-4 shrink-0', filterGlyphClass(opt.value, 'lead'))} aria-hidden />
           ) : (
-            <UserRound className="size-4 shrink-0" aria-hidden />
+            <UserRound className={cn('size-4 shrink-0', filterGlyphClass(opt.value, 'lead'))} aria-hidden />
           ),
       })),
     []
@@ -249,7 +250,7 @@ export function LeadsFilterControls({
         return {
           value: opt.value,
           label: t(opt.labelKey),
-          icon: <Icon className="size-4 shrink-0" size={16} />,
+          icon: <Icon className={cn('size-4 shrink-0', filterGlyphClass(opt.value, 'lead'))} size={16} />,
         };
       }),
     [t]
@@ -262,7 +263,7 @@ export function LeadsFilterControls({
         return {
           value: opt.value,
           label: t(opt.labelKey),
-          icon: <Icon className="size-4 shrink-0" size={16} />,
+          icon: <Icon className={cn('size-4 shrink-0', filterGlyphClass(opt.value, 'lead'))} size={16} />,
         };
       }),
     [t]

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Ban, CheckCircle2, Clock, Filter, ListFilter, PauseCircle } from 'lucide-react';
+import { Filter, ListFilter } from 'lucide-react';
 import {
   SearchableOptionListPicker,
   type SearchableOptionRow,
@@ -15,21 +15,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import { XIcon } from '@/lib/icons';
 import { cn } from '@/lib/utils';
-import { statusFilterIconClass } from '@/lib/status-filter-icon';
 import { useTranslation } from 'react-i18next';
 
 const selectTriggerClass =
   'h-9 w-full border-border bg-background text-foreground sm:w-auto';
-
-function projectStatusIcon(status: string): React.ReactNode {
-  const tone = cn('size-4 shrink-0', statusFilterIconClass(status));
-  if (status === 'completed') return <CheckCircle2 className={tone} />;
-  if (status === 'cancelled') return <Ban className={tone} />;
-  if (status === 'on_hold') return <PauseCircle className={tone} />;
-  return <Clock className={tone} />;
-}
 
 export const PROJECT_STATUS_LABEL_KEYS: Record<string, string> = {
   planning: 'chrome.projects.status.planning',
@@ -41,11 +33,11 @@ export const PROJECT_STATUS_LABEL_KEYS: Record<string, string> = {
 
 export function buildProjectStatusFilterOptions(t: (key: string) => string): SearchableOptionRow[] {
   return [
-    { value: 'planning', label: t('chrome.projects.status.planning'), icon: projectStatusIcon('planning') },
-    { value: 'in_progress', label: t('chrome.projects.status.in_progress'), icon: projectStatusIcon('in_progress') },
-    { value: 'on_hold', label: t('chrome.projects.status.on_hold'), icon: projectStatusIcon('on_hold') },
-    { value: 'completed', label: t('chrome.projects.status.completed'), icon: projectStatusIcon('completed') },
-    { value: 'cancelled', label: t('chrome.projects.status.cancelled'), icon: projectStatusIcon('cancelled') },
+    { value: 'planning', label: t('chrome.projects.status.planning'), icon: filterGlyphNode('planning', 'project') },
+    { value: 'in_progress', label: t('chrome.projects.status.in_progress'), icon: filterGlyphNode('in_progress', 'project') },
+    { value: 'on_hold', label: t('chrome.projects.status.on_hold'), icon: filterGlyphNode('on_hold', 'project') },
+    { value: 'completed', label: t('chrome.projects.status.completed'), icon: filterGlyphNode('completed', 'project') },
+    { value: 'cancelled', label: t('chrome.projects.status.cancelled'), icon: filterGlyphNode('cancelled', 'project') },
   ];
 }
 

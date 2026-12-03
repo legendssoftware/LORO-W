@@ -47,6 +47,7 @@ import {
   TASK_PRIORITY_OPTIONS_WITH_ALL,
 } from '@/lib/task-form-utils';
 import { cn } from '@/lib/utils';
+import { filterGlyphClass } from '@/lib/filter-glyphs';
 import { statusFilterIconClass } from '@/lib/status-filter-icon';
 
 const selectTriggerClass =
@@ -202,7 +203,7 @@ export function PlanningFilterControls({
     return {
       value: opt.value,
       label,
-      icon: <opt.icon className="size-4 shrink-0" />,
+      icon: <opt.icon className={cn('size-4 shrink-0', filterGlyphClass(opt.value, 'priority'))} />,
       searchExtra: label,
     };
   });
@@ -221,7 +222,7 @@ export function PlanningFilterControls({
         value: 'overdue',
         label: t('chrome.planning.overdueOnly'),
         icon: (
-          <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
+          <CalendarDays className="size-4 shrink-0 text-orange-500" />
         ),
         searchExtra: 'overdue late',
       },

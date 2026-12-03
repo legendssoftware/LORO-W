@@ -33,6 +33,7 @@ import { cn } from '@/lib/utils';
 import type { BranchListItem } from '@/api/types/branch';
 import { getBranchDisplayLabel } from '@/api/types/branch';
 import type { DeviceStatus, DeviceType } from '@/api/types/iot';
+import { filterGlyph, type FilterGlyph, type FilterGlyphKind } from '@/lib/filter-glyphs';
 import { useTranslation } from 'react-i18next';
 
 export const IOT_FILTER_ALL = '__all__';
@@ -62,8 +63,14 @@ function humanEnumLabel(raw: string) {
   return raw.replace(/_/g, ' ');
 }
 
+function GlyphMark({ glyph }: { glyph: FilterGlyph }) {
+  const Icon = glyph.Icon;
+  return <Icon className={cn('size-4 shrink-0', glyph.className)} aria-hidden />;
+}
+
 function IotToolbarEnumPicker({
-  Icon,
+  allGlyph,
+  glyphKind,
   allLabel,
   searchPlaceholder,
   emptyMessage,
@@ -73,7 +80,8 @@ function IotToolbarEnumPicker({
   options,
   onChange,
 }: {
-  Icon: React.ComponentType<{ className?: string }>;
+  allGlyph: FilterGlyph;
+  glyphKind: FilterGlyphKind;
   allLabel: string;
   searchPlaceholder: string;
   emptyMessage: string;
@@ -86,6 +94,7 @@ function IotToolbarEnumPicker({
   const [open, setOpen] = React.useState(false);
   const triggerText =
     selected === allSentinel ? allLabel : humanEnumLabel(selected);
+  const triggerGlyph = selected === allSentinel ? allGlyph : filterGlyph(selected, glyphKind);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -102,7 +111,7 @@ function IotToolbarEnumPicker({
           )}
         >
           <span className="flex min-w-0 flex-1 items-center gap-2">
-            <Icon className="size-4 shrink-0 text-muted-foreground" />
+            <GlyphMark glyph={triggerGlyph} />
             <span className="truncate capitalize">{triggerText}</span>
           </span>
           <ChevronsUpDown className="ml-1 size-4 shrink-0 opacity-50" />
@@ -133,7 +142,10 @@ function IotToolbarEnumPicker({
                     selected === allSentinel ? 'opacity-100' : 'opacity-0'
                   )}
                 />
-                <span className="truncate">{allLabel}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
+                  <GlyphMark glyph={allGlyph} />
+                  {allLabel}
+                </span>
               </CommandItem>
               {options.map((opt) => (
                 <CommandItem
@@ -150,7 +162,8 @@ function IotToolbarEnumPicker({
                       selected === opt ? 'opacity-100' : 'opacity-0'
                     )}
                   />
-                  <span className="truncate capitalize">
+                  <span className="flex min-w-0 flex-1 items-center gap-2 truncate capitalize">
+                    <GlyphMark glyph={filterGlyph(opt, glyphKind)} />
                     {humanEnumLabel(opt)}
                   </span>
                 </CommandItem>
@@ -225,7 +238,8 @@ export function IotFiltersBar({
         <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex w-max max-w-full flex-nowrap items-center gap-2">
           <IotToolbarEnumPicker
-            Icon={Activity}
+            allGlyph={{ Icon: Activity, className: 'text-sky-500' }}
+            glyphKind="iot-status"
             allLabel={t('actions.allStatuses')}
             searchPlaceholder={t('chrome.iot.searchStatuses')}
             emptyMessage={t('actions.noStatusFound')}
@@ -239,7 +253,8 @@ export function IotFiltersBar({
           />
 
           <IotToolbarEnumPicker
-            Icon={Boxes}
+            allGlyph={{ Icon: Boxes, className: 'text-slate-500' }}
+            glyphKind="iot-type"
             allLabel={t('chrome.iot.allTypes')}
             searchPlaceholder={t('chrome.iot.searchTypes')}
             emptyMessage={t('chrome.iot.noTypeFound')}

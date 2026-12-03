@@ -24,6 +24,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canAccessDocuments, canManageDocuments, canOnlySeeOwnLeave } from '@/lib/access';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -137,13 +138,23 @@ export function DocumentsContent() {
                 if (value === 'all' || value === 'library' || value === 'bucket') setSourceFilter(value);
               }}
             >
-              <SelectTrigger className="w-[160px]">
+              <SelectTrigger className="w-[160px] gap-2">
+                {filterGlyphNode(sourceFilter, 'document')}
                 <SelectValue placeholder={t('tables.source')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">{t('documents.allSources')}</SelectItem>
-                <SelectItem value="library">{t('documents.library')}</SelectItem>
-                <SelectItem value="bucket">{t('documents.bucket')}</SelectItem>
+                <SelectItem value="all">
+                  {filterGlyphNode('all', 'document')}
+                  {t('documents.allSources')}
+                </SelectItem>
+                <SelectItem value="library">
+                  {filterGlyphNode('library', 'document')}
+                  {t('documents.library')}
+                </SelectItem>
+                <SelectItem value="bucket">
+                  {filterGlyphNode('bucket', 'document')}
+                  {t('documents.bucket')}
+                </SelectItem>
               </SelectContent>
             </Select>
             <ListViewToggle value={viewMode} onChange={setViewMode} />
