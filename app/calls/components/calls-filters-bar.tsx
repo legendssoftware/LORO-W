@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DateRange } from 'react-day-picker';
-import { CalendarIcon, Filter, LayoutGrid, PhoneIncoming, PhoneOutgoing } from 'lucide-react';
+import { CalendarIcon, Filter, LayoutGrid } from 'lucide-react';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import type { BranchListItem } from '@/api/types/branch';
 import type { TranscriptStatus } from '@/api/types/calls';
 import {
@@ -313,12 +314,12 @@ function CallsFilterControls({
       {
         value: 'inbound',
         label: t('chrome.calls.inbound'),
-        icon: <PhoneIncoming className="size-4 shrink-0" />,
+        icon: filterGlyphNode('inbound', 'call-direction'),
       },
       {
         value: 'outbound',
         label: t('chrome.calls.outbound'),
-        icon: <PhoneOutgoing className="size-4 shrink-0" />,
+        icon: filterGlyphNode('outbound', 'call-direction'),
       },
     ],
     [t],
@@ -348,7 +349,7 @@ function CallsFilterControls({
         placeholderLabelWhenAll={t('chrome.calls.allDirections')}
         searchPlaceholder={t('chrome.calls.searchDirections')}
         emptyMessage={t('chrome.calls.noDirectionFound')}
-        triggerIcon={<PhoneIncoming className="size-4 shrink-0" />}
+        triggerIcon={filterGlyphNode('inbound', 'call-direction')}
         triggerClassName={pickerTriggerClass}
       />
       <SearchableBranchPicker

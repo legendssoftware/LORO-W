@@ -1,12 +1,26 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Fuel, MapPin, PackageCheck, PackagePlus, PackageX, Route, Truck } from 'lucide-react';
 import {
+  Fuel,
+  MapPin,
+  PackageCheck,
+  PackagePlus,
+  PackageX,
+  RefreshCw,
+  Route,
+  Trash2,
+  Truck,
+  XCircle,
+} from 'lucide-react';
+import {
+  canCancelDelivery,
   filterDeliveries,
   useAssetsInfinite,
+  useDeleteDeliveryMutation,
   useDeliveries,
   useDeliveryDrivers,
+  useReactivateDeliveryMutation,
   useSessionSync,
   useTokenReady,
 } from '@/api/hooks';
@@ -209,8 +223,12 @@ export function DeliveriesListContent() {
   const [cancelTarget, setCancelTarget] = useState<CancelDeliveryTarget | null>(null);
   const [markLoadedTarget, setMarkLoadedTarget] = useState<MarkLoadedRouteTarget | null>(null);
   const [planRouteTarget, setPlanRouteTarget] = useState<PlanRouteTarget | null>(null);
+  const [listActionError, setListActionError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<VisitsPageSize>(() => readStoredPageSize(DELIVERIES_PAGE_SIZE_KEY));
+  const reactivate = useReactivateDeliveryMutation();
+  const deleteDeliveryMutation = useDeleteDeliveryMutation();
+  const listActionBusy = reactivate.isPending || deleteDeliveryMutation.isPending;
 
   const query = useDeliveries(
     {
@@ -265,6 +283,30 @@ export function DeliveriesListContent() {
       localStorage.setItem(DELIVERIES_PAGE_SIZE_KEY, String(size));
     } catch {
       /* ignore */
+    }
+  }
+
+  async function handleReactivateGroup(stops: readonly DeliverySummary[]) {
+    setListActionError(null);
+    const cancelled = stops.filter((stop) => stop.status === 'cancelled');
+    try {
+      for (const stop of cancelled) {
+        await reactivate.mutateAsync(stop.uid);
+      }
+    } catch (error) {
+      setListActionError(getQueryErrorMessage(error));
+    }
+  }
+
+  async function handleDeleteGroup(stops: readonly DeliverySummary[]) {
+    setListActionError(null);
+    const cancelled = stops.filter((stop) => stop.status === 'cancelled');
+    try {
+      for (const stop of cancelled) {
+        await deleteDeliveryMutation.mutateAsync(stop.uid);
+      }
+    } catch (error) {
+      setListActionError(getQueryErrorMessage(error));
     }
   }
 
@@ -386,6 +428,7 @@ export function DeliveriesListContent() {
                   <TableHead>{t('tables.rating')}</TableHead>
                   <TableHead>{t('deliveries.weight')}</TableHead>
                   {canDispatch ? <TableHead>{t('deliveries.loadingStatus')}</TableHead> : null}
+                  {canDispatch ? <TableHead>{t('deliveries.actionsHeader')}</TableHead> : null}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -393,6 +436,8 @@ export function DeliveriesListContent() {
                   const row = group.primary;
                   const stopCount = group.displayStops.length;
                   const isMultiStop = stopCount > 1;
+                  const openStops = group.stops.filter((stop) => canCancelDelivery(stop.status));
+                  const cancelledStops = group.stops.filter((stop) => stop.status === 'cancelled');
                   return (
                     <TableRow
                       key={group.key}
@@ -591,11 +636,76 @@ export function DeliveriesListContent() {
                           </div>
                         </TableCell>
                       ) : null}
+                      {canDispatch ? (
+                        <TableCell onClick={(event) => event.stopPropagation()}>
+                          {openStops.length > 0 ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="h-9 gap-1.5 text-destructive hover:text-destructive"
+                              aria-label={
+                                openStops.length > 1
+                                  ? t('deliveries.cancelAllDeliveries', { count: openStops.length })
+                                  : t('deliveries.cancelDelivery')
+                              }
+                              onClick={() =>
+                                setCancelTarget({
+                                  uid: row.uid,
+                                  deliveryNumber: row.deliveryNumber,
+                                  invoiceNumber: row.invoiceNumber || row.orderNumber,
+                                  route: {
+                                    driverUid: row.driverUid,
+                                    routeCode: row.routeCode,
+                                    scheduledDate: row.scheduledDate,
+                                    openCount: openStops.length,
+                                  },
+                                })
+                              }
+                            >
+                              <XCircle className="size-4 shrink-0" aria-hidden />
+                              {t('deliveries.cancelDelivery')}
+                            </Button>
+                          ) : group.status === 'cancelled' && cancelledStops.length > 0 ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="h-9 gap-1.5"
+                                disabled={listActionBusy}
+                                aria-label={t('deliveries.reactivate')}
+                                onClick={() => void handleReactivateGroup(cancelledStops)}
+                              >
+                                <RefreshCw className="size-4 shrink-0" aria-hidden />
+                                {t('deliveries.reactivate')}
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="h-9 gap-1.5 text-destructive hover:text-destructive"
+                                disabled={listActionBusy}
+                                aria-label={t('deliveries.deleteDelivery')}
+                                onClick={() => void handleDeleteGroup(cancelledStops)}
+                              >
+                                <Trash2 className="size-4 shrink-0" aria-hidden />
+                                {t('deliveries.deleteDelivery')}
+                              </Button>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">—</span>
+                          )}
+                        </TableCell>
+                      ) : null}
                     </TableRow>
                   );
                 })}
               </TableBody>
             </Table>
+          ) : null}
+          {listActionError ? (
+            <p className="text-destructive px-4 pb-2 text-sm">{listActionError}</p>
           ) : null}
         </div>
         <VisitsListPagination

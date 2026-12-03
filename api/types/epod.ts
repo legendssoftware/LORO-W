@@ -225,6 +225,17 @@ export interface CancelDeliveryBody {
   note?: string;
 }
 
+/** POST /epod/routes/cancel — cancels every open stop on a driver-day-route. */
+export interface CancelRouteBody extends CancelDeliveryBody {
+  driverUid: number;
+  routeCode: string;
+  scheduledDate: string;
+}
+
+export interface DeliveryDeletedResponse {
+  message: string;
+}
+
 /** PATCH /epod/deliveries/:uid/reassign — moves one open invoice to another truck/driver/route. */
 export interface ReassignDeliveryBody {
   vehicleAssetUid: number;

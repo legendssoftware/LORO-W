@@ -8,7 +8,6 @@ import {
   MoreHorizontal,
   CalendarIcon,
   Filter,
-  Phone,
 } from 'lucide-react';
 import type { UserListItem } from '@/api/endpoints/user';
 import type { BranchListItem } from '@/api/types/branch';
@@ -51,6 +50,7 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { XIcon, MapPinIcon, BriefcaseIcon } from '@/lib/icons';
+import { countryFlagNode, filterGlyphClass, filterGlyphNode, knownCountryFlag } from '@/lib/filter-glyphs';
 import { useVisitsStore } from '@/store/visits-store';
 import { cn } from '@/lib/utils';
 
@@ -368,20 +368,27 @@ function VisitFilterControls({
       uniqueRegions.map((region) => ({
         value: region,
         label: region,
-        icon: <MapPinIcon className="size-4 shrink-0" />,
+        icon: knownCountryFlag(region)
+          ? countryFlagNode(region)
+          : <MapPinIcon className="size-4 shrink-0 text-sky-500" />,
       })),
     [uniqueRegions]
   );
 
   const businessPickerOptions = useMemo<SearchableOptionRow[]>(
     () =>
-      uniqueBusinessTypes.map((bt) => {
+      uniqueBusinessTypes.map((bt, index) => {
         const label = bt === 'Not set' ? 'Not set' : businessTypeLabelMap.get(bt) ?? bt;
         const IconComponent = businessTypeIconMap.get(bt) ?? MoreHorizontal;
         return {
           value: bt,
           label,
-          icon: <IconComponent className="size-4 shrink-0" size={16} />,
+          icon: (
+            <IconComponent
+              className={cn('size-4 shrink-0', filterGlyphClass(bt, 'category', index))}
+              size={16}
+            />
+          ),
           searchExtra: bt,
         };
       }),
@@ -399,11 +406,12 @@ function VisitFilterControls({
         options={ACTIVITY_CHANNEL_FILTERS.map((channel) => ({
           value: channel,
           label: activityChannelFilterLabel(channel),
+          icon: filterGlyphNode(channel, 'activity'),
         }))}
         placeholderLabelWhenAll={t('visitsTable.allActivity')}
         searchPlaceholder="Search activity…"
         emptyMessage={t('visitsTable.noActivityType')}
-        triggerIcon={<Phone className="size-4 shrink-0" />}
+        triggerIcon={filterGlyphNode('all', 'activity')}
         triggerClassName={pickerTriggerClass}
         includeAllOption={false}
       />

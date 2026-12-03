@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { AssignableOrder, DeliverySummary } from '@/api/types/epod';
-import { canCancelDelivery, filterAssignableOrders, filterDeliveries } from './use-epod';
+import {
+  canCancelDelivery,
+  canDeleteDelivery,
+  canReactivateDelivery,
+  filterAssignableOrders,
+  filterDeliveries,
+} from './use-epod';
 
 function order(docNumber: string, clientName: string): AssignableOrder {
   return { docNumber, store: '001', orderNumber: docNumber, status: 'open', clientName, itemCount: 3 };
@@ -153,5 +159,15 @@ describe('canCancelDelivery', () => {
 
   it('blocks a missing status', () => {
     expect(canCancelDelivery(undefined)).toBe(false);
+  });
+});
+
+describe('canDeleteDelivery / canReactivateDelivery', () => {
+  it('allows only cancelled stops', () => {
+    expect(canDeleteDelivery('cancelled')).toBe(true);
+    expect(canReactivateDelivery('cancelled')).toBe(true);
+    expect(canDeleteDelivery('assigned')).toBe(false);
+    expect(canReactivateDelivery('in_progress')).toBe(false);
+    expect(canDeleteDelivery(undefined)).toBe(false);
   });
 });

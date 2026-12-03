@@ -623,7 +623,7 @@ export function SearchableOptionListPicker({
             )}
           >
             {leftIcon ? (
-              <span className="shrink-0 text-muted-foreground [&_svg]:size-4">{leftIcon}</span>
+              <span className="shrink-0 [&_svg]:size-4">{leftIcon}</span>
             ) : null}
             <span
               className={cn(
@@ -675,7 +675,7 @@ export function SearchableOptionListPicker({
                 />
                 <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
                   {triggerIcon ? (
-                    <span className="shrink-0 text-muted-foreground [&_svg]:size-4">
+                    <span className="shrink-0 [&_svg]:size-4">
                       {triggerIcon}
                     </span>
                   ) : null}
@@ -708,7 +708,7 @@ export function SearchableOptionListPicker({
                     />
                     <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
                       {row.icon ? (
-                        <span className="shrink-0 text-muted-foreground [&_svg]:size-4">
+                        <span className="shrink-0 [&_svg]:size-4">
                           {row.icon}
                         </span>
                       ) : null}

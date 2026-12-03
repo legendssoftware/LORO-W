@@ -65,6 +65,12 @@ import {
   parseFlexibleDate,
   toIsoDateString,
 } from '@/lib/user-form/date-input';
+import {
+  allCountriesFlagNode,
+  countryOrPlaceNode,
+  knownCountryFlag,
+  labelWithoutLeadingFlag,
+} from '@/lib/filter-glyphs';
 import { getCountryFlag, normalizeBranchCountryCodeForGrouping } from '@/lib/utils/country-flags';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
@@ -538,7 +544,9 @@ function StoreOperationsFilterControls({
   const countryOptions = useMemo<SearchableOptionRow[]>(
     () => countries.map((value) => ({
       value,
-      label: value,
+      label: labelWithoutLeadingFlag(value, knownCountryFlag(value)),
+      icon: countryOrPlaceNode(value),
+      searchExtra: value,
     })),
     [countries],
   );
@@ -546,7 +554,7 @@ function StoreOperationsFilterControls({
     () => regions.map((value) => ({
       value,
       label: value,
-      icon: <MapPinned className="size-4 shrink-0" />,
+      icon: countryOrPlaceNode(value),
     })),
     [regions],
   );
@@ -562,6 +570,7 @@ function StoreOperationsFilterControls({
           placeholderLabelWhenAll="All countries"
           searchPlaceholder="Search countries…"
           emptyMessage="No country found."
+          triggerIcon={allCountriesFlagNode()}
           triggerClassName={triggerClass}
         />
         {country !== ALL_FILTER ? (

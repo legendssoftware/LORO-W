@@ -242,9 +242,9 @@
     }
   },
   "landing": {
-    "headline": "Get a grip on your field sales future with",
+    "headline": "Stop losing deals between WhatsApp and spreadsheets—run field sales in",
     "headlineItalic": "LORO.",
-    "subheadline": "Plan routes, prove visits, and grow pipeline in one platform—built for South African B2B teams with ERP-ready orders and live maps.",
+    "subheadline": "Replace fragmented tools with a sales CRM that ties visits, pipeline, live maps, and ERP orders together—so reps sell and managers forecast with proof.",
     "community": "4.9/5 from 200+ reviews",
     "getStarted": "Get Started",
     "watchDemo": "Watch Demo",
@@ -440,7 +440,8 @@
       "control": "Loro control",
       "office": "Modern office",
       "suite": "Field sales professional using LORO",
-      "spotlight": "Managers reviewing LORO analytics"
+      "spotlight": "Managers reviewing LORO analytics",
+      "hero": "Field team collaborating on site"
     },
     "faq": {
       "title": "FAQs:",

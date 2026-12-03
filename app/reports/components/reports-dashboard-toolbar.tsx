@@ -37,6 +37,7 @@ import {
   utcToday,
 } from '@/lib/utils/overview-daily-summary';
 import { resolveUserBranchUid } from '@/app/reports/lib/reports-user-branch';
+import { allCountriesFlagNode, countryOrPlaceNode, knownCountryFlag } from '@/lib/filter-glyphs';
 import { getCountryFlag } from '@/lib/utils/country-flags';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
@@ -137,9 +138,11 @@ function ReportsDashboardFilterControls({
     () =>
       REPORTS_OVERVIEW_ERP_COUNTRIES.map((code) => {
         const info = getCountryFlag(code);
+        const flag = knownCountryFlag(code);
         return {
           value: code,
-          label: `${info.flag} ${info.name}`,
+          label: flag ? info.name : code,
+          icon: countryOrPlaceNode(code),
           searchExtra: `${code} ${info.name}`,
         };
       }),
@@ -303,6 +306,7 @@ function ReportsDashboardFilterControls({
             onValueChange={(v) => onCountryChange?.(v)}
             placeholderLabelWhenAll={t('chrome.reports.allCountries')}
             searchPlaceholder={t('chrome.reports.searchCountries')}
+            triggerIcon={allCountriesFlagNode()}
             triggerClassName={pickerTriggerClass}
           />
         </>

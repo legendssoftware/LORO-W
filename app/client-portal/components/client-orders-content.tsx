@@ -18,7 +18,10 @@ import {
 } from '@/lib/client-order-actions';
 import { getQuotationStatusLabel } from '@/lib/order-kanban-utils';
 import { QUOTATION_STATUS_OPTIONS } from '@/lib/visit-form-utils';
+import { filterGlyphClass, filterGlyphNode } from '@/lib/filter-glyphs';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -60,16 +63,26 @@ export function ClientOrdersContent({ client }: { client: ClientProfileData }) {
           onChange={(event) => setSearch(event.target.value)}
         />
         <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="w-full sm:w-52">
+          <SelectTrigger className="w-full gap-2 sm:w-52">
+            {status === 'all'
+              ? <Layers className="size-4 text-muted-foreground" aria-hidden />
+              : filterGlyphNode(status, 'quotation')}
             <SelectValue placeholder={t('allStatuses')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{t('allStatuses')}</SelectItem>
-            {statusOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
+            <SelectItem value="all">
+              <Layers className="size-4 text-muted-foreground" aria-hidden />
+              {t('allStatuses')}
+            </SelectItem>
+            {statusOptions.map((option) => {
+              const Icon = option.icon;
+              return (
+                <SelectItem key={option.value} value={option.value}>
+                  <Icon className={cn('size-4', filterGlyphClass(option.value, 'quotation'))} aria-hidden />
+                  {option.label}
+                </SelectItem>
+              );
+            })}
           </SelectContent>
         </Select>
         <div className="flex gap-2 sm:ml-auto">

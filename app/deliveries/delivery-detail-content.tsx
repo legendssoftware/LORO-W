@@ -1,14 +1,27 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRightLeft, ExternalLink, FileText, PackageCheck, Route, XCircle } from 'lucide-react';
+import {
+  ArrowRightLeft,
+  ExternalLink,
+  FileText,
+  PackageCheck,
+  RefreshCw,
+  Route,
+  Trash2,
+  XCircle,
+} from 'lucide-react';
 import {
   canCancelDelivery,
+  canDeleteDelivery,
+  canReactivateDelivery,
+  useDeleteDeliveryMutation,
   useDeliveries,
   useDelivery,
   useDeliveryPdfMutation,
+  useReactivateDeliveryMutation,
   useSessionSync,
   useTokenReady,
 } from '@/api/hooks';
@@ -57,7 +70,7 @@ import {
 } from '@/app/deliveries/format';
 import { useTranslation } from 'react-i18next';
 
-function DetailRow({ label, value }: { label: string; value: string }) {
+function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex justify-between gap-4 text-sm">
       <span className="text-muted-foreground">{label}</span>
@@ -86,11 +99,14 @@ export function DeliveryDetailContent({
   const { backendUserData } = useSessionSync();
   const canDispatch = canDispatchDeliveries(backendUserData);
   const pdf = useDeliveryPdfMutation(uid);
+  const reactivate = useReactivateDeliveryMutation();
+  const deleteDeliveryMutation = useDeleteDeliveryMutation();
   const [markLoadedTarget, setMarkLoadedTarget] = useState<MarkLoadedRouteTarget | null>(null);
   const [planRouteTarget, setPlanRouteTarget] = useState<PlanRouteTarget | null>(null);
   const [localCancelTarget, setLocalCancelTarget] = useState<CancelDeliveryTarget | null>(null);
   const [selectedInvoiceUid, setSelectedInvoiceUid] = useState<number | null>(null);
   const [reassignTarget, setReassignTarget] = useState<DeliverySummary | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const delivery = query.data;
   const pdfAutoFetchedRef = useRef<number | null>(null);
@@ -116,6 +132,11 @@ export function DeliveryDetailContent({
       return a.uid - b.uid;
     });
   }, [dayList.data?.deliveries, delivery]);
+
+  const openRouteInvoices = useMemo(
+    () => routeInvoices.filter((inv) => canCancelDelivery(inv.status)),
+    [routeInvoices],
+  );
 
   // Auto-prepare the signed ePOD PDF when viewing a recorded delivery so it renders inline immediately.
   useEffect(() => {
@@ -149,7 +170,8 @@ export function DeliveryDetailContent({
     );
   }
 
-  const showCancel = canDispatch && canCancelDelivery(delivery.status);
+  const showCancel = canDispatch && openRouteInvoices.length > 0;
+  const showCancelledActions = canDispatch && canDeleteDelivery(delivery.status);
   const showReady =
     canDispatch &&
     (delivery.status === 'assigned' || delivery.status === 'in_progress') &&
@@ -158,9 +180,12 @@ export function DeliveryDetailContent({
     delivery.scheduledDate.trim().length > 0;
   const showPlanRoute = showReady;
   const pdfUrl = delivery.pdfUrl ?? pdf.data?.url ?? null;
+  const grvDocumentUrl =
+    delivery.media?.find((row) => row.kind === 'document')?.url?.trim() || null;
   const checklistDeliveries: DeliverySummary[] = dayList.data?.deliveries?.length
     ? dayList.data.deliveries
     : [delivery];
+  const actionBusy = reactivate.isPending || deleteDeliveryMutation.isPending;
 
   function triggerCancel(target: CancelDeliveryTarget) {
     if (onRequestCancel) {
@@ -168,6 +193,45 @@ export function DeliveryDetailContent({
       return;
     }
     setLocalCancelTarget(target);
+  }
+
+  function triggerCancelRoute() {
+    triggerCancel({
+      uid: delivery.uid,
+      deliveryNumber: delivery.deliveryNumber,
+      invoiceNumber: delivery.invoiceNumber || delivery.orderNumber,
+      route: {
+        driverUid: delivery.driverUid,
+        routeCode: delivery.routeCode,
+        scheduledDate: delivery.scheduledDate,
+        openCount: openRouteInvoices.length,
+      },
+    });
+  }
+
+  async function handleReactivate(targetUid: number) {
+    setActionError(null);
+    try {
+      await reactivate.mutateAsync(targetUid);
+    } catch (error) {
+      setActionError(getQueryErrorMessage(error));
+    }
+  }
+
+  async function handleDelete(targetUid: number) {
+    setActionError(null);
+    try {
+      await deleteDeliveryMutation.mutateAsync(targetUid);
+      if (targetUid === delivery.uid) {
+        if (onClose) {
+          onClose();
+          return;
+        }
+        router.push('/deliveries');
+      }
+    } catch (error) {
+      setActionError(getQueryErrorMessage(error));
+    }
   }
 
   return (
@@ -289,6 +353,32 @@ export function DeliveryDetailContent({
               {delivery.routePlanned ? t('deliveries.routePlanned') : t('deliveries.planRoute')}
             </Button>
           ) : null}
+          {showCancelledActions ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-9 gap-1.5"
+                disabled={actionBusy}
+                aria-label={t('deliveries.reactivate')}
+                onClick={() => void handleReactivate(delivery.uid)}
+              >
+                <RefreshCw className="size-4 shrink-0" aria-hidden />
+                {t('deliveries.reactivate')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-9 gap-1.5 text-destructive hover:text-destructive"
+                disabled={actionBusy}
+                aria-label={t('deliveries.deleteDelivery')}
+                onClick={() => void handleDelete(delivery.uid)}
+              >
+                <Trash2 className="size-4 shrink-0" aria-hidden />
+                {t('deliveries.deleteDelivery')}
+              </Button>
+            </>
+          ) : null}
           {onClose ? (
             <Button type="button" variant="outline" onClick={onClose}>
               {t('actions.back')}
@@ -300,6 +390,7 @@ export function DeliveryDetailContent({
           )}
         </div>
       </div>
+      {actionError ? <p className="text-destructive text-sm">{actionError}</p> : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -358,7 +449,28 @@ export function DeliveryDetailContent({
             />
             <DetailRow
               label={t('deliveries.fields.grvDone')}
-              value={delivery.grvDone ? t('actions.yes') : t('actions.no')}
+              value={
+                delivery.grvDone && grvDocumentUrl ? (
+                  <a
+                    href={grvDocumentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-violet-600 underline-offset-2 hover:underline"
+                  >
+                    <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+                    {t('deliveries.viewGrv')}
+                    {delivery.ibtGrvNumber?.trim()
+                      ? ` · ${delivery.ibtGrvNumber.trim()}`
+                      : ''}
+                  </a>
+                ) : delivery.grvDone ? (
+                  delivery.ibtGrvNumber?.trim()
+                    ? `${t('actions.yes')} · ${delivery.ibtGrvNumber.trim()}`
+                    : t('actions.yes')
+                ) : (
+                  t('actions.no')
+                )
+              }
             />
             <DetailRow
               label={t('deliveries.fields.driverPickup')}
@@ -434,6 +546,7 @@ export function DeliveryDetailContent({
                 {routeInvoices.map((inv) => {
                   const invLabel = inv.invoiceNumber || inv.orderNumber || inv.deliveryNumber;
                   const canEditInvoice = canDispatch && canCancelDelivery(inv.status);
+                  const canRestoreInvoice = canDispatch && canReactivateDelivery(inv.status);
                   return (
                     <TableRow
                       key={inv.uid}
@@ -501,6 +614,31 @@ export function DeliveryDetailContent({
                               >
                                 <XCircle className="size-3.5" aria-hidden />
                                 {t('deliveries.remove')}
+                              </Button>
+                            </div>
+                          ) : canRestoreInvoice ? (
+                            <div className="flex justify-end gap-1.5">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="h-7 gap-1 px-2 text-xs"
+                                disabled={actionBusy}
+                                onClick={() => void handleReactivate(inv.uid)}
+                              >
+                                <RefreshCw className="size-3.5" aria-hidden />
+                                {t('deliveries.reactivate')}
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="h-7 gap-1 px-2 text-xs text-destructive hover:text-destructive"
+                                disabled={actionBusy}
+                                onClick={() => void handleDelete(inv.uid)}
+                              >
+                                <Trash2 className="size-3.5" aria-hidden />
+                                {t('deliveries.deleteDelivery')}
                               </Button>
                             </div>
                           ) : (
@@ -582,16 +720,16 @@ export function DeliveryDetailContent({
           type="button"
           variant="destructive"
           className="bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:text-white dark:hover:bg-red-700"
-          onClick={() =>
-            triggerCancel({
-              uid: delivery.uid,
-              deliveryNumber: delivery.deliveryNumber,
-              invoiceNumber: delivery.invoiceNumber || delivery.orderNumber,
-            })
+          onClick={triggerCancelRoute}
+          aria-label={
+            openRouteInvoices.length > 1
+              ? t('deliveries.cancelAllDeliveries', { count: openRouteInvoices.length })
+              : t('deliveries.cancelDelivery')
           }
-          aria-label={t('deliveries.cancelDelivery')}
         >
-          {t('deliveries.cancelDelivery')}
+          {openRouteInvoices.length > 1
+            ? t('deliveries.cancelAllDeliveries', { count: openRouteInvoices.length })
+            : t('deliveries.cancelDelivery')}
         </Button>
       ) : null}
     </div>

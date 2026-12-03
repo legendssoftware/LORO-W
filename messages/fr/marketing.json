@@ -242,9 +242,9 @@
     }
   },
   "landing": {
-    "headline": "Une vente terrain qui passe à l’échelle.",
-    "headlineItalic": "Visites, tournées, pipeline.",
-    "subheadline": "Planifiez vos tournées, prouvez vos visites et développez votre pipeline sur une seule plateforme—conçue pour les équipes B2B sud-africaines, avec des commandes prêtes pour l’ERP et des cartes en direct.",
+    "headline": "Arrêtez de perdre des deals entre WhatsApp et les tableurs—pilotez la vente terrain avec",
+    "headlineItalic": "LORO.",
+    "subheadline": "Remplacez les outils dispersés par un CRM commercial qui relie visites, pipeline, cartes en direct et commandes ERP—pour que les reps vendent et que les managers prévoient avec des preuves.",
     "community": "Rejoignez la communauté LORO et ses plus de 90 membres",
     "tryAndroidApp": "Essayer notre application Android",
     "myAccount": "Mon compte",
@@ -347,7 +347,8 @@
       "control": "Contrôle Loro",
       "office": "Bureau moderne",
       "suite": "Field sales professional using LORO",
-      "spotlight": "Managers reviewing LORO analytics"
+      "spotlight": "Managers reviewing LORO analytics",
+      "hero": "Équipe terrain collaborant sur site"
     },
     "faq": {
       "title": "Logiciel de vente terrain —",

@@ -22,6 +22,7 @@ import {
   type ListDateRangeValue,
 } from '@/components/filters/list-date-range-filter';
 import { Boxes, Building2, User } from 'lucide-react';
+import { filterGlyphClass } from '@/lib/filter-glyphs';
 import { ASSET_CATEGORY_OPTIONS, assetCategoryIcon } from '../lib/asset-display';
 import { cn } from '@/lib/utils';
 
@@ -123,7 +124,7 @@ export function AssetsFiltersBar({
                 const Icon = assetCategoryIcon(option.value);
                 return (
                   <SelectItem key={option.value} value={option.value}>
-                    <Icon className="size-4 text-muted-foreground" />
+                    <Icon className={cn('size-4', filterGlyphClass(option.value, 'asset'))} />
                     {option.label}
                   </SelectItem>
                 );

@@ -37,6 +37,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { canAccessWarnings, canDeleteWarnings } from '@/lib/access';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -135,16 +136,22 @@ export function WarningsContent() {
         actions={<Button type="button" onClick={() => setCreateOpen(true)}><Plus className="size-4" aria-hidden />{t('warnings.issueWarning')}</Button>}
         filters={
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="w-[180px]">
-              <CircleDot className="size-4 text-muted-foreground" aria-hidden />
+            <SelectTrigger className="w-[180px] gap-2">
+              {status === 'all'
+                ? <CircleDot className="size-4 text-muted-foreground" aria-hidden />
+                : filterGlyphNode(status, 'warning')}
               <SelectValue placeholder={t('forms.warnings.allStatuses')} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">
+                <CircleDot className="size-4 text-muted-foreground" aria-hidden />
                 {t('forms.warnings.allStatuses')}
               </SelectItem>
               {STATUSES.map((item) => (
-                <SelectItem key={item} value={item}>{warningStatusLabel(item)}</SelectItem>
+                <SelectItem key={item} value={item}>
+                  {filterGlyphNode(item, 'warning')}
+                  {warningStatusLabel(item)}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -219,6 +226,7 @@ export function WarningsContent() {
                 <SelectContent>
                   {SEVERITIES.map((item) => (
                     <SelectItem key={item} value={item}>
+                      {filterGlyphNode(item, 'warning-severity')}
                       {warningSeverityLabel(item)}
                     </SelectItem>
                   ))}

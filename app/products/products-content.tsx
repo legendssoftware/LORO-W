@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Monitor, Package, Plus, Search, Smartphone } from 'lucide-react';
+import { Layers, Monitor, Package, Plus, Search, Smartphone } from 'lucide-react';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import { useApiClient, useSessionSync, useTokenReady } from '@/api/hooks';
 import {
   archiveStaffProduct,
@@ -265,16 +266,26 @@ export function ProductsContent() {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[180px] gap-2">
+                {categoryFilter === 'all'
+                  ? <Layers className="size-4 text-muted-foreground" aria-hidden />
+                  : filterGlyphNode(categoryFilter, 'category')}
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All categories</SelectItem>
+                <SelectItem value="all">
+                  <Layers className="size-4 text-muted-foreground" aria-hidden />
+                  All categories
+                </SelectItem>
                 {categoryOptions.hasUncategorised ? (
-                  <SelectItem value={UNCATEGORISED}>Uncategorised</SelectItem>
+                  <SelectItem value={UNCATEGORISED}>
+                    {filterGlyphNode(UNCATEGORISED, 'category')}
+                    Uncategorised
+                  </SelectItem>
                 ) : null}
-                {categoryOptions.names.map((name) => (
+                {categoryOptions.names.map((name, index) => (
                   <SelectItem key={name} value={name}>
+                    {filterGlyphNode(name, 'category', index)}
                     {name}
                   </SelectItem>
                 ))}
@@ -289,12 +300,14 @@ export function ProductsContent() {
                 }
               }}
             >
-              <SelectTrigger className="w-[170px]">
+              <SelectTrigger className="w-[170px] gap-2">
+                {filterGlyphNode(priceRangeFilter, 'price')}
                 <SelectValue placeholder="Price range" />
               </SelectTrigger>
               <SelectContent>
                 {PRICE_RANGES.map((range) => (
                   <SelectItem key={range.value} value={range.value}>
+                    {filterGlyphNode(range.value, 'price')}
                     {range.label}
                   </SelectItem>
                 ))}
@@ -309,13 +322,23 @@ export function ProductsContent() {
                 }
               }}
             >
-              <SelectTrigger className="w-[140px]">
+              <SelectTrigger className="w-[140px] gap-2">
+                {filterGlyphNode(sourceFilter, 'product-source')}
                 <SelectValue placeholder={t('tables.source')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All sources</SelectItem>
-                <SelectItem value="erp">ERP</SelectItem>
-                <SelectItem value="loro">LORO</SelectItem>
+                <SelectItem value="all">
+                  {filterGlyphNode('all', 'product-source')}
+                  All sources
+                </SelectItem>
+                <SelectItem value="erp">
+                  {filterGlyphNode('erp', 'product-source')}
+                  ERP
+                </SelectItem>
+                <SelectItem value="loro">
+                  {filterGlyphNode('loro', 'product-source')}
+                  LORO
+                </SelectItem>
               </SelectContent>
             </Select>
             <ListViewToggle value={viewMode} onChange={setViewMode} />

@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
 import { XIcon } from '@/lib/icons';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import { cn } from '@/lib/utils';
 import { statusFilterIconClass } from '@/lib/status-filter-icon';
 import {
@@ -76,7 +77,7 @@ export function ApprovalsFilterControls({
         (option) => ({
           value: option.value,
           label: option.label as string,
-          icon: <Tags className="size-4 shrink-0" />,
+          icon: filterGlyphNode(option.value, 'approval'),
         })
       ),
     []

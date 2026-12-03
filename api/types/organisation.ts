@@ -184,18 +184,15 @@ export interface OrganisationHoursRecord {
     sunday: DayScheduleForm;
   } | null;
   timezone?: string | null;
-  holidayMode: boolean;
-  holidayUntil?: string | Date | null;
+  /** First closed day (YYYY-MM-DD, inclusive). */
+  holidayFrom?: string | null;
+  /** Last closed day (YYYY-MM-DD, inclusive). */
+  holidayUntil?: string | null;
+  holidayReason?: string | null;
   specialHours?: {
     date: string;
     openTime: string;
     closeTime: string;
-    reason?: string;
-  }[];
-  /** closedFrom inclusive; reopenOn = first open day (exclusive end). */
-  closedPeriods?: {
-    closedFrom: string;
-    reopenOn: string;
     reason?: string;
   }[];
   organisationUid: string;
@@ -207,10 +204,10 @@ export type PatchOrganisationHoursBody = Partial<{
   weeklySchedule: OrganisationHoursWeeklySchedule;
   schedule: OrganisationHoursRecord['schedule'];
   timezone: string;
-  holidayMode: boolean;
+  holidayFrom: string | null;
   holidayUntil: string | null;
+  holidayReason: string | null;
   specialHours: OrganisationHoursRecord['specialHours'];
-  closedPeriods: OrganisationHoursRecord['closedPeriods'];
 }>;
 
 export interface PatchOrganisationProfileBody {

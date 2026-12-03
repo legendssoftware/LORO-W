@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { BrandMark } from '@/components/brand-mark';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { LANDING_IMAGES } from '@/lib/landing-images';
 
 /**
  * Full-page shell for auth routes: sign-in, sign-up, forgot-password, verify-otp, new-password.
@@ -12,15 +13,15 @@ export function AuthPageShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative min-h-screen w-full">
       <Image
-        src="/images/covers/auth.webp"
+        src={LANDING_IMAGES.heroAbstract}
         alt=""
         fill
         priority
         sizes="100vw"
-        className="object-cover"
+        className="object-cover object-center"
         aria-hidden
       />
-      <div className="fixed inset-0 bg-black/60" aria-hidden />
+      <div className="fixed inset-0 bg-black/70" aria-hidden />
       <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
         <LanguageSwitcher id="auth-language" />
       </div>
