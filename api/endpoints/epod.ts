@@ -3,9 +3,11 @@ import type {
   AcceptRoutePlanBody,
   AssignableOrder,
   CancelDeliveryBody,
+  CancelRouteBody,
   CreateDeliveriesBatchBody,
   CreateDeliveriesBatchResponse,
   CreateDeliveryBody,
+  DeliveryDeletedResponse,
   DeliveryDetail,
   DeliveryListQuery,
   DeliveryListResponse,
@@ -128,6 +130,33 @@ export async function cancelDelivery(
   body: CancelDeliveryBody,
 ): Promise<DeliveryDetail> {
   const { data } = await client.post<DeliveryDetail>(`/epod/deliveries/${uid}/cancel`, body);
+  return data;
+}
+
+/** POST /epod/routes/cancel — cancels every open stop on a driver-day-route. */
+export async function cancelRouteDeliveries(
+  client: AxiosInstance,
+  body: CancelRouteBody,
+): Promise<DeliveryListResponse> {
+  const { data } = await client.post<DeliveryListResponse>('/epod/routes/cancel', body);
+  return data ?? { deliveries: [] };
+}
+
+/** POST /epod/deliveries/:uid/reactivate — restores a cancelled stop to assigned. */
+export async function reactivateDelivery(
+  client: AxiosInstance,
+  uid: number,
+): Promise<DeliveryDetail> {
+  const { data } = await client.post<DeliveryDetail>(`/epod/deliveries/${uid}/reactivate`);
+  return data;
+}
+
+/** DELETE /epod/deliveries/:uid — permanently removes a cancelled stop. */
+export async function deleteDelivery(
+  client: AxiosInstance,
+  uid: number,
+): Promise<DeliveryDeletedResponse> {
+  const { data } = await client.delete<DeliveryDeletedResponse>(`/epod/deliveries/${uid}`);
   return data;
 }
 

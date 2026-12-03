@@ -46,6 +46,13 @@ import {
   normalizeBranchCountryCodeForGrouping,
 } from '@/lib/utils/country-flags';
 import { statusFilterIconClass } from '@/lib/status-filter-icon';
+import {
+  allCountriesFlagNode,
+  countryFlagNode,
+  filterGlyphNode,
+  knownCountryFlag,
+  labelWithoutLeadingFlag,
+} from '@/lib/filter-glyphs';
 import { CLOCK_IN_OPTION_DISPLAY_KEYS } from '@/lib/clock-in-options';
 import {
   STAFF_STATUS_FILTER_OPTIONS,
@@ -229,10 +236,10 @@ export function StaffFilterControls({
     () =>
       roleFilterItems
         .filter((i) => i.value !== STAFF_DIMENSION_FILTER_ALL)
-        .map((opt) => ({
+        .map((opt, index) => ({
           value: opt.value,
           label: dimensionLabel(opt, 'chrome.staff.allRoles'),
-          icon: <Briefcase className="size-4 shrink-0" />,
+          icon: filterGlyphNode(opt.value, 'role', index),
         })),
     [roleFilterItems, dimensionLabel]
   );
@@ -244,7 +251,7 @@ export function StaffFilterControls({
         .map((opt) => ({
           value: opt.value,
           label: dimensionLabel(opt, 'chrome.staff.allWorkforceTypes'),
-          icon: <Users className="size-4 shrink-0" />,
+          icon: filterGlyphNode(opt.value, 'workforce'),
         })),
     [workforceFilterItems, dimensionLabel]
   );
@@ -412,7 +419,14 @@ export function StaffFilterControls({
               )}
             >
               <span className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="truncate">{countryTriggerText}</span>
+                {countryFilter === STAFF_DIMENSION_FILTER_ALL
+                  ? allCountriesFlagNode()
+                  : countryFlagNode(countryFilter)}
+                <span className="truncate">
+                  {countryFilter === STAFF_DIMENSION_FILTER_ALL
+                    ? countryTriggerText
+                    : labelWithoutLeadingFlag(countryTriggerText, knownCountryFlag(countryFilter))}
+                </span>
               </span>
               <ChevronsUpDown className="ml-1 size-4 shrink-0 opacity-50" />
             </Button>
@@ -445,7 +459,15 @@ export function StaffFilterControls({
                         )}
                       />
                       <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
-                        {dimensionLabel(opt, 'chrome.staff.allCountries')}
+                        {opt.value === STAFF_DIMENSION_FILTER_ALL
+                          ? allCountriesFlagNode()
+                          : countryFlagNode(opt.value)}
+                        {opt.value === STAFF_DIMENSION_FILTER_ALL
+                          ? dimensionLabel(opt, 'chrome.staff.allCountries')
+                          : labelWithoutLeadingFlag(
+                              dimensionLabel(opt, 'chrome.staff.allCountries'),
+                              knownCountryFlag(opt.value)
+                            )}
                       </span>
                     </CommandItem>
                   ))}

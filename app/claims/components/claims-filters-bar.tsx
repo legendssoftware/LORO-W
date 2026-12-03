@@ -54,6 +54,7 @@ import {
 import { XIcon } from '@/lib/icons';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
+import { filterGlyphClass } from '@/lib/filter-glyphs';
 import { statusFilterIconClass } from '@/lib/status-filter-icon';
 import {
   CLAIM_STATUS_FILTER_OPTIONS,
@@ -236,10 +237,14 @@ export function ClaimsFilterControls({
 
   const folderPickerOptions = React.useMemo<SearchableOptionRow[]>(
     () =>
-      groups.map((g) => ({
+      groups.map((g, index) => ({
         value: String(g.uid),
         label: g.title,
-        icon: <FolderOpen className="size-4 shrink-0" />,
+        icon: (
+          <FolderOpen
+            className={cn('size-4 shrink-0', filterGlyphClass(String(g.uid), 'category', index))}
+          />
+        ),
         searchExtra: `${g.title} ${g.uid}`,
       })),
     [groups]

@@ -3,14 +3,13 @@
 import * as React from 'react';
 import {
   CalendarIcon,
-  CheckCircle2,
   ChevronsUpDown,
-  Clock,
   Filter,
   LayoutGrid,
   Truck,
-  XCircle,
+  UserRound,
 } from 'lucide-react';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import { DELIVERY_STATUSES, type DriverOption } from '@/api/types/epod';
 import type { AssetRecord } from '@/api/types/asset';
 import { assetTitle } from '@/app/assets/lib/asset-display';
@@ -41,15 +40,7 @@ import {
   toIsoDateString,
 } from '@/lib/user-form/date-input';
 import { cn } from '@/lib/utils';
-import { statusFilterIconClass } from '@/lib/status-filter-icon';
 import { useTranslation } from 'react-i18next';
-
-function deliveryStatusIcon(status: string): React.ReactNode {
-  const tone = statusFilterIconClass(status);
-  if (status === 'recorded') return <CheckCircle2 className={cn('size-4 shrink-0', tone)} />;
-  if (status === 'cancelled') return <XCircle className={cn('size-4 shrink-0', tone)} />;
-  return <Clock className={cn('size-4 shrink-0', tone)} />;
-}
 
 const ANY_VALUE = 'all';
 const selectTriggerClass = 'h-9 w-full border-border bg-background text-foreground sm:w-auto';
@@ -221,7 +212,7 @@ export function DeliveriesFilterControls({
       DELIVERY_STATUSES.map((option) => ({
         value: option,
         label: formatDeliveryStatus(option),
-        icon: deliveryStatusIcon(option),
+        icon: filterGlyphNode(option, 'delivery'),
       })),
     [],
   );
@@ -231,7 +222,7 @@ export function DeliveriesFilterControls({
       drivers.map((driver) => ({
         value: String(driver.uid),
         label: `${driver.name} ${driver.surname}`.trim(),
-        icon: <Truck className="size-4 shrink-0" />,
+        icon: <UserRound className="size-4 shrink-0 text-blue-500" />,
       })),
     [drivers],
   );
@@ -248,7 +239,7 @@ export function DeliveriesFilterControls({
         return {
           value: String(truck.uid),
           label: [title, plate].filter(Boolean).join(' · '),
-          icon: <Truck className="size-4 shrink-0" />,
+          icon: <Truck className="size-4 shrink-0 text-amber-500" />,
           searchExtra: `${title} ${plate} ${tonnage} ${truck.brand ?? ''} ${truck.modelNumber ?? ''}`,
         };
       }),

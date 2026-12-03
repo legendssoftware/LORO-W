@@ -85,6 +85,7 @@ import { exportReportsTargets } from '@/app/reports/lib/reports-targets-export';
 import { useLeadIngestion } from '@/app/reports/lib/use-lead-ingestion';
 import { downloadTravelExport } from '@/api/endpoints/reports-travel-export';
 import { QueryErrorBanner } from '@/components/query-error-banner';
+import { countryOrPlaceNode, knownCountryFlag, labelWithoutLeadingFlag } from '@/lib/filter-glyphs';
 import { getReportsDataScope } from '@/lib/access';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
 import {
@@ -273,7 +274,8 @@ export function ReportsOverviewTab() {
     () =>
       getSortedUniqueCountriesFromBranches(allBranches).map((country) => ({
         value: country,
-        label: country,
+        label: labelWithoutLeadingFlag(country, knownCountryFlag(country)),
+        icon: countryOrPlaceNode(country),
         searchExtra: country,
       })),
     [allBranches]

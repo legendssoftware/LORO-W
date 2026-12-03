@@ -229,9 +229,14 @@ export function PlanRouteDialog({ open, onOpenChange, target }: PlanRouteDialogP
             <Button
               type="button"
               variant="ghost"
-              disabled={isPlanning || edit.isPending}
+              disabled={isPlanning || edit.isPending || stops.length === 0}
               onClick={() => fetchOptimized(target)}
               className="mr-auto"
+              title={
+                stops.length === 0
+                  ? 'No open stop candidates on this route'
+                  : 'Re-run Google optimization'
+              }
             >
               <RefreshCw className="size-4 shrink-0" aria-hidden />
               Re-optimize

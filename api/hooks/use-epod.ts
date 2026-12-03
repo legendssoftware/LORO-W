@@ -5,8 +5,10 @@ import { useApiClient } from '@/api/hooks/use-api-client';
 import {
   acceptRoutePlan,
   cancelDelivery,
+  cancelRouteDeliveries,
   createDeliveriesBatch,
   createDelivery,
+  deleteDelivery,
   editRoute,
   getDelivery,
   getDeliveryPdf,
@@ -16,6 +18,7 @@ import {
   logRouteInconvenience,
   markRouteReady,
   planRoute,
+  reactivateDelivery,
   reassignDelivery,
   setRouteSleepover,
 } from '@/api/endpoints/epod';
@@ -23,6 +26,7 @@ import type {
   AcceptRoutePlanBody,
   AssignableOrder,
   CancelDeliveryBody,
+  CancelRouteBody,
   CreateDeliveriesBatchBody,
   CreateDeliveryBody,
   DeliveryListQuery,
@@ -48,6 +52,22 @@ const CANCELLABLE_STATUSES = new Set<DeliveryStatus>(['assigned', 'in_progress']
 export function canCancelDelivery(status: DeliveryStatus | undefined): boolean {
   if (!status) return false;
   return CANCELLABLE_STATUSES.has(status);
+}
+
+/**
+ * True when a dispatcher may permanently delete this stop. Cancelled only.
+ * @param status Delivery status from the API
+ */
+export function canDeleteDelivery(status: DeliveryStatus | undefined): boolean {
+  return status === 'cancelled';
+}
+
+/**
+ * True when a dispatcher may restore this stop to assigned. Cancelled only.
+ * @param status Delivery status from the API
+ */
+export function canReactivateDelivery(status: DeliveryStatus | undefined): boolean {
+  return status === 'cancelled';
 }
 
 /**
@@ -234,6 +254,48 @@ export function useCancelDeliveryMutation(uid: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: CancelDeliveryBody) => cancelDelivery(client, uid, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'detail'] });
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'assignable-orders'] });
+    },
+  });
+}
+
+/** Cancels every open stop on a driver-day-route with one reason. */
+export function useCancelRouteDeliveriesMutation() {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CancelRouteBody) => cancelRouteDeliveries(client, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'detail'] });
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'assignable-orders'] });
+    },
+  });
+}
+
+/** Restores a cancelled stop to assigned. */
+export function useReactivateDeliveryMutation() {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (uid: number) => reactivateDelivery(client, uid),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'detail'] });
+      queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'assignable-orders'] });
+    },
+  });
+}
+
+/** Permanently deletes a cancelled stop. */
+export function useDeleteDeliveryMutation() {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (uid: number) => deleteDelivery(client, uid),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'list'] });
       queryClient.invalidateQueries({ queryKey: [...EPOD_QUERY_KEY, 'detail'] });

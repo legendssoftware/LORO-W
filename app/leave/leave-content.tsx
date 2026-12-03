@@ -48,6 +48,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { canAccessLeave, canDecideLeave, canOnlySeeOwnLeave } from '@/lib/access';
+import { filterGlyphNode } from '@/lib/filter-glyphs';
 import toast from 'react-hot-toast';
 
 const LEAVE_TYPES = [
@@ -216,15 +217,22 @@ export function LeaveContent() {
         filters={
           <div className="flex flex-wrap gap-2">
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="w-[180px]">
-                <CircleDot className="size-4 text-muted-foreground" aria-hidden />
+              <SelectTrigger className="w-[180px] gap-2">
+                {status === 'all'
+                  ? <CircleDot className="size-4 text-muted-foreground" aria-hidden />
+                  : filterGlyphNode(status, 'leave')}
                 <SelectValue placeholder={t('actions.allStatuses')} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">
-                  {t('actions.allStatuses')}</SelectItem>
+                  <CircleDot className="size-4 text-muted-foreground" aria-hidden />
+                  {t('actions.allStatuses')}
+                </SelectItem>
                 {STATUSES.map((item) => (
-                  <SelectItem key={item} value={item}>{leaveStatusLabel(item)}</SelectItem>
+                  <SelectItem key={item} value={item}>
+                    {filterGlyphNode(item, 'leave')}
+                    {leaveStatusLabel(item)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
