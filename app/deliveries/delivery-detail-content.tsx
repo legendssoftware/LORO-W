@@ -170,8 +170,11 @@ export function DeliveryDetailContent({
     );
   }
 
+  // Narrowed alias so nested handlers keep a definite DeliverySummary type.
+  const detail = delivery;
+
   const showCancel = canDispatch && openRouteInvoices.length > 0;
-  const showCancelledActions = canDispatch && canDeleteDelivery(delivery.status);
+  const showCancelledActions = canDispatch && canDeleteDelivery(detail.status);
   const showReady =
     canDispatch &&
     (delivery.status === 'assigned' || delivery.status === 'in_progress') &&
@@ -197,13 +200,13 @@ export function DeliveryDetailContent({
 
   function triggerCancelRoute() {
     triggerCancel({
-      uid: delivery.uid,
-      deliveryNumber: delivery.deliveryNumber,
-      invoiceNumber: delivery.invoiceNumber || delivery.orderNumber,
+      uid: detail.uid,
+      deliveryNumber: detail.deliveryNumber,
+      invoiceNumber: detail.invoiceNumber || detail.orderNumber,
       route: {
-        driverUid: delivery.driverUid,
-        routeCode: delivery.routeCode,
-        scheduledDate: delivery.scheduledDate,
+        driverUid: detail.driverUid,
+        routeCode: detail.routeCode,
+        scheduledDate: detail.scheduledDate,
         openCount: openRouteInvoices.length,
       },
     });
@@ -222,7 +225,7 @@ export function DeliveryDetailContent({
     setActionError(null);
     try {
       await deleteDeliveryMutation.mutateAsync(targetUid);
-      if (targetUid === delivery.uid) {
+      if (targetUid === detail.uid) {
         if (onClose) {
           onClose();
           return;
