@@ -1,8 +1,27 @@
 'use client';
 
+import type { ComponentType } from 'react';
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import {
+  AlertTriangle,
+  Car,
+  Droplet,
+  GraduationCap,
+  Heart,
+  HeartPulse,
+  Landmark,
+  Ruler,
+  Shield,
+  Shirt,
+  User,
+  Users,
+  Briefcase,
+  Cigarette,
+  Globe,
+  MapPin,
+} from 'lucide-react';
 import {
   FormControl,
   FormField,
@@ -22,8 +41,36 @@ import {
 import type { PersonnelFieldSpec } from '@/lib/user-form/personnel-fields';
 import { FORM_PLACEHOLDERS, formPlaceholder, type FormPlaceholderKey } from '@/lib/form-placeholders';
 import { savedFieldPlaceholder } from '@/lib/user-form/field-placeholder';
+import { cn } from '@/lib/utils';
 
 const EMPTY_SELECT_VALUE = '__empty__';
+
+type SelectIconConfig = {
+  Icon: ComponentType<{ className?: string }>;
+  className: string;
+};
+
+/** Color-coded Lucide icons for personnel select fields. */
+export const PERSONNEL_SELECT_ICONS: Record<string, SelectIconConfig> = {
+  gender: { Icon: User, className: 'text-sky-600' },
+  maritalStatus: { Icon: Heart, className: 'text-rose-600' },
+  ethnicity: { Icon: Users, className: 'text-amber-600' },
+  shirtSize: { Icon: Shirt, className: 'text-orange-600' },
+  overallSize: { Icon: Ruler, className: 'text-orange-600' },
+  pantsSize: { Icon: Ruler, className: 'text-orange-500' },
+  education: { Icon: GraduationCap, className: 'text-indigo-600' },
+  province: { Icon: MapPin, className: 'text-teal-600' },
+  country: { Icon: Globe, className: 'text-teal-600' },
+  ownTransport: { Icon: Car, className: 'text-teal-500' },
+  smokingHabits: { Icon: Cigarette, className: 'text-rose-500' },
+  bloodType: { Icon: Droplet, className: 'text-rose-600' },
+  chronicDisease: { Icon: HeartPulse, className: 'text-rose-700' },
+  allergies: { Icon: AlertTriangle, className: 'text-amber-600' },
+  medicalAidName: { Icon: Shield, className: 'text-emerald-600' },
+  bankAccountType: { Icon: Landmark, className: 'text-emerald-600' },
+  employmentType: { Icon: Briefcase, className: 'text-slate-600' },
+  numberDependents: { Icon: Users, className: 'text-violet-600' },
+};
 
 const FORM_PLACEHOLDER_BY_VALUE = new Map<string, FormPlaceholderKey>(
   (Object.entries(FORM_PLACEHOLDERS) as [FormPlaceholderKey, string][]).map(
@@ -39,6 +86,11 @@ function resolvePersonnelPlaceholder(
   const key = FORM_PLACEHOLDER_BY_VALUE.get(raw);
   if (key) return formPlaceholder(t, key);
   return raw;
+}
+
+function SelectFieldIcon({ icon }: { icon: SelectIconConfig }) {
+  const Icon = icon.Icon;
+  return <Icon className={cn('size-4 shrink-0', icon.className)} />;
 }
 
 export function PersonnelFieldGrid<T extends FieldValues>({
@@ -121,14 +173,31 @@ function PersonnelFieldControl({
         </FormControl>
       );
     case 'select': {
-      const current = typeof field.value === 'string' && field.value ? field.value : EMPTY_SELECT_VALUE;
+      const iconConfig = PERSONNEL_SELECT_ICONS[spec.name];
+      const current =
+        spec.valueAsNumber
+          ? typeof field.value === 'number'
+            ? String(field.value)
+            : EMPTY_SELECT_VALUE
+          : typeof field.value === 'string' && field.value
+            ? field.value
+            : EMPTY_SELECT_VALUE;
       return (
         <Select
-          onValueChange={(value) => field.onChange(value === EMPTY_SELECT_VALUE ? null : value)}
+          onValueChange={(value) => {
+            if (value === EMPTY_SELECT_VALUE) {
+              field.onChange(null);
+              return;
+            }
+            field.onChange(spec.valueAsNumber ? Number(value) : value);
+          }}
           value={current}
         >
           <FormControl>
             <SelectTrigger className="w-full">
+              {iconConfig ? (
+                <SelectFieldIcon icon={iconConfig} />
+              ) : null}
               <SelectValue
                 placeholder={
                   placeholder ||
