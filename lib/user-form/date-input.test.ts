@@ -24,6 +24,12 @@ describe('parseFlexibleDate', () => {
     expect(parseFlexibleDate('1998-13-01')).toBeUndefined();
     expect(parseFlexibleDate('12/05/19')).toBeUndefined();
   });
+
+  it('returns undefined for null or empty input', () => {
+    expect(parseFlexibleDate(null)).toBeUndefined();
+    expect(parseFlexibleDate(undefined)).toBeUndefined();
+    expect(parseFlexibleDate('')).toBeUndefined();
+  });
 });
 
 describe('maskDisplayDate', () => {
@@ -45,5 +51,11 @@ describe('ageFromIsoDate', () => {
     const age = ageFromIsoDate('1990-01-15');
     expect(age).toBeGreaterThanOrEqual(16);
     expect(age).toBeLessThanOrEqual(80);
+  });
+
+  it('returns null for null or empty date of birth', () => {
+    expect(ageFromIsoDate(null)).toBeNull();
+    expect(ageFromIsoDate(undefined)).toBeNull();
+    expect(ageFromIsoDate('')).toBeNull();
   });
 });
