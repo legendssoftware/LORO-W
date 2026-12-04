@@ -14,7 +14,7 @@ import {
 import {
   buildCompleteIntakeBody,
   EMPLOYEE_INTAKE_STEP_FIELDS,
-  EMPLOYEE_INTAKE_STEP_LABELS,
+  EMPLOYEE_INTAKE_STEP_KEYS,
   employeeIntakeSchema,
   employeeIntakeStepForFieldPath,
   getDefaultEmployeeIntakeValues,
@@ -36,7 +36,7 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
-const TOTAL_STEPS = EMPLOYEE_INTAKE_STEP_LABELS.length;
+const TOTAL_STEPS = EMPLOYEE_INTAKE_STEP_KEYS.length;
 const DRAFT_SAVE_DEBOUNCE_MS = 400;
 
 function flattenErrorPaths(errors: FieldErrors, prefix = ''): string[] {
@@ -203,7 +203,7 @@ export function EmployeeIntakeForm() {
 
     for (const file of Array.from(files)) {
       if (file.size > INTAKE_MAX_FILE_BYTES) {
-        toast.error(`${file.name} is larger than 5MB`);
+        toast.error(t('pages.intake.fileTooLarge', { name: file.name }));
         continue;
       }
       setUploadingCount((count) => count + 1);
@@ -219,9 +219,9 @@ export function EmployeeIntakeForm() {
             fileSize: result.fileSize,
           },
         ]);
-        toast.success(`Uploaded ${file.name}`);
+        toast.success(t('pages.intake.uploaded', { name: file.name }));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : `Failed to upload ${file.name}`);
+        toast.error(err instanceof Error ? err.message : t('pages.intake.uploadFailed', { name: file.name }));
       } finally {
         setUploadingCount((count) => count - 1);
       }
@@ -244,9 +244,9 @@ export function EmployeeIntakeForm() {
       const result = await completeIntake(token, body);
       clearEmployeeIntakeDraft(token);
       setCompleted({ signInUrl: result.signInUrl, email: result.user.email });
-      toast.success('Profile submitted successfully');
+      toast.success(t('pages.intake.submitSuccess'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to submit profile');
+      toast.error(err instanceof Error ? err.message : t('pages.intake.submitFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -259,7 +259,7 @@ export function EmployeeIntakeForm() {
       TOTAL_STEPS - 1,
     );
     if (Number.isFinite(nextStep)) setStep(nextStep);
-    toast.error(firstErrorMessage(errors) ?? 'Please fix the highlighted fields');
+    toast.error(firstErrorMessage(errors) ?? t('pages.intake.fixErrors'));
     requestAnimationFrame(() => {
       document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     });
@@ -311,21 +311,30 @@ export function EmployeeIntakeForm() {
           {metadata?.organisationName} · {metadata?.branchName}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Link expires {metadata ? new Date(metadata.expiresAt).toLocaleDateString() : ''}
+          {metadata
+            ? t('pages.intake.expires', {
+                date: new Date(metadata.expiresAt).toLocaleDateString(),
+              })
+            : null}
         </p>
       </div>
 
-      <nav className="mb-6" aria-label="Intake steps">
+      <nav className="mb-6" aria-label={t('pages.intake.stepsNav')}>
         <ol className="flex justify-center gap-2">
-          {EMPLOYEE_INTAKE_STEP_LABELS.map((label, i) => {
+          {EMPLOYEE_INTAKE_STEP_KEYS.map((stepKey, i) => {
             const isCurrent = i === step;
             const isComplete = i < step;
+            const label = t(`pages.intake.steps.${stepKey}`);
             return (
-              <li key={label}>
+              <li key={stepKey}>
                 <button
                   type="button"
                   aria-current={isCurrent ? 'step' : undefined}
-                  aria-label={`${label} step${isCurrent ? ', current' : ''}`}
+                  aria-label={
+                    isCurrent
+                      ? t('pages.intake.stepAriaCurrent', { label })
+                      : t('pages.intake.stepAria', { label })
+                  }
                   disabled={!isComplete && !isCurrent}
                   onClick={() => {
                     if (isComplete) setStep(i);
@@ -360,17 +369,14 @@ export function EmployeeIntakeForm() {
         >
           {step === 0 && (
             <div className="space-y-4 rounded-lg border bg-card p-4 sm:p-6">
-              <p className="text-sm text-muted-foreground">
-                Create your account credentials. You will get an email when a manager approves
-                access — you cannot sign in until then.
-              </p>
+              <p className="text-sm text-muted-foreground">{t('pages.intake.accountIntro')}</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>First name *</FormLabel>
+                      <FormLabel>{t('pages.intake.firstName')} *</FormLabel>
                       <FormControl>
                         <Input {...field} placeholder={formPlaceholder(tCommon, 'firstName')} autoComplete="given-name" />
                       </FormControl>
@@ -383,7 +389,7 @@ export function EmployeeIntakeForm() {
                   name="surname"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Surname *</FormLabel>
+                      <FormLabel>{t('pages.intake.surname')} *</FormLabel>
                       <FormControl>
                         <Input {...field} placeholder={formPlaceholder(tCommon, 'surname')} autoComplete="family-name" />
                       </FormControl>
@@ -397,7 +403,7 @@ export function EmployeeIntakeForm() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email *</FormLabel>
+                    <FormLabel>{t('pages.intake.email')} *</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -412,7 +418,7 @@ export function EmployeeIntakeForm() {
                     <FormMessage />
                     {emailLocked ? (
                       <p id="intake-email-locked" className="text-xs text-muted-foreground">
-                        This address is locked because the invitation was sent here.
+                        {t('pages.intake.emailLocked')}
                       </p>
                     ) : null}
                   </FormItem>
@@ -423,7 +429,7 @@ export function EmployeeIntakeForm() {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Personal phone *</FormLabel>
+                    <FormLabel>{t('pages.intake.personalPhone')} *</FormLabel>
                     <FormControl>
                       <Input {...field} type="tel" autoComplete="tel" placeholder={formPlaceholder(tCommon, 'phone')} />
                     </FormControl>
@@ -437,14 +443,16 @@ export function EmployeeIntakeForm() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password *</FormLabel>
+                      <FormLabel>{t('pages.intake.password')} *</FormLabel>
                       <FormControl>
-                        <Input {...field} type="password" autoComplete="new-password" placeholder="Min. 8 characters" />
+                        <Input
+                          {...field}
+                          type="password"
+                          autoComplete="new-password"
+                          placeholder={t('pages.intake.passwordPlaceholder')}
+                        />
                       </FormControl>
-                      <FormDescription>
-                        At least 8 characters, with one uppercase letter, one lowercase letter, and one
-                        number.
-                      </FormDescription>
+                      <FormDescription>{t('pages.intake.passwordHint')}</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -454,9 +462,14 @@ export function EmployeeIntakeForm() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Confirm password *</FormLabel>
+                      <FormLabel>{t('pages.intake.confirmPassword')} *</FormLabel>
                       <FormControl>
-                        <Input {...field} type="password" autoComplete="new-password" placeholder="Re-enter password" />
+                        <Input
+                          {...field}
+                          type="password"
+                          autoComplete="new-password"
+                          placeholder={t('pages.intake.confirmPasswordPlaceholder')}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -479,16 +492,16 @@ export function EmployeeIntakeForm() {
           )}
 
           <div className="flex justify-between gap-3">
-            <Button type="button" variant="outline" onClick={handleBack} disabled={step === 0}>
-              Back
+            <Button type="button" variant="cancel" onClick={handleBack} disabled={step === 0}>
+              {tCommon('back')}
             </Button>
             {step < TOTAL_STEPS - 1 ? (
               <Button type="button" onClick={handleNext}>
-                Next
+                {tCommon('next')}
               </Button>
             ) : (
-              <Button type="submit" disabled={submitting}>
-                {submitting ? 'Saving…' : 'Submit profile'}
+              <Button type="submit" disabled={submitting || !values.consentToProcess}>
+                {submitting ? t('pages.intake.saving') : t('pages.intake.submit')}
               </Button>
             )}
           </div>

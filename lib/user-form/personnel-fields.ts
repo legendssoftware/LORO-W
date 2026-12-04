@@ -20,6 +20,8 @@ export type PersonnelFieldSpec = {
   placeholder?: string;
   options?: PersonnelSelectOption[];
   datePreset?: DatePickerPreset;
+  /** When true on a select, coerce option values to numbers for the form/API. */
+  valueAsNumber?: boolean;
 };
 
 export const GENDER_OPTIONS: PersonnelSelectOption[] = [
@@ -62,6 +64,15 @@ export const MARITAL_STATUS_OPTIONS: PersonnelSelectOption[] = [
   { value: 'Life partner', label: 'Life partner' },
 ];
 
+/** SA Employment Equity race categories (not language / tribal group). */
+export const ETHNICITY_OPTIONS: PersonnelSelectOption[] = [
+  { value: 'African', label: 'African' },
+  { value: 'Coloured', label: 'Coloured' },
+  { value: 'Indian', label: 'Indian' },
+  { value: 'Asian', label: 'Asian' },
+  { value: 'White', label: 'White' },
+];
+
 export const BLOOD_TYPE_OPTIONS: PersonnelSelectOption[] = [
   { value: 'A+', label: 'A+' },
   { value: 'A-', label: 'A-' },
@@ -92,6 +103,72 @@ export const CLOTHING_SIZE_OPTIONS: PersonnelSelectOption[] = [
   { value: 'XL', label: 'XL' },
   { value: 'XXL', label: 'XXL' },
   { value: 'XXXL', label: 'XXXL' },
+];
+
+export const NUMERIC_SIZE_OPTIONS: PersonnelSelectOption[] = [
+  { value: '28', label: '28' },
+  { value: '30', label: '30' },
+  { value: '32', label: '32' },
+  { value: '34', label: '34' },
+  { value: '36', label: '36' },
+  { value: '38', label: '38' },
+  { value: '40', label: '40' },
+  { value: '42', label: '42' },
+  { value: '44', label: '44' },
+  { value: '46', label: '46' },
+  { value: '48', label: '48' },
+  { value: '50', label: '50' },
+  { value: '52', label: '52' },
+  { value: '54', label: '54' },
+  { value: '56', label: '56' },
+];
+
+export const DEPENDANT_COUNT_OPTIONS: PersonnelSelectOption[] = Array.from({ length: 13 }, (_, i) => ({
+  value: String(i),
+  label: String(i),
+}));
+
+export const EDUCATION_OPTIONS: PersonnelSelectOption[] = [
+  { value: 'Primary School', label: 'Primary School' },
+  { value: 'High School', label: 'High School' },
+  { value: 'Technical University', label: 'Technical University' },
+  { value: 'University', label: 'University' },
+  { value: 'College', label: 'College' },
+  { value: 'None', label: 'None' },
+];
+
+export const MEDICAL_AID_OPTIONS: PersonnelSelectOption[] = [
+  { value: 'Discovery Health', label: 'Discovery Health' },
+  { value: 'Bonitas', label: 'Bonitas' },
+  { value: 'Momentum Health', label: 'Momentum Health' },
+  { value: 'Medihelp', label: 'Medihelp' },
+  { value: 'Fedhealth', label: 'Fedhealth' },
+  { value: 'GEMS', label: 'GEMS' },
+  { value: 'Bestmed', label: 'Bestmed' },
+  { value: 'KeyHealth', label: 'KeyHealth' },
+  { value: 'Medshield', label: 'Medshield' },
+  { value: 'Profmed', label: 'Profmed' },
+  { value: 'Sizwe Hosmed', label: 'Sizwe Hosmed' },
+  { value: 'CompCare', label: 'CompCare' },
+  { value: 'Other', label: 'Other' },
+  { value: 'None', label: 'None' },
+];
+
+export const ALLERGY_OPTIONS: PersonnelSelectOption[] = [
+  { value: 'None', label: 'None' },
+  { value: 'Peanuts', label: 'Peanuts' },
+  { value: 'Tree nuts', label: 'Tree nuts' },
+  { value: 'Shellfish', label: 'Shellfish' },
+  { value: 'Fish', label: 'Fish' },
+  { value: 'Dairy', label: 'Dairy' },
+  { value: 'Eggs', label: 'Eggs' },
+  { value: 'Wheat / gluten', label: 'Wheat / gluten' },
+  { value: 'Soy', label: 'Soy' },
+  { value: 'Latex', label: 'Latex' },
+  { value: 'Penicillin', label: 'Penicillin' },
+  { value: 'Pollen', label: 'Pollen' },
+  { value: 'Dust', label: 'Dust' },
+  { value: 'Other', label: 'Other' },
 ];
 
 export const BANK_ACCOUNT_TYPE_OPTIONS: PersonnelSelectOption[] = [
@@ -435,23 +512,21 @@ export const PERSONNEL_IDENTITY_FIELDS: PersonnelFieldSpec[] = [
   { name: 'visaExpiryDate', label: 'Visa expiry date', kind: 'date' },
   { name: 'fingerIndex', label: 'Finger index', kind: 'text', placeholder: 'e.g. Right index' },
   { name: 'religion', label: 'Religion', kind: 'text', placeholder: 'e.g. Christian' },
-  { name: 'ethnicity', label: 'Ethnicity', kind: 'text', placeholder: 'e.g. Xhosa' },
+  { name: 'ethnicity', label: 'Ethnicity', kind: 'select', options: ETHNICITY_OPTIONS },
   { name: 'maritalStatus', label: 'Marital status', kind: 'select', options: MARITAL_STATUS_OPTIONS },
 ];
 
 export const PERSONNEL_SIZE_FIELDS: PersonnelFieldSpec[] = [
   { name: 'height', label: 'Height', kind: 'text', placeholder: 'e.g. 175 cm' },
   { name: 'weight', label: 'Weight', kind: 'text', placeholder: 'e.g. 70 kg' },
-  { name: 'shirtSize', label: 'Shirt size', kind: 'select', options: CLOTHING_SIZE_OPTIONS },
+  { name: 'shirtSize', label: 'Top size', kind: 'select', options: CLOTHING_SIZE_OPTIONS },
   { name: 'shoeSize', label: 'Shoe size', kind: 'text', placeholder: 'e.g. UK 8' },
-  { name: 'overallSize', label: 'Overall size', kind: 'select', options: CLOTHING_SIZE_OPTIONS },
-  { name: 'pantsSize', label: 'Pants size', kind: 'text', placeholder: 'e.g. 32' },
-  { name: 'dressSize', label: 'Dress size', kind: 'select', options: CLOTHING_SIZE_OPTIONS },
-  { name: 'coatSize', label: 'Coat size', kind: 'select', options: CLOTHING_SIZE_OPTIONS },
+  { name: 'overallSize', label: 'Overall size', kind: 'select', options: NUMERIC_SIZE_OPTIONS },
+  { name: 'pantsSize', label: 'Pants size', kind: 'select', options: NUMERIC_SIZE_OPTIONS },
 ];
 
 export const PERSONNEL_EDUCATION_FIELDS: PersonnelFieldSpec[] = [
-  { name: 'education', label: 'Education', kind: 'text', placeholder: 'e.g. BCom Accounting' },
+  { name: 'education', label: 'Education', kind: 'select', options: EDUCATION_OPTIONS },
   { name: 'homeLanguage', label: 'Home language', kind: 'text', placeholder: 'e.g. isiXhosa' },
   { name: 'secondLanguage', label: 'Second language', kind: 'text', placeholder: 'e.g. English' },
 ];
@@ -474,9 +549,9 @@ export const PERSONNEL_ADDRESS_OPTIONAL_FIELDS: PersonnelFieldSpec[] = PERSONNEL
 export const PERSONNEL_HEALTH_FIELDS: PersonnelFieldSpec[] = [
   { name: 'smokingHabits', label: 'Smoker', kind: 'select', options: SMOKER_OPTIONS },
   { name: 'bloodType', label: 'Blood type', kind: 'select', options: BLOOD_TYPE_OPTIONS },
-  { name: 'chronicDisease', label: 'Chronic disease', kind: 'text', placeholder: 'e.g. Type 2 diabetes' },
-  { name: 'allergies', label: 'Allergies', kind: 'text', placeholder: 'e.g. Peanuts' },
-  { name: 'medicalAidName', label: 'Medical aid', kind: 'text', placeholder: 'e.g. Discovery Health' },
+  { name: 'chronicDisease', label: 'Chronic disease', kind: 'select', options: YES_NO_OPTIONS },
+  { name: 'allergies', label: 'Allergies', kind: 'select', options: ALLERGY_OPTIONS },
+  { name: 'medicalAidName', label: 'Medical aid', kind: 'select', options: MEDICAL_AID_OPTIONS },
   { name: 'medicalAidMembershipNo', label: 'Membership No', kind: 'text', placeholder: 'e.g. 123456789' },
   { name: 'medicalAidType', label: 'Aid type', kind: 'text', placeholder: 'e.g. Comprehensive' },
   { name: 'vaccinationStatus', label: 'Vaccination status', kind: 'text', placeholder: 'e.g. Fully vaccinated' },
@@ -497,7 +572,13 @@ export const PERSONNEL_DEPENDANT_FIELDS: PersonnelFieldSpec[] = [
   { name: 'mainDependantName', label: 'Main dependant name', kind: 'text', placeholder: 'e.g. Child Smith' },
   { name: 'dependantId', label: 'Dependant ID', kind: 'text', placeholder: FORM_PLACEHOLDERS.idOrPassport },
   { name: 'dependantContactNo', label: 'Dependant contact No', kind: 'tel', placeholder: FORM_PLACEHOLDERS.phone },
-  { name: 'numberDependents', label: 'No of dependants', kind: 'number', placeholder: 'e.g. 2' },
+  {
+    name: 'numberDependents',
+    label: 'No of dependants',
+    kind: 'select',
+    options: DEPENDANT_COUNT_OPTIONS,
+    valueAsNumber: true,
+  },
 ];
 
 export const PERSONNEL_BANKING_FIELDS: PersonnelFieldSpec[] = [
