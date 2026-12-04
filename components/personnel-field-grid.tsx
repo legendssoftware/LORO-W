@@ -50,26 +50,28 @@ type SelectIconConfig = {
   className: string;
 };
 
-/** Color-coded Lucide icons for personnel select fields. */
+const SELECT_ICON_CLASS = 'text-foreground';
+
+/** Lucide icons for personnel select fields (black / foreground). */
 export const PERSONNEL_SELECT_ICONS: Record<string, SelectIconConfig> = {
-  gender: { Icon: User, className: 'text-sky-600' },
-  maritalStatus: { Icon: Heart, className: 'text-rose-600' },
-  ethnicity: { Icon: Users, className: 'text-amber-600' },
-  shirtSize: { Icon: Shirt, className: 'text-orange-600' },
-  overallSize: { Icon: Ruler, className: 'text-orange-600' },
-  pantsSize: { Icon: Ruler, className: 'text-orange-500' },
-  education: { Icon: GraduationCap, className: 'text-indigo-600' },
-  province: { Icon: MapPin, className: 'text-teal-600' },
-  country: { Icon: Globe, className: 'text-teal-600' },
-  ownTransport: { Icon: Car, className: 'text-teal-500' },
-  smokingHabits: { Icon: Cigarette, className: 'text-rose-500' },
-  bloodType: { Icon: Droplet, className: 'text-rose-600' },
-  chronicDisease: { Icon: HeartPulse, className: 'text-rose-700' },
-  allergies: { Icon: AlertTriangle, className: 'text-amber-600' },
-  medicalAidName: { Icon: Shield, className: 'text-emerald-600' },
-  bankAccountType: { Icon: Landmark, className: 'text-emerald-600' },
-  employmentType: { Icon: Briefcase, className: 'text-slate-600' },
-  numberDependents: { Icon: Users, className: 'text-violet-600' },
+  gender: { Icon: User, className: SELECT_ICON_CLASS },
+  maritalStatus: { Icon: Heart, className: SELECT_ICON_CLASS },
+  ethnicity: { Icon: Users, className: SELECT_ICON_CLASS },
+  shirtSize: { Icon: Shirt, className: SELECT_ICON_CLASS },
+  overallSize: { Icon: Ruler, className: SELECT_ICON_CLASS },
+  pantsSize: { Icon: Ruler, className: SELECT_ICON_CLASS },
+  education: { Icon: GraduationCap, className: SELECT_ICON_CLASS },
+  province: { Icon: MapPin, className: SELECT_ICON_CLASS },
+  country: { Icon: Globe, className: SELECT_ICON_CLASS },
+  ownTransport: { Icon: Car, className: SELECT_ICON_CLASS },
+  smokingHabits: { Icon: Cigarette, className: SELECT_ICON_CLASS },
+  bloodType: { Icon: Droplet, className: SELECT_ICON_CLASS },
+  chronicDisease: { Icon: HeartPulse, className: SELECT_ICON_CLASS },
+  allergies: { Icon: AlertTriangle, className: SELECT_ICON_CLASS },
+  medicalAidName: { Icon: Shield, className: SELECT_ICON_CLASS },
+  bankAccountType: { Icon: Landmark, className: SELECT_ICON_CLASS },
+  employmentType: { Icon: Briefcase, className: SELECT_ICON_CLASS },
+  numberDependents: { Icon: Users, className: SELECT_ICON_CLASS },
 };
 
 const FORM_PLACEHOLDER_BY_VALUE = new Map<string, FormPlaceholderKey>(
@@ -195,9 +197,6 @@ function PersonnelFieldControl({
         >
           <FormControl>
             <SelectTrigger className="w-full">
-              {iconConfig ? (
-                <SelectFieldIcon icon={iconConfig} />
-              ) : null}
               <SelectValue
                 placeholder={
                   placeholder ||
@@ -208,9 +207,13 @@ function PersonnelFieldControl({
             </SelectTrigger>
           </FormControl>
           <SelectContent>
-            <SelectItem value={EMPTY_SELECT_VALUE}>{t('personnel.notSpecified')}</SelectItem>
+            <SelectItem value={EMPTY_SELECT_VALUE}>
+              {iconConfig ? <SelectFieldIcon icon={iconConfig} /> : null}
+              {t('personnel.notSpecified')}
+            </SelectItem>
             {(spec.options ?? []).map((option) => (
               <SelectItem key={option.value} value={option.value}>
+                {iconConfig ? <SelectFieldIcon icon={iconConfig} /> : null}
                 {t(`personnel.options.${option.value}`, { defaultValue: option.label })}
               </SelectItem>
             ))}
