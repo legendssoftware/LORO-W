@@ -252,15 +252,19 @@ export function employeeIntakeStepForFieldPath(path: string): number {
   return 0;
 }
 
-export const EMPLOYEE_INTAKE_STEP_LABELS = [
-  'Account',
-  'Personal',
-  'Address',
-  'Health',
-  'Contacts',
-  'Employment',
-  'Review',
+/** Stable step keys — translate via `pages.intake.steps.<key>`. */
+export const EMPLOYEE_INTAKE_STEP_KEYS = [
+  'account',
+  'personal',
+  'address',
+  'health',
+  'contacts',
+  'employment',
+  'review',
 ] as const;
+
+/** @deprecated Use EMPLOYEE_INTAKE_STEP_KEYS — kept for length/compat. */
+export const EMPLOYEE_INTAKE_STEP_LABELS = EMPLOYEE_INTAKE_STEP_KEYS;
 
 export function getDefaultEmployeeIntakeValues(
   prefillEmail?: string | null,

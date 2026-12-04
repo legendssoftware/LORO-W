@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { UseFormReturn } from 'react-hook-form';
 import type { EmployeeIntakeFormValues, IntakeDocumentValues } from '@/lib/user-form/employee-intake-schema';
 import {
@@ -45,70 +46,116 @@ import {
   PERSONNEL_TAX_FIELDS,
   type PersonnelFieldSpec,
 } from '@/lib/user-form/personnel-fields';
-import { PersonnelFieldGrid } from '@/components/personnel-field-grid';
+import { PersonnelFieldGrid, PERSONNEL_SELECT_ICONS } from '@/components/personnel-field-grid';
 import { ageFromIsoDate, formatIsoToDisplay } from '@/lib/user-form/date-input';
+import { cn } from '@/lib/utils';
 
 type ReviewRow = { label: string; value: string };
 
-function formatReviewValue(spec: Pick<PersonnelFieldSpec, 'name' | 'kind' | 'options'>, value: unknown): string | null {
+const GROUP_TITLE_KEYS: Record<string, string> = {
+  Identity: 'identity',
+  Sizes: 'sizes',
+  'Education and languages': 'educationAndLanguages',
+  Address: 'address',
+  Medical: 'medical',
+  'Emergency contacts': 'emergencyContacts',
+  Dependants: 'dependants',
+  Banking: 'banking',
+  Tax: 'tax',
+  Insurance: 'insurance',
+};
+
+function formatReviewValue(
+  spec: Pick<PersonnelFieldSpec, 'name' | 'kind' | 'options'>,
+  value: unknown,
+  tCommon: TFunction,
+): string | null {
   if (value == null) return null;
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'boolean') {
+    return value ? tCommon('personnel.options.Yes') : tCommon('personnel.options.No');
+  }
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   const text = String(value).trim();
   if (!text) return null;
   if (spec.kind === 'date') return formatIsoToDisplay(text) || text;
-  const optionLabel = spec.options?.find((option) => option.value === text)?.label;
-  return optionLabel ?? text;
+  const matched = spec.options?.find((option) => option.value === text);
+  if (matched) {
+    return tCommon(`personnel.options.${matched.value}`, { defaultValue: matched.label });
+  }
+  return text;
 }
 
-function collectReviewSections(values: EmployeeIntakeFormValues): { title: string; rows: ReviewRow[] }[] {
+function collectReviewSections(
+  values: EmployeeIntakeFormValues,
+  t: TFunction,
+  tCommon: TFunction,
+): { title: string; rows: ReviewRow[] }[] {
   const accountRows: ReviewRow[] = [
-    { label: 'Name', value: `${values.name} ${values.surname}`.trim() },
-    { label: 'Email', value: values.email },
-    { label: 'Phone', value: values.phone },
+    { label: t('pages.intake.name'), value: `${values.name} ${values.surname}`.trim() },
+    { label: t('pages.intake.email'), value: values.email },
+    { label: t('pages.intake.phone'), value: values.phone },
   ].filter((row) => row.value);
 
   const sections: { title: string; rows: ReviewRow[] }[] = [];
-  if (accountRows.length) sections.push({ title: 'Account', rows: accountRows });
+  if (accountRows.length) sections.push({ title: t('pages.intake.accountSection'), rows: accountRows });
 
   for (const group of PERSONNEL_DETAILS_GROUPS) {
     const rows: ReviewRow[] = [];
     for (const field of group.fields) {
-      const formatted = formatReviewValue(field, values.profile[field.name as keyof typeof values.profile]);
+      const formatted = formatReviewValue(
+        field,
+        values.profile[field.name as keyof typeof values.profile],
+        tCommon,
+      );
       if (!formatted) continue;
-      rows.push({ label: field.label, value: formatted });
+      rows.push({
+        label: tCommon(`personnel.labels.${field.name}`, { defaultValue: field.label }),
+        value: formatted,
+      });
     }
     if (group.title === 'Identity') {
       const age = values.profile.currentAge ?? ageFromIsoDate(values.profile.dateOfBirth);
       if (age != null) {
-        const dobIndex = rows.findIndex((row) => row.label === 'Date of birth');
+        const dobLabel = tCommon('personnel.labels.dateOfBirth', { defaultValue: 'Date of birth' });
+        const dobIndex = rows.findIndex((row) => row.label === dobLabel);
         rows.splice(dobIndex === -1 ? rows.length : dobIndex + 1, 0, {
-          label: 'Age',
+          label: t('pages.intake.age'),
           value: String(age),
         });
       }
     }
-    if (rows.length) sections.push({ title: group.title, rows });
+    if (rows.length) {
+      const groupKey = GROUP_TITLE_KEYS[group.title];
+      sections.push({
+        title: groupKey
+          ? t(`chrome.staff.settings.personnelGroups.${groupKey}`, { defaultValue: group.title })
+          : group.title,
+        rows,
+      });
+    }
   }
 
-  const employmentSpecs: PersonnelFieldSpec[] = [
-    { name: 'contactNumber', label: 'Work contact', kind: 'tel' },
-    { name: 'position', label: 'Position', kind: 'text' },
-    { name: 'department', label: 'Department', kind: 'text' },
-    { name: 'email', label: 'Work email', kind: 'text' },
-    { name: 'startDate', label: 'Start date', kind: 'date' },
-    { name: 'endDate', label: 'End date', kind: 'date' },
+  const employmentSpecs: { name: string; labelKey: string; kind: PersonnelFieldSpec['kind'] }[] = [
+    { name: 'contactNumber', labelKey: 'workContactShort', kind: 'tel' },
+    { name: 'position', labelKey: 'position', kind: 'text' },
+    { name: 'department', labelKey: 'department', kind: 'text' },
+    { name: 'email', labelKey: 'workEmail', kind: 'text' },
+    { name: 'startDate', labelKey: 'startDate', kind: 'date' },
+    { name: 'endDate', labelKey: 'endDate', kind: 'date' },
   ];
   const employmentRows: ReviewRow[] = [];
   for (const spec of employmentSpecs) {
     const formatted = formatReviewValue(
-      spec,
+      { name: spec.name, kind: spec.kind },
       values.employmentProfile[spec.name as keyof typeof values.employmentProfile],
+      tCommon,
     );
     if (!formatted) continue;
-    employmentRows.push({ label: spec.label, value: formatted });
+    employmentRows.push({ label: t(`pages.intake.${spec.labelKey}`), value: formatted });
   }
-  if (employmentRows.length) sections.push({ title: 'Employment', rows: employmentRows });
+  if (employmentRows.length) {
+    sections.push({ title: t('pages.intake.employmentSection'), rows: employmentRows });
+  }
 
   return sections;
 }
@@ -130,30 +177,39 @@ export function EmployeeIntakeSteps({
   onDocumentSelect: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onRemoveDocument: (index: number) => void;
 }) {
+  const { t } = useTranslation('screens');
   const { t: tCommon } = useTranslation('common');
-  const reviewSections = collectReviewSections(values);
+  const reviewSections = collectReviewSections(values, t, tCommon);
+  const GenderIcon = PERSONNEL_SELECT_ICONS.gender.Icon;
+  const CountryIcon = PERSONNEL_SELECT_ICONS.country.Icon;
+  const genderLabel = tCommon('personnel.labels.gender', { defaultValue: 'Gender' });
+  const dobLabel = tCommon('personnel.labels.dateOfBirth', { defaultValue: 'Date of birth' });
+  const countryLabel = tCommon('personnel.labels.country', { defaultValue: 'Country' });
 
   if (step === 1) {
     return (
       <div className="space-y-4 rounded-lg border bg-card p-4 sm:p-6">
-        <p className="text-sm text-muted-foreground">Personal details for your HR profile.</p>
+        <p className="text-sm text-muted-foreground">{t('pages.intake.personalIntro')}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField
             control={form.control}
             name="profile.gender"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Gender *</FormLabel>
+                <FormLabel>{genderLabel} *</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value || undefined}>
                   <FormControl>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select gender" />
+                      <GenderIcon
+                        className={cn('size-4 shrink-0', PERSONNEL_SELECT_ICONS.gender.className)}
+                      />
+                      <SelectValue placeholder={t('pages.intake.selectGender')} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
                     {GENDER_OPTIONS.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
-                        {option.label}
+                        {tCommon(`personnel.options.${option.value}`, { defaultValue: option.label })}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -167,7 +223,7 @@ export function EmployeeIntakeSteps({
             name="profile.dateOfBirth"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Date of birth *</FormLabel>
+                <FormLabel>{dobLabel} *</FormLabel>
                 <FormControl>
                   <DatePickerField
                     value={field.value}
@@ -179,11 +235,10 @@ export function EmployeeIntakeSteps({
                         { shouldDirty: true },
                       );
                     }}
-                    aria-label="Date of birth"
+                    aria-label={dobLabel}
                     preset="birthdate"
                   />
                 </FormControl>
-                <FormDescription>Type DD/MM/YYYY or open the calendar to pick a year.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -194,22 +249,25 @@ export function EmployeeIntakeSteps({
           name="profile.country"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Country *</FormLabel>
+              <FormLabel>{countryLabel} *</FormLabel>
               <Select onValueChange={field.onChange} value={field.value || undefined}>
                 <FormControl>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select country" />
+                    <CountryIcon
+                      className={cn('size-4 shrink-0', PERSONNEL_SELECT_ICONS.country.className)}
+                    />
+                    <SelectValue placeholder={t('pages.intake.selectCountry')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   {COUNTRY_OPTIONS.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
-                      {option.label}
+                      {tCommon(`personnel.options.${option.value}`, { defaultValue: option.label })}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <FormDescription>Used to validate your ID and phone number format.</FormDescription>
+              <FormDescription>{t('pages.intake.countryHint')}</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -224,13 +282,13 @@ export function EmployeeIntakeSteps({
   if (step === 2) {
     return (
       <div className="space-y-4 rounded-lg border bg-card p-4 sm:p-6">
-        <p className="text-sm text-muted-foreground">Home address and transport.</p>
+        <p className="text-sm text-muted-foreground">{t('pages.intake.addressIntro')}</p>
         <FormField
           control={form.control}
           name="profile.address"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Street address *</FormLabel>
+              <FormLabel>{t('pages.intake.streetAddress')} *</FormLabel>
               <FormControl>
                 <Input {...field} autoComplete="street-address" placeholder={formPlaceholder(tCommon, 'street')} />
               </FormControl>
@@ -244,7 +302,7 @@ export function EmployeeIntakeSteps({
             name="profile.city"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>City *</FormLabel>
+                <FormLabel>{t('pages.intake.city')} *</FormLabel>
                 <FormControl>
                   <Input {...field} autoComplete="address-level2" placeholder={formPlaceholder(tCommon, 'city')} />
                 </FormControl>
@@ -261,7 +319,7 @@ export function EmployeeIntakeSteps({
   if (step === 3) {
     return (
       <div className="space-y-4 rounded-lg border bg-card p-4 sm:p-6">
-        <p className="text-sm text-muted-foreground">Medical status, medical aid, and vaccination (optional).</p>
+        <p className="text-sm text-muted-foreground">{t('pages.intake.healthIntro')}</p>
         <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_HEALTH_FIELDS} />
       </div>
     );
@@ -270,27 +328,35 @@ export function EmployeeIntakeSteps({
   if (step === 4) {
     return (
       <div className="space-y-6 rounded-lg border bg-card p-4 sm:p-6">
-        <p className="text-sm text-muted-foreground">
-          Emergency contacts, dependants, banking, tax, and insurance (optional).
-        </p>
+        <p className="text-sm text-muted-foreground">{t('pages.intake.contactsIntro')}</p>
         <section className="space-y-3">
-          <h2 className="text-sm font-medium">Emergency contacts</h2>
+          <h2 className="text-sm font-medium">
+            {t('chrome.staff.settings.personnelGroups.emergencyContacts')}
+          </h2>
           <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_EMERGENCY_FIELDS} />
         </section>
         <section className="space-y-3">
-          <h2 className="text-sm font-medium">Dependants</h2>
+          <h2 className="text-sm font-medium">
+            {t('chrome.staff.settings.personnelGroups.dependants')}
+          </h2>
           <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_DEPENDANT_FIELDS} />
         </section>
         <section className="space-y-3">
-          <h2 className="text-sm font-medium">Banking</h2>
+          <h2 className="text-sm font-medium">
+            {t('chrome.staff.settings.personnelGroups.banking')}
+          </h2>
           <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_BANKING_FIELDS} />
         </section>
         <section className="space-y-3">
-          <h2 className="text-sm font-medium">Tax</h2>
+          <h2 className="text-sm font-medium">
+            {t('chrome.staff.settings.personnelGroups.tax')}
+          </h2>
           <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_TAX_FIELDS} />
         </section>
         <section className="space-y-3">
-          <h2 className="text-sm font-medium">Insurance</h2>
+          <h2 className="text-sm font-medium">
+            {t('chrome.staff.settings.personnelGroups.insurance')}
+          </h2>
           <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_INSURANCE_FIELDS} />
         </section>
       </div>
@@ -300,13 +366,13 @@ export function EmployeeIntakeSteps({
   if (step === 5) {
     return (
       <div className="space-y-4 rounded-lg border bg-card p-4 sm:p-6">
-        <p className="text-sm text-muted-foreground">Employment and contact details.</p>
+        <p className="text-sm text-muted-foreground">{t('pages.intake.employmentIntro')}</p>
         <FormField
           control={form.control}
           name="employmentProfile.contactNumber"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Work contact number *</FormLabel>
+              <FormLabel>{t('pages.intake.workContact')} *</FormLabel>
               <FormControl>
                 <Input {...field} type="tel" placeholder={formPlaceholder(tCommon, 'phone')} />
               </FormControl>
@@ -318,11 +384,10 @@ export function EmployeeIntakeSteps({
         <div className="space-y-3 rounded-md border p-4">
           <div>
             <p className="text-sm font-medium" id="intake-docs-label">
-              HR documents (optional)
+              {t('pages.intake.hrDocuments')}
             </p>
             <p className="mt-1 text-xs text-muted-foreground" id="intake-docs-hint">
-              Upload ID, contract, bank proof, or other HR files (PDF, images, or
-              documents — max 5MB each).
+              {t('pages.intake.hrDocumentsHint')}
             </p>
           </div>
           <Input
@@ -336,7 +401,7 @@ export function EmployeeIntakeSteps({
           />
           {uploadingCount > 0 && (
             <p className="text-xs text-muted-foreground" aria-live="polite">
-              Uploading…
+              {t('pages.intake.uploading')}
             </p>
           )}
           {documents.length > 0 && (
@@ -353,7 +418,7 @@ export function EmployeeIntakeSteps({
                     size="icon"
                     className="size-8 shrink-0"
                     onClick={() => onRemoveDocument(index)}
-                    aria-label={`Remove ${doc.title}`}
+                    aria-label={t('pages.intake.removeDocument', { title: doc.title })}
                   >
                     <XIcon className="size-4" />
                   </Button>
@@ -365,24 +430,24 @@ export function EmployeeIntakeSteps({
 
         <Collapsible defaultOpen>
           <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium">
-            Additional employment details (optional)
+            {t('pages.intake.additionalEmployment')}
             <ChevronDownIcon className="size-4" />
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-3 grid gap-3 sm:grid-cols-2">
             {(
               [
-                ['employmentProfile.position', 'Position', formPlaceholder(tCommon, 'position')],
-                ['employmentProfile.department', 'Department', formPlaceholder(tCommon, 'department')],
-                ['employmentProfile.email', 'Work email', formPlaceholder(tCommon, 'workEmail')],
+                ['employmentProfile.position', 'position', formPlaceholder(tCommon, 'position')],
+                ['employmentProfile.department', 'department', formPlaceholder(tCommon, 'department')],
+                ['employmentProfile.email', 'workEmail', formPlaceholder(tCommon, 'workEmail')],
               ] as const
-            ).map(([name, label, placeholder]) => (
+            ).map(([name, labelKey, placeholder]) => (
               <FormField
                 key={name}
                 control={form.control}
                 name={name}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{label}</FormLabel>
+                    <FormLabel>{t(`pages.intake.${labelKey}`)}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -401,12 +466,12 @@ export function EmployeeIntakeSteps({
               name="employmentProfile.startDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Start date</FormLabel>
+                  <FormLabel>{t('pages.intake.startDate')}</FormLabel>
                   <FormControl>
                     <DatePickerField
                       value={field.value ?? undefined}
                       onChange={(v) => field.onChange(v || null)}
-                      aria-label="Employment start date"
+                      aria-label={t('pages.intake.employmentStartDate')}
                     />
                   </FormControl>
                   <FormMessage />
@@ -418,12 +483,12 @@ export function EmployeeIntakeSteps({
               name="employmentProfile.endDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>End date</FormLabel>
+                  <FormLabel>{t('pages.intake.endDate')}</FormLabel>
                   <FormControl>
                     <DatePickerField
                       value={field.value ?? undefined}
                       onChange={(v) => field.onChange(v || null)}
-                      aria-label="Employment end date"
+                      aria-label={t('pages.intake.employmentEndDate')}
                     />
                   </FormControl>
                   <FormMessage />
@@ -439,7 +504,7 @@ export function EmployeeIntakeSteps({
   if (step === 6) {
     return (
       <div className="space-y-4 rounded-lg border bg-card p-4 sm:p-6 text-sm">
-        <p className="font-medium">Review your information</p>
+        <p className="font-medium">{t('pages.intake.reviewTitle')}</p>
         {reviewSections.map((section) => (
           <section key={section.title} className="space-y-2">
             <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -467,10 +532,7 @@ export function EmployeeIntakeSteps({
                 />
               </FormControl>
               <div className="space-y-1 leading-none">
-                <FormLabel>
-                  I confirm this information is accurate and agree it may be processed
-                  for HR and employment records.
-                </FormLabel>
+                <FormLabel>{t('pages.intake.consent')}</FormLabel>
                 <FormMessage />
               </div>
             </FormItem>
@@ -478,7 +540,7 @@ export function EmployeeIntakeSteps({
         />
         {documents.length > 0 && (
           <div>
-            <p className="text-muted-foreground">HR documents</p>
+            <p className="text-muted-foreground">{t('pages.intake.hrDocumentsShort')}</p>
             <ul className="mt-1 list-inside list-disc">
               {documents.map((doc) => (
                 <li key={doc.url}>{doc.title}</li>
