@@ -152,13 +152,22 @@ export const PRODUCT_IDENTITY_FIELDS: ProductField[] = [
   { key: 'brand', label: 'Brand', placeholder: 'e.g. LORO', icon: Award, kind: 'text' },
 ];
 
-export const PRODUCT_PRICE_FIELDS: ProductField[] = [
+export const PRODUCT_PRICE_CORE_FIELDS: ProductField[] = [
   { key: 'price', label: 'Price (ZAR)', placeholder: '0.00', icon: Banknote, kind: 'number' },
   { key: 'salePrice', label: 'Sale price (ZAR)', placeholder: '0.00', icon: BadgePercent, kind: 'number' },
   { key: 'discount', label: 'Discount %', placeholder: '0', icon: Percent, kind: 'number' },
   { key: 'taxPercent', label: 'Tax %', placeholder: '15', icon: Percent, kind: 'number' },
+];
+
+export const PRODUCT_PROMOTION_DATE_FIELDS: ProductField[] = [
   { key: 'promotionStartDate', label: 'Promotion starts', placeholder: 'Start date', icon: Calendar, kind: 'datetime' },
   { key: 'promotionEndDate', label: 'Promotion ends', placeholder: 'End date', icon: Calendar, kind: 'datetime' },
+];
+
+/** Full pricing field list (core + promotion dates). */
+export const PRODUCT_PRICE_FIELDS: ProductField[] = [
+  ...PRODUCT_PRICE_CORE_FIELDS,
+  ...PRODUCT_PROMOTION_DATE_FIELDS,
 ];
 
 export const PRODUCT_STOCK_FIELDS: ProductField[] = [
@@ -177,7 +186,7 @@ export const PRODUCT_PACK_FIELDS: ProductField[] = [
   { key: 'packDimensions', label: 'Pack dimensions', placeholder: 'L x W x H', icon: Ruler, kind: 'text' },
 ];
 
-export const PRODUCT_PALLET_FIELDS: ProductField[] = [
+export const PRODUCT_PALLET_CORE_FIELDS: ProductField[] = [
   { key: 'packsPerPallet', label: 'Packs per pallet', placeholder: '1', icon: Layers, kind: 'number' },
   { key: 'palletPrice', label: 'Pallet price (ZAR)', placeholder: '0.00', icon: Banknote, kind: 'number' },
   { key: 'palletSalePrice', label: 'Pallet sale price (ZAR)', placeholder: '0.00', icon: BadgePercent, kind: 'number' },
@@ -187,13 +196,37 @@ export const PRODUCT_PALLET_FIELDS: ProductField[] = [
   { key: 'palletDiscount', label: 'Pallet discount %', placeholder: '0', icon: Percent, kind: 'number' },
   { key: 'palletSku', label: 'Pallet SKU', placeholder: 'Generated from the SKU when blank', icon: Hash, kind: 'text' },
   { key: 'palletBarcode', label: 'Pallet barcode', placeholder: 'Optional barcode', icon: Barcode, kind: 'text' },
-  { key: 'palletPromotionStartDate', label: 'Pallet promotion starts', placeholder: 'Start date', icon: Calendar, kind: 'datetime' },
-  { key: 'palletPromotionEndDate', label: 'Pallet promotion ends', placeholder: 'End date', icon: Calendar, kind: 'datetime' },
-  { key: 'palletDescription', label: 'Pallet description', placeholder: 'How the pallet is sold', icon: Package, kind: 'textarea' },
   { key: 'minimumPalletOrderQuantity', label: 'Minimum pallet order', placeholder: '1', icon: Boxes, kind: 'number' },
   { key: 'palletBulkDiscountPercentage', label: 'Pallet bulk discount %', placeholder: '0', icon: Percent, kind: 'number' },
   { key: 'palletBulkDiscountMinQty', label: 'Pallet bulk minimum', placeholder: '3', icon: Layers, kind: 'number' },
   { key: 'palletDimensions', label: 'Pallet dimensions', placeholder: 'L x W x H', icon: Ruler, kind: 'text' },
+  { key: 'palletDescription', label: 'Pallet description', placeholder: 'How the pallet is sold', icon: Package, kind: 'textarea' },
+];
+
+export const PRODUCT_PALLET_PROMOTION_DATE_FIELDS: ProductField[] = [
+  { key: 'palletPromotionStartDate', label: 'Pallet promotion starts', placeholder: 'Start date', icon: Calendar, kind: 'datetime' },
+  { key: 'palletPromotionEndDate', label: 'Pallet promotion ends', placeholder: 'End date', icon: Calendar, kind: 'datetime' },
+];
+
+/** Full pallet field list (core + promotion dates). */
+export const PRODUCT_PALLET_FIELDS: ProductField[] = [
+  ...PRODUCT_PALLET_CORE_FIELDS,
+  ...PRODUCT_PALLET_PROMOTION_DATE_FIELDS,
+];
+
+export interface ProductFormStep {
+  id: 'identity' | 'pricingStock' | 'pack' | 'pallet' | 'specsOrder';
+  label: string;
+  icon: LucideIcon;
+}
+
+/** Wizard steps for create and edit product dialogs. */
+export const PRODUCT_FORM_STEPS: ProductFormStep[] = [
+  { id: 'identity', label: 'Identity', icon: Tag },
+  { id: 'pricingStock', label: 'Pricing & Stock', icon: Banknote },
+  { id: 'pack', label: 'Pack', icon: Package },
+  { id: 'pallet', label: 'Pallet', icon: Layers },
+  { id: 'specsOrder', label: 'Specs & Order', icon: Ruler },
 ];
 
 export const PRODUCT_SPEC_FIELDS: ProductField[] = [
