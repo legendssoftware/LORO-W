@@ -200,15 +200,15 @@ export function EmployeeIntakeSteps({
                 <Select onValueChange={field.onChange} value={field.value || undefined}>
                   <FormControl>
                     <SelectTrigger className="w-full">
-                      <GenderIcon
-                        className={cn('size-4 shrink-0', PERSONNEL_SELECT_ICONS.gender.className)}
-                      />
                       <SelectValue placeholder={t('pages.intake.selectGender')} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
                     {GENDER_OPTIONS.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
+                        <GenderIcon
+                          className={cn('size-4 shrink-0', PERSONNEL_SELECT_ICONS.gender.className)}
+                        />
                         {tCommon(`personnel.options.${option.value}`, { defaultValue: option.label })}
                       </SelectItem>
                     ))}
@@ -253,15 +253,15 @@ export function EmployeeIntakeSteps({
               <Select onValueChange={field.onChange} value={field.value || undefined}>
                 <FormControl>
                   <SelectTrigger className="w-full">
-                    <CountryIcon
-                      className={cn('size-4 shrink-0', PERSONNEL_SELECT_ICONS.country.className)}
-                    />
                     <SelectValue placeholder={t('pages.intake.selectCountry')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   {COUNTRY_OPTIONS.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
+                      <CountryIcon
+                        className={cn('size-4 shrink-0', PERSONNEL_SELECT_ICONS.country.className)}
+                      />
                       {tCommon(`personnel.options.${option.value}`, { defaultValue: option.label })}
                     </SelectItem>
                   ))}

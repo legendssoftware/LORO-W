@@ -9,7 +9,8 @@ export function toIsoDateString(date: Date): string {
   return format(date, ISO_DATE_FORMAT);
 }
 
-export function maskDisplayDate(raw: string): string {
+export function maskDisplayDate(raw: string | null | undefined): string {
+  if (raw == null) return '';
   const trimmed = raw.trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
   const digits = raw.replace(/\D/g, '').slice(0, 8);
@@ -29,7 +30,8 @@ export function formatIsoToDisplay(iso?: string | null): string {
 /**
  * Parses a typed date. Accepts `DD/MM/YYYY`, `D/M/YYYY`, `DD-MM-YYYY`, and `YYYY-MM-DD`.
  */
-export function parseFlexibleDate(value: string): Date | undefined {
+export function parseFlexibleDate(value: string | null | undefined): Date | undefined {
+  if (value == null) return undefined;
   const trimmed = value.trim();
   if (!trimmed) return undefined;
 
@@ -66,7 +68,7 @@ function isValidCalendarDate(parsed: Date): boolean {
   return isValid(parsed) && parsed.getFullYear() >= 1900 && parsed.getFullYear() <= 2100;
 }
 
-export function ageFromIsoDate(value: string): number | null {
+export function ageFromIsoDate(value: string | null | undefined): number | null {
   const parsed = parseFlexibleDate(value);
   if (!parsed) return null;
   const today = new Date();

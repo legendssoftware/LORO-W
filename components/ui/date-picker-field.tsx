@@ -65,7 +65,7 @@ export function DatePickerField({
   function commitText(raw: string) {
     const next = maskDisplayDate(raw);
     setText(next);
-    if (!next.trim()) {
+    if (!next?.trim()) {
       onChange(null);
       return;
     }
@@ -74,7 +74,7 @@ export function DatePickerField({
   }
 
   function handleBlur() {
-    if (!text.trim()) {
+    if (!text?.trim()) {
       onChange(null);
       return;
     }
