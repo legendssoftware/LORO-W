@@ -53,9 +53,9 @@ import {
   AttendanceReportButtons,
   AttendanceReportOverview,
 } from '@/app/staff/components/attendance-report-sends';
-import { IntakeInvitationsPanel } from '@/app/staff/components/intake-invitations-panel';
+import { IntakeInvitationsDialog } from '@/app/staff/components/intake-invitations-panel';
 import { Button } from '@/components/ui/button';
-import { UserPlus, Link2 } from 'lucide-react';
+import { UserPlus, Link2, Mail } from 'lucide-react';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
 
@@ -79,6 +79,7 @@ export function StaffContent() {
   const [attendanceModalUser, setAttendanceModalUser] = useState<ReportCardUser | null>(null);
   const [addUserOpen, setAddUserOpen] = useState(false);
   const [sendIntakeOpen, setSendIntakeOpen] = useState(false);
+  const [pendingIntakeOpen, setPendingIntakeOpen] = useState(false);
   const singleDateStr = format(today, 'yyyy-MM-dd');
   const monthForSingle = today.getMonth() + 1;
   const yearForSingle = today.getFullYear();
@@ -376,18 +377,6 @@ export function StaffContent() {
 
         <AttendanceReportOverview overview={dailyQuery.data?.data} />
 
-        {canAddUser && hasPendingIntakeLinks ? (
-          <section className="shrink-0 mb-6 rounded-lg border">
-            <div className="px-4 py-3">
-              <h2 className="text-sm font-medium text-foreground">{t('pendingLinks')}</h2>
-              <p className="text-xs text-muted-foreground mt-0.5 mb-3">
-                {t('pendingLinksHint')}
-              </p>
-              <IntakeInvitationsPanel />
-            </div>
-          </section>
-        ) : null}
-
         <StaffFiltersBar
           search={search}
           onSearchChange={setSearch}
@@ -425,6 +414,19 @@ export function StaffContent() {
                   <Link2 className="size-4" />
                   {tScreens('chrome.staff.sendIntakeLink')}
                 </Button>
+                {hasPendingIntakeLinks ? (
+                  <Button
+                    variant="outline"
+                    className="h-9 shrink-0 gap-2 !rounded px-4"
+                    onClick={() => setPendingIntakeOpen(true)}
+                  >
+                    <Mail className="size-4" />
+                    {t('pendingLinks')}
+                    <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums">
+                      {pendingIntakeLinks.length}
+                    </span>
+                  </Button>
+                ) : null}
                 <Button
                   className={cn(
                     'h-9 shrink-0 gap-2 border-0 !rounded px-4',
@@ -485,6 +487,12 @@ export function StaffContent() {
 
       <AddUserModal open={addUserOpen} onOpenChange={setAddUserOpen} />
       <SendIntakeLinkModal open={sendIntakeOpen} onOpenChange={setSendIntakeOpen} />
+      {canAddUser ? (
+        <IntakeInvitationsDialog
+          open={pendingIntakeOpen}
+          onOpenChange={setPendingIntakeOpen}
+        />
+      ) : null}
     </div>
   );
 }
