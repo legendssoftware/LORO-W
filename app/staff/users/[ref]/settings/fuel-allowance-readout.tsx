@@ -1,12 +1,20 @@
 'use client';
 
 import { useFuelBalance } from '@/api/hooks';
-import { formatFuelZar, fuelPaceLabel, fuelUpfrontLabel } from '@/app/staff/components/fuel-allowance-meter';
+import { formatFuelZar, fuelUpfrontLabel } from '@/app/staff/components/fuel-allowance-meter';
+import { cn } from '@/lib/utils';
 
 /**
  * Read-only spend against the Fuel costing field. The input above stays the amount given.
  */
-export function FuelAllowanceReadout({ userRef }: { userRef: string }) {
+export function FuelAllowanceReadout({
+  userRef,
+  size = 'compact',
+}: {
+  userRef: string;
+  /** `compact` keeps the settings list short. `tall` gives the staff fuel dialog a taller day list. */
+  size?: 'compact' | 'tall';
+}) {
   const query = useFuelBalance(userRef);
   const balance = query.data;
 
@@ -29,15 +37,30 @@ export function FuelAllowanceReadout({ userRef }: { userRef: string }) {
 
   const remaining = balance.balanceZar ?? balance.allowanceZar;
   const overspent = remaining < 0;
-  const pace = fuelPaceLabel(balance, formatFuelZar);
-
   return (
     <div className="space-y-2 rounded-md border border-border/60 bg-muted/30 p-3">
       <p className={overspent ? 'text-sm text-red-600' : 'text-sm'}>
         <strong>{formatFuelZar(remaining)}</strong>
         <span className="text-muted-foreground"> left of {formatFuelZar(balance.allowanceZar)}</span>
       </p>
-      {pace ? <p className="text-xs text-muted-foreground">{pace}</p> : null}
+      {balance.rateZarPerDay != null || balance.projectedEndZar != null ? (
+        <p className="text-xs text-muted-foreground">
+          {balance.rateZarPerDay != null ? (
+            <>
+              <span
+                className="mr-1 inline-block leading-none font-serif italic text-foreground"
+                title="Average per working day"
+                aria-label="Average"
+              >
+                <span className="border-t border-current">x</span>
+              </span>
+              {formatFuelZar(balance.rateZarPerDay)} a day
+            </>
+          ) : null}
+          {balance.rateZarPerDay != null && balance.projectedEndZar != null ? ' · ' : null}
+          {balance.projectedEndZar != null ? <>on pace for {formatFuelZar(balance.projectedEndZar)}</> : null}
+        </p>
+      ) : null}
       {balance.payDecision ? (
         <p className="text-xs text-foreground">
           {fuelUpfrontLabel(
@@ -57,7 +80,12 @@ export function FuelAllowanceReadout({ userRef }: { userRef: string }) {
         </span>
       </p>
       {balance.days.length > 0 ? (
-        <ul className="max-h-40 space-y-1 overflow-y-auto text-xs">
+        <ul
+          className={cn(
+            'space-y-1 overflow-y-auto text-xs',
+            size === 'tall' ? 'max-h-72' : 'max-h-40'
+          )}
+        >
           {balance.days.map((day) => (
             <li key={day.date} className="flex items-center justify-between gap-3 tabular-nums">
               <span className="text-muted-foreground">{day.date}</span>

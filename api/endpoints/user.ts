@@ -363,6 +363,18 @@ export interface VisualiserUserPreferences {
   repLocationsMaxAgeHours?: number;
 }
 
+export interface NotificationTopicPreferences {
+  attendance?: boolean;
+  tasks?: boolean;
+  leads?: boolean;
+  leave?: boolean;
+  claims?: boolean;
+  approvals?: boolean;
+  quotations?: boolean;
+  targets?: boolean;
+  system?: boolean;
+}
+
 export interface GetUserPreferencesResponse {
   preferences: {
     theme?: string;
@@ -374,6 +386,7 @@ export interface GetUserPreferencesResponse {
     timeFormat?: string;
     emailNotifications?: boolean;
     smsNotifications?: boolean;
+    notificationTopics?: NotificationTopicPreferences;
     biometricAuth?: boolean;
     advancedFeatures?: boolean;
     timezone?: string;
