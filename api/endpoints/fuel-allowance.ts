@@ -27,11 +27,11 @@ export interface FuelAllowanceBalance {
   periodEnd: string;
   /** Monday–Friday days from the period start through yesterday. */
   elapsedWorkingDays: number;
-  /** Monday–Friday days from tomorrow through the period end. */
+  /** Monday–Friday days from today through the period end. */
   remainingWorkingDays: number;
-  /** Closed-day spend per weekday. Null before any weekday has closed. */
+  /** Weekday spend through yesterday, per weekday. Weekend spend is excluded. Null before any weekday has closed. */
   rateZarPerDay: number | null;
-  /** Spend to date plus the rate times weekdays still left. */
+  /** Closed weekday spend, plus weekend spend already incurred, plus the daily rate from today through the period end. */
   projectedEndZar: number | null;
   /** Allowance minus the projected end. Null when no allowance is set. */
   projectedBalanceZar: number | null;
