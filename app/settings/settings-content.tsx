@@ -116,6 +116,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { CalendarIntegrationsSection } from '@/components/settings/calendar-integrations-section';
+import { UserNotificationPreferencesSection } from '@/components/settings/user-notification-preferences-section';
 import { OrganisationCalendarSettingsSection } from '@/components/settings/organisation-calendar-settings-section';
 import { OrganisationNoticesSection } from '@/components/settings/organisation-notices-section';
 import { OrganisationBannersSection } from '@/components/settings/organisation-banners-section';
@@ -1350,6 +1351,7 @@ export function SettingsContent() {
             {t('pageDescriptionCalendarOnly')}
           </p>
         </div>
+        <UserNotificationPreferencesSection />
         <CalendarIntegrationsSection />
       </div>
     );
@@ -1357,7 +1359,8 @@ export function SettingsContent() {
 
   if (!orgRef) {
     return (
-      <div className="p-6">
+      <div className={cn(appPageMainClass, 'flex w-full flex-col gap-6 p-6')}>
+        <UserNotificationPreferencesSection />
         <p className="text-sm text-muted-foreground">
           {t('chrome.sections.selectOrg')}
         </p>
@@ -1381,6 +1384,8 @@ export function SettingsContent() {
           {t('pageDescription')}
         </p>
       </div>
+
+      <UserNotificationPreferencesSection />
 
       {loading ? (
         <p className="text-sm text-muted-foreground">{tCommon('loading')}…</p>

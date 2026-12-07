@@ -1,7 +1,7 @@
 {
   "pageTitle": "Paramètres",
   "pageDescription": "Gérez le profil de l’organisation, l’apparence, les paramètres régionaux, les horaires, les agences, le scrapping, les avis et les bannières de l’application.",
-  "pageDescriptionCalendarOnly": "Connectez Outlook ou Google Calendar avec l’e-mail de votre compte LORO.",
+  "pageDescriptionCalendarOnly": "Choisissez votre langue et les e-mails que vous recevez, puis connectez Outlook ou Google Calendar avec l’e-mail de votre compte LORO.",
   "yourLanguage": "Votre langue",
   "yourLanguageDescription": "Ce choix est le vôtre. Auto suit la langue ou le pays de l'appareil. Il ne change pas la locale de l'organisation ci-dessous.",
   "saved": "Vos préférences ont été enregistrées.",
@@ -63,6 +63,52 @@
   "advancedFeatures": {
     "label": "Fonctions avancées",
     "description": "Afficher l'interface expérimentale ou avancée lorsqu'elle existe"
+  },
+  "personalNotifications": {
+    "title": "Vos notifications",
+    "description": "Ces choix sont les vôtres et sont enregistrés sur votre compte. Ils ne modifient pas les notifications de l'organisation.",
+    "loading": "Chargement de vos réglages de notification…",
+    "emailOffHint": "Les sujets s'appliquent tant que l'e-mail est activé."
+  },
+  "notificationTopics": {
+    "heading": "Sujets d'e-mail",
+    "description": "Désactivez un sujet pour ne plus recevoir ces e-mails. Les réinitialisations de mot de passe et les autres e-mails de sécurité arrivent toujours.",
+    "attendance": {
+      "label": "Présence",
+      "description": "Rapports d'absence quotidiens, rapports de présence du matin et du soir, alertes hors agence, pointages et e-mails de poste."
+    },
+    "tasks": {
+      "label": "Tâches",
+      "description": "Nouvelles tâches, mises à jour, rappels et avis de retard."
+    },
+    "leads": {
+      "label": "Pistes",
+      "description": "Affectations de pistes, rappels et rapports de pistes."
+    },
+    "leave": {
+      "label": "Congés",
+      "description": "Demandes de congé et changements de statut."
+    },
+    "claims": {
+      "label": "Notes de frais",
+      "description": "Envois, approbations et paiements des notes de frais."
+    },
+    "approvals": {
+      "label": "Approbations",
+      "description": "Demandes d'approbation et décisions."
+    },
+    "quotations": {
+      "label": "Commandes et devis",
+      "description": "Mises à jour des devis, commandes et de l'exécution."
+    },
+    "targets": {
+      "label": "Objectifs et performance",
+      "description": "Changements d'objectifs, jalons et e-mails de performance."
+    },
+    "system": {
+      "label": "Système",
+      "description": "Autres e-mails du produit qui ne correspondent pas à un sujet ci-dessus."
+    }
   },
   "forms": {
     "email": "E-mail",

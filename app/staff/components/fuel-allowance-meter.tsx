@@ -58,17 +58,6 @@ export function fuelUpfrontLabel(
   }
 }
 
-/** Rate and end value, when a closed weekday has already passed. */
-export function fuelPaceLabel(
-  balance: Pick<FuelAllowanceBalance, 'rateZarPerDay' | 'projectedEndZar'>,
-  formatAmount: (value: number) => string
-): string | null {
-  const parts: string[] = [];
-  if (balance.rateZarPerDay != null) parts.push(`${formatAmount(balance.rateZarPerDay)} a day`);
-  if (balance.projectedEndZar != null) parts.push(`on pace for ${formatAmount(balance.projectedEndZar)}`);
-  return parts.length > 0 ? parts.join(' · ') : null;
-}
-
 /**
  * Remaining fuel allowance under the hours bar.
  * No allowance or no rated vehicle is a short label instead of a progress bar.

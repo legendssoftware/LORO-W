@@ -26,7 +26,7 @@ import {
   optionKeyFromCheckInNotes,
   resolveDisplayedClockInModeKey,
 } from '@/lib/clock-in-options';
-import { Smartphone, Laptop, Clock, Building2, Home, House, MapPinX, Van, Target, Car, Cpu, ShoppingBag, Download } from 'lucide-react';
+import { Smartphone, Laptop, Clock, Building2, Home, House, MapPinX, Van, Target, Car, Cpu, ShoppingBag, Fuel } from 'lucide-react';
 import { formatLastSeen } from '@/app/staff/lib/format-last-seen';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -162,7 +162,7 @@ function TravelExportButton({
   tourAnchor?: boolean;
   onClick: (e: React.MouseEvent) => void;
 }) {
-  const label = 'Travel report';
+  const label = 'Fuel';
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -179,7 +179,7 @@ function TravelExportButton({
           aria-label={label}
           data-tour={tourAnchor ? 'staff-travel-export' : undefined}
         >
-          <Download className={compact ? 'size-3' : 'size-3.5'} aria-hidden />
+          <Fuel className={compact ? 'size-3' : 'size-3.5'} aria-hidden />
         </button>
       </TooltipTrigger>
       <TooltipContent side="bottom">{label}</TooltipContent>
@@ -719,6 +719,7 @@ export function ReportUserCard({
       open={travelExportOpen}
       onOpenChange={setTravelExportOpen}
       userUid={user.userId}
+      userRef={user.ref}
       userName={user.name}
     />
   );

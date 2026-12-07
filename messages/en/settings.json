@@ -1,7 +1,7 @@
 {
   "pageTitle": "Settings",
   "pageDescription": "Manage organisation profile, appearance, regional defaults, hours, branches, scrapping, notices, and app banners.",
-  "pageDescriptionCalendarOnly": "Connect your Outlook or Google Calendar using your LORO account email.",
+  "pageDescriptionCalendarOnly": "Choose your language and which emails you receive, and connect Outlook or Google Calendar with your LORO account email.",
   "yourLanguage": "Your language",
   "yourLanguageDescription": "This choice is yours. Auto follows your device language or country. It does not change the organisation locale below.",
   "saved": "Your preferences have been saved successfully!",
@@ -63,6 +63,52 @@
   "advancedFeatures": {
     "label": "Advanced features",
     "description": "Show experimental or advanced UI where available"
+  },
+  "personalNotifications": {
+    "title": "Your notifications",
+    "description": "These choices are yours and are saved to your account. They do not change organisation notification settings.",
+    "loading": "Loading your notification settings…",
+    "emailOffHint": "Topic switches apply while email is on."
+  },
+  "notificationTopics": {
+    "heading": "Email topics",
+    "description": "Turn off a topic to stop those emails. Password resets and other security mail still arrive.",
+    "attendance": {
+      "label": "Attendance",
+      "description": "Daily absence reports, morning and evening attendance reports, away-from-branch alerts, check-ins, and shift mail."
+    },
+    "tasks": {
+      "label": "Tasks",
+      "description": "New tasks, updates, reminders, and overdue notices."
+    },
+    "leads": {
+      "label": "Leads",
+      "description": "Lead assignments, reminders, and lead reports."
+    },
+    "leave": {
+      "label": "Leave",
+      "description": "Leave applications and status updates."
+    },
+    "claims": {
+      "label": "Claims",
+      "description": "Claim submissions, approvals, and payments."
+    },
+    "approvals": {
+      "label": "Approvals",
+      "description": "Approval requests and decisions."
+    },
+    "quotations": {
+      "label": "Orders and quotations",
+      "description": "Quotation, order, and fulfillment updates."
+    },
+    "targets": {
+      "label": "Targets and performance",
+      "description": "Target changes, milestones, and performance mail."
+    },
+    "system": {
+      "label": "System",
+      "description": "Other product mail that is not tied to a topic above."
+    }
   },
   "forms": {
     "email": "Email",
