@@ -1,7 +1,7 @@
 {
   "pageTitle": "Impostazioni",
   "pageDescription": "Gestisci profilo dell'organizzazione, aspetto, impostazioni regionali, orari, filiali, scarti, avvisi e banner dell'app.",
-  "pageDescriptionCalendarOnly": "Collega il Suo calendario Outlook o Google utilizzando l'email del Suo account LORO.",
+  "pageDescriptionCalendarOnly": "Scelga la lingua e le email da ricevere, e colleghi Outlook o Google Calendar con l'email del Suo account LORO.",
   "yourLanguage": "La Sua lingua",
   "yourLanguageDescription": "Questa scelta è personale. Auto segue la lingua o il paese del dispositivo. Non modifica le impostazioni locali dell'organizzazione sottostanti.",
   "saved": "Le Sue preferenze sono state salvate con successo!",
@@ -63,6 +63,52 @@
   "advancedFeatures": {
     "label": "Funzionalità avanzate",
     "description": "Mostra interfaccia sperimentale o avanzata dove disponibile"
+  },
+  "personalNotifications": {
+    "title": "Le tue notifiche",
+    "description": "Queste scelte sono tue e vengono salvate sul tuo account. Non modificano le notifiche dell'organizzazione.",
+    "loading": "Caricamento delle impostazioni di notifica…",
+    "emailOffHint": "Gli argomenti valgono mentre l'email è attiva."
+  },
+  "notificationTopics": {
+    "heading": "Argomenti email",
+    "description": "Disattiva un argomento per non ricevere più quelle email. I ripristini della password e le altre email di sicurezza arrivano comunque.",
+    "attendance": {
+      "label": "Presenze",
+      "description": "Report giornalieri delle assenze, report presenze di mattina e sera, avvisi fuori sede, check-in e email di turno."
+    },
+    "tasks": {
+      "label": "Attività",
+      "description": "Nuove attività, aggiornamenti, promemoria e avvisi di ritardo."
+    },
+    "leads": {
+      "label": "Contatti",
+      "description": "Assegnazioni di contatti, promemoria e report dei contatti."
+    },
+    "leave": {
+      "label": "Ferie",
+      "description": "Richieste di ferie e aggiornamenti di stato."
+    },
+    "claims": {
+      "label": "Rimborsi",
+      "description": "Invii, approvazioni e pagamenti dei rimborsi."
+    },
+    "approvals": {
+      "label": "Approvazioni",
+      "description": "Richieste di approvazione e decisioni."
+    },
+    "quotations": {
+      "label": "Ordini e preventivi",
+      "description": "Aggiornamenti di preventivi, ordini ed evasione."
+    },
+    "targets": {
+      "label": "Obiettivi e prestazioni",
+      "description": "Modifiche agli obiettivi, traguardi ed email sulle prestazioni."
+    },
+    "system": {
+      "label": "Sistema",
+      "description": "Altre email del prodotto che non rientrano in un argomento sopra."
+    }
   },
   "forms": {
     "email": "Email",

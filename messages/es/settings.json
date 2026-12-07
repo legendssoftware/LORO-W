@@ -1,7 +1,7 @@
 {
   "pageTitle": "Ajustes",
   "pageDescription": "Gestione el perfil de la organización, la apariencia, los valores regionales, los horarios, las sucursales, el scrapping, los avisos y los banners de la aplicación.",
-  "pageDescriptionCalendarOnly": "Conecte Outlook o Google Calendar con el correo de su cuenta LORO.",
+  "pageDescriptionCalendarOnly": "Elija su idioma y qué correos recibir, y conecte Outlook o Google Calendar con el correo de su cuenta LORO.",
   "yourLanguage": "Tu idioma",
   "yourLanguageDescription": "Esta elección es tuya. Auto sigue el idioma o el país del dispositivo. No cambia la configuración regional de la organización.",
   "saved": "Tus preferencias se guardaron.",
@@ -63,6 +63,52 @@
   "advancedFeatures": {
     "label": "Funciones avanzadas",
     "description": "Mostrar la interfaz experimental o avanzada cuando exista"
+  },
+  "personalNotifications": {
+    "title": "Tus notificaciones",
+    "description": "Estas opciones son tuyas y se guardan en tu cuenta. No cambian los ajustes de notificación de la organización.",
+    "loading": "Cargando tus ajustes de notificación…",
+    "emailOffHint": "Los temas se aplican mientras el correo está activado."
+  },
+  "notificationTopics": {
+    "heading": "Temas de correo",
+    "description": "Desactiva un tema para dejar de recibir esos correos. Los restablecimientos de contraseña y otro correo de seguridad siguen llegando.",
+    "attendance": {
+      "label": "Asistencia",
+      "description": "Informes diarios de ausencias, informes de asistencia de la mañana y de la tarde, alertas fuera de sucursal, registros y correos de turno."
+    },
+    "tasks": {
+      "label": "Tareas",
+      "description": "Tareas nuevas, actualizaciones, recordatorios y avisos de retraso."
+    },
+    "leads": {
+      "label": "Prospectos",
+      "description": "Asignaciones de prospectos, recordatorios e informes de prospectos."
+    },
+    "leave": {
+      "label": "Ausencias",
+      "description": "Solicitudes de ausencia y cambios de estado."
+    },
+    "claims": {
+      "label": "Reclamos",
+      "description": "Envíos, aprobaciones y pagos de reclamos."
+    },
+    "approvals": {
+      "label": "Aprobaciones",
+      "description": "Solicitudes de aprobación y decisiones."
+    },
+    "quotations": {
+      "label": "Pedidos y cotizaciones",
+      "description": "Actualizaciones de cotizaciones, pedidos y cumplimiento."
+    },
+    "targets": {
+      "label": "Objetivos y desempeño",
+      "description": "Cambios de objetivos, hitos y correo de desempeño."
+    },
+    "system": {
+      "label": "Sistema",
+      "description": "Otro correo del producto que no pertenece a un tema anterior."
+    }
   },
   "forms": {
     "email": "Correo electrónico",

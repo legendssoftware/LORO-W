@@ -1,7 +1,7 @@
 {
   "pageTitle": "Definições",
   "pageDescription": "Faça a gestão do perfil da organização, aspeto, predefinições regionais, horários, filiais, scrapping, avisos e banners da aplicação.",
-  "pageDescriptionCalendarOnly": "Ligue o Outlook ou o Google Calendar com o e-mail da sua conta LORO.",
+  "pageDescriptionCalendarOnly": "Escolha o seu idioma e os e-mails que recebe, e ligue o Outlook ou o Google Calendar com o e-mail da sua conta LORO.",
   "yourLanguage": "O seu idioma",
   "yourLanguageDescription": "Esta escolha é sua. Automático segue o idioma ou o país do dispositivo. Não altera o local da organização abaixo.",
   "saved": "As suas preferências foram guardadas.",
@@ -63,6 +63,52 @@
   "advancedFeatures": {
     "label": "Funcionalidades avançadas",
     "description": "Mostrar a interface experimental ou avançada quando existir"
+  },
+  "personalNotifications": {
+    "title": "As suas notificações",
+    "description": "Estas escolhas são suas e ficam guardadas na sua conta. Não alteram as notificações da organização.",
+    "loading": "A carregar as suas definições de notificação…",
+    "emailOffHint": "Os tópicos aplicam-se enquanto o e-mail está ligado."
+  },
+  "notificationTopics": {
+    "heading": "Tópicos de e-mail",
+    "description": "Desligue um tópico para deixar de receber esses e-mails. As reposições de palavra-passe e outro correio de segurança continuam a chegar.",
+    "attendance": {
+      "label": "Assiduidade",
+      "description": "Relatórios diários de ausências, relatórios de assiduidade de manhã e de tarde, alertas fora da filial, check-ins e e-mails de turno."
+    },
+    "tasks": {
+      "label": "Tarefas",
+      "description": "Tarefas novas, atualizações, lembretes e avisos de atraso."
+    },
+    "leads": {
+      "label": "Leads",
+      "description": "Atribuições de leads, lembretes e relatórios de leads."
+    },
+    "leave": {
+      "label": "Licenças",
+      "description": "Pedidos de licença e atualizações de estado."
+    },
+    "claims": {
+      "label": "Reembolsos",
+      "description": "Envios, aprovações e pagamentos de reembolsos."
+    },
+    "approvals": {
+      "label": "Aprovações",
+      "description": "Pedidos de aprovação e decisões."
+    },
+    "quotations": {
+      "label": "Encomendas e cotações",
+      "description": "Atualizações de cotações, encomendas e cumprimento."
+    },
+    "targets": {
+      "label": "Metas e desempenho",
+      "description": "Alterações de metas, marcos e e-mails de desempenho."
+    },
+    "system": {
+      "label": "Sistema",
+      "description": "Outro correio do produto que não pertence a um tópico acima."
+    }
   },
   "forms": {
     "email": "E-mail",

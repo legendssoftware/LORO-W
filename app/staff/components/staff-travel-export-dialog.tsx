@@ -22,8 +22,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { DialogCloseButton } from '@/components/dialog-close-button';
+import { FuelAllowanceReadout } from '@/app/staff/users/[ref]/settings/fuel-allowance-readout';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
 import { formatUtcYmd, utcToday } from '@/lib/utils/overview-daily-summary';
 import { buildTravelAnalysisDocument } from '@/lib/travel-analysis/build-travel-analysis-document';
@@ -66,11 +68,14 @@ export function StaffTravelExportDialog({
   open,
   onOpenChange,
   userUid,
+  userRef,
   userName,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   userUid: number;
+  /** User ref used to load the payroll-period fuel allowance readout. */
+  userRef: string;
   userName: string;
 }) {
   const client = useApiClient();
@@ -176,18 +181,64 @@ export function StaffTravelExportDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex flex-col w-full max-w-[calc(100%-2rem)] sm:max-w-lg max-h-[85vh] p-4 sm:p-6 pt-12 pr-14"
+        className="flex flex-col w-full max-w-[calc(100%-2rem)] sm:max-w-xl max-h-[90vh] p-4 sm:p-6 pt-12 pr-14"
       >
         <div className="absolute top-4 right-4 z-10">
           <DialogCloseButton />
         </div>
         <DialogHeader>
-          <DialogTitle>Travel report — {userName}</DialogTitle>
+          <DialogTitle>Fuel — {userName}</DialogTitle>
           <DialogDescription>
-            Choose a date range. Excel is the travel report workbook. Analysis is a day-by-day PDF briefing.
+            Day-by-day fuel for the pay period. Pick a date range beside the buttons to download the travel report or analysis PDF.
           </DialogDescription>
         </DialogHeader>
         <div className="overflow-y-auto min-h-0 flex-1 pt-2">
+          <FuelAllowanceReadout userRef={userRef} size="tall" />
+          <div className="mt-4 space-y-2 rounded-md border border-border/60 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="travel-fuel-price" className="text-xs">
+                Download fuel price (R/L)
+              </Label>
+              <Input
+                id="travel-fuel-price"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step="any"
+                value={fuelPriceInput}
+                disabled={isBusy}
+                className="h-8 w-32 text-xs"
+                placeholder={
+                  quote?.savedPricePerLitreZar != null
+                    ? String(quote.savedPricePerLitreZar)
+                    : 'Country price'
+                }
+                onChange={(event) => setFuelPriceInput(event.target.value)}
+              />
+            </div>
+            {typedPrice.invalid ? (
+              <p className="text-xs text-destructive">Enter a price greater than 0, or leave the field blank.</p>
+            ) : null}
+            {quote ? (
+              <p
+                className={cn(
+                  'text-xs text-muted-foreground tabular-nums',
+                  quoteStale && 'opacity-60'
+                )}
+                aria-live="polite"
+              >
+                Selected range: <strong className="text-foreground">{formatRand(quote.costZar)}</strong> ·{' '}
+                {quote.billableKm.toLocaleString('en-ZA', { maximumFractionDigits: 1 })} km ·{' '}
+                {quote.litres.toLocaleString('en-ZA', { maximumFractionDigits: 2 })} L ·{' '}
+                {priceSourceLabel(quote.priceSource, quote.pricePerLitreZar)}
+                {quoteStale ? ' · Updating…' : ''}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">Calculating fuel…</p>
+            )}
+          </div>
+        </div>
+        <DialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-stretch">
           <UtcDateRangePicker
             startDate={startDate}
             endDate={endDate}
@@ -202,57 +253,12 @@ export function StaffTravelExportDialog({
             }}
             showAllTime={false}
             defaultPreset="today"
-            stackLayout
-            commitOnSelect
+            triggerClassName="h-9 min-w-0 flex-1 sm:min-w-0"
             disabled={isBusy}
           />
-          <div className="mt-4 space-y-2">
-            <Label htmlFor="travel-fuel-price">Fuel price (R/L)</Label>
-            <Input
-              id="travel-fuel-price"
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step="any"
-              value={fuelPriceInput}
-              disabled={isBusy}
-              placeholder={
-                quote?.savedPricePerLitreZar != null
-                  ? String(quote.savedPricePerLitreZar)
-                  : 'Country price'
-              }
-              onChange={(event) => setFuelPriceInput(event.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              Leave blank to use the saved override, or the country price when none is saved.
-            </p>
-            {typedPrice.invalid ? (
-              <p className="text-xs text-destructive">Enter a price greater than 0, or leave the field blank.</p>
-            ) : null}
-            {quote ? (
-              <div className={quoteStale ? 'space-y-1 opacity-60' : 'space-y-1'} aria-live="polite">
-                <p className="text-sm font-medium tabular-nums">{formatRand(quote.costZar)}</p>
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  {quote.billableKm.toLocaleString('en-ZA', { maximumFractionDigits: 1 })} km ·{' '}
-                  {quote.litres.toLocaleString('en-ZA', { maximumFractionDigits: 2 })} L ·{' '}
-                  {priceSourceLabel(quote.priceSource, quote.pricePerLitreZar)}
-                </p>
-                {quote.savedPricePerLitreZar != null && quote.priceSource !== 'saved' ? (
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    Saved override {formatRand(quote.savedPricePerLitreZar)}/L
-                  </p>
-                ) : null}
-                {quoteStale ? <p className="text-xs text-muted-foreground">Updating…</p> : null}
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">Calculating fuel…</p>
-            )}
-          </div>
-        </div>
-        <DialogFooter className="flex flex-col gap-2 sm:flex-col sm:justify-stretch">
           <Button
             type="button"
-            className="w-full"
+            className="sm:flex-1"
             disabled={isBusy || typedPrice.invalid}
             onClick={() => void handleExport()}
             aria-label={isExporting ? 'Exporting…' : 'Travel report'}
@@ -267,7 +273,7 @@ export function StaffTravelExportDialog({
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className="sm:flex-1"
             disabled={isBusy || typedPrice.invalid}
             onClick={() => void handleAnalysis()}
             aria-label={isAnalysing ? 'Building analysis…' : 'Analysis'}
