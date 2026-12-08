@@ -1,7 +1,7 @@
 {
   "pageTitle": "Settings",
   "pageDescription": "Manage organisation profile, appearance, regional defaults, hours, branches, scrapping, notices, and app banners.",
-  "pageDescriptionCalendarOnly": "Choose your language and which emails you receive, and connect Outlook or Google Calendar with your LORO account email.",
+  "pageDescriptionCalendarOnly": "Connect your Outlook or Google Calendar using your LORO account email.",
   "yourLanguage": "Your language",
   "yourLanguageDescription": "This choice is yours. Auto follows your device language or country. It does not change the organisation locale below.",
   "saved": "Your preferences have been saved successfully!",
@@ -265,7 +265,8 @@
       "banners": "Banners",
       "performancePolicy": "Performance policy",
       "callQuality": "Call quality",
-      "webhooks": "Webhooks"
+      "webhooks": "Webhooks",
+      "notifications": "Notifications"
     },
     "sections": {
       "selectOrg": "Select an organisation in Clerk, then open Settings again.",

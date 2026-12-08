@@ -1,7 +1,7 @@
 {
   "pageTitle": "Impostazioni",
   "pageDescription": "Gestisci profilo dell'organizzazione, aspetto, impostazioni regionali, orari, filiali, scarti, avvisi e banner dell'app.",
-  "pageDescriptionCalendarOnly": "Scelga la lingua e le email da ricevere, e colleghi Outlook o Google Calendar con l'email del Suo account LORO.",
+  "pageDescriptionCalendarOnly": "Collega il Suo calendario Outlook o Google utilizzando l'email del Suo account LORO.",
   "yourLanguage": "La Sua lingua",
   "yourLanguageDescription": "Questa scelta è personale. Auto segue la lingua o il paese del dispositivo. Non modifica le impostazioni locali dell'organizzazione sottostanti.",
   "saved": "Le Sue preferenze sono state salvate con successo!",
@@ -265,7 +265,8 @@
       "banners": "Banner",
       "performancePolicy": "Politica performance",
       "callQuality": "Qualità chiamate",
-      "webhooks": "Webhook"
+      "webhooks": "Webhook",
+      "notifications": "Notifiche"
     },
     "sections": {
       "selectOrg": "Seleziona un'organizzazione in Clerk, quindi riapri le Impostazioni.",
