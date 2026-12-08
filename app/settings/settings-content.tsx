@@ -97,6 +97,7 @@ import { appPageMainClass } from '@/lib/page-shell';
 import { formatIsoToDisplay } from '@/lib/user-form/date-input';
 import toast from 'react-hot-toast';
 import {
+  Bell,
   Building2,
   Check,
   ChevronDown,
@@ -385,7 +386,7 @@ function Row({
   );
 }
 
-type SettingsTab = 'profile' | 'appearance' | 'regional' | 'hours' | 'branches' | 'calendar' | 'scrapping' | 'notices' | 'banners' | 'call-quality' | 'performance-policy' | 'webhooks';
+type SettingsTab = 'profile' | 'appearance' | 'regional' | 'hours' | 'branches' | 'calendar' | 'scrapping' | 'notices' | 'banners' | 'call-quality' | 'performance-policy' | 'webhooks' | 'notifications';
 
 function addressPostalCode(addr: BranchListItem['address']): string {
   if (!addr) return '';
@@ -1343,6 +1344,15 @@ export function SettingsContent() {
   const selectedBranch = branchTabs.find((b) => b.ref === branchRef);
 
   if (!canManageOrgSettings) {
+    const personalTab: 'calendar' | 'notifications' =
+      activeTab === 'notifications' ? 'notifications' : 'calendar';
+    const personalTabBtnClass = (tab: 'calendar' | 'notifications') =>
+      cn(
+        'rounded-md',
+        personalTab === tab
+          ? 'bg-violet-600 text-white hover:bg-violet-700 hover:text-white'
+          : 'text-gray-500 hover:bg-transparent hover:text-foreground'
+      );
     return (
       <div className={cn(appPageMainClass, 'flex w-full flex-col gap-6')}>
         <div data-tour="settings-page-header">
@@ -1351,19 +1361,41 @@ export function SettingsContent() {
             {t('pageDescriptionCalendarOnly')}
           </p>
         </div>
-        <UserNotificationPreferencesSection />
-        <CalendarIntegrationsSection />
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setActiveTab('calendar')}
+            className={personalTabBtnClass('calendar')}
+          >
+            <CalendarDays className="mr-2 size-4" />
+            {t('chrome.tabs.calendar')}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setActiveTab('notifications')}
+            className={personalTabBtnClass('notifications')}
+          >
+            <Bell className="mr-2 size-4" />
+            {t('chrome.tabs.notifications')}
+          </Button>
+        </div>
+        {personalTab === 'calendar' ? <CalendarIntegrationsSection /> : <UserNotificationPreferencesSection />}
       </div>
     );
   }
 
   if (!orgRef) {
+    // No organisation is selected, so the org tabs cannot render. Keep the personal settings reachable.
     return (
       <div className={cn(appPageMainClass, 'flex w-full flex-col gap-6 p-6')}>
-        <UserNotificationPreferencesSection />
         <p className="text-sm text-muted-foreground">
           {t('chrome.sections.selectOrg')}
         </p>
+        <UserNotificationPreferencesSection />
       </div>
     );
   }
@@ -1384,8 +1416,6 @@ export function SettingsContent() {
           {t('pageDescription')}
         </p>
       </div>
-
-      <UserNotificationPreferencesSection />
 
       {loading ? (
         <p className="text-sm text-muted-foreground">{tCommon('loading')}…</p>
@@ -1507,6 +1537,16 @@ export function SettingsContent() {
             {canManageWebhooks(backendUserData?.accessLevel) ? (
               <Button type="button" variant="ghost" size="sm" onClick={() => setActiveTab('webhooks')} className={tabBtnClass('webhooks')}>{t('chrome.tabs.webhooks')}</Button>
             ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setActiveTab('notifications')}
+              className={tabBtnClass('notifications')}
+            >
+              <Bell className="mr-2 size-4" />
+              {t('chrome.tabs.notifications')}
+            </Button>
           </div>
 
           {activeTab === 'profile' && (
@@ -3507,6 +3547,8 @@ export function SettingsContent() {
             <CallQualitySettingsSection orgRef={orgRef} />
           )}
           {activeTab === 'webhooks' && canManageWebhooks(backendUserData?.accessLevel) ? <WebhooksSection /> : null}
+
+          {activeTab === 'notifications' && <UserNotificationPreferencesSection />}
         </>
       )}
     </div>

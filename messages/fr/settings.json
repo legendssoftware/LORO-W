@@ -1,7 +1,7 @@
 {
   "pageTitle": "Paramètres",
   "pageDescription": "Gérez le profil de l’organisation, l’apparence, les paramètres régionaux, les horaires, les agences, le scrapping, les avis et les bannières de l’application.",
-  "pageDescriptionCalendarOnly": "Choisissez votre langue et les e-mails que vous recevez, puis connectez Outlook ou Google Calendar avec l’e-mail de votre compte LORO.",
+  "pageDescriptionCalendarOnly": "Connectez Outlook ou Google Calendar avec l’e-mail de votre compte LORO.",
   "yourLanguage": "Votre langue",
   "yourLanguageDescription": "Ce choix est le vôtre. Auto suit la langue ou le pays de l'appareil. Il ne change pas la locale de l'organisation ci-dessous.",
   "saved": "Vos préférences ont été enregistrées.",
@@ -265,7 +265,8 @@
       "banners": "Bannières",
       "performancePolicy": "Politique de performance",
       "callQuality": "Qualité des appels",
-      "webhooks": "Webhooks"
+      "webhooks": "Webhooks",
+      "notifications": "Notifications"
     },
     "sections": {
       "selectOrg": "Sélectionnez une organisation dans Clerk, puis rouvrez les Réglages.",
