@@ -1,7 +1,7 @@
 {
   "pageTitle": "Definições",
   "pageDescription": "Faça a gestão do perfil da organização, aspeto, predefinições regionais, horários, filiais, scrapping, avisos e banners da aplicação.",
-  "pageDescriptionCalendarOnly": "Escolha o seu idioma e os e-mails que recebe, e ligue o Outlook ou o Google Calendar com o e-mail da sua conta LORO.",
+  "pageDescriptionCalendarOnly": "Ligue o Outlook ou o Google Calendar com o e-mail da sua conta LORO.",
   "yourLanguage": "O seu idioma",
   "yourLanguageDescription": "Esta escolha é sua. Automático segue o idioma ou o país do dispositivo. Não altera o local da organização abaixo.",
   "saved": "As suas preferências foram guardadas.",
@@ -265,7 +265,8 @@
       "banners": "Faixas",
       "performancePolicy": "Política de desempenho",
       "callQuality": "Qualidade das chamadas",
-      "webhooks": "Webhooks"
+      "webhooks": "Webhooks",
+      "notifications": "Notificações"
     },
     "sections": {
       "selectOrg": "Selecione uma organização no Clerk e volte a abrir as Definições.",
