@@ -49,9 +49,10 @@ describe('buildReportsTargetsExportHeaders', () => {
     expect(headers).toContain('Email');
     expect(headers).not.toContain('Sales currency');
     expect(headers).toContain('Distance (km)');
-    expect(headers).toContain('All Activity (current)');
-    expect(headers).toContain('All Activity (target)');
-    expect(headers).toContain('All Activity %');
+    expect(headers).toContain('Calls (current)');
+    expect(headers).toContain('Calls (target)');
+    expect(headers).toContain('Calls %');
+    expect(headers).toContain('All Activity (volume)');
     expect(headers).toContain('Telephone');
     expect(headers).toContain('WhatsApp');
     expect(headers).toContain('Email');
@@ -67,7 +68,7 @@ describe('buildReportsTargetsExportHeaders', () => {
     expect(headers).toContain('Import discarded');
     expect(headers).toContain('Import deleted');
     expect(headers).toContain('Import touched');
-    expect(headers).toHaveLength(51);
+    expect(headers).toHaveLength(52);
   });
 
   it('includes R in sales headers for ZAR consolidated view', () => {
@@ -107,7 +108,7 @@ describe('reportsTargetRowToExportRow', () => {
     const row = reportsTargetRowToExportRow(minimalRow(), 'set');
     expect(row).not.toContain('anathi@gmail.com');
     expect(row[0]).toBe('Anathi Malikiti');
-    expect(row).toHaveLength(51);
+    expect(row).toHaveLength(52);
   });
 
   it('formats sales with currency prefix in set view', () => {
@@ -132,8 +133,9 @@ describe('reportsTargetRowToExportRow', () => {
       'set'
     );
     const headers = buildReportsTargetsExportHeaders('set');
-    expect(row[headers.indexOf('All Activity %')]).toBe('100%');
-    expect(row[headers.indexOf('All Activity (current)')]).toBe(formatExportCount(110));
+    expect(row[headers.indexOf('Calls %')]).toBe('65%');
+    expect(row[headers.indexOf('Calls (current)')]).toBe(formatExportCount(39));
+    expect(row[headers.indexOf('All Activity (volume)')]).toBe(formatExportCount(110));
     expect(row[headers.indexOf('Other')]).toBe(formatExportCount(1));
     expect(row[headers.indexOf('Leads %')]).toBe('48%');
     expect(row[headers.indexOf('Import touched')]).toBe(formatExportCount(0));
@@ -142,8 +144,9 @@ describe('reportsTargetRowToExportRow', () => {
   it('includes percent suffix on metric progress columns', () => {
     const row = reportsTargetRowToExportRow(minimalRow(), 'set');
     const headers = buildReportsTargetsExportHeaders('set');
-    expect(row[headers.indexOf('All Activity %')]).toBe('22%');
-    expect(row[headers.indexOf('All Activity (current)')]).toBe(formatExportCount(110));
+    expect(row[headers.indexOf('Calls %')]).toBe('17%');
+    expect(row[headers.indexOf('Calls (current)')]).toBe(formatExportCount(85));
+    expect(row[headers.indexOf('All Activity (volume)')]).toBe(formatExportCount(110));
     expect(row[headers.indexOf('Telephone')]).toBe(formatExportCount(70));
     expect(row[headers.indexOf('Sales %')]).toBe('2%');
     expect(row[headers.indexOf('Achievement %')]).toBe('45%');

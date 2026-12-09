@@ -3,10 +3,11 @@ import type { OrganisationNoticeContent } from '@/api/types/organisation-notice'
 
 export type PaceNoticeTheme = 'alert' | 'policy' | 'success';
 
-export type PerformanceInsightNextStep = 'calls' | 'leads' | 'quotations';
+export type PerformanceInsightNextStep = 'calls' | 'visits' | 'leads' | 'quotations';
 
 export type PerformanceInsightRecoveryChallenge = {
   calls: number;
+  visits?: number;
   newLeads: number;
   quotations: number;
   windowWorkingDays: number;
@@ -14,6 +15,7 @@ export type PerformanceInsightRecoveryChallenge = {
 
 export type PerformanceInsightRecovery = {
   calls: number;
+  visits?: number;
   newLeads: number;
   quotations: number;
   remainingWorkingDays: number;

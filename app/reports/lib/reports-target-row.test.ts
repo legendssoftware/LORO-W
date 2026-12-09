@@ -75,7 +75,7 @@ describe('activityCountsFromEngagement', () => {
 });
 
 describe('allActivityMetric', () => {
-  it('includes physical check-ins with the channel columns', () => {
+  it('includes physical check-ins with the channel columns as volume only', () => {
     const row = baseRow({
       activity: { all: 12, telephone: 3, whatsapp: 1, email: 1, landline: 2, other: 1 },
       calls: { current: 4, target: 60, progress: 7 },
@@ -83,8 +83,8 @@ describe('allActivityMetric', () => {
     });
     const metric = allActivityMetric(row);
     expect(metric.current).toBe(12);
-    expect(metric.target).toBe(60);
-    expect(metric.progress).toBe(20);
+    expect(metric.target).toBe(0);
+    expect(metric.progress).toBe(0);
     expect(metric.current).toBe(
       row.activity.telephone +
         row.activity.whatsapp +
@@ -497,7 +497,7 @@ describe('applyQuotationsEngagementToRow', () => {
   it('updates quotation count and amount without changing calls', () => {
     const row = baseRow({
       calls: { current: 10, target: 1200, progress: 1 },
-      quotations: { current: 0, target: 50000, amountCurrent: 12000, progress: 24, currency: 'ZAR' },
+      quotations: { current: 0, target: 10, amountCurrent: 12000, progress: 0, currency: 'ZAR' },
     });
     const next = applyQuotationsEngagementToRow(row, {
       quotationCount: 3,
