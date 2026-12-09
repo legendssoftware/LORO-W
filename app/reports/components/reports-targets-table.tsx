@@ -9,7 +9,6 @@ import {
 import { fuelUpfrontLabel } from '@/app/staff/components/fuel-allowance-meter';
 import { formatReportCurrencyCode } from '@/app/reports/lib/reports-chart-format';
 import {
-  allActivityMetric,
   showsFuelAllowance,
   sumUniqueErpSales,
   type ImportBookSummary,
@@ -448,7 +447,7 @@ function TeamMetricBar({
 function TeamTargetsPanel({ members }: { members: ReportsTargetRow[] }) {
   const salesCurrent = sumUniqueErpSales(members);
   const salesTarget = members.reduce((sum, row) => sum + row.sales.target, 0);
-  const callsCurrent = members.reduce((sum, row) => sum + allActivityMetric(row).current, 0);
+  const callsCurrent = members.reduce((sum, row) => sum + row.calls.current, 0);
   const callsTarget = members.reduce((sum, row) => sum + row.calls.target, 0);
   const visitsCurrent = members.reduce((sum, row) => sum + row.visits.current, 0);
   const visitsTarget = members.reduce((sum, row) => sum + row.visits.target, 0);
@@ -504,7 +503,7 @@ function TeamTargetsPanel({ members }: { members: ReportsTargetRow[] }) {
           valueLabel={`${currency} ${Math.round(salesCurrent).toLocaleString()} / ${Math.round(salesTarget).toLocaleString()}`}
         />
         <TeamMetricBar
-          label="All Activity"
+          label="Calls"
           progress={ratioPercent(callsCurrent, callsTarget)}
           valueLabel={`${formatCount(callsCurrent)} / ${formatCount(callsTarget)}`}
         />
@@ -613,8 +612,8 @@ export function ReportsTargetsTable({
       <TableHeader>
         <TableRow>
           <TableHead className="min-w-[12rem]">{t('tables.user')}</TableHead>
-          <TableHead title="Telephone + WhatsApp + Email + Landline + Other, versus the call quota. Physical visits are in the Visits column.">
-            {t('tables.allActivity')}
+          <TableHead title="Countable sales calls versus the call quota (excludes dead-air / unsubstantiated telephone). Channel columns are raw volume; physical visits are in Visits.">
+            {t('tables.calls')}
           </TableHead>
           <TableHead title="Telephone logs that are not landline-only, including voicemail and no-answer">
             {t('tables.telephone')}
@@ -725,11 +724,8 @@ export function ReportsTargetsTable({
                     <MetricCellSkeleton />
                   ) : (
                     <MetricCell
-                      cell={allActivityMetric(row)}
-                      done={
-                        row.calls.target > 0 &&
-                        allActivityMetric(row).current >= row.calls.target
-                      }
+                      cell={row.calls}
+                      done={row.calls.target > 0 && row.calls.current >= row.calls.target}
                       formatValue={(c) => `${formatCount(c.current)} / ${formatCount(c.target)}`}
                     />
                   )}

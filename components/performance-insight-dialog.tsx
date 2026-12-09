@@ -2,8 +2,12 @@
 
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, CheckCircle2, FileText, Phone, Target, UserPlus } from 'lucide-react';
-import type { PaceNoticeRecord, PerformanceInsightNextStep } from '@/api/endpoints/pace-notice';
+import { AlertTriangle, CheckCircle2, FileText, MapPin, Phone, Target, UserPlus } from 'lucide-react';
+import type {
+  PaceNoticeRecord,
+  PerformanceInsightNextStep,
+  PerformanceInsightRecovery,
+} from '@/api/endpoints/pace-notice';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -18,9 +22,21 @@ import { cn } from '@/lib/utils';
 
 const NEXT_STEP_COPY: Record<PerformanceInsightNextStep, { label: string; Icon: typeof Phone }> = {
   calls: { label: 'Prioritise calls', Icon: Phone },
+  visits: { label: 'Complete visits', Icon: MapPin },
   leads: { label: 'Generate leads', Icon: UserPlus },
   quotations: { label: 'Follow up quotations', Icon: FileText },
 };
+
+function formatRecoveryStillNeeded(recovery: PerformanceInsightRecovery): string {
+  const visits = recovery.visits ?? 0;
+  const parts = [
+    `${recovery.calls} calls`,
+    ...(visits > 0 ? [`${visits} visits`] : []),
+    `${recovery.newLeads} new leads`,
+    `${recovery.quotations} quotations`,
+  ];
+  return parts.join(', ');
+}
 
 const BAND_STYLES = {
   red: {
@@ -169,8 +185,7 @@ export function PerformanceInsightDialog({
 
           {insight.recovery ? (
             <p className="mt-4 text-xs text-muted-foreground">
-              Still to reach Min Expected: {insight.recovery.calls} calls, {insight.recovery.newLeads} new leads,{' '}
-              {insight.recovery.quotations} quotations
+              Still to reach Min Expected: {formatRecoveryStillNeeded(insight.recovery)}
               {insight.recovery.remainingWorkingDays > 0
                 ? ` over ${insight.recovery.remainingWorkingDays} working days`
                 : ''}

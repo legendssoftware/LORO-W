@@ -81,9 +81,10 @@ export function buildReportsTargetsExportHeaders(
     'User',
     'Branch',
     'Period',
-    'All Activity (current)',
-    'All Activity (target)',
-    'All Activity %',
+    'Calls (current)',
+    'Calls (target)',
+    'Calls %',
+    'All Activity (volume)',
     'Telephone',
     'WhatsApp',
     'Email',
@@ -174,15 +175,16 @@ export function reportsTargetRowToExportRow(
     landline: 0,
     other: 0,
   };
-  const activityMetric = allActivityMetric({ ...row, activity });
+  const activityVolume = allActivityMetric({ ...row, activity }).current;
 
   return [
     row.name?.trim() || '-',
     row.branch?.trim() || '-',
     row.periodLabel?.trim() || '-',
-    formatExportCount(activityMetric.current),
-    formatExportCount(activityMetric.target),
-    formatExportPercent(activityMetric.progress),
+    formatExportCount(row.calls.current),
+    formatExportCount(row.calls.target),
+    formatExportPercent(row.calls.progress),
+    formatExportCount(activityVolume),
     formatExportCount(activity.telephone),
     formatExportCount(activity.whatsapp),
     formatExportCount(activity.email),

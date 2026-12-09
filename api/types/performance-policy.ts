@@ -173,11 +173,13 @@ export interface PolicyCostPackage {
 
 export interface PolicyRecovery {
   calls: number;
+  visits?: number;
   newLeads: number;
   quotations: number;
   remainingWorkingDays: number;
   challenge?: {
     calls: number;
+    visits?: number;
     newLeads: number;
     quotations: number;
     windowWorkingDays: number;
