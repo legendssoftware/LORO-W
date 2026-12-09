@@ -178,18 +178,17 @@ export function allActivityCount(
 }
 
 /**
- * All Activity cell: every check-in versus the call quota.
- * The numerator is Telephone + WhatsApp + Email + Landline + Other + physical visits.
+ * Raw All Activity volume (channels + visits). Not scored against the call quota —
+ * use `row.calls` (countable) for Calls %.
  */
 export function allActivityMetric(
   row: Pick<ReportsTargetRow, 'activity' | 'calls' | 'visits'>
 ): ReportsTargetMetricCell {
   const current = allActivityCount(row);
-  const target = row.calls.target;
   return {
     current,
-    target,
-    progress: calcTargetProgress(current, target),
+    target: 0,
+    progress: 0,
   };
 }
 
@@ -420,7 +419,7 @@ function quotationsMetricFromList(
     current: count,
     target,
     amountCurrent: amount,
-    progress: calcTargetProgress(amount, target),
+    progress: calcTargetProgress(count, target),
     ...(currency != null ? { currency } : {}),
   };
 }
@@ -450,7 +449,7 @@ function quotationsFromPersonal(
     current: 0,
     target,
     amountCurrent: amount,
-    progress: calcTargetProgress(amount, target),
+    progress: calcTargetProgress(0, target),
     ...(currency != null ? { currency } : {}),
   };
 }
@@ -1209,7 +1208,7 @@ export function applyEngagementToRow(
     current: quotationCount,
     amountCurrent: quotationAmount,
     target: quotationsTarget,
-    progress: calcTargetProgress(quotationAmount, quotationsTarget),
+    progress: calcTargetProgress(quotationCount, quotationsTarget),
   };
 
   const metrics = buildRowMetrics(calls, leads, visits, quotations, row.sales, row.hours);
@@ -1238,7 +1237,7 @@ export function applyQuotationsEngagementToRow(
     ...row.quotations,
     current: quotationCount,
     amountCurrent: quotationAmount,
-    progress: calcTargetProgress(quotationAmount, row.quotations.target),
+    progress: calcTargetProgress(quotationCount, row.quotations.target),
   };
   const metrics = buildRowMetrics(
     row.calls,
