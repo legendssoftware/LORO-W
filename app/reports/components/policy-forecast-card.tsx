@@ -87,8 +87,9 @@ function ForecastFigures({ forecast, currency }: { forecast: PolicyForecast; cur
       </dl>
       {forecast.recovery ? (
         <p className="text-sm text-muted-foreground">
-          Still to reach Min Expected: {forecast.recovery.calls} calls, {forecast.recovery.newLeads} new leads,{' '}
-          {forecast.recovery.quotations} quotations
+          Still to reach Min Expected: {forecast.recovery.calls} calls
+          {(forecast.recovery.visits ?? 0) > 0 ? `, ${forecast.recovery.visits} visits` : ''},{' '}
+          {forecast.recovery.newLeads} new leads, {forecast.recovery.quotations} quotations
           {forecast.recovery.remainingWorkingDays > 0
             ? ` over ${forecast.recovery.remainingWorkingDays} working days`
             : ''}

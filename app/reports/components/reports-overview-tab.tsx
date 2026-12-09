@@ -52,7 +52,6 @@ import { resolveAttendanceReportPeriodHours } from '@/api/types/attendance';
 import type { FuelAllowanceBalance } from '@/api/endpoints/fuel-allowance';
 import type { UserListItem, UserTargetListFields } from '@/api/endpoints/user';
 import {
-  allActivityMetric,
   applyErpSalesToRow,
   applyFuelForecastToRow,
   applyImportBookToRow,
@@ -155,8 +154,8 @@ function sortTargetRows(
         );
       case 'calls':
         return (
-          allActivityMetric(b).progress - allActivityMetric(a).progress ||
-          allActivityMetric(b).current - allActivityMetric(a).current ||
+          b.calls.progress - a.calls.progress ||
+          b.calls.current - a.calls.current ||
           a.name.localeCompare(b.name)
         );
       case 'visits':
@@ -699,7 +698,8 @@ export function ReportsOverviewTab() {
   const quotationEngagementError =
     !!engagementQueryParams && engagementQuery.isError;
   const hoursOverlayPending =
-    !!rangeParams && !hoursOverlayReady && !attendanceReportQuery.isError;
+    (!!rangeParams && !hoursOverlayReady && !attendanceReportQuery.isError) ||
+    engagementOverlayPending;
   const quotationCountAvailable = engagementReady;
 
   const cohortRows = useMemo((): ReportsTargetRow[] => {
