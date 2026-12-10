@@ -12,6 +12,9 @@ const PRODUCTION_CLERK_ORIGINS = [
 /** Origins that serve documents embedded in iframes (ePOD proof-of-delivery PDFs). */
 export const PDF_FRAME_SOURCES = ["https://storage.googleapis.com"] as const;
 
+/** Office Online viewer used to preview Word and Excel files on the Documents page. */
+export const OFFICE_VIEWER_FRAME_SOURCES = ["https://view.officeapps.live.com"] as const;
+
 function decodeClerkFrontendHost(publishableKey: string | undefined): string | null {
   const key = publishableKey?.trim();
   if (!key) return null;
@@ -111,7 +114,7 @@ export function contentSecurityPolicy(env: {
     "worker-src 'self' blob:",
     "child-src 'self' blob:",
     // storage.googleapis.com hosts the ePOD PDFs (StorageService publicUrl) shown in the proof-of-delivery iframe.
-    `frame-src 'self' ${clerkHttps} https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.clerk.com https://appleid.apple.com ${PDF_FRAME_SOURCES.join(" ")}`,
+    `frame-src 'self' ${clerkHttps} https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.clerk.com https://appleid.apple.com ${PDF_FRAME_SOURCES.join(" ")} ${OFFICE_VIEWER_FRAME_SOURCES.join(" ")}`,
     "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'self'",

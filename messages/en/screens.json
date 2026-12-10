@@ -1881,6 +1881,36 @@
         "title": "The map",
         "description": "Pins are branches, headquarters, competitors, and clients. Select a pin to read what it is. A missing pin usually means the address was not geocoded yet. Use Geocode in the tools when addresses are empty. Routes and simulations draw on top of these pins. They do not move a client's saved address."
       }
+    },
+    "knowledge": {
+      "header": {
+        "title": "Knowledge Centre",
+        "description": "This is where the company publishes its official documents. Policies & Procedures are the rules each department expects you to follow. Technical Datasheets are the product data sheets (TDS) for what we sell. Every department keeps its own documents up to date from Settings, so what you see here is always the current version."
+      },
+      "policies": {
+        "title": "Policies & Procedures",
+        "description": "This tab lists every policy that applies to you, from HR, Sales, Finance, Operations, IT and any other department. A pink 'Read required' badge means you still have to open the document and acknowledge it. A green 'Acknowledged' badge means you have already confirmed the current version. When a policy is updated, it goes back to 'Read required' so you can read the new version."
+      },
+      "datasheets": {
+        "title": "Technical Datasheets",
+        "description": "This tab holds the product datasheets for each company, such as BitDrywall and FuseChem. Datasheets are for reference, so they never need an acknowledgement. Open one to view the PDF, or copy a link to send it to a customer. The link expires after one hour."
+      },
+      "pending": {
+        "title": "Documents waiting for you",
+        "description": "This banner counts the policies you still need to read and acknowledge. Click 'Show what I need to read' to filter the list down to just those documents. The banner disappears once everything is acknowledged. You also get a reminder notification if a policy stays unacknowledged for a few days."
+      },
+      "filters": {
+        "title": "Filters",
+        "description": "On Policies, filter by the department that owns the policy and by acknowledgement status. On Technical Datasheets, filter by company and then by product category. Filters only change what is shown on this page. Choose the first option in each list to see everything again."
+      },
+      "search": {
+        "title": "Search",
+        "description": "Type part of a title, document code, company or category to narrow the list as you type. Search works within the tab you are on. Clear the box to see every document again."
+      },
+      "list": {
+        "title": "Open and acknowledge",
+        "description": "Click a document to open its details. Use View PDF to read the current version, then tick the confirmation box and click Acknowledge. The checkbox stays disabled until you have opened the PDF. Your name, the date and the version are recorded for the compliance report. Version history shows what changed in each release."
+      }
     }
   },
   "tables": {
@@ -3876,7 +3906,29 @@
     "noFileChosen": "No file chosen",
     "requiredFields": "Title, file, and person are required",
     "uploaded": "Document uploaded",
-    "uploadFailed": "Could not upload"
+    "uploadFailed": "Could not upload",
+    "typeLabel": "Type",
+    "sizeLabel": "Size",
+    "allTypes": "All types",
+    "allSizes": "All sizes",
+    "kinds": {
+      "image": "Image",
+      "pdf": "PDF",
+      "word": "Word document",
+      "spreadsheet": "Spreadsheet",
+      "other": "Other"
+    },
+    "sizes": {
+      "small": "Under 100 KB",
+      "medium": "100 KB – 1 MB",
+      "large": "1 – 5 MB",
+      "xlarge": "Over 5 MB"
+    },
+    "noPreview": "No preview for this file type. Download it to open.",
+    "deleteTitle": "Delete document?",
+    "deleteDescription": "\"{{title}}\" will be removed from the bucket and the library. This cannot be undone.",
+    "deleted": "Document deleted",
+    "deleteFailed": "Could not delete the document"
   },
   "warnings": {
     "issueWarning": "Issue warning",
@@ -4046,5 +4098,128 @@
     "stepNav": "Form steps",
     "hasErrors": "has errors",
     "empty": "—"
+  },
+  "knowledge": {
+    "title": "Knowledge Centre",
+    "description": "Company policies, procedures and product documentation.",
+    "searchPlaceholder": "Search documents",
+    "tabs": {
+      "policies": "Policies & Procedures",
+      "datasheets": "Technical Datasheets"
+    },
+    "allDepartments": "All",
+    "allCompanies": "All companies",
+    "allCategories": "All categories",
+    "empty": "No documents have been published yet.",
+    "emptyFiltered": "No documents match your filters.",
+    "pendingBanner": "You have {{count}} policy document(s) to read and acknowledge.",
+    "ackStatus": {
+      "required": "Read required",
+      "acknowledged": "Acknowledged",
+      "notRequired": "Reference"
+    },
+    "updated": "Updated {{date}}",
+    "viewPdf": "View PDF",
+    "share": "Copy link",
+    "linkCopied": "Link copied. It expires in one hour.",
+    "versionHistory": "Version history",
+    "noFile": "No file has been published yet.",
+    "acknowledge": {
+      "title": "Acknowledge this policy",
+      "checkbox": "I have read and understood {{title}} {{version}}.",
+      "confirm": "Acknowledge",
+      "openFirst": "Open the document before acknowledging it.",
+      "done": "Acknowledged on {{date}}",
+      "success": "Thank you. Your acknowledgement has been recorded.",
+      "stale": "A newer version was published. Open it and acknowledge again."
+    },
+    "errors": {
+      "openFailed": "Could not open the document.",
+      "ackFailed": "Could not record your acknowledgement."
+    },
+    "settings": {
+      "title": "Knowledge Centre",
+      "description": "Upload and publish policies, procedures and technical datasheets. Staff read them on the web and in the mobile app.",
+      "sections": {
+        "documents": "Documents",
+        "compliance": "Compliance",
+        "departments": "Departments & publishers"
+      },
+      "newDocument": "New document",
+      "editDocument": "Edit document",
+      "newVersion": "New version",
+      "archive": "Archive",
+      "restore": "Restore",
+      "compliance": "Compliance",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "kind": {
+        "policy": "Policy / procedure",
+        "datasheet": "Technical datasheet"
+      },
+      "allKinds": "All types",
+      "noManageAccess": "You are not a publisher for any department. Ask an admin to add you.",
+      "noDocuments": "No documents yet. Create the first one.",
+      "fields": {
+        "kind": "Type",
+        "title": "Title",
+        "code": "Reference code",
+        "description": "Description",
+        "department": "Owning department",
+        "company": "Company",
+        "category": "Category",
+        "audience": "Who must read it",
+        "audienceAll": "All staff",
+        "audienceDepartments": "Selected departments",
+        "requiresAck": "Require electronic acknowledgement",
+        "file": "PDF file",
+        "versionLabel": "Version",
+        "changeSummary": "What changed"
+      },
+      "fileHint": "Publishing a new file asks everyone in the audience to acknowledge again.",
+      "currentFile": "Current version: {{version}}",
+      "saveDraft": "Save draft",
+      "saveAndPublish": "Save and publish",
+      "saving": "Saving…",
+      "saved": "Document saved",
+      "published": "Version published",
+      "saveFailed": "Could not save the document",
+      "pdfOnly": "Please choose a PDF file.",
+      "titleRequired": "Enter a title and choose a department.",
+      "complianceView": {
+        "empty": "No published policies need acknowledgement yet.",
+        "acknowledged": "Acknowledged",
+        "pending": "Pending",
+        "export": "Export CSV",
+        "employee": "Employee",
+        "department": "Department",
+        "viewedAt": "Opened",
+        "acknowledgedAt": "Acknowledged",
+        "notYet": "Not yet",
+        "progress": "{{acknowledged}} of {{total}} staff",
+        "details": "View staff"
+      },
+      "departments": {
+        "add": "Add department",
+        "name": "Name",
+        "code": "Code",
+        "codeHint": "Must match the department on employee profiles, for example sales.",
+        "publishers": "Publishers",
+        "addPublisher": "Add publisher",
+        "selectUser": "Select a user",
+        "noPublishers": "No publishers yet. Only admins and owners can publish.",
+        "remove": "Remove",
+        "created": "Department added",
+        "inactive": "Inactive",
+        "adminOnly": "Only admins and owners can change departments and publishers."
+      }
+    },
+    "allDepartmentsLong": "All departments",
+    "allStatuses": "All statuses",
+    "statusFilter": "Acknowledgement status",
+    "showPending": "Show what I need to read"
   }
 }

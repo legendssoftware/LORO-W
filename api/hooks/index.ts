@@ -390,6 +390,7 @@ export {
   useDeleteGeofenceMutation,
 } from './use-geofences';
 export { useDocumentsLibrary, useCreateDocumentRecordMutation } from './use-documents-library';
+export * from './use-knowledge';
 export {
   useQuotationConversionStatus,
   useConvertQuotationMutation,

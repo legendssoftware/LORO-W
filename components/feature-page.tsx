@@ -25,6 +25,8 @@ type FeatureShellProps = {
   /** Prefix for driver.js anchors: `{tourId}-page-header`, `-actions`, `-filters`, `-content`. */
   tourId?: string;
   actions?: ReactNode;
+  /** Underline page tabs rendered between the header and the toolbar. */
+  tabs?: ReactNode;
   filters?: ReactNode;
   /** Sits before the action buttons so the primary button stays last. */
   search?: ReactNode;
@@ -50,6 +52,7 @@ export function FeatureShell({
   description,
   tourId,
   actions,
+  tabs,
   filters,
   search,
   isLoading,
@@ -73,6 +76,7 @@ export function FeatureShell({
         <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       </div>
+      {tabs ? <div {...tourAttr(tourId, 'tabs')}>{tabs}</div> : null}
       {hasToolbar ? (
         <div className="flex w-full min-w-0 flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto" {...tourAttr(tourId, 'filters')}>
