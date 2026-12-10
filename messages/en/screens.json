@@ -76,7 +76,8 @@
     "applyFilters": "Apply filters",
     "selectDates": "Select dates",
     "clear": "Clear",
-    "exporting": "Exporting…"
+    "exporting": "Exporting…",
+    "saving": "Saving…"
   },
   "dashboard": {
     "logs": "Logs",
@@ -746,6 +747,19 @@
     "reasonPlaceholder": "Required when you reject",
     "cancelRequest": "Cancel request",
     "datesRequired": "Start and end dates are required",
+    "startBeforeEnd": "Start date must be on or before the end date",
+    "halfDay": "Half day",
+    "halfDayPeriod": "Half day period",
+    "halfDayPeriodRequired": "Choose a morning or afternoon half",
+    "firstHalf": "First half",
+    "secondHalf": "Second half",
+    "paid": "Paid leave",
+    "paidAmount": "Paid amount",
+    "attachments": "Attachments",
+    "addImage": "Add image",
+    "addDocument": "Add document",
+    "yes": "Yes",
+    "no": "No",
     "requested": "Leave requested",
     "couldNotRequest": "Could not request leave",
     "reasonRequired": "A rejection reason is required",
@@ -2912,6 +2926,8 @@
           "jobInformationDesc": "HR-assigned role, reporting line, leave entitlement, and wage schedule. Salary amount stays on Targets.",
           "assignedClients": "Assigned clients",
           "assignedClientsDesc": "Clients linked to this user by sales code.",
+          "performanceWarnings": "Performance warnings",
+          "formalWarnings": "Formal warnings",
           "userTargets": "User targets",
           "userTargetsDesc": "Performance targets and cost breakdown. Use the \"Save\" button at the bottom of the page to persist these together with the rest of the user (creates targets if the user has none).",
           "managedBranches": "Managed branches",
@@ -4020,5 +4036,15 @@
     "running": "Running…",
     "resultsTitle": "Simulation results",
     "dataQuality": "Data quality"
+  },
+  "stepForm": {
+    "stepOf": "Step {{current}} of {{total}}: {{label}}.",
+    "sectionOf": "Section {{current}} of {{total}}: {{label}}",
+    "review": "Review",
+    "details": "Details",
+    "reviewHint": "Check the details below, then save.",
+    "stepNav": "Form steps",
+    "hasErrors": "has errors",
+    "empty": "—"
   }
 }

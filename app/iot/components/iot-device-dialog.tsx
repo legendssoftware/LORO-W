@@ -12,23 +12,30 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { DialogCloseButton } from '@/components/dialog-close-button';
+  Box,
+  Camera,
+  Cog,
+  Cpu,
+  DoorOpen,
+  Nfc,
+  Radio,
+  RadioTower,
+  Router,
+  ScanBarcode,
+  Unplug,
+  Wifi,
+  WifiOff,
+  Wrench,
+} from 'lucide-react';
+import {
+  FormOptionPicker,
+  StepFormDialog,
+  formOptionIcon,
+  useStepNavigation,
+  type StepDefinition,
+} from '@/components/step-form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import type { BranchListItem } from '@/api/types/branch';
 import { getBranchDisplayLabel } from '@/api/types/branch';
 import type { DeviceStatus, DeviceType, IotDevice } from '@/api/types/iot';
@@ -38,6 +45,11 @@ import {
   useUpdateIotDeviceMutation,
 } from '@/api/hooks/use-iot-devices';
 import { SearchableBranchPicker } from '@/components/filters/searchable-filter-comboboxes';
+
+const IOT_DEVICE_STEPS: StepDefinition[] = [
+  { id: 'device', label: 'Device' },
+  { id: 'network', label: 'Network & location' },
+];
 
 const DEVICE_STATUSES: DeviceStatus[] = [
   'online',
@@ -59,6 +71,27 @@ const DEVICE_TYPES: DeviceType[] = [
   'beacon',
   'other',
 ];
+
+const DEVICE_TYPE_ICONS: Record<DeviceType, typeof Cpu> = {
+  door_sensor: DoorOpen,
+  camera: Camera,
+  sensor: Radio,
+  actuator: Cog,
+  controller: Cpu,
+  gateway: Router,
+  rfid: Nfc,
+  nfc: Nfc,
+  barcode: ScanBarcode,
+  beacon: RadioTower,
+  other: Box,
+};
+
+const DEVICE_STATUS_ICONS: Record<DeviceStatus, typeof Wifi> = {
+  online: Wifi,
+  offline: WifiOff,
+  maintenance: Wrench,
+  disconnected: Unplug,
+};
 
 function sortBranches(rows: BranchListItem[]) {
   return [...rows].sort((a, b) =>
@@ -126,23 +159,34 @@ export function IotDeviceDialog({
     onOpenChange(next);
   }
 
+  function isDeviceStepValid(): boolean {
+    const branchIdNum = Number(branchUid);
+    if (!branchUid || !Number.isFinite(branchIdNum) || branchIdNum < 1) return false;
+    if (!isCreate) return true;
+    const idTrim = deviceID.trim().toUpperCase();
+    return /^[A-Z0-9_-]+$/.test(idTrim) && idTrim.length >= 3;
+  }
+
+  function isNetworkStepValid(): boolean {
+    const portNum = Number(devicePort);
+    return Number.isFinite(portNum) && portNum >= 1 && portNum <= 65535;
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!isDeviceStepValid()) {
+      nav.jumpTo(0);
+      return;
+    }
+    if (!isNetworkStepValid()) {
+      nav.jumpTo(1);
+      return;
+    }
     const portNum = Number(devicePort);
-    if (!Number.isFinite(portNum) || portNum < 1 || portNum > 65535) {
-      return;
-    }
-
     const branchIdNum = Number(branchUid);
-    if (!branchUid || !Number.isFinite(branchIdNum) || branchIdNum < 1) {
-      return;
-    }
 
     if (isCreate) {
       const idTrim = deviceID.trim().toUpperCase();
-      if (!/^[A-Z0-9_-]+$/.test(idTrim) || idTrim.length < 3) {
-        return;
-      }
       await createMutation.mutateAsync({
         branchID: branchIdNum,
         deviceID: idTrim,
@@ -183,27 +227,46 @@ export function IotDeviceDialog({
 
   const sortedBranches = React.useMemo(() => sortBranches(branches), [branches]);
   const busy = createMutation.isPending || updateMutation.isPending;
+  const nav = useStepNavigation({
+    steps: IOT_DEVICE_STEPS,
+    mode: isCreate ? 'create' : 'edit',
+    validateStep: (index) => (index === 0 ? isDeviceStepValid() : isNetworkStepValid()),
+  });
+  const stepId = nav.steps[nav.step]?.id;
 
   return (
     <>
-      <Dialog open={open} onOpenChange={handleClose}>
-        <DialogContent
-          showCloseButton={false}
-          className="max-h-[90vh] overflow-y-auto sm:max-w-lg pt-12 pr-14"
-        >
-          <div className="absolute top-4 right-4 z-10">
-            <DialogCloseButton />
-          </div>
-          <DialogHeader>
-            <DialogTitle>{isCreate ? 'Register device' : device?.deviceID}</DialogTitle>
-            <DialogDescription>
-              {isCreate
-                ? 'Add an IoT device for your organisation. Org scope is taken from your signed-in profile.'
-                : 'Update network settings, location, type, or status.'}
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={onSubmit} className="space-y-4">
+      <StepFormDialog
+        open={open}
+        onOpenChange={handleClose}
+        icon={Cpu}
+        title={isCreate ? 'Register device' : (device?.deviceID ?? 'Device')}
+        description={
+          isCreate
+            ? 'Add an IoT device for your organisation. Org scope is taken from your signed-in profile.'
+            : 'Update network settings, location, type, or status.'
+        }
+        nav={nav}
+        onSubmit={(event) => void onSubmit(event)}
+        isPending={busy}
+        submitLabel={isCreate ? 'Create' : 'Save changes'}
+        contentClassName="sm:max-w-lg"
+        footerExtra={
+          !isCreate ? (
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={busy || deleteMutation.isPending}
+              onClick={() => setDeleteOpen(true)}
+            >
+              Delete
+            </Button>
+          ) : null
+        }
+      >
+        <div className="space-y-4">
+          {stepId === 'device' && (
+            <>
             {!isCreate && device ? (
               <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground space-y-1">
                 <p>
@@ -244,7 +307,7 @@ export function IotDeviceDialog({
                 onBranchChange={setBranchUid}
                 withAllOption={false}
                 emptySelectionLabel="Select branch"
-                triggerClassName="w-full max-w-none justify-between font-normal"
+                triggerClassName="h-9 w-full sm:w-full max-w-none justify-between font-normal"
                 searchPlaceholder="Search branches…"
               />
             </div>
@@ -252,44 +315,38 @@ export function IotDeviceDialog({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Type</Label>
-                <Select
+                <FormOptionPicker
                   value={deviceType}
                   onValueChange={(v) => setDeviceType(v as DeviceType)}
                   disabled={busy}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {DEVICE_TYPES.map((t) => (
-                      <SelectItem key={t} value={t}>
-                        {t.replace(/_/g, ' ')}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  placeholder="Type"
+                  options={DEVICE_TYPES.map((item) => ({
+                    value: item,
+                    label: item.replace(/_/g, ' '),
+                    icon: formOptionIcon(DEVICE_TYPE_ICONS[item]),
+                  }))}
+                />
               </div>
               <div className="space-y-2">
                 <Label>Status</Label>
-                <Select
+                <FormOptionPicker
                   value={currentStatus}
                   onValueChange={(v) => setCurrentStatus(v as DeviceStatus)}
                   disabled={busy}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {DEVICE_STATUSES.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {s.replace(/_/g, ' ')}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  placeholder="Status"
+                  options={DEVICE_STATUSES.map((item) => ({
+                    value: item,
+                    label: item.replace(/_/g, ' '),
+                    icon: formOptionIcon(DEVICE_STATUS_ICONS[item]),
+                  }))}
+                />
               </div>
             </div>
 
+            </>
+          )}
+          {stepId === 'network' && (
+            <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="iot-ip">IP address</Label>
@@ -340,37 +397,10 @@ export function IotDeviceDialog({
               />
             </div>
 
-            <DialogFooter className="gap-2 sm:justify-between flex-col-reverse sm:flex-row">
-              {!isCreate ? (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  className="w-full sm:w-auto"
-                  disabled={busy || deleteMutation.isPending}
-                  onClick={() => setDeleteOpen(true)}
-                >
-                  Delete
-                </Button>
-              ) : (
-                <span />
-              )}
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => handleClose(false)}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" variant="default" disabled={busy}>
-                  {isCreate ? 'Create' : 'Save changes'}
-                </Button>
-              </div>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+            </>
+          )}
+        </div>
+      </StepFormDialog>
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>

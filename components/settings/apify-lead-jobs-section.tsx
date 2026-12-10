@@ -86,6 +86,12 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Loader2Icon } from '@/lib/icons';
+import {
+  StepFooter,
+  StepIndicator,
+  useStepNavigation,
+  type StepDefinition,
+} from '@/components/step-form';
 
 const PANEL_CLASS = 'rounded-xl border border-border bg-card shadow-sm';
 const MAX_SEARCH_TERMS = 5;
@@ -102,6 +108,12 @@ const ISO_DAYS: { id: number; label: string }[] = [
   { id: 5, label: 'Fri' },
   { id: 6, label: 'Sat' },
   { id: 7, label: 'Sun' },
+];
+
+const JOB_FORM_STEPS: StepDefinition[] = [
+  { id: 'search', label: 'Search' },
+  { id: 'schedule', label: 'Schedule' },
+  { id: 'assignment', label: 'Assignment' },
 ];
 
 type AssignmentMode = 'users' | 'branch';
@@ -368,6 +380,23 @@ export function ApifyLeadJobsSection({ orgTimezone }: ApifyLeadJobsSectionProps)
     !branchPoolLoading &&
     !branchUsersQueries.some((q) => (q.data?.data?.length ?? 0) > 0);
 
+  const jobNav = useStepNavigation({
+    steps: JOB_FORM_STEPS,
+    mode: isEdit ? 'edit' : 'create',
+    validateStep: (index) => {
+      if (index === 0 && (searchTerms.length === 0 || !form.locationQuery.trim())) {
+        toast.error('Enter search terms and a location.');
+        return false;
+      }
+      if (index === 1 && form.daysOfWeek.length === 0) {
+        toast.error('Pick at least one weekday.');
+        return false;
+      }
+      return true;
+    },
+  });
+  const jobStepId = jobNav.steps[jobNav.step]?.id;
+
   const startMutation = useStartApifyLeadRunMutation();
   const importMutation = useImportApifyLeadsMutation();
 
@@ -377,6 +406,7 @@ export function ApifyLeadJobsSection({ orgTimezone }: ApifyLeadJobsSectionProps)
 
   function resetNewJobWizard(nextForm?: JobFormState) {
     setNewJobStep('form');
+    jobNav.reset();
     setRunId(null);
     setRunStatus(null);
     setPreview(null);
@@ -483,6 +513,7 @@ export function ApifyLeadJobsSection({ orgTimezone }: ApifyLeadJobsSectionProps)
   }, [dialogOpen, isNew, newJobStep, runId, client]);
 
   function openEdit(job: ApifyLeadScrapeJobRecord) {
+    jobNav.reset();
     setForm(recordToForm(job));
     setAssigneeSearch('');
     setEditingUid(job.uid);
@@ -942,6 +973,14 @@ export function ApifyLeadJobsSection({ orgTimezone }: ApifyLeadJobsSectionProps)
             </div>
           ) : (
             <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-2">
+              <StepIndicator
+                steps={jobNav.steps}
+                currentStep={jobNav.step}
+                onStepClick={jobNav.goTo}
+                isStepClickable={jobNav.canJump}
+              />
+              {jobStepId === 'search' && (
+                <>
               <div className="grid gap-2">
                 <Label htmlFor="apify-job-name">Name (optional)</Label>
                 <Input
@@ -1000,6 +1039,10 @@ export function ApifyLeadJobsSection({ orgTimezone }: ApifyLeadJobsSectionProps)
                   Enrich emails (extra Apify cost)
                 </label>
               </div>
+                </>
+              )}
+              {jobStepId === 'schedule' && (
+                <>
               <div className="grid gap-2">
                 <Label>Weekdays</Label>
                 <div className="flex flex-wrap gap-1.5">
@@ -1062,6 +1105,10 @@ export function ApifyLeadJobsSection({ orgTimezone }: ApifyLeadJobsSectionProps)
                   pick people below.
                 </p>
               ) : null}
+                </>
+              )}
+              {jobStepId === 'assignment' && (
+                <>
               <AssignmentFields
                 form={form}
                 setForm={setForm}
@@ -1073,6 +1120,8 @@ export function ApifyLeadJobsSection({ orgTimezone }: ApifyLeadJobsSectionProps)
                 branchPoolLoading={branchPoolLoading}
                 branchPoolEmpty={branchPoolEmpty}
               />
+                </>
+              )}
             </div>
           )}
 
@@ -1143,48 +1192,44 @@ export function ApifyLeadJobsSection({ orgTimezone }: ApifyLeadJobsSectionProps)
                 {newJobStep === 'scraping' ? 'Close' : 'Cancel'}
               </Button>
             ) : isNew ? (
-              <>
-                <Button type="button" variant="outline" onClick={closeDialog}>
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={!canSaveSchedule || saveMut.isPending}
-                  onClick={() => saveMut.mutate()}
-                >
-                  {saveMut.isPending ? 'Saving…' : 'Save schedule only'}
-                </Button>
-                <Button
-                  type="button"
-                  disabled={!canStartScrape || startMutation.isPending}
-                  className="bg-purple-600 text-white hover:bg-purple-700 hover:text-white"
-                  onClick={() => void handleStartScrape()}
-                >
-                  {startMutation.isPending ? (
-                    <>
-                      <Loader2Icon className="mr-2 size-4 animate-spin" />
-                      Starting…
-                    </>
-                  ) : (
-                    'Start scrape'
-                  )}
-                </Button>
-              </>
+              <StepFooter
+                className="w-full"
+                isFirst={jobNav.isFirst}
+                isLast={jobNav.isLast}
+                isPending={startMutation.isPending || saveMut.isPending}
+                mode="create"
+                onBack={jobNav.back}
+                onNext={() => void jobNav.next()}
+                onCancel={closeDialog}
+                onSubmit={() => void handleStartScrape()}
+                submitLabel="Start scrape"
+                submitDisabled={!canStartScrape}
+                extra={
+                  jobNav.isLast ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={!canSaveSchedule || saveMut.isPending}
+                      onClick={() => saveMut.mutate()}
+                    >
+                      {saveMut.isPending ? 'Saving…' : 'Save schedule only'}
+                    </Button>
+                  ) : null
+                }
+              />
             ) : isEdit ? (
-              <>
-                <Button type="button" variant="outline" onClick={closeDialog}>
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  disabled={!canSaveSchedule || saveMut.isPending}
-                  className="bg-purple-600 text-white hover:bg-purple-700"
-                  onClick={() => saveMut.mutate()}
-                >
-                  {saveMut.isPending ? 'Saving…' : 'Save'}
-                </Button>
-              </>
+              <StepFooter
+                className="w-full"
+                isFirst={jobNav.isFirst}
+                isLast={jobNav.isLast}
+                isPending={saveMut.isPending}
+                mode="edit"
+                onBack={jobNav.back}
+                onNext={() => void jobNav.next()}
+                onCancel={closeDialog}
+                onSubmit={() => saveMut.mutate()}
+                submitDisabled={!canSaveSchedule}
+              />
             ) : (
               <Button type="button" variant="outline" onClick={closeDialog}>
                 Close

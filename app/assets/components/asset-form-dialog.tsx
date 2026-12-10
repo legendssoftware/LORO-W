@@ -1,6 +1,19 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import {
+  Bus,
+  Car,
+  CarFront,
+  CircleDot,
+  Droplet,
+  Fuel,
+  GitBranch,
+  Globe,
+  MapPin,
+  Package,
+  Truck,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,17 +30,18 @@ import type {
   VehicleSizeClass,
 } from '@/api/types/asset';
 import { VEHICLE_DESIGNATION_LABELS } from '@/api/types/asset';
-import { getBranchDisplayLabel } from '@/api/types/branch';
-import { SearchableUserPicker } from '@/components/filters/searchable-filter-comboboxes';
-import { Button } from '@/components/ui/button';
-import { DatePickerField } from '@/components/ui/date-picker-field';
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  SearchableBranchPicker,
+  SearchableUserPicker,
+} from '@/components/filters/searchable-filter-comboboxes';
+import {
+  FormDateButton,
+  FormOptionPicker,
+  StepFormDialog,
+  formOptionIcon,
+  useStepForm,
+  type StepDefinition,
+} from '@/components/step-form';
 import {
   Form,
   FormControl,
@@ -37,17 +51,26 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Loader2Icon } from '@/lib/icons';
-import { cn } from '@/lib/utils';
-import { ASSET_CATEGORY_OPTIONS } from '../lib/asset-display';
-import { ASSET_MODAL_CONTENT_CLASS } from './asset-dialog-shared';
+import { ASSET_CATEGORY_OPTIONS, assetCategoryIcon } from '../lib/asset-display';
+
+const SIZE_ICONS: Record<VehicleSizeClass, typeof Car> = {
+  compact: Car,
+  sedan: Car,
+  suv: CarFront,
+  bakkie: Truck,
+  van: Bus,
+  truck: Truck,
+  other: CircleDot,
+};
+
+const DESIGNATION_ICONS: Record<VehicleDesignation, typeof Truck> = {
+  local_delivery: MapPin,
+  hauling: Truck,
+  cross_border: Globe,
+  inter_branch: GitBranch,
+  collection: Package,
+  other: CircleDot,
+};
 
 
 const SIZE_OPTIONS: { value: VehicleSizeClass; label: string }[] = [
@@ -63,6 +86,40 @@ const SIZE_OPTIONS: { value: VehicleSizeClass; label: string }[] = [
 const DESIGNATION_OPTIONS: { value: VehicleDesignation; label: string }[] = (
   Object.entries(VEHICLE_DESIGNATION_LABELS) as Array<[VehicleDesignation, string]>
 ).map(([value, label]) => ({ value, label }));
+
+const STEP_GRID_CLASS = 'grid gap-4 sm:grid-cols-2';
+
+const ASSET_STEPS: StepDefinition[] = [
+  {
+    id: 'basics',
+    label: 'Basics',
+    fields: ['category', 'displayName', 'brand', 'modelNumber', 'serialNumber', 'purchaseDate'],
+  },
+  {
+    id: 'vehicle',
+    label: 'Vehicle',
+    fields: [
+      'vehicleSizeClass',
+      'fuelType',
+      'ratedKmPerLitre',
+      'tankCapacityLitres',
+      'vehicleDesignation',
+      'tonnageKg',
+      'tareWeightKg',
+      'grossVehicleMassKg',
+      'cargoVolumeM3',
+      'maxPalletCapacity',
+      'axleCount',
+      'registrationPlate',
+    ],
+  },
+  {
+    id: 'insurance',
+    label: 'Insurance',
+    fields: ['hasInsurance', 'insuranceProvider', 'insuranceExpiryDate'],
+  },
+  { id: 'assignment', label: 'Assignment', fields: ['ownerUid', 'branchUid'] },
+];
 
 const assetFormSchema = z
   .object({
@@ -285,6 +342,16 @@ export function AssetFormDialog({
   const hasInsurance = form.watch('hasInsurance');
   const isVehicle = category === 'VEHICLE';
   const insuranceRequired = !isVehicle || hasInsurance;
+  const steps = useMemo(
+    () =>
+      ASSET_STEPS.filter(
+        (step) =>
+          (step.id !== 'vehicle' || isVehicle) && (step.id !== 'assignment' || canReassign)
+      ),
+    [isVehicle, canReassign]
+  );
+  const nav = useStepForm({ form, steps, mode });
+  const stepId = nav.steps[nav.step]?.id;
 
   const {
     users,
@@ -349,17 +416,19 @@ export function AssetFormDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(ASSET_MODAL_CONTENT_CLASS)}>
-        <DialogHeader className="shrink-0 border-b border-border px-6 py-4">
-          <DialogTitle>{mode === 'create' ? t('assets.addAsset') : t('assets.editAsset')}</DialogTitle>
-        </DialogHeader>
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(handleSubmit)}
-            className="flex min-h-0 flex-1 flex-col"
-          >
-            <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-6 py-4 sm:grid-cols-2">
+    <Form {...form}>
+      <StepFormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        icon={Package}
+        title={mode === 'create' ? t('assets.addAsset') : t('assets.editAsset')}
+        nav={nav}
+        onSubmit={form.handleSubmit(handleSubmit, nav.handleInvalid)}
+        isPending={isPending}
+        submitLabel={mode === 'create' ? t('assets.addAsset') : undefined}
+      >
+        {stepId === 'basics' && (
+            <div className={STEP_GRID_CLASS}>
               {mode === 'create' && !canReassign ? (
                 <p className="text-sm text-muted-foreground sm:col-span-2">
                   This asset will be assigned to you.
@@ -371,20 +440,16 @@ export function AssetFormDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('assets.fields.category')}</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {ASSET_CATEGORY_OPTIONS.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {t(`assets.categories.${option.value}`, { defaultValue: option.label })}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormOptionPicker
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      placeholder={t('assets.fields.category')}
+                      options={ASSET_CATEGORY_OPTIONS.map((option) => ({
+                        value: option.value,
+                        label: t(`assets.categories.${option.value}`, { defaultValue: option.label }),
+                        icon: formOptionIcon(assetCategoryIcon(option.value)),
+                      }))}
+                    />
                     <FormMessage />
                   </FormItem>
                 )}
@@ -447,37 +512,33 @@ export function AssetFormDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('assets.fields.purchaseDate')}</FormLabel>
-                    <FormControl>
-                      <DatePickerField value={field.value ?? null} onChange={(next) => field.onChange(next ?? '')} />
-                    </FormControl>
+                    <FormDateButton value={field.value ?? null} onChange={(next) => field.onChange(next ?? '')} />
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {isVehicle ? (
-                <>
+            </div>
+        )}
+        {stepId === 'vehicle' && (
+            <div className={STEP_GRID_CLASS}>
                   <FormField
                     control={form.control}
                     name="vehicleSizeClass"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t('assets.fields.size')}</FormLabel>
-                        <Select value={field.value} onValueChange={field.onChange}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {SIZE_OPTIONS.map((option) => (
-                              <SelectItem key={option.value} value={option.value}>
-                                {t(`assets.vehicleSizes.${String(option.value).toLowerCase()}`, {
-                                  defaultValue: option.label,
-                                })}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <FormOptionPicker
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          placeholder={t('assets.fields.size')}
+                          options={SIZE_OPTIONS.map((option) => ({
+                            value: option.value,
+                            label: t(`assets.vehicleSizes.${String(option.value).toLowerCase()}`, {
+                              defaultValue: option.label,
+                            }),
+                            icon: formOptionIcon(SIZE_ICONS[option.value]),
+                          }))}
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -488,17 +549,15 @@ export function AssetFormDialog({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t('assets.fields.fuel')}</FormLabel>
-                        <Select value={field.value} onValueChange={field.onChange}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="petrol">{t('assets.fuelTypes.petrol')}</SelectItem>
-                            <SelectItem value="diesel">{t('assets.fuelTypes.diesel')}</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <FormOptionPicker
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          placeholder={t('assets.fields.fuel')}
+                          options={[
+                            { value: 'petrol', label: t('assets.fuelTypes.petrol'), icon: formOptionIcon(Fuel) },
+                            { value: 'diesel', label: t('assets.fuelTypes.diesel'), icon: formOptionIcon(Droplet) },
+                          ]}
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -535,20 +594,16 @@ export function AssetFormDialog({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t('assets.fields.designation')}</FormLabel>
-                        <Select value={field.value} onValueChange={field.onChange}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {DESIGNATION_OPTIONS.map((option) => (
-                              <SelectItem key={option.value} value={option.value}>
-                                {option.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <FormOptionPicker
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          placeholder={t('assets.fields.designation')}
+                          options={DESIGNATION_OPTIONS.map((option) => ({
+                            value: option.value,
+                            label: option.label,
+                            icon: formOptionIcon(DESIGNATION_ICONS[option.value]),
+                          }))}
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -644,8 +699,10 @@ export function AssetFormDialog({
                       </FormItem>
                     )}
                   />
-                </>
-              ) : null}
+            </div>
+        )}
+        {stepId === 'insurance' && (
+            <div className={STEP_GRID_CLASS}>
               <FormField
                 control={form.control}
                 name="hasInsurance"
@@ -683,17 +740,17 @@ export function AssetFormDialog({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t('assets.fields.insuranceExpiry')}</FormLabel>
-                        <FormControl>
-                          <DatePickerField value={field.value ?? null} onChange={(next) => field.onChange(next ?? '')} />
-                        </FormControl>
+                        <FormDateButton value={field.value ?? null} onChange={(next) => field.onChange(next ?? '')} />
                         <FormMessage />
                       </FormItem>
                     )}
                   />
                 </>
               ) : null}
-              {canReassign ? (
-                <>
+            </div>
+        )}
+        {stepId === 'assignment' && (
+                <div className={STEP_GRID_CLASS}>
                   <FormField
                     control={form.control}
                     name="ownerUid"
@@ -723,43 +780,22 @@ export function AssetFormDialog({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t('assets.fields.branch')}</FormLabel>
-                        <Select value={field.value || undefined} onValueChange={field.onChange}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder={t('actions.selectBranch')} />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {(branchesQuery.data ?? []).map((branch) => (
-                              <SelectItem key={branch.uid} value={String(branch.uid)}>
-                                {getBranchDisplayLabel(branch) || `${t('assets.fields.branch')} ${branch.uid}`}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <SearchableBranchPicker
+                          branches={branchesQuery.data ?? []}
+                          selectedBranchId={field.value || ''}
+                          onBranchChange={field.onChange}
+                          withAllOption={false}
+                          emptySelectionLabel={t('actions.selectBranch')}
+                          searchPlaceholder={t('actions.searchBranches')}
+                          triggerClassName="h-9 w-full sm:w-full"
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                </>
-              ) : null}
-            </div>
-            <DialogFooter className="shrink-0 border-t border-border px-6 py-4">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
-                {t('actions.cancel')}
-              </Button>
-              <Button
-                type="submit"
-                disabled={isPending}
-                className="bg-violet-600 text-white hover:bg-violet-700"
-              >
-                {isPending ? <Loader2Icon className="size-4 animate-spin" /> : null}
-                {mode === 'create' ? t('assets.addAsset') : t('actions.save')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+                </div>
+        )}
+      </StepFormDialog>
+    </Form>
   );
 }

@@ -2,20 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DetailSectionHeading } from '@/components/detail-dialog/detail-dialog-primitives';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  DetailDialogCloseButton,
-  DetailSectionHeading,
-  DETAIL_DIALOG_CONTENT_CLASS,
-} from '@/components/detail-dialog/detail-dialog-primitives';
-import { Separator } from '@/components/ui/separator';
+  StepFormDialog,
+  useStepNavigation,
+  type StepDefinition,
+} from '@/components/step-form';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -49,7 +41,7 @@ import {
   FolderOpen,
   ListTodo,
 } from 'lucide-react';
-import { CalendarIcon, Loader2Icon, XIcon } from '@/lib/icons';
+import { CalendarIcon, XIcon } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import toast from 'react-hot-toast';
 import {
@@ -74,6 +66,13 @@ export interface CreateTaskModalProps {
   /** Pre-fill form when opening (e.g. from lead follow-up). */
   initialValues?: Partial<CreateTaskPayload>;
 }
+
+const TASK_STEPS: StepDefinition[] = [
+  { id: 'basics', label: 'Basics' },
+  { id: 'schedule', label: 'Schedule' },
+  { id: 'people', label: 'People' },
+  { id: 'other', label: 'Other' },
+];
 
 const defaultForm: Partial<CreateTaskPayload> = {
   title: '',
@@ -191,28 +190,47 @@ export function CreateTaskModal({
     backendUserData?.uid,
   ]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.title?.trim()) {
+  /** Returns the first failing step index with a toast, or -1 when the form is complete. */
+  function findInvalidStep(upTo: number): number {
+    if (upTo >= 0 && !form.title?.trim()) {
       toast.error('Title is required');
-      return;
+      return 0;
     }
-    if (!form.description?.trim()) {
+    if (upTo >= 0 && !form.description?.trim()) {
       toast.error('Description is required');
-      return;
+      return 0;
     }
-    if (!form.deadline?.trim()) {
+    if (upTo >= 1 && !form.deadline?.trim()) {
       toast.error('Deadline is required');
-      return;
+      return 1;
     }
     if (
+      upTo >= 1 &&
       form.repetitionType &&
       form.repetitionType !== 'NONE' &&
       !form.repetitionDeadline?.trim()
     ) {
       toast.error('Repetition end date is required');
+      return 1;
+    }
+    return -1;
+  }
+
+  const nav = useStepNavigation({
+    steps: TASK_STEPS,
+    mode: 'create',
+    validateStep: (index) => findInvalidStep(index) === -1,
+  });
+  const stepId = nav.steps[nav.step]?.id;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const invalidStep = findInvalidStep(TASK_STEPS.length - 1);
+    if (invalidStep >= 0) {
+      nav.jumpTo(invalidStep);
       return;
     }
+    if (!form.title || !form.description || !form.deadline) return;
     const payload: CreateTaskPayload = {
       title: form.title.trim(),
       description: form.description.trim(),
@@ -319,22 +337,18 @@ export function CreateTaskModal({
         : `${selectedClientUids.length} clients`;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        className={DETAIL_DIALOG_CONTENT_CLASS}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="absolute top-4 right-4 z-10">
-          <DetailDialogCloseButton />
-        </div>
-        <DialogHeader className="pr-24">
-          <DialogTitle>{t('chrome.planning.createTask')}</DialogTitle>
-          <DialogDescription>
-            {t('chrome.planning.createTaskDescription')}
-          </DialogDescription>
-        </DialogHeader>
-        <form noValidate onSubmit={handleSubmit} className="space-y-4">
+    <StepFormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      icon={ClipboardList}
+      title={t('chrome.planning.createTask')}
+      description={t('chrome.planning.createTaskDescription')}
+      nav={nav}
+      onSubmit={handleSubmit}
+      isPending={createMutation.isPending}
+      submitLabel={t('chrome.planning.createTask')}
+    >
+          {stepId === 'basics' && (
           <div>
             <DetailSectionHeading title={t('chrome.planning.basicInfo')} icon={ClipboardList} />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -375,7 +389,8 @@ export function CreateTaskModal({
               </div>
             </div>
           </div>
-          <Separator />
+          )}
+          {stepId === 'schedule' && (
           <div>
             <DetailSectionHeading title={t('chrome.planning.schedule')} icon={CalendarClock} />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -577,7 +592,8 @@ export function CreateTaskModal({
               )}
             </div>
           </div>
-          <Separator />
+          )}
+          {stepId === 'people' && (
           <div>
             <DetailSectionHeading title={t('chrome.planning.peopleClients')} icon={Users} />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -641,7 +657,9 @@ export function CreateTaskModal({
               </div>
             </div>
           </div>
-          <Separator />
+          )}
+          {stepId === 'other' && (
+          <div className="space-y-6">
           <div>
             <DetailSectionHeading title="Other" icon={FolderOpen} />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -667,7 +685,6 @@ export function CreateTaskModal({
               </div>
             </div>
           </div>
-          <Separator />
           <div>
             <DetailSectionHeading title={t('chrome.planning.subtasks')} icon={ListTodo} />
             <div className="flex items-center justify-end mb-2">
@@ -719,34 +736,8 @@ export function CreateTaskModal({
             </div>
           </div>
 
-          <DialogFooter className="gap-3 sm:flex-row sm:justify-end">
-            <div className="flex w-full gap-3 sm:ml-auto sm:max-w-md">
-              <Button
-                type="button"
-                variant="cancel"
-                className="flex-1 rounded-md"
-                onClick={() => onOpenChange(false)}
-                disabled={createMutation.isPending}
-              >
-                {t('actions.cancel')}
-              </Button>
-              <Button
-                type="submit"
-                variant="success"
-                disabled={createMutation.isPending}
-                className="flex-[2] gap-2 rounded-md"
-              >
-                {createMutation.isPending ? (
-                  <Loader2Icon className="size-4 animate-spin shrink-0" />
-                ) : (
-                  <Plus className="size-4 shrink-0" />
-                )}
-                {t('chrome.planning.createTask')}
-              </Button>
-            </div>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </div>
+          )}
+    </StepFormDialog>
   );
 }

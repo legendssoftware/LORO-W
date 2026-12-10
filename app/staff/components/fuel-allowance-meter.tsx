@@ -1,6 +1,9 @@
 'use client';
 
-import { ReportProgressBar } from '@/app/staff/components/report-progress-bar';
+import {
+  ReportProgressBar,
+  type ReportProgressTone,
+} from '@/app/staff/components/report-progress-bar';
 import type { FuelAllowanceBalance, FuelPayDecision } from '@/api/endpoints/fuel-allowance';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +25,7 @@ function formatLitres(value: number): string {
 
 /**
  * Sentence for the upfront amount and any advance after the allowance.
+ * Same wording as the server WhatsApp label.
  * @param decision Pay outcome from the fuel balance.
  * @param upfrontPayZar Rand to pay now. Null while the decision is hold.
  * @param advanceZar Extra rand after the allowance. Null before a pace exists.
@@ -39,14 +43,14 @@ export function fuelUpfrontLabel(
       return upfrontPayZar != null
         ? `Pay ${formatAmount(upfrontPayZar)} upfront. No advance.`
         : 'Too early to pay';
-    case 'pay-full':
+    case 'pay-full': {
+      const full = upfrontPayZar != null ? ` (${formatAmount(upfrontPayZar)})` : '';
       return advance > 0
-        ? `Pay the full allowance. Needs ${formatAmount(advance)} after it runs out.`
-        : 'Pay the full allowance. No advance.';
+        ? `Pay the full allowance${full}. Needs ${formatAmount(advance)} after it runs out.`
+        : `Pay the full allowance${full}. No advance.`;
+    }
     case 'hold':
-      return advance > 0
-        ? `Needs ${formatAmount(advance)} after the allowance`
-        : 'Too early to pay';
+      return 'Too early to pay';
     case 'overspent':
       return advance > 0
         ? `Allowance used. Needs ${formatAmount(advance)} more.`
@@ -58,9 +62,16 @@ export function fuelUpfrontLabel(
   }
 }
 
+/** Bar colour from the shared warning: red for top-up or overspent, amber for a pace warning, else green. */
+function fuelBarTone(balance: FuelAllowanceBalance, overspent: boolean): ReportProgressTone {
+  if (overspent || balance.alertKind === 'top_up') return 'danger';
+  if (balance.alertKind === 'pace_warn') return 'warning';
+  return 'ok';
+}
+
 /**
  * Remaining fuel allowance under the hours bar.
- * No allowance or no rated vehicle is a short label instead of a progress bar.
+ * No allowance, or no rated vehicle and nothing priced yet, is a short label instead of a progress bar.
  */
 export function FuelAllowanceMeter({
   balance,
@@ -71,25 +82,21 @@ export function FuelAllowanceMeter({
 }) {
   if (!balance) return null;
 
+  const textSize = compact ? 'text-[11px]' : 'text-xs';
+
   if (!balance.hasAllowance) {
-    return (
-      <p className={cn('text-muted-foreground', compact ? 'text-[11px]' : 'text-xs')}>
-        No fuel allowance
-      </p>
-    );
+    return <p className={cn('text-muted-foreground', textSize)}>No fuel allowance</p>;
   }
 
-  if (!balance.hasRatedVehicle) {
-    return (
-      <p className={cn('text-muted-foreground', compact ? 'text-[11px]' : 'text-xs')}>
-        Fuel is not deducted
-      </p>
-    );
+  if (!balance.hasRatedVehicle && balance.spentZar <= 0) {
+    return <p className={cn('text-muted-foreground', textSize)}>Fuel is not deducted</p>;
   }
 
   const allowance = balance.allowanceZar;
   const remaining = balance.balanceZar ?? allowance;
   const overspent = remaining < 0;
+  const tone = fuelBarTone(balance, overspent);
+  const alarming = tone === 'danger';
   const spentPercent =
     allowance > 0 ? Math.min(100, Math.max(0, (balance.spentZar / allowance) * 100)) : 0;
 
@@ -98,13 +105,13 @@ export function FuelAllowanceMeter({
       <p
         className={cn(
           'flex items-center justify-between gap-2 min-w-0',
-          compact ? 'text-[11px]' : 'text-xs',
-          overspent ? 'text-red-600' : 'text-muted-foreground'
+          textSize,
+          alarming ? 'text-red-600' : 'text-muted-foreground'
         )}
       >
         <span className="min-w-0 truncate">
           Fuel{' '}
-          <strong className={overspent ? 'text-red-600' : 'text-foreground'}>
+          <strong className={alarming ? 'text-red-600' : 'text-foreground'}>
             {formatFuelZar(remaining)}
           </strong>{' '}
           left of {formatFuelZar(allowance)}
@@ -113,13 +120,18 @@ export function FuelAllowanceMeter({
           {formatKm(balance.distanceKm)} · {formatLitres(balance.litres)}
         </span>
       </p>
-      <ReportProgressBar value={spentPercent} tone={overspent ? 'danger' : 'default'} />
+      <ReportProgressBar value={spentPercent} tone={tone} />
       {balance.projectedEndZar != null ? (
-        <p className={cn('text-muted-foreground', compact ? 'text-[11px]' : 'text-xs')}>
+        <p
+          className={cn(
+            textSize,
+            balance.alertKind === 'pace_warn' ? 'text-amber-600' : 'text-muted-foreground'
+          )}
+        >
           On pace for {formatFuelZar(balance.projectedEndZar)}
         </p>
       ) : null}
-      <p className={cn('text-muted-foreground', compact ? 'text-[11px]' : 'text-xs')}>
+      <p className={cn('text-muted-foreground', textSize)}>
         {fuelUpfrontLabel(
           balance.payDecision,
           balance.upfrontPayZar,
@@ -127,6 +139,11 @@ export function FuelAllowanceMeter({
           formatFuelZar
         )}
       </p>
+      {!balance.hasRatedVehicle ? (
+        <p className={cn('text-muted-foreground', textSize)}>
+          No rated vehicle. New kilometres are not deducted.
+        </p>
+      ) : null}
     </div>
   );
 }

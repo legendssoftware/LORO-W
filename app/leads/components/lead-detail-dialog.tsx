@@ -76,6 +76,7 @@ import {
   LeadFormBody,
   createDefaultLeadForm,
   DEFAULT_LEAD_FORM_COLLAPSED,
+  LEAD_FORM_STEPS,
   formStateToUpdatePayload,
   leadRecordToLeadForm,
   type LeadFormCollapsedKey,
@@ -98,7 +99,8 @@ import {
   type EngageTone,
 } from '@/lib/engage-draft';
 import { INDUSTRY_OPTIONS } from '@/lib/lead-form-utils';
-import { Loader2Icon } from '@/lib/icons';
+import { HandshakeIcon, Loader2Icon } from '@/lib/icons';
+import { StepFormDialog, useStepNavigation } from '@/components/step-form';
 import { CreateTaskModal } from '@/app/planning/components/create-task-modal';
 import type { CreateTaskPayload } from '@/api/types/tasks';
 import {
@@ -389,6 +391,8 @@ export function LeadDetailDialog({
   const toggleEditSection = (key: LeadFormCollapsedKey) => {
     setEditCollapsed((c) => ({ ...c, [key]: !c[key] }));
   };
+
+  const editNav = useStepNavigation({ steps: LEAD_FORM_STEPS, mode: 'edit' });
 
   const handleEditSubmit = async () => {
     if (leadUid == null) return;
@@ -1597,7 +1601,7 @@ export function LeadDetailDialog({
       </Dialog>
 
       {/* Edit lead dialog */}
-      <Dialog
+      <StepFormDialog
         open={editOpen}
         onOpenChange={(next) => {
           setEditOpen(next);
@@ -1608,27 +1612,24 @@ export function LeadDetailDialog({
             setEditAttachmentFiles([]);
           }
         }}
+        icon={HandshakeIcon}
+        title={t('leads.editLead')}
+        description="Update lead details. At least one of name, email, or phone is required."
+        nav={editNav}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void handleEditSubmit();
+        }}
+        isPending={updateMutation.isPending}
+        submitDisabled={leadDetailQuery.isPending || !leadUid}
       >
-        <DialogContent
-          showCloseButton={false}
-          className="sm:max-w-[36rem] max-h-[90vh] overflow-y-auto"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="absolute top-4 right-4 z-10">
-            <DetailDialogCloseButton />
-          </div>
-          <DialogHeader className="pr-24">
-            <DialogTitle>{t('leads.editLead')}</DialogTitle>
-            <DialogDescription>
-              Update lead details. At least one of name, email, or phone is required.
-            </DialogDescription>
-          </DialogHeader>
           {leadDetailQuery.isPending && editOpen ? (
             <div className="flex justify-center py-16">
               <Loader2Icon className="size-8 animate-spin text-muted-foreground" />
             </div>
           ) : (
             <LeadFormBody
+              visibleSections={LEAD_FORM_STEPS[editNav.step]?.sections}
               form={leadEditForm}
               setForm={setLeadEditForm}
               collapsed={editCollapsed}
@@ -1656,32 +1657,7 @@ export function LeadDetailDialog({
               }
             />
           )}
-          <DialogFooter className="gap-3">
-            <Button
-              variant="cancel"
-              className="rounded-full"
-              onClick={() => setEditOpen(false)}
-              disabled={leadDetailQuery.isPending}
-            >{t('actions.cancel')}</Button>
-            <Button
-              variant="success"
-              className="rounded-full"
-              onClick={() => void handleEditSubmit()}
-              disabled={
-                updateMutation.isPending ||
-                leadDetailQuery.isPending ||
-                !leadUid
-              }
-            >
-              {updateMutation.isPending ? (
-                <Loader2Icon className="size-4 animate-spin" />
-              ) : (
-                t('actions.save')
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </StepFormDialog>
 
       {/* Delete confirmation */}
       <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>

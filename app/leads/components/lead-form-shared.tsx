@@ -50,6 +50,19 @@ export type LeadFormCollapsedKey =
 
 export type LeadFormCollapsedState = Record<LeadFormCollapsedKey, boolean>;
 
+/** Core contact block plus the collapsible sections, used to split the form into steps. */
+export type LeadFormSectionId = 'contact' | LeadFormCollapsedKey;
+
+export const LEAD_FORM_STEPS: { id: string; label: string; sections: readonly LeadFormSectionId[] }[] = [
+  { id: 'contact', label: 'Contact', sections: ['contact'] },
+  { id: 'company', label: 'Company', sections: ['companyDetails'] },
+  { id: 'qualification', label: 'Qualification', sections: ['leadQualification'] },
+  { id: 'financial', label: 'Financial', sections: ['financial'] },
+  { id: 'communication', label: 'Communication', sections: ['communication'] },
+  { id: 'additional', label: 'Additional', sections: ['additional', 'marketing'] },
+  { id: 'attachments', label: 'Attachments', sections: ['fileAttachments'] },
+];
+
 export const DEFAULT_LEAD_FORM_COLLAPSED: LeadFormCollapsedState = {
   companyDetails: true,
   leadQualification: true,
@@ -351,6 +364,8 @@ export interface LeadFormBodyProps {
   effectiveBranchUid?: number | null;
   getBranchDisplayLabel?: (b: BranchListItem) => string;
   validationError?: string | null;
+  /** Step mode: render only these sections, expanded and without collapse toggles. */
+  visibleSections?: readonly LeadFormSectionId[];
 }
 
 export function LeadFormBody({
@@ -374,10 +389,17 @@ export function LeadFormBody({
   effectiveBranchUid,
   getBranchDisplayLabel,
   validationError,
+  visibleSections,
 }: LeadFormBodyProps) {
   const { t } = useTranslation('screens');
+  const isStepped = visibleSections != null;
+  const showSection = (id: LeadFormSectionId) =>
+    visibleSections == null || visibleSections.includes(id);
+  const isOpen = (key: LeadFormCollapsedKey) => (isStepped ? showSection(key) : !collapsed[key]);
   return (
     <div className="grid gap-4 py-2">
+      {showSection('contact') && (
+      <>
       <div className="grid w-full gap-2">
         <Label>{t('leads.form.leadImage')}</Label>
         <div className="flex w-full flex-col gap-2">
@@ -546,14 +568,19 @@ export function LeadFormBody({
           />
         </div>
       </div>
+      </>
+      )}
 
+      {showSection('companyDetails') && (
       <div className="grid gap-2">
+        {!isStepped && (
         <LeadFormSectionTrigger
           title={t('leads.form.companyDetails')}
           collapsed={collapsed.companyDetails}
           onToggle={() => toggleSection('companyDetails')}
         />
-        {!collapsed.companyDetails && (
+        )}
+        {isOpen('companyDetails') && (
           <div className="grid gap-4 rounded-lg border p-3">
             <div className="grid gap-2">
               <Label>{t('leads.form.jobTitle')}</Label>
@@ -629,14 +656,18 @@ export function LeadFormBody({
           </div>
         )}
       </div>
+      )}
 
+      {showSection('leadQualification') && (
       <div className="grid gap-2">
+        {!isStepped && (
         <LeadFormSectionTrigger
           title={t('leads.form.qualification')}
           collapsed={collapsed.leadQualification}
           onToggle={() => toggleSection('leadQualification')}
         />
-        {!collapsed.leadQualification && (
+        )}
+        {isOpen('leadQualification') && (
           <div className="grid gap-4 rounded-lg border p-3">
             <div className="grid gap-2">
               <Label>{t('leads.form.intent')}</Label>
@@ -768,6 +799,7 @@ export function LeadFormBody({
           </div>
         )}
       </div>
+      )}
 
       <div className="grid gap-2">
         <Label>{t('leads.form.status')}</Label>
@@ -791,13 +823,16 @@ export function LeadFormBody({
         </Select>
       </div>
 
+      {showSection('financial') && (
       <div className="grid gap-2">
+        {!isStepped && (
         <LeadFormSectionTrigger
           title={t('leads.form.financial')}
           collapsed={collapsed.financial}
           onToggle={() => toggleSection('financial')}
         />
-        {!collapsed.financial && (
+        )}
+        {isOpen('financial') && (
           <div className="grid gap-4 rounded-lg border p-3">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
@@ -882,14 +917,18 @@ export function LeadFormBody({
           </div>
         )}
       </div>
+      )}
 
+      {showSection('communication') && (
       <div className="grid gap-2">
+        {!isStepped && (
         <LeadFormSectionTrigger
           title={t('leads.form.communication')}
           collapsed={collapsed.communication}
           onToggle={() => toggleSection('communication')}
         />
-        {!collapsed.communication && (
+        )}
+        {isOpen('communication') && (
           <div className="grid gap-4 rounded-lg border p-3">
             <div className="grid gap-2">
               <Label>{t('leads.form.preferred')}</Label>
@@ -959,14 +998,18 @@ export function LeadFormBody({
           </div>
         )}
       </div>
+      )}
 
+      {showSection('additional') && (
       <div className="grid gap-2">
+        {!isStepped && (
         <LeadFormSectionTrigger
           title={t('leads.form.additional')}
           collapsed={collapsed.additional}
           onToggle={() => toggleSection('additional')}
         />
-        {!collapsed.additional && (
+        )}
+        {isOpen('additional') && (
           <div className="grid gap-4 rounded-lg border p-3">
             <div className="grid gap-2">
               <Label>{t('leads.form.painPoints')}</Label>
@@ -1001,14 +1044,18 @@ export function LeadFormBody({
           </div>
         )}
       </div>
+      )}
 
+      {showSection('marketing') && (
       <div className="grid gap-2">
+        {!isStepped && (
         <LeadFormSectionTrigger
           title={t('leads.form.marketing')}
           collapsed={collapsed.marketing}
           onToggle={() => toggleSection('marketing')}
         />
-        {!collapsed.marketing && (
+        )}
+        {isOpen('marketing') && (
           <div className="grid gap-4 rounded-lg border p-3">
             <div className="grid gap-2">
               <Label>{t('leads.form.campaign')}</Label>
@@ -1079,14 +1126,18 @@ export function LeadFormBody({
           </div>
         )}
       </div>
+      )}
 
+      {showSection('fileAttachments') && (
       <div className="grid gap-2">
+        {!isStepped && (
         <LeadFormSectionTrigger
           title={t('leads.form.attachments')}
           collapsed={collapsed.fileAttachments}
           onToggle={() => toggleSection('fileAttachments')}
         />
-        {!collapsed.fileAttachments && (
+        )}
+        {isOpen('fileAttachments') && (
           <div className="grid gap-4 rounded-lg border p-3">
             <input
               ref={attachmentInputRef}
@@ -1174,8 +1225,9 @@ export function LeadFormBody({
           </div>
         )}
       </div>
+      )}
 
-      {showBranchPicker && getBranchDisplayLabel ? (
+      {showBranchPicker && getBranchDisplayLabel && showSection('contact') ? (
         <div className="grid gap-2">
           <Label>{t('leads.form.branchRequired')}</Label>
           <Select

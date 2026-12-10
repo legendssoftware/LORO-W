@@ -6,6 +6,7 @@ import { getSessionSyncQueryKey } from '@/api/hooks/use-session-sync';
 import { DAILY_OVERVIEW_QUERY_KEY_PREFIX } from '@/api/hooks/use-daily-overview';
 import { REPORTS_USERS_QUERY_KEY_PREFIX } from '@/api/query-keys';
 import { ASSETS_QUERY_KEY_PREFIX } from '@/api/hooks/use-assets';
+import { invalidateFuelBalances } from '@/api/hooks/use-fuel-allowance';
 import { useSessionStore } from '@/store/session-store';
 import {
   getUserByRef,
@@ -286,6 +287,7 @@ export function usePatchUserTarget(ref: string | null) {
       queryClient.invalidateQueries({ queryKey: DAILY_OVERVIEW_QUERY_KEY_PREFIX });
       queryClient.invalidateQueries({ queryKey: ASSETS_QUERY_KEY_PREFIX });
       queryClient.invalidateQueries({ queryKey: ['users'] });
+      void invalidateFuelBalances(queryClient);
     },
   });
 }

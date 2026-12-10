@@ -35,7 +35,7 @@ import {
   merchandiseStatusLabel,
   merchandiseStatusTone,
 } from '@/app/merchandise/lib/merchandise-display';
-import { MerchandiseEditDialog } from '../components/merchandise-edit-dialog';
+import { MerchandiseFormDialog } from '../components/merchandise-form-dialog';
 import { PersonAvatar } from '@/components/person-avatar';
 import {
   merchandiseFileLabel,
@@ -287,7 +287,7 @@ export function MerchandiseDetailContent() {
         </div>
       ) : null}
 
-      <MerchandiseEditDialog journal={journal} open={editOpen} onOpenChange={setEditOpen} />
+      <MerchandiseFormDialog mode="edit" journal={journal} open={editOpen} onOpenChange={setEditOpen} />
 
       <AlertDialog open={pendingAction != null} onOpenChange={(open) => !open && setPendingAction(null)}>
         <AlertDialogContent>

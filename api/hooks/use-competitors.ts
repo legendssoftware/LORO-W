@@ -14,6 +14,7 @@ import {
   createCompetitor,
   updateCompetitor,
   bulkUpdateCompetitors,
+  updateBrandTurnover,
   deleteCompetitor,
   importCompetitorsFromCSV,
   geocodeCompetitorsBatch,
@@ -23,6 +24,7 @@ import { geocodeClientsBatch } from '@/api/endpoints/clients';
 import type {
   BulkUpdateCompetitorsPayload,
   CreateCompetitorPayload,
+  UpdateBrandTurnoverPayload,
   UpdateCompetitorPayload,
 } from '@/api/types/competitors';
 import toast from 'react-hot-toast';
@@ -190,6 +192,22 @@ export function useBulkUpdateCompetitorsMutation(options?: {
       }
     },
     onError: (err) => mutationToastError(err, 'Could not bulk-update competitors'),
+  });
+}
+
+export function useUpdateBrandTurnoverMutation(options?: { silentSuccess?: boolean }) {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateBrandTurnoverPayload) => updateBrandTurnover(api, payload),
+    onSuccess: (data) => {
+      invalidateCompetitorQueries(queryClient);
+      if (options?.silentSuccess) return;
+      toast.success(
+        `Updated ${data.updatedStores} ${data.brand} store${data.updatedStores === 1 ? '' : 's'}`,
+      );
+    },
+    onError: (err) => mutationToastError(err, 'Could not update brand turnover'),
   });
 }
 

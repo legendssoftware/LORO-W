@@ -10,6 +10,8 @@ import type {
   CompetitorListItem,
   BulkUpdateCompetitorsPayload,
   BulkUpdateCompetitorsResponse,
+  UpdateBrandTurnoverPayload,
+  UpdateBrandTurnoverResponse,
 } from '@/api/types/competitors';
 
 export type {
@@ -237,6 +239,18 @@ export async function bulkUpdateCompetitors(
     failureCount,
     results: allResults,
   };
+}
+
+/** PATCH /competitors/brand-turnover — monthly turnover for every store in the brand. */
+export async function updateBrandTurnover(
+  client: AxiosInstance,
+  payload: UpdateBrandTurnoverPayload
+): Promise<UpdateBrandTurnoverResponse> {
+  const { data } = await client.patch<UpdateBrandTurnoverResponse>(
+    '/competitors/brand-turnover',
+    payload
+  );
+  return data;
 }
 
 export async function deleteCompetitor(

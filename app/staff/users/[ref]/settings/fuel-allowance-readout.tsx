@@ -27,7 +27,7 @@ export function FuelAllowanceReadout({
   if (!balance.hasAllowance) {
     return <p className="text-xs text-muted-foreground">No fuel allowance for this period.</p>;
   }
-  if (!balance.hasRatedVehicle) {
+  if (!balance.hasRatedVehicle && balance.spentZar <= 0) {
     return (
       <p className="text-xs text-muted-foreground">
         {formatFuelZar(balance.allowanceZar)} allowance. Fuel is not deducted until a vehicle with a rated km/L is assigned.
@@ -43,6 +43,11 @@ export function FuelAllowanceReadout({
         <strong>{formatFuelZar(remaining)}</strong>
         <span className="text-muted-foreground"> left of {formatFuelZar(balance.allowanceZar)}</span>
       </p>
+      {!balance.hasRatedVehicle ? (
+        <p className="text-xs text-muted-foreground">
+          No rated vehicle. Days already priced still count; new kilometres are not deducted.
+        </p>
+      ) : null}
       {balance.rateZarPerDay != null || balance.projectedEndZar != null ? (
         <p className="text-xs text-muted-foreground">
           {balance.rateZarPerDay != null ? (

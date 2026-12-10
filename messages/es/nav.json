@@ -60,5 +60,10 @@
   "endSupportCall": "Terminar la llamada de soporte",
   "retrySupportCall": "Reintentar la llamada de soporte",
   "startSupportCall": "Iniciar la llamada de soporte",
-  "openProfile": "Abrir el perfil"
+  "openProfile": "Abrir el perfil",
+  "overview": "Resumen",
+  "people": "Personas",
+  "finance": "Finanzas",
+  "insights": "Análisis",
+  "commerce": "Comercio"
 }

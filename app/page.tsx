@@ -1,7 +1,7 @@
 import localFont from 'next/font/local';
 import { auth } from '@clerk/nextjs/server';
-import { redirect } from 'next/navigation';
 import { LandingPage } from '@/components/landing-page';
+import { RestoreLastRoute } from '@/components/restore-last-route';
 import { LandingHeroSeo } from '@/components/landing-hero-seo';
 import {
   buildLandingJsonLd,
@@ -47,7 +47,7 @@ export default async function Home() {
   const { userId } = await auth();
 
   if (userId) {
-    redirect('/dashboard');
+    return <RestoreLastRoute />;
   }
 
   return (

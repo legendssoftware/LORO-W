@@ -1,13 +1,22 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { useApiClient } from '@/api/hooks/use-api-client';
 import { getFuelBalance, getFuelBalances } from '@/api/endpoints/fuel-allowance';
 
 export const FUEL_BALANCES_QUERY_KEY = ['user', 'fuel-balances'] as const;
+const FUEL_BALANCE_QUERY_KEY_PREFIX = ['user', 'fuel-balance'] as const;
 
 export function fuelBalanceQueryKey(ref: string | number) {
-  return ['user', 'fuel-balance', String(ref)] as const;
+  return [...FUEL_BALANCE_QUERY_KEY_PREFIX, String(ref)] as const;
+}
+
+/** Refetch the staff list and every single-user balance together so they never disagree. */
+export function invalidateFuelBalances(queryClient: QueryClient): Promise<void> {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: FUEL_BALANCES_QUERY_KEY }),
+    queryClient.invalidateQueries({ queryKey: FUEL_BALANCE_QUERY_KEY_PREFIX }),
+  ]).then(() => undefined);
 }
 
 /** Org fuel balances for the staff list. */

@@ -2,13 +2,12 @@
 
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
-import { CalendarDays, CircleDot, MessageSquare, Plus, UserRound } from 'lucide-react';
+import { CircleDot, MessageSquare, Plus, UserRound } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { useSessionSync, useTokenReady, useUsers } from '@/api/hooks';
 import {
   useApproveLeaveMutation,
   useCancelLeaveMutation,
-  useCreateLeaveMutation,
   useDeleteLeaveMutation,
   useLeaveInbox,
   useLeaveReport,
@@ -50,17 +49,7 @@ import {
 import { canAccessLeave, canDecideLeave, canOnlySeeOwnLeave } from '@/lib/access';
 import { filterGlyphNode } from '@/lib/filter-glyphs';
 import toast from 'react-hot-toast';
-
-const LEAVE_TYPES = [
-  'ANNUAL',
-  'SICK',
-  'UNPAID',
-  'MATERNITY',
-  'PATERNITY',
-  'COMPENSATORY',
-  'BEREAVEMENT',
-  'STUDY',
-] as const;
+import { RequestLeaveDialog } from './components/request-leave-dialog';
 
 const STATUSES = [
   'PENDING',
@@ -82,14 +71,6 @@ function personName(row: LeaveRecord): string {
   return [owner.name, owner.surname].filter(Boolean).join(' ') || '—';
 }
 
-function dayCount(start: string, end: string): number {
-  const from = new Date(start);
-  const to = new Date(end);
-  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return 1;
-  const days = Math.round((to.getTime() - from.getTime()) / 86_400_000) + 1;
-  return Math.max(1, days);
-}
-
 export function LeaveContent() {
   const { t } = useTranslation('screens');
   const { isTokenReady } = useTokenReady();
@@ -106,12 +87,6 @@ export function LeaveContent() {
   const [selected, setSelected] = useState<LeaveRecord | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [reason, setReason] = useState('');
-  const [form, setForm] = useState({
-    leaveType: 'ANNUAL',
-    startDate: '',
-    endDate: '',
-    motivation: '',
-  });
 
   const usersQuery = useUsers({ enabled: ready && !ownOnly, limit: 200 });
   const listQuery = useLeaveInbox(
@@ -129,7 +104,6 @@ export function LeaveContent() {
   const reportTo = endDate || new Date().toISOString().slice(0, 10);
   const reportQuery = useLeaveReport(reportFrom, reportTo, { enabled: ready && !ownOnly });
 
-  const createMutation = useCreateLeaveMutation();
   const approveMutation = useApproveLeaveMutation();
   const rejectMutation = useRejectLeaveMutation();
   const cancelMutation = useCancelLeaveMutation();
@@ -143,29 +117,6 @@ export function LeaveContent() {
 
   if (ready && !canAccessLeave(accessLevel)) {
     return <FeatureDenied title={t('leave.title')} />;
-  }
-
-  async function submitCreate() {
-    if (!form.startDate || !form.endDate) {
-      toast.error(t('leave.datesRequired'));
-      return;
-    }
-    try {
-      await createMutation.mutateAsync({
-        leaveType: form.leaveType,
-        startDate: form.startDate,
-        endDate: form.endDate,
-        duration: dayCount(form.startDate, form.endDate),
-        motivation: form.motivation || undefined,
-        isHalfDay: false,
-        isPublicHoliday: false,
-        isPaid: form.leaveType !== 'UNPAID',
-      });
-      toast.success(t('leave.requested'));
-      setCreateOpen(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('leave.couldNotRequest'));
-    }
   }
 
   async function runAction(action: 'approve' | 'reject' | 'cancel' | 'delete') {
@@ -302,40 +253,7 @@ export function LeaveContent() {
         </Table>
       </FeatureShell>
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>{t('leave.request')}</DialogTitle></DialogHeader>
-          <div className="grid gap-3">
-            <IconField icon={CalendarDays} label={t('leave.type')}>
-              <Select value={form.leaveType} onValueChange={(value) => setForm((current) => ({ ...current, leaveType: value }))}>
-                <SelectTrigger className="w-full">
-                  <CalendarDays className="size-4 text-muted-foreground" aria-hidden />
-                  <SelectValue placeholder={t('leave.chooseType')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {LEAVE_TYPES.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {leaveTypeLabel(item)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </IconField>
-            <IconField icon={CalendarDays} label={t('leave.start')}>
-              <DatePickerField value={form.startDate} onChange={(next) => setForm((current) => ({ ...current, startDate: next ?? '' }))} aria-label={t('leave.startDate')} />
-            </IconField>
-            <IconField icon={CalendarDays} label={t('leave.end')}>
-              <DatePickerField value={form.endDate} onChange={(next) => setForm((current) => ({ ...current, endDate: next ?? '' }))} aria-label={t('leave.endDate')} />
-            </IconField>
-            <IconField icon={MessageSquare} label={t('leave.motivation')}>
-              <IconInput icon={MessageSquare} value={form.motivation} placeholder={t('leave.motivationPlaceholder')} onChange={(event) => setForm((current) => ({ ...current, motivation: event.target.value }))} />
-            </IconField>
-          </div>
-          <DialogFooter>
-            <Button type="button" onClick={() => void submitCreate()} disabled={createMutation.isPending}>{t('actions.submit')}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <RequestLeaveDialog open={createOpen} onOpenChange={setCreateOpen} />
 
       <Dialog open={selected != null} onOpenChange={(open) => { if (!open) setSelected(null); }}>
         <DialogContent>

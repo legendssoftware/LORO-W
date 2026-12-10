@@ -1,13 +1,11 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   Banknote,
   Boxes,
-  ChevronLeft,
-  ChevronRight,
   CircleDot,
   Fingerprint,
   Layers,
@@ -19,8 +17,14 @@ import {
 import { ProductImageUploadField } from '@/app/products/product-image-upload-field';
 import { IconField, IconInput, IconTextarea } from '@/components/icon-field';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  FormOptionPicker,
+  StepFooter,
+  StepIndicator,
+  formOptionIcon,
+  useStepNavigation,
+} from '@/components/step-form';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import {
   PACKAGE_UNITS,
@@ -39,14 +43,11 @@ import {
   type ProductField,
   type ProductFormValues,
 } from '@/lib/product-admin-form';
-import { cn } from '@/lib/utils';
 
 const IDENTITY_DESCRIPTION_FIELD = PRODUCT_IDENTITY_FIELDS.find((field) => field.key === 'description');
 const IDENTITY_META_FIELDS = PRODUCT_IDENTITY_FIELDS.filter(
   (field) => field.key !== 'name' && field.key !== 'description',
 );
-const LAST_STEP_INDEX = PRODUCT_FORM_STEPS.length - 1;
-
 function FieldControl({
   field,
   values,
@@ -126,20 +127,16 @@ function IconSelect({
 }) {
   return (
     <IconField icon={Icon} label={label}>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="w-full">
-          <Icon className="size-4 text-muted-foreground" aria-hidden />
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              <option.icon className="size-4" aria-hidden />
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <FormOptionPicker
+        value={value}
+        onValueChange={onChange}
+        placeholder={placeholder}
+        options={options.map((option) => ({
+          value: option.value,
+          label: option.label,
+          icon: formOptionIcon(option.icon),
+        }))}
+      />
     </IconField>
   );
 }
@@ -163,46 +160,6 @@ function ToggleRow({
       </span>
       <Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
     </div>
-  );
-}
-
-function StepIndicator({
-  step,
-  onJump,
-}: {
-  step: number;
-  onJump: (index: number) => void;
-}) {
-  return (
-    <nav aria-label="Product form steps" className="flex flex-wrap gap-2">
-      {PRODUCT_FORM_STEPS.map((item, index) => {
-        const Icon = item.icon;
-        const isCurrent = index === step;
-        const isComplete = index < step;
-        const canJump = isComplete;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            disabled={!canJump && !isCurrent}
-            onClick={() => {
-              if (canJump) onJump(index);
-            }}
-            className={cn(
-              'flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors',
-              isCurrent && 'border-foreground bg-foreground text-background',
-              isComplete && 'border-border bg-muted text-foreground hover:bg-muted/80',
-              !isCurrent && !isComplete && 'border-border text-muted-foreground opacity-60',
-            )}
-            aria-current={isCurrent ? 'step' : undefined}
-          >
-            <span className="font-medium tabular-nums">{index + 1}</span>
-            <Icon className="size-3.5" aria-hidden />
-            <span className="hidden sm:inline">{item.label}</span>
-          </button>
-        );
-      })}
-    </nav>
   );
 }
 
@@ -232,16 +189,20 @@ export function ProductFormDialog({
   onRestore: () => void;
 }) {
   const { t } = useTranslation('screens');
-  const [step, setStep] = useState(0);
   const hasName = values.name.trim() !== '';
-  const isLastStep = step === LAST_STEP_INDEX;
+  const nav = useStepNavigation({
+    steps: PRODUCT_FORM_STEPS,
+    mode: canArchive ? 'edit' : 'create',
+    validateStep: (index) => index !== 0 || hasName,
+  });
+  const { reset } = nav;
 
   useEffect(() => {
-    if (open) setStep(0);
-  }, [open]);
+    if (!open) reset();
+  }, [open, reset]);
 
   function renderStep() {
-    const stepId = PRODUCT_FORM_STEPS[step]?.id;
+    const stepId = PRODUCT_FORM_STEPS[nav.step]?.id;
     switch (stepId) {
       case 'identity':
         return (
@@ -463,14 +424,29 @@ export function ProductFormDialog({
               {title}
             </DialogTitle>
           </DialogHeader>
-          <StepIndicator step={step} onJump={setStep} />
+          <StepIndicator
+            steps={PRODUCT_FORM_STEPS}
+            currentStep={nav.step}
+            onStepClick={nav.goTo}
+            isStepClickable={nav.canJump}
+          />
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">{renderStep()}</div>
 
-        <DialogFooter className="shrink-0 gap-2 border-t px-6 py-4 sm:justify-between">
-          <div className="flex flex-wrap gap-2">
-            {isLastStep && canArchive ? (
+        <StepFooter
+          className="shrink-0 border-t px-6 py-4"
+          isFirst={nav.isFirst}
+          isLast={nav.isLast}
+          isPending={saving}
+          mode={nav.mode}
+          onBack={nav.back}
+          onNext={() => void nav.next()}
+          onCancel={onClose}
+          onSubmit={onSave}
+          submitDisabled={!hasName}
+          extra={
+            canArchive ? (
               <>
                 <Button type="button" variant="outline" onClick={onArchive}>
                   Archive
@@ -479,31 +455,9 @@ export function ProductFormDialog({
                   Restore
                 </Button>
               </>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {step > 0 ? (
-              <Button type="button" variant="outline" onClick={() => setStep((current) => current - 1)}>
-                <ChevronLeft className="size-4" aria-hidden />
-                Back
-              </Button>
-            ) : null}
-            {isLastStep ? (
-              <Button type="button" disabled={saving || !hasName} onClick={onSave}>
-                Save
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                disabled={step === 0 && !hasName}
-                onClick={() => setStep((current) => Math.min(current + 1, LAST_STEP_INDEX))}
-              >
-                Next
-                <ChevronRight className="size-4" aria-hidden />
-              </Button>
-            )}
-          </div>
-        </DialogFooter>
+            ) : null
+          }
+        />
       </DialogContent>
     </Dialog>
   );

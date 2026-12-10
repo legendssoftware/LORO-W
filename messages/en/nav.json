@@ -60,5 +60,10 @@
   "endSupportCall": "End support call",
   "retrySupportCall": "Retry support call",
   "startSupportCall": "Start support call",
-  "openProfile": "Open profile"
+  "openProfile": "Open profile",
+  "overview": "Overview",
+  "people": "People",
+  "finance": "Finance",
+  "insights": "Insights",
+  "commerce": "Commerce"
 }

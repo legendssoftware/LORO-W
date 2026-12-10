@@ -90,6 +90,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -99,6 +100,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import { groupNavRoutes } from "@/lib/nav-sections";
 import { BrandMark } from "@/components/brand-mark";
 import { useTranslation } from "react-i18next";
 
@@ -221,6 +223,7 @@ export function AppSidebar() {
   if (!isLoaded || !isSignedIn) return null;
 
   const routes = getSidebarRoutes(profile, profile?.approvableTypes);
+  const sections = groupNavRoutes(routes);
   const isClient = isClientPortalUser(profile?.accessLevel);
   const routeIcons = ROUTE_ICONS;
 
@@ -236,45 +239,57 @@ export function AppSidebar() {
           <SidebarTrigger className="absolute right-3 md:static" />
         </SidebarHeader>
         <SidebarContent className="justify-start">
-          <SidebarGroup className="pt-4">
-            <SidebarGroupContent className="w-full">
-              <SidebarMenu className="items-center md:items-stretch">
-                {routes.map((route) => {
-                  const Icon = routeIcons[route.path];
-                  const isActive =
-                    pathname === route.path ||
-                    pathname?.startsWith(route.path + "/");
+          {sections.map((section, index) => (
+            <SidebarGroup
+              key={section.id}
+              className="py-1 group-data-[state=expanded]:motion-safe:animate-in group-data-[state=expanded]:motion-safe:fade-in-0 group-data-[state=expanded]:motion-safe:slide-in-from-left-2 group-data-[state=expanded]:motion-safe:duration-300 group-data-[state=expanded]:motion-safe:fill-mode-both"
+              style={{ animationDelay: `${Math.min(index, 6) * 30}ms` }}
+            >
+              <SidebarGroupLabel>
+                {t(section.id, { defaultValue: section.id })}
+              </SidebarGroupLabel>
+              <SidebarGroupContent className="w-full">
+                <SidebarMenu className="items-center md:items-stretch">
+                  {section.routes.map((route) => {
+                    const Icon = routeIcons[route.path];
+                    const label = t(route.path.replace(/^\//, ""), {
+                      defaultValue: route.label,
+                    });
+                    const isActive =
+                      pathname === route.path ||
+                      pathname?.startsWith(route.path + "/");
 
-                  return (
-                    <SidebarMenuItem key={route.path} className="w-full">
-                      <SidebarMenuButton
-                        asChild
-                        isActive={isActive}
-                        className="justify-center text-center md:justify-start md:text-left"
-                      >
-                        <Link
-                          href={route.path}
-                          onClick={closeSidebar}
-                          onPointerEnter={() => {
-                            if (route.path === "/dashboard" && !isClient) {
-                              prefetchDashboard();
-                            }
-                            if (route.path === "/staff" && !isClient) {
-                              prefetchStaff();
-                            }
-                          }}
-                          className="w-full justify-center md:justify-start"
+                    return (
+                      <SidebarMenuItem key={route.path} className="w-full">
+                        <SidebarMenuButton
+                          asChild
+                          isActive={isActive}
+                          className="justify-center text-center md:justify-start md:text-left"
                         >
-                          {Icon && <Icon className="size-5 shrink-0" />}
-                          <span>{t(route.path.replace(/^\//, ""), { defaultValue: route.label })}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+                          <Link
+                            href={route.path}
+                            onClick={closeSidebar}
+                            onPointerEnter={() => {
+                              if (route.path === "/dashboard" && !isClient) {
+                                prefetchDashboard();
+                              }
+                              if (route.path === "/staff" && !isClient) {
+                                prefetchStaff();
+                              }
+                            }}
+                            className="w-full justify-center md:justify-start"
+                          >
+                            {Icon && <Icon className="size-5 shrink-0" />}
+                            <span>{label}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarFooter>
           <div className="flex w-full justify-center px-3 py-1 md:justify-start">

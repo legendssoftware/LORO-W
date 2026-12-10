@@ -9,10 +9,11 @@ export interface TourMonthState {
 }
 
 /**
- * When the user closes the tour (X / Done), we mark the current calendar month complete so the
- * auto-tour does not run again until `period` rolls over. React effect teardown and other
- * programmatic `destroy()` calls should set `programmaticDestroyRef` first so we only persist
- * resume progress instead of suppressing the tour for the month.
+ * Done on the last step marks the current calendar month complete so the auto-tour
+ * does not run again until `period` rolls over. Leaving the page, or any other
+ * destroy, only saves the resume index. Callers set `wasCompletedRef` before
+ * `destroy()` on the last step's Done button. React effect teardown and other
+ * programmatic `destroy()` calls should set `programmaticDestroyRef` first.
  */
 export function persistAfterDriverDestroyed(options: {
   userId: string;
@@ -24,20 +25,21 @@ export function persistAfterDriverDestroyed(options: {
 }): void {
   const periodNow = getCurrentYearMonth();
   const activeIndex = options.getActiveIndex() ?? options.boundedStartIndex;
+  const finished = options.wasCompletedRef.current;
   options.wasCompletedRef.current = false;
 
-  if (options.programmaticDestroyRef.current) {
+  if (finished && !options.programmaticDestroyRef.current) {
     options.write(options.userId, {
       period: periodNow,
-      resumeIndex: activeIndex,
-      completedThisMonth: false,
+      resumeIndex: 0,
+      completedThisMonth: true,
     });
     return;
   }
 
   options.write(options.userId, {
     period: periodNow,
-    resumeIndex: 0,
-    completedThisMonth: true,
+    resumeIndex: activeIndex,
+    completedThisMonth: false,
   });
 }

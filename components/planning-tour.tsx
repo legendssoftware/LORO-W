@@ -227,7 +227,9 @@ export function PlanningTour() {
         const driverObj = driver({
           showProgress: true,
           smoothScroll: true,
-          allowClose: true,
+          allowClose: false,
+          overlayClickBehavior: 'none',
+          showButtons: ['next', 'previous'],
           popoverClass: DRIVER_TOUR_POPOVER_CLASS,
           ...tourButtonLabels(tCommon),
           steps,
@@ -256,9 +258,6 @@ export function PlanningTour() {
           },
           onPrevClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.movePrevious();
-          },
-          onCloseClick: (_element, _step, { driver: activeDriver }) => {
-            activeDriver.destroy();
           },
           onDestroyed: (_element, _step, { driver: activeDriver }) => {
             persistAfterDriverDestroyed({
