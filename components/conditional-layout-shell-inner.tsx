@@ -1,6 +1,7 @@
 'use client';
 
-import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { AppSidebar } from '@/components/app-sidebar';
 import { ConditionalAppHeader } from '@/components/conditional-app-header';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -12,6 +13,7 @@ import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning
 import { useSessionSync } from '@/api/hooks';
 import { isClientPortalUser } from '@/lib/access';
 import { cn } from '@/lib/utils';
+import { rememberLastAppPath } from '@/lib/last-app-path';
 
 function stopBlockedKeys(event: KeyboardEvent<HTMLDivElement>): void {
   event.preventDefault();
@@ -23,8 +25,13 @@ export function ConditionalLayoutShellInner({ children }: { children: ReactNode 
   const { backendUserData: profile } = useSessionSync();
   const isClient = isClientPortalUser(profile?.accessLevel);
   const blockChrome = pendingBlockingWarning;
+  const pathname = usePathname();
   const sidebarRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (pathname) rememberLastAppPath(pathname);
+  }, [pathname]);
 
   useLayoutEffect(() => {
     if (!blockChrome) return;

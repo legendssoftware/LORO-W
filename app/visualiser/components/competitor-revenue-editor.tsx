@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,11 +8,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  useBulkUpdateCompetitorsMutation,
+  useUpdateBrandTurnoverMutation,
   useUpdateCompetitorMutation,
 } from '@/api/hooks/use-competitors';
-import { useCompetitorsMapData } from '@/api/hooks/use-competitors-map-data';
-import { resolveHardwareBrand } from '@/lib/site-opportunity/compute/brands';
 import type { VisualiserMapPoint } from '@/lib/utils/visualiser-map-points';
 
 type CompetitorRevenueEditorProps = {
@@ -30,7 +28,7 @@ export function CompetitorRevenueEditor({ point }: CompetitorRevenueEditorProps)
       ? String(Math.round(point.estimatedAnnualRevenue))
       : '',
   );
-  const [applyToGroup, setApplyToGroup] = useState(false);
+  const [applyToGroup, setApplyToGroup] = useState(true);
 
   useEffect(() => {
     setRevenueInput(
@@ -38,31 +36,16 @@ export function CompetitorRevenueEditor({ point }: CompetitorRevenueEditorProps)
         ? String(Math.round(point.estimatedAnnualRevenue))
         : '',
     );
-    setApplyToGroup(false);
   }, [point.id, point.estimatedAnnualRevenue]);
 
-  const mapDataQuery = useCompetitorsMapData({ enabled: Boolean(uid) });
+  useEffect(() => {
+    setApplyToGroup(true);
+  }, [point.id]);
+
   const updateOne = useUpdateCompetitorMutation();
-  const updateBulk = useBulkUpdateCompetitorsMutation({ silentSuccess: true });
+  const updateBrand = useUpdateBrandTurnoverMutation({ silentSuccess: true });
 
-  const groupUids = useMemo(() => {
-    const markers = mapDataQuery.data ?? [];
-    if (!brandKey) return uid != null ? [uid] : [];
-    const ids = markers
-      .filter((m) => {
-        const key = resolveHardwareBrand({
-          name: m.name,
-          accountName: m.accountName ?? undefined,
-          LegalEntity: m.LegalEntity ?? undefined,
-        });
-        return key === brandKey;
-      })
-      .map((m) => m.id);
-    if (uid != null && !ids.includes(uid)) ids.push(uid);
-    return ids;
-  }, [mapDataQuery.data, brandKey, uid]);
-
-  const isSaving = updateOne.isPending || updateBulk.isPending;
+  const isSaving = updateOne.isPending || updateBrand.isPending;
 
   if (uid == null) return null;
   const competitorId = uid;
@@ -76,19 +59,11 @@ export function CompetitorRevenueEditor({ point }: CompetitorRevenueEditorProps)
 
     try {
       if (applyToGroup) {
-        const updates = groupUids.map((ref) => ({
-          ref,
-          data: { estimatedAnnualRevenue: value },
-        }));
-        if (updates.length === 0) {
-          toast.error('No stores found for this brand group');
-          return;
-        }
-        const result = await updateBulk.mutateAsync({ updates });
-        const ok =
-          result.successCount ??
-          result.results?.filter((r) => r.success).length ??
-          updates.length;
+        const result = await updateBrand.mutateAsync({
+          brand: brandKey,
+          monthlyTurnoverZar: value,
+        });
+        const ok = result.updatedStores;
         toast.success(
           `Updated revenue for ${ok} ${brandKey} store${ok === 1 ? '' : 's'}`,
         );
@@ -134,7 +109,7 @@ export function CompetitorRevenueEditor({ point }: CompetitorRevenueEditorProps)
           <span className="text-foreground font-medium">Apply to whole group</span>
           {applyToGroup ? (
             <span className="text-muted-foreground mt-0.5 block text-[10px]">
-              Updates all {brandKey} stores on the map ({groupUids.length})
+              Updates every {brandKey} store, including stores with no map pin
             </span>
           ) : (
             <span className="text-muted-foreground mt-0.5 block text-[10px]">
@@ -157,7 +132,7 @@ export function CompetitorRevenueEditor({ point }: CompetitorRevenueEditorProps)
             Saving…
           </>
         ) : applyToGroup ? (
-          `Save for ${groupUids.length} stores`
+          'Save for whole group'
         ) : (
           'Save revenue'
         )}

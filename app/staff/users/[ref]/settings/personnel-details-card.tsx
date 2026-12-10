@@ -23,13 +23,20 @@ const GROUP_TITLE_KEYS: Record<string, string> = {
   Insurance: 'insurance',
 };
 
-export function PersonnelDetailsCard({ control }: { control: Control<UserFormValues> }) {
+export function PersonnelDetailsCard({
+  control,
+  collapsible = true,
+}: {
+  control: Control<UserFormValues>;
+  collapsible?: boolean;
+}) {
   const { t } = useTranslation('screens');
   return (
     <CollapsibleFormSection
       title={t('chrome.staff.settings.sections.personnelDetails')}
       description={t('chrome.staff.settings.sections.personnelDetailsDesc')}
       contentClassName="space-y-6"
+      collapsible={collapsible}
     >
       {PERSONNEL_DETAILS_GROUPS.map((group) => {
         const key = GROUP_TITLE_KEYS[group.title];

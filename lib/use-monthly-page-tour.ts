@@ -47,7 +47,7 @@ function activeStepElement(activeDriver: Driver): string {
 
 /**
  * Starts a monthly driver.js tour once `enabled` and the DOM anchors are ready.
- * Close or Done marks the month complete. Leaving the page only saves the resume index.
+ * Done on the last step marks the month complete. Leaving the page only saves the resume index.
  */
 export function useMonthlyPageTour({
   enabled,
@@ -130,7 +130,9 @@ export function useMonthlyPageTour({
         const driverObj = driver({
           showProgress: true,
           smoothScroll: true,
-          allowClose: true,
+          allowClose: false,
+          overlayClickBehavior: 'none',
+          showButtons: ['next', 'previous'],
           popoverClass: DRIVER_TOUR_POPOVER_CLASS,
           ...tourButtonLabels(tCommonRef.current),
           steps,
@@ -154,9 +156,6 @@ export function useMonthlyPageTour({
           },
           onPrevClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.movePrevious();
-          },
-          onCloseClick: (_element, _step, { driver: activeDriver }) => {
-            activeDriver.destroy();
           },
           onDestroyed: (_element, _step, { driver: activeDriver }) => {
             persistAfterDriverDestroyed({

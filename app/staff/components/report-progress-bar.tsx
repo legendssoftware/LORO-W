@@ -25,16 +25,35 @@ export function getProgressColorClasses(value: number): { text: string; bg: stri
 const SEGMENT_COUNT = 4;
 const TRACK = 'bg-muted';
 
-/** Four-segment progress bar: quarters of total expected. Fill is red when <70%, green when ≥70%. */
+export type ReportProgressTone = 'default' | 'danger' | 'warning' | 'ok';
+
+function fillClassFor(tone: ReportProgressTone, value: number): string {
+  switch (tone) {
+    case 'default':
+      return getProgressColorClasses(value).bg;
+    case 'danger':
+      return 'bg-red-500';
+    case 'warning':
+      return 'bg-amber-500';
+    case 'ok':
+      return 'bg-green-500';
+    default: {
+      const unreachable: never = tone;
+      return unreachable;
+    }
+  }
+}
+
+/** Four-segment progress bar: quarters of total expected. `default` fill is red when <70%, green when ≥70%. */
 export function ReportProgressBar({
   value,
   tone = 'default',
 }: {
   value: number;
-  /** `danger` keeps the red fill used when hours are behind, for an overspent fuel allowance. */
-  tone?: 'default' | 'danger';
+  /** `default` follows the hours tiers. Spend bars pass a fixed tone from their warning state. */
+  tone?: ReportProgressTone;
 }) {
-  const fillClass = tone === 'danger' ? 'bg-red-500' : getProgressColorClasses(value).bg;
+  const fillClass = fillClassFor(tone, value);
   return (
     <div
       className="flex w-full gap-1.5 items-stretch"

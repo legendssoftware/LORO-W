@@ -51,7 +51,7 @@ import { geocodePlace } from '@/api/endpoints/geocode-place';
 import { patchUserPreferences } from '@/api/endpoints/user';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCompetitorsMapData } from '@/api/hooks/use-competitors-map-data';
-import { useBulkUpdateCompetitorsMutation } from '@/api/hooks/use-competitors';
+import { useUpdateBrandTurnoverMutation } from '@/api/hooks/use-competitors';
 import { useStoresSales } from '@/api/hooks/use-stores-sales';
 import {
   useVisualiserSimulation,
@@ -125,10 +125,7 @@ import {
   suggestBitDrywallStoreFormat,
 } from '@/lib/site-opportunity/bitdrywall-store-formats';
 import { matureShareByCompetition } from '@/lib/site-opportunity/compute/capture-phases';
-import {
-  HARDWARE_TURNOVER_ZAR,
-  resolveHardwareBrand,
-} from '@/lib/site-opportunity/compute/brands';
+import { HARDWARE_TURNOVER_ZAR } from '@/lib/site-opportunity/compute/brands';
 import { listCompetitorsInZone } from '@/lib/site-opportunity/zone-competitors';
 import {
   resolveVisualiserPreferences,
@@ -975,7 +972,7 @@ export function SimulationSidePanel() {
       queryClient.invalidateQueries({ queryKey: ['user', 'preferences'] });
     },
   });
-  const bulkUpdateCompetitors = useBulkUpdateCompetitorsMutation({
+  const updateBrandTurnover = useUpdateBrandTurnoverMutation({
     silentSuccess: true,
   });
 
@@ -1136,45 +1133,20 @@ export function SimulationSidePanel() {
       explicitBrands ?? Array.from(dirtyBrandsRef.current);
     if (brands.length === 0) return { updatedStores: 0, brandCount: 0 };
 
-    const brandSet = new Set<HardwareBrandKey>(brands);
-    const competitors = competitorsQuery.data ?? [];
-    const updates: Array<{
-      ref: number;
-      data: { estimatedAnnualRevenue: number };
-    }> = [];
-
-    for (const competitor of competitors) {
-      const brand = resolveHardwareBrand({
-        name: competitor.name,
-        accountName: competitor.accountName ?? undefined,
-        LegalEntity: competitor.LegalEntity ?? undefined,
-      });
-      if (!brandSet.has(brand)) continue;
+    let updatedStores = 0;
+    for (const brand of brands) {
       const nextValue = Math.round(targetTurnovers[brand]);
-      if (!Number.isFinite(nextValue) || nextValue <= 0) continue;
-      if (
-        competitor.estimatedAnnualRevenue != null &&
-        Math.round(Number(competitor.estimatedAnnualRevenue)) === nextValue
-      ) {
+      if (!Number.isFinite(nextValue) || nextValue <= 0) {
+        dirtyBrandsRef.current.delete(brand);
         continue;
       }
-      updates.push({
-        ref: competitor.id,
-        data: { estimatedAnnualRevenue: nextValue },
+      const res = await updateBrandTurnover.mutateAsync({
+        brand,
+        monthlyTurnoverZar: nextValue,
       });
+      updatedStores += res.updatedStores;
+      dirtyBrandsRef.current.delete(brand);
     }
-
-    if (updates.length === 0) {
-      for (const brand of brands) dirtyBrandsRef.current.delete(brand);
-      return { updatedStores: 0, brandCount: brands.length };
-    }
-
-    const res = await bulkUpdateCompetitors.mutateAsync({ updates });
-    for (const brand of brands) dirtyBrandsRef.current.delete(brand);
-    const updatedStores =
-      res.successCount ??
-      res.results?.filter((r) => r.success).length ??
-      updates.length;
     return { updatedStores, brandCount: brands.length };
   }
 

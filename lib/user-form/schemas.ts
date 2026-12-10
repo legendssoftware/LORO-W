@@ -186,6 +186,13 @@ export const WIZARD_STEP_LABELS = [
   'Assignments',
 ] as const;
 
+/** Step definitions for the shared step-form primitives (id, label, validated fields). */
+export const ADD_USER_WIZARD_STEPS = WIZARD_STEP_LABELS.map((label, index) => ({
+  id: label.toLowerCase(),
+  label,
+  fields: WIZARD_STEP_FIELDS[index] ?? [],
+}));
+
 export function getDefaultAddUserWizardValues(): AddUserWizardValues {
   return {
     name: '',

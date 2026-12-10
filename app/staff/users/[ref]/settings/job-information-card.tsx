@@ -18,13 +18,20 @@ import { savedFieldPlaceholder } from '@/lib/user-form/field-placeholder';
 import { PersonnelFieldGrid } from '@/components/personnel-field-grid';
 import { CollapsibleFormSection } from '@/components/collapsible-form-section';
 
-export function JobInformationCard({ control }: { control: Control<UserFormValues> }) {
+export function JobInformationCard({
+  control,
+  collapsible = true,
+}: {
+  control: Control<UserFormValues>;
+  collapsible?: boolean;
+}) {
   const { t } = useTranslation('screens');
   return (
     <CollapsibleFormSection
       title={t('chrome.staff.settings.sections.jobInformation')}
       description={t('chrome.staff.settings.sections.jobInformationDesc')}
       contentClassName="space-y-3 sm:space-y-4"
+      collapsible={collapsible}
     >
         <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           <FormField

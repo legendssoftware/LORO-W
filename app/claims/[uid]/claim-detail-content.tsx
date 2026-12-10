@@ -30,7 +30,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { ClaimEditDialog } from '@/app/claims/components/claim-edit-dialog';
+import { ClaimFormDialog } from '@/app/claims/components/claim-form-dialog';
 import { ClaimPersonRow } from '@/app/claims/components/claim-person-row';
 import { claimBranchFlagAndLabel } from '@/lib/utils/branch-person-cell';
 import {
@@ -404,7 +404,7 @@ export function ClaimDetailContent() {
 
       </main>
 
-      <ClaimEditDialog claim={claim} open={editOpen} onOpenChange={setEditOpen} />
+      <ClaimFormDialog mode="edit" claim={claim} open={editOpen} onOpenChange={setEditOpen} />
 
       <AlertDialog
         open={confirm === 'approve'}

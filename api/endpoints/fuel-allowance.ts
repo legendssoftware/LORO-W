@@ -11,12 +11,16 @@ export interface FuelAllowanceDay {
 /** Whether the allowance can be paid now, and how much. */
 export type FuelPayDecision = 'hold' | 'overspent' | 'pay-full' | 'pay-projected';
 
+/** Warning shared by the card, the digest and WhatsApp. */
+export type FuelAlertKind = 'top_up' | 'pace_warn';
+
 /** Remaining monthly fuel costing after recorded travel, plus the end-of-period forecast. */
 export interface FuelAllowanceBalance {
   userId: number;
   clerkUserId: string | null;
   allowanceZar: number;
   hasAllowance: boolean;
+  /** Current vehicle has a rated km/L. Without one, priced days still count and new km cost nothing. */
   hasRatedVehicle: boolean;
   distanceKm: number;
   litres: number;
@@ -25,13 +29,13 @@ export interface FuelAllowanceBalance {
   balanceZar: number | null;
   periodStart: string;
   periodEnd: string;
-  /** Monday–Friday days from the period start through yesterday. */
+  /** Working days (Mon–Fri, minus org holidays and approved leave) from the period start through yesterday. */
   elapsedWorkingDays: number;
-  /** Monday–Friday days from today through the period end. */
+  /** Working days from today through the period end. */
   remainingWorkingDays: number;
-  /** Weekday spend through yesterday, per weekday. Weekend spend is excluded. Null before any weekday has closed. */
+  /** Working-day spend through yesterday, per working day. Null before any working day has closed. */
   rateZarPerDay: number | null;
-  /** Closed weekday spend, plus weekend spend already incurred, plus the daily rate from today through the period end. */
+  /** Closed working-day spend, plus other spend already incurred, plus the daily rate from today through the period end. */
   projectedEndZar: number | null;
   /** Allowance minus the projected end. Null when no allowance is set. */
   projectedBalanceZar: number | null;
@@ -40,6 +44,8 @@ export interface FuelAllowanceBalance {
   payDecision: FuelPayDecision;
   /** Null while the decision is hold. */
   upfrontPayZar: number | null;
+  /** top_up at R1 000 or less left, pace_warn when the pace runs out materially, else null. */
+  alertKind: FuelAlertKind | null;
 }
 
 export interface FuelAllowanceBalanceDetail extends FuelAllowanceBalance {

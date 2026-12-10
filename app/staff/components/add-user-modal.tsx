@@ -1,21 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  DetailDialogCloseButton,
-  DETAIL_DIALOG_CONTENT_CLASS,
-} from '@/components/detail-dialog/detail-dialog-primitives';
 import { Form } from '@/components/ui/form';
+import { StepFormDialog, useStepForm } from '@/components/step-form';
 import {
   useBranches,
   useClients,
@@ -24,13 +14,12 @@ import {
 } from '@/api/hooks';
 import { useApiClient } from '@/api/hooks/use-api-client';
 import { patchUser } from '@/api/endpoints/user';
-import { normalizePrimaryBranchUid } from '@/lib/user-form';
 import {
+  ADD_USER_WIZARD_STEPS,
   addUserWizardSchema,
   buildInviteFollowUpPatchBody,
   getDefaultAddUserWizardValues,
-  WIZARD_STEP_FIELDS,
-  WIZARD_STEP_LABELS,
+  normalizePrimaryBranchUid,
   type AddUserWizardValues,
 } from '@/lib/user-form';
 import { UserPlus } from 'lucide-react';
@@ -39,11 +28,7 @@ import { StepBasics } from './add-user-wizard/step-basics';
 import { StepAccess } from './add-user-wizard/step-access';
 import { StepTargets } from './add-user-wizard/step-targets';
 import { StepAssignments } from './add-user-wizard/step-assignments';
-import { WizardFooter } from './add-user-wizard/wizard-footer';
-import { WizardStepIndicator } from './add-user-wizard/wizard-step-indicator';
 import { useTranslation } from 'react-i18next';
-
-const TOTAL_STEPS = WIZARD_STEP_LABELS.length;
 
 export interface AddUserModalProps {
   open: boolean;
@@ -55,7 +40,6 @@ export function AddUserModal({ open, onOpenChange }: AddUserModalProps) {
   const router = useRouter();
   const apiClient = useApiClient();
   const inviteMutation = useInviteUserMutation();
-  const [step, setStep] = useState(0);
 
   const { data: branches = [] } = useBranches({ enabled: open });
   const { data: users = [] } = useAllUsers({ enabled: open });
@@ -66,36 +50,17 @@ export function AddUserModal({ open, onOpenChange }: AddUserModalProps) {
     defaultValues: getDefaultAddUserWizardValues(),
     mode: 'onChange',
   });
+  const nav = useStepForm({ form, steps: ADD_USER_WIZARD_STEPS, mode: 'create' });
 
   useEffect(() => {
-    if (!open) {
-      form.reset(getDefaultAddUserWizardValues());
-      setStep(0);
-    }
+    if (!open) form.reset(getDefaultAddUserWizardValues());
   }, [open, form]);
-
-  async function validateCurrentStep(): Promise<boolean> {
-    const fields = WIZARD_STEP_FIELDS[step];
-    if (!fields?.length) return true;
-    const valid = await form.trigger(fields);
-    return valid;
-  }
-
-  async function handleNext() {
-    const valid = await validateCurrentStep();
-    if (!valid) return;
-    setStep((s) => Math.min(s + 1, TOTAL_STEPS - 1));
-  }
-
-  function handleBack() {
-    setStep((s) => Math.max(s - 1, 0));
-  }
 
   async function handleSubmit(values: AddUserWizardValues) {
     const trimmedEmail = values.email.trim();
     if (!values.name.trim() || !values.surname.trim() || !trimmedEmail) {
       toast.error('Name, surname, and email are required.');
-      setStep(0);
+      nav.jumpTo(0);
       return;
     }
 
@@ -161,61 +126,30 @@ export function AddUserModal({ open, onOpenChange }: AddUserModalProps) {
   const isPending = inviteMutation.isPending || form.formState.isSubmitting;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        className={DETAIL_DIALOG_CONTENT_CLASS}
-        onClick={(e) => e.stopPropagation()}
+    <Form {...form}>
+      <StepFormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        icon={UserPlus}
+        title={t('chrome.staff.addUser')}
+        description="Creates a Clerk account, syncs to LORO, and emails sign-in instructions."
+        nav={nav}
+        onSubmit={form.handleSubmit(handleSubmit, nav.handleInvalid)}
+        isPending={isPending}
+        bodyClassName="min-h-[320px]"
       >
-        <div className="absolute top-4 right-4 z-10">
-          <DetailDialogCloseButton />
-        </div>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <UserPlus className="size-5" />
-            {t('chrome.staff.addUser')}
-          </DialogTitle>
-          <DialogDescription>
-            Step {step + 1} of {TOTAL_STEPS}: {WIZARD_STEP_LABELS[step]}. Creates
-            a Clerk account, syncs to LORO, and emails sign-in instructions.
-          </DialogDescription>
-        </DialogHeader>
-
-        <WizardStepIndicator currentStep={step} />
-
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(handleSubmit)}
-            className="space-y-4"
-          >
-            <div className="min-h-[320px] max-h-[min(52vh,520px)] overflow-y-auto pr-1">
-              {step === 0 && <StepBasics control={form.control} />}
-              {step === 1 && (
-                <StepAccess control={form.control} branches={branches} />
-              )}
-              {step === 2 && <StepTargets control={form.control} />}
-              {step === 3 && (
-                <StepAssignments
-                  control={form.control}
-                  branches={branches}
-                  users={users}
-                  clients={clients}
-                />
-              )}
-            </div>
-
-            <WizardFooter
-              step={step}
-              isFirstStep={step === 0}
-              isLastStep={step === TOTAL_STEPS - 1}
-              isPending={isPending}
-              onBack={handleBack}
-              onNext={handleNext}
-              onCancel={() => onOpenChange(false)}
-            />
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+        {nav.step === 0 && <StepBasics control={form.control} />}
+        {nav.step === 1 && <StepAccess control={form.control} branches={branches} />}
+        {nav.step === 2 && <StepTargets control={form.control} />}
+        {nav.step === 3 && (
+          <StepAssignments
+            control={form.control}
+            branches={branches}
+            users={users}
+            clients={clients}
+          />
+        )}
+      </StepFormDialog>
+    </Form>
   );
 }

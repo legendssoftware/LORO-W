@@ -76,7 +76,8 @@
     "applyFilters": "Appliquer les filtres",
     "selectDates": "Choisir les dates",
     "clear": "Effacer",
-    "exporting": "Exportation…"
+    "exporting": "Exportation…",
+    "saving": "Enregistrement…"
   },
   "dashboard": {
     "logs": "Journaux",
@@ -4020,5 +4021,15 @@
     "running": "Exécution…",
     "resultsTitle": "Résultats de la simulation",
     "dataQuality": "Qualité des données"
+  },
+  "stepForm": {
+    "stepOf": "Étape {{current}} sur {{total}} : {{label}}.",
+    "sectionOf": "Section {{current}} sur {{total}} : {{label}}",
+    "review": "Vérification",
+    "details": "Détails",
+    "reviewHint": "Vérifiez les informations ci-dessous, puis enregistrez.",
+    "stepNav": "Étapes du formulaire",
+    "hasErrors": "contient des erreurs",
+    "empty": "—"
   }
 }

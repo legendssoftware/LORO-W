@@ -23,7 +23,7 @@ import {
   VisitsListPagination,
   type VisitsPageSize,
 } from '@/app/visits/components/visits-list-pagination';
-import { MerchandiseCreateDialog } from './components/merchandise-create-dialog';
+import { MerchandiseFormDialog } from './components/merchandise-form-dialog';
 import { MerchandiseFiltersBar } from './components/merchandise-filters-bar';
 import { MerchandiseGroupedList } from './components/merchandise-grouped-list';
 import { InspectionsPanel } from './components/inspections-panel';
@@ -194,7 +194,7 @@ export function MerchandiseContent() {
         )}
       </main>
 
-      <MerchandiseCreateDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <MerchandiseFormDialog mode="create" open={createOpen} onOpenChange={setCreateOpen} />
     </div>
   );
 }

@@ -31,8 +31,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
-const SIDEBAR_WIDTH = "12rem";
+const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "16rem";
+const SIDEBAR_HOVER_CLOSE_DELAY_MS = 300;
 
 type SidebarContextProps = {
   state: "expanded" | "collapsed";
@@ -164,6 +165,45 @@ function Sidebar({
 }) {
   const { isMobile, state, openMobile, setOpenMobile, closeSidebar } =
     useSidebar();
+  const isExpanded = state === "expanded";
+
+  React.useEffect(() => {
+    if (isMobile || !isExpanded) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeSidebar();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isMobile, isExpanded, closeSidebar]);
+
+  const leaveTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
+  const cancelLeaveClose = React.useCallback(() => {
+    if (!leaveTimerRef.current) return;
+    clearTimeout(leaveTimerRef.current);
+    leaveTimerRef.current = null;
+  }, []);
+
+  /** Desktop only: close the overlay once a mouse pointer leaves the panel (grace delay avoids accidental closes). */
+  const handlePointerLeave = React.useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType !== "mouse" || !isExpanded) return;
+      cancelLeaveClose();
+      leaveTimerRef.current = setTimeout(() => {
+        leaveTimerRef.current = null;
+        closeSidebar();
+      }, SIDEBAR_HOVER_CLOSE_DELAY_MS);
+    },
+    [isExpanded, closeSidebar, cancelLeaveClose]
+  );
+
+  React.useEffect(() => {
+    if (!isExpanded || isMobile) cancelLeaveClose();
+  }, [isExpanded, isMobile, cancelLeaveClose]);
+
+  React.useEffect(() => cancelLeaveClose, [cancelLeaveClose]);
 
   if (isMobile) {
     return (
@@ -203,20 +243,21 @@ function Sidebar({
       data-side={side}
       data-slot="sidebar"
     >
-      {/* Overlay when sidebar is open: dims main content, click to close (CSS only — no framer-motion on app chrome) */}
-      {state === "expanded" ? (
-        <button
-          type="button"
-          aria-label="Close sidebar"
-          onClick={closeSidebar}
-          className={cn(
-            "fixed inset-0 cursor-pointer md:block motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200",
-            zAboveLeafletFullscreen,
-            MODAL_OVERLAY_CLASS,
-          )}
-        />
-      ) : null}
-      {/* No gap: sidebar overlays content, never cuts page width */}
+      {/* Kept mounted so it can fade out as well as in (CSS only — no framer-motion on app chrome) */}
+      <button
+        type="button"
+        aria-label="Close sidebar"
+        aria-hidden={!isExpanded}
+        tabIndex={isExpanded ? 0 : -1}
+        onClick={closeSidebar}
+        className={cn(
+          "fixed inset-0 cursor-pointer transition-opacity duration-300 ease-out motion-reduce:transition-none",
+          zAboveLeafletFullscreen,
+          MODAL_OVERLAY_CLASS,
+          isExpanded ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+      {/* No gap in document flow: sidebar overlays content, never cuts page width */}
       <div
         data-slot="sidebar-gap"
         className="relative w-0 shrink-0 bg-transparent"
@@ -224,24 +265,30 @@ function Sidebar({
       />
       <div
         data-slot="sidebar-container"
+        aria-hidden={!isExpanded}
         className={cn(
-          "fixed inset-y-0 hidden h-svh flex-col p-2 md:flex",
-          "transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+          "fixed top-3 bottom-3 hidden flex-col rounded-2xl shadow-2xl md:flex",
+          "transition-[transform,opacity,visibility] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
           zAboveLeafletFullscreenPanel,
-          side === "left" ? "left-0" : "right-0",
-          state === "collapsed" &&
-            collapsible === "offcanvas" &&
-            (side === "left" ? "-translate-x-full" : "translate-x-full"),
+          side === "left" ? "left-3 origin-left" : "right-3 origin-right",
+          isExpanded
+            ? "visible translate-x-0 scale-100 opacity-100"
+            : cn(
+                "invisible pointer-events-none scale-[0.98] opacity-0",
+                side === "left"
+                  ? "-translate-x-[calc(100%+0.75rem)]"
+                  : "translate-x-[calc(100%+0.75rem)]",
+              ),
           className
         )}
-        style={{
-          width: "var(--sidebar-width)",
-        }}
+        style={{ width: "var(--sidebar-width)" }}
+        onPointerEnter={cancelLeaveClose}
+        onPointerLeave={handlePointerLeave}
       >
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="bg-sidebar flex h-full w-full flex-col rounded-md border-r border-sidebar-border"
+          className="bg-sidebar flex h-full w-full flex-col overflow-hidden rounded-2xl border border-sidebar-border"
         >
           {children}
         </div>
@@ -351,6 +398,20 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="sidebar-group"
       data-sidebar="group"
       className={cn("relative flex w-full min-w-0 flex-col p-2", className)}
+      {...props}
+    />
+  );
+}
+
+function SidebarGroupLabel({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sidebar-group-label"
+      data-sidebar="group-label"
+      className={cn(
+        "flex h-8 shrink-0 items-center px-2 text-xs font-medium text-sidebar-foreground/60",
+        className
+      )}
       {...props}
     />
   );
@@ -473,6 +534,7 @@ export {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,

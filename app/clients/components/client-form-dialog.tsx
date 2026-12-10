@@ -11,15 +11,9 @@ import {
   useUpdateClientMutation,
   useSearchableUsersList,
 } from '@/api/hooks';
+import { Building2 } from 'lucide-react';
 import type { ClientDetail, CreateClientPayload } from '@/api/types/clients';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { StepFormDialog, useStepForm, type StepDefinition } from '@/components/step-form';
 import {
   Form,
   FormControl,
@@ -32,8 +26,6 @@ import { Input } from '@/components/ui/input';
 import { SearchableUserPicker } from '@/components/filters/searchable-filter-comboboxes';
 import { Textarea } from '@/components/ui/textarea';
 import { LoadingSpinner } from '@/components/loading-spinner';
-import { CLIENT_MODAL_CONTENT_CLASS } from './client-dialog-shared';
-import { cn } from '@/lib/utils';
 import { formPlaceholder } from '@/lib/form-placeholders';
 
 const addressSchema = z.object({
@@ -70,6 +62,17 @@ const clientFormSchema = z.object({
 });
 
 export type ClientFormValues = z.infer<typeof clientFormSchema>;
+
+const CLIENT_STEPS: StepDefinition[] = [
+  { id: 'basics', label: 'Basics', fields: ['name', 'contactPerson'] },
+  { id: 'contact', label: 'Contact', fields: ['email', 'phone', 'alternativePhone', 'website'] },
+  {
+    id: 'commercial',
+    label: 'Commercial',
+    fields: ['category', 'industry', 'assignedSalesRepUid', 'description'],
+  },
+  { id: 'address', label: 'Address', fields: ['address'] },
+];
 
 const defaultValues: ClientFormValues = {
   name: '',
@@ -157,6 +160,7 @@ export function ClientFormDialog({
     resolver: zodResolver(clientFormSchema),
     defaultValues,
   });
+  const nav = useStepForm({ form, steps: CLIENT_STEPS, mode });
 
   useEffect(() => {
     if (!open) return;
@@ -212,25 +216,29 @@ export function ClientFormDialog({
 
   const busy = createMutation.isPending || updateMutation.isPending;
   const showSpinner = mode === 'edit' && open && (detailLoading || !clientDetail);
+  const stepId = nav.steps[nav.step]?.id;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(CLIENT_MODAL_CONTENT_CLASS)}>
-        <DialogHeader className="shrink-0 space-y-1 px-6 pt-6 pb-2 pr-12">
-          <DialogTitle>{mode === 'create' ? t('chrome.clients.add') : t('chrome.clients.edit')}</DialogTitle>
-        </DialogHeader>
+    <Form {...form}>
+      <StepFormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        icon={Building2}
+        title={mode === 'create' ? t('chrome.clients.add') : t('chrome.clients.edit')}
+        nav={nav}
+        onSubmit={form.handleSubmit(onSubmit, nav.handleInvalid)}
+        isPending={busy}
+        submitDisabled={showSpinner}
+        submitLabel={mode === 'create' ? 'Create' : 'Save changes'}
+      >
         {showSpinner ? (
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-12">
+          <div className="flex flex-col items-center justify-center py-12">
             <LoadingSpinner wrapperClassName="py-8" />
           </div>
         ) : (
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="flex min-h-0 flex-1 flex-col overflow-hidden"
-            >
-              <div className="min-h-0 flex-1 overflow-y-auto px-6">
                 <div className="space-y-4 pb-4 pr-3">
+                  {stepId === 'basics' && (
+                  <>
                   <FormField
                     control={form.control}
                     name="name"
@@ -257,6 +265,10 @@ export function ClientFormDialog({
                       </FormItem>
                     )}
                   />
+                  </>
+                  )}
+                  {stepId === 'contact' && (
+                  <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <FormField
                       control={form.control}
@@ -311,6 +323,10 @@ export function ClientFormDialog({
                       </FormItem>
                     )}
                   />
+                  </>
+                  )}
+                  {stepId === 'commercial' && (
+                  <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <FormField
                       control={form.control}
@@ -380,7 +396,10 @@ export function ClientFormDialog({
                       </FormItem>
                     )}
                   />
-                  <p className="text-sm font-semibold text-foreground pt-2">Address</p>
+                  </>
+                  )}
+                  {stepId === 'address' && (
+                  <>
                   <FormField
                     control={form.control}
                     name="address.street"
@@ -463,25 +482,11 @@ export function ClientFormDialog({
                       </FormItem>
                     )}
                   />
+                  </>
+                  )}
                 </div>
-              </div>
-              <DialogFooter className="shrink-0 gap-2 border-t px-6 py-4 sm:gap-0">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => onOpenChange(false)}
-                  disabled={busy}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={busy}>
-                  {mode === 'create' ? 'Create' : 'Save changes'}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
         )}
-      </DialogContent>
-    </Dialog>
+      </StepFormDialog>
+    </Form>
   );
 }

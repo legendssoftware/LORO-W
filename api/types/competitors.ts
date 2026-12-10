@@ -105,6 +105,18 @@ export interface BulkUpdateCompetitorsPayload {
   updates: BulkCompetitorUpdateItem[];
 }
 
+/** PATCH /competitors/brand-turnover — one monthly figure for every store in the brand. */
+export interface UpdateBrandTurnoverPayload {
+  brand: string;
+  monthlyTurnoverZar: number;
+}
+
+export interface UpdateBrandTurnoverResponse {
+  brand: string;
+  updatedStores: number;
+  monthlyTurnoverZar: number;
+}
+
 export interface BulkUpdateCompetitorsResponse {
   success?: boolean;
   message?: string;
