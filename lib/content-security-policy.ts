@@ -104,7 +104,7 @@ export function contentSecurityPolicy(env: {
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${clerkHttps} https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com https://appleid.cdn-apple.com`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https:",
+    `img-src 'self' data: blob: https: ${apiConnectSources(env.apiUrl).filter((origin) => origin.startsWith('http')).join(" ")}`,
     "media-src 'self' blob: https:",
     "font-src 'self' data:",
     `connect-src ${connectSrc}`,

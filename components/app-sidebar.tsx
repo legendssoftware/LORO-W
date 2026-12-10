@@ -80,6 +80,7 @@ import {
   Lightbulb,
   Trophy,
   Gift,
+  IdCard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FaqModal } from "@/components/faq-modal";
@@ -112,6 +113,7 @@ const ROUTE_ICONS: Record<
   "/merchandise": Notebook,
   "/calls": Phone,
   "/leads": HandshakeIcon,
+  "/card-builder": IdCard,
   "/pipeline": GitBranch,
   "/clients": Building2,
   "/competitors": Swords,

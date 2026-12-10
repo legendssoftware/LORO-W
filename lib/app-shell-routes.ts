@@ -6,6 +6,7 @@ export const FULL_DOCUMENT_ROUTES = [
   '/onboarding',
   '/employee-intake',
   '/delivery',
+  '/c',
   '/forgot-password',
   '/privacy-policy',
   '/about',

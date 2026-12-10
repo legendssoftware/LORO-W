@@ -8,6 +8,7 @@ export const STANDARD_USER_PATHS = [
     "/dashboard",
     "/visits",
     "/leads",
+    "/card-builder",
     "/pipeline",
     "/clients",
     "/planning",
@@ -173,6 +174,7 @@ export const PUBLIC_OR_AUTH_PATHS = [
     "/onboarding",
     "/employee-intake",
     "/delivery",
+    "/c",
 ] as const;
 
 /** Client portal routes (linked-client users with accessLevel client). */
@@ -779,6 +781,7 @@ export const STAFF_SIDEBAR_ROUTES: { path: string; label: string }[] = [
     { path: "/merchandise", label: "Merchandise" },
     { path: "/calls", label: "Call recordings" },
     { path: "/leads", label: "Leads" },
+    { path: "/card-builder", label: "Cards" },
     { path: "/pipeline", label: "Pipeline" },
     { path: "/clients", label: "Clients" },
     { path: "/claims", label: "Claims" },
@@ -908,6 +911,7 @@ export function getAllowedRoutes(
         { path: "/dashboard", label: "Home" },
         { path: "/visits", label: "Visits" },
         { path: "/leads", label: "Leads" },
+        { path: "/card-builder", label: "Cards" },
         { path: "/pipeline", label: "Pipeline" },
         { path: "/clients", label: "Clients" },
         { path: "/claims", label: "Claims" },
