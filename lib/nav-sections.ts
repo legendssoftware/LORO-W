@@ -25,6 +25,7 @@ const SECTION_PATHS: Record<NavSectionId, readonly string[]> = {
     "/warnings",
     "/payslips",
     "/documents",
+    "/knowledge",
     "/feedback",
   ],
   operations: [

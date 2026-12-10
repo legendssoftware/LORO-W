@@ -29,6 +29,7 @@ export * from './reports-travel-export';
 export * from './reports-performance';
 export * from './performance-policy';
 export * from './documents-library';
+export * from './knowledge';
 export * from './feedback';
 export * from './geofences';
 export * from './news';

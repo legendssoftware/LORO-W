@@ -9,11 +9,11 @@ import { useApiClient } from '@/api/hooks';
 import { uploadDocFile } from '@/api/endpoints/docs';
 import type { UserListItem } from '@/api/endpoints/user';
 import { IconField, IconInput } from '@/components/icon-field';
+import { PersonAvatar } from '@/components/person-avatar';
 import {
   FormOptionPicker,
   StepFormDialog,
   StepReviewList,
-  formOptionIcon,
   useStepNavigation,
   type StepDefinition,
 } from '@/components/step-form';
@@ -138,11 +138,21 @@ export function AttachDocumentDialog({
               onValueChange={setOwnerUid}
               placeholder={t('forms.documents.personPlaceholder')}
               searchPlaceholder={t('forms.documents.personPlaceholder')}
-              options={users.map((user) => ({
-                value: String(user.uid),
-                label: [user.name, user.surname].filter(Boolean).join(' '),
-                icon: formOptionIcon(UserRound),
-              }))}
+              options={users.map((user) => {
+                const name = [user.name, user.surname].filter(Boolean).join(' ');
+                return {
+                  value: String(user.uid),
+                  label: name,
+                  icon: (
+                    <PersonAvatar
+                      name={name}
+                      photoURL={user.photoURL}
+                      avatar={user.avatar}
+                      className="size-5 shrink-0"
+                    />
+                  ),
+                };
+              })}
             />
           </IconField>
         </div>

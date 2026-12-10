@@ -1868,6 +1868,36 @@
         "title": "O mapa",
         "description": "Os marcadores são filiais, sede, concorrentes e clientes. Selecione um marcador para ler o que é. Um marcador em falta costuma significar que a morada ainda não foi geocodificada. Use Geocodificar nas ferramentas quando as moradas estão vazias. As rotas e as simulações desenham-se por cima destes marcadores. Não mudam a morada guardada de um cliente."
       }
+    },
+    "knowledge": {
+      "header": {
+        "title": "Centro de Conhecimento",
+        "description": "É aqui que a empresa publica os seus documentos oficiais. As Políticas e Procedimentos são as regras que cada departamento espera que cumpra. As Fichas Técnicas são os dados técnicos (TDS) dos produtos que vendemos. Cada departamento mantém os seus documentos atualizados nas Definições, por isso o que vê aqui é sempre a versão em vigor."
+      },
+      "policies": {
+        "title": "Políticas e Procedimentos",
+        "description": "Este separador lista todas as políticas que se aplicam a si: RH, Vendas, Finanças, Operações, TI e outros departamentos. O selo rosa 'Leitura obrigatória' indica que ainda tem de abrir o documento e confirmar a leitura. O selo verde 'Confirmado' indica que já confirmou a versão atual. Quando uma política é atualizada, volta a 'Leitura obrigatória' para que leia a nova versão."
+      },
+      "datasheets": {
+        "title": "Fichas Técnicas",
+        "description": "Este separador reúne as fichas técnicas dos produtos de cada empresa, como a BitDrywall e a FuseChem. As fichas são para consulta e nunca precisam de confirmação. Abra uma para ver o PDF ou copie a ligação para a enviar a um cliente. A ligação expira ao fim de uma hora."
+      },
+      "pending": {
+        "title": "Documentos à sua espera",
+        "description": "Este aviso conta as políticas que ainda tem de ler e confirmar. Clique em 'Mostrar o que tenho de ler' para filtrar a lista apenas por esses documentos. O aviso desaparece quando tudo estiver confirmado. Também recebe uma notificação de lembrete se uma política ficar por confirmar durante alguns dias."
+      },
+      "filters": {
+        "title": "Filtros",
+        "description": "Em Políticas, filtre pelo departamento responsável e pelo estado da confirmação. Em Fichas Técnicas, filtre por empresa e depois por categoria de produto. Os filtros só mudam o que é mostrado nesta página. Escolha a primeira opção de cada lista para voltar a ver tudo."
+      },
+      "search": {
+        "title": "Pesquisa",
+        "description": "Escreva parte de um título, código, empresa ou categoria para reduzir a lista à medida que escreve. A pesquisa funciona no separador em que está. Limpe a caixa para voltar a ver todos os documentos."
+      },
+      "list": {
+        "title": "Abrir e confirmar",
+        "description": "Clique num documento para abrir os detalhes. Use Ver PDF para ler a versão atual, marque a caixa de confirmação e clique em Confirmar. A caixa fica desativada até abrir o PDF. O seu nome, a data e a versão ficam registados no relatório de conformidade. O histórico de versões mostra o que mudou em cada publicação."
+      }
     }
   },
   "tables": {
@@ -3861,7 +3891,29 @@
     "noFileChosen": "Nenhum ficheiro escolhido",
     "requiredFields": "Título, ficheiro e pessoa são obrigatórios",
     "uploaded": "Documento carregado",
-    "uploadFailed": "Não foi possível carregar"
+    "uploadFailed": "Não foi possível carregar",
+    "typeLabel": "Tipo",
+    "sizeLabel": "Tamanho",
+    "allTypes": "Todos os tipos",
+    "allSizes": "Todos os tamanhos",
+    "kinds": {
+      "image": "Imagem",
+      "pdf": "PDF",
+      "word": "Documento Word",
+      "spreadsheet": "Folha de cálculo",
+      "other": "Outro"
+    },
+    "sizes": {
+      "small": "Menos de 100 KB",
+      "medium": "100 KB – 1 MB",
+      "large": "1 – 5 MB",
+      "xlarge": "Mais de 5 MB"
+    },
+    "noPreview": "Sem pré-visualização para este tipo de ficheiro. Transfira-o para abrir.",
+    "deleteTitle": "Eliminar documento?",
+    "deleteDescription": "\"{{title}}\" será removido do armazenamento e da biblioteca. Esta ação não pode ser anulada.",
+    "deleted": "Documento eliminado",
+    "deleteFailed": "Não foi possível eliminar o documento"
   },
   "warnings": {
     "issueWarning": "Emitir advertência",
@@ -4031,5 +4083,128 @@
     "stepNav": "Passos do formulário",
     "hasErrors": "tem erros",
     "empty": "—"
+  },
+  "knowledge": {
+    "title": "Centro de Conhecimento",
+    "description": "Políticas, procedimentos e documentação de produtos da empresa.",
+    "searchPlaceholder": "Pesquisar documentos",
+    "tabs": {
+      "policies": "Políticas e Procedimentos",
+      "datasheets": "Fichas Técnicas"
+    },
+    "allDepartments": "Todos",
+    "allCompanies": "Todas as empresas",
+    "allCategories": "Todas as categorias",
+    "empty": "Ainda não foram publicados documentos.",
+    "emptyFiltered": "Nenhum documento corresponde aos filtros.",
+    "pendingBanner": "Tem {{count}} política(s) para ler e confirmar.",
+    "ackStatus": {
+      "required": "Leitura obrigatória",
+      "acknowledged": "Confirmado",
+      "notRequired": "Referência"
+    },
+    "updated": "Atualizado a {{date}}",
+    "viewPdf": "Ver PDF",
+    "share": "Copiar ligação",
+    "linkCopied": "Ligação copiada. Expira dentro de uma hora.",
+    "versionHistory": "Histórico de versões",
+    "noFile": "Ainda não foi publicado nenhum ficheiro.",
+    "acknowledge": {
+      "title": "Confirmar esta política",
+      "checkbox": "Li e compreendi {{title}} {{version}}.",
+      "confirm": "Confirmar",
+      "openFirst": "Abra o documento antes de o confirmar.",
+      "done": "Confirmado a {{date}}",
+      "success": "Obrigado. A sua confirmação foi registada.",
+      "stale": "Foi publicada uma versão mais recente. Abra-a e confirme novamente."
+    },
+    "errors": {
+      "openFailed": "Não foi possível abrir o documento.",
+      "ackFailed": "Não foi possível registar a sua confirmação."
+    },
+    "settings": {
+      "title": "Centro de Conhecimento",
+      "description": "Carregue e publique políticas, procedimentos e fichas técnicas. Os colaboradores leem-nos na web e na aplicação móvel.",
+      "sections": {
+        "documents": "Documentos",
+        "compliance": "Conformidade",
+        "departments": "Departamentos e editores"
+      },
+      "newDocument": "Novo documento",
+      "editDocument": "Editar documento",
+      "newVersion": "Nova versão",
+      "archive": "Arquivar",
+      "restore": "Restaurar",
+      "compliance": "Conformidade",
+      "status": {
+        "draft": "Rascunho",
+        "published": "Publicado",
+        "archived": "Arquivado"
+      },
+      "kind": {
+        "policy": "Política / procedimento",
+        "datasheet": "Ficha técnica"
+      },
+      "allKinds": "Todos os tipos",
+      "noManageAccess": "Não é editor de nenhum departamento. Peça a um administrador para o adicionar.",
+      "noDocuments": "Ainda não há documentos. Crie o primeiro.",
+      "fields": {
+        "kind": "Tipo",
+        "title": "Título",
+        "code": "Código de referência",
+        "description": "Descrição",
+        "department": "Departamento responsável",
+        "company": "Empresa",
+        "category": "Categoria",
+        "audience": "Quem deve ler",
+        "audienceAll": "Todos os colaboradores",
+        "audienceDepartments": "Departamentos selecionados",
+        "requiresAck": "Exigir confirmação eletrónica",
+        "file": "Ficheiro PDF",
+        "versionLabel": "Versão",
+        "changeSummary": "O que mudou"
+      },
+      "fileHint": "Publicar um novo ficheiro pede a todos os destinatários que confirmem novamente.",
+      "currentFile": "Versão atual: {{version}}",
+      "saveDraft": "Guardar rascunho",
+      "saveAndPublish": "Guardar e publicar",
+      "saving": "A guardar…",
+      "saved": "Documento guardado",
+      "published": "Versão publicada",
+      "saveFailed": "Não foi possível guardar o documento",
+      "pdfOnly": "Escolha um ficheiro PDF.",
+      "titleRequired": "Introduza um título e escolha um departamento.",
+      "complianceView": {
+        "empty": "Ainda não há políticas publicadas que exijam confirmação.",
+        "acknowledged": "Confirmado",
+        "pending": "Pendente",
+        "export": "Exportar CSV",
+        "employee": "Colaborador",
+        "department": "Departamento",
+        "viewedAt": "Aberto",
+        "acknowledgedAt": "Confirmado",
+        "notYet": "Ainda não",
+        "progress": "{{acknowledged}} de {{total}} colaboradores",
+        "details": "Ver colaboradores"
+      },
+      "departments": {
+        "add": "Adicionar departamento",
+        "name": "Nome",
+        "code": "Código",
+        "codeHint": "Deve corresponder ao departamento nos perfis dos colaboradores, por exemplo sales.",
+        "publishers": "Editores",
+        "addPublisher": "Adicionar editor",
+        "selectUser": "Selecione um utilizador",
+        "noPublishers": "Ainda sem editores. Apenas administradores e proprietários podem publicar.",
+        "remove": "Remover",
+        "created": "Departamento adicionado",
+        "inactive": "Inativo",
+        "adminOnly": "Apenas administradores e proprietários podem alterar departamentos e editores."
+      }
+    },
+    "allDepartmentsLong": "Todos os departamentos",
+    "allStatuses": "Todos os estados",
+    "statusFilter": "Estado da confirmação",
+    "showPending": "Mostrar o que tenho de ler"
   }
 }

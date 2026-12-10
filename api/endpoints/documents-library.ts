@@ -5,8 +5,14 @@ export interface LibraryDocument {
   ref?: string;
   title?: string;
   fileType?: string;
+  mimeType?: string;
+  /** Size in bytes. */
+  fileSize?: number;
   url?: string;
   source?: 'library' | 'bucket';
+  /** Bucket object path; only set for `source: 'bucket'`. */
+  objectPath?: string;
+  createdAt?: string;
   owner?: { uid?: number; name?: string };
 }
 
@@ -23,6 +29,22 @@ export async function createDocumentRecord(
 ): Promise<{ message?: string }> {
   const { data } = await client.post('/docs', payload);
   return data;
+}
+
+/**
+ * Delete a document from the bucket. Library rows also lose their database record;
+ * bucket-only files are removed by object path.
+ */
+export async function deleteDocument(client: AxiosInstance, doc: LibraryDocument): Promise<{ message?: string }> {
+  if (doc.source !== 'bucket' && typeof doc.uid === 'number') {
+    const { data } = await client.post(`/docs/remove/${doc.uid}`);
+    return data;
+  }
+  if (doc.objectPath) {
+    const { data } = await client.post('/docs/remove-object', { path: doc.objectPath });
+    return data;
+  }
+  throw new Error('This document cannot be deleted');
 }
 
 export function documentDownloadPath(ref: string | number): string {

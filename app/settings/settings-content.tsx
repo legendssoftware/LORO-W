@@ -115,6 +115,7 @@ import {
   PhoneCall,
   MapPin,
   ShieldCheck,
+  BookOpen,
 } from 'lucide-react';
 import { CalendarIntegrationsSection } from '@/components/settings/calendar-integrations-section';
 import { UserNotificationPreferencesSection } from '@/components/settings/user-notification-preferences-section';
@@ -124,6 +125,8 @@ import { OrganisationBannersSection } from '@/components/settings/organisation-b
 import { CallQualitySettingsSection } from '@/components/settings/call-quality-settings-section';
 import { PerformancePolicySettingsSection } from '@/components/settings/performance-policy-settings-section';
 import { ApifyLeadJobsSection } from '@/components/settings/apify-lead-jobs-section';
+import { KnowledgeCentreSettingsSection } from '@/components/settings/knowledge/knowledge-centre-settings-section';
+import { useKnowledgeManageContext } from '@/api/hooks/use-knowledge';
 import { canAccessOrgSettings, canManageWebhooks } from '@/lib/access';
 import { WebhooksSection } from '@/components/settings/admin-integration-sections';
 import { addressFieldPlaceholder, formPlaceholder } from '@/lib/form-placeholders';
@@ -386,7 +389,7 @@ function Row({
   );
 }
 
-type SettingsTab = 'profile' | 'appearance' | 'regional' | 'hours' | 'branches' | 'calendar' | 'scrapping' | 'notices' | 'banners' | 'call-quality' | 'performance-policy' | 'webhooks' | 'notifications';
+type SettingsTab = 'profile' | 'appearance' | 'regional' | 'hours' | 'branches' | 'calendar' | 'scrapping' | 'notices' | 'banners' | 'call-quality' | 'performance-policy' | 'knowledge' | 'webhooks' | 'notifications';
 
 function addressPostalCode(addr: BranchListItem['address']): string {
   if (!addr) return '';
@@ -474,6 +477,8 @@ export function SettingsContent() {
   const orgEnabled = canManageOrgSettings && Boolean(orgRef) && isTokenReady;
   const enabled = orgEnabled;
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+  const knowledgeContext = useKnowledgeManageContext({ enabled: isTokenReady && !canManageOrgSettings });
+  const isKnowledgePublisher = (knowledgeContext.data?.manageableDepartmentUids.length ?? 0) > 0;
   const [branchPickerOpen, setBranchPickerOpen] = useState(false);
   const [addBranchOpen, setAddBranchOpen] = useState(false);
   const [createBranchForm, setCreateBranchForm] = useState({
@@ -1344,15 +1349,34 @@ export function SettingsContent() {
   const selectedBranch = branchTabs.find((b) => b.ref === branchRef);
 
   if (!canManageOrgSettings) {
-    const personalTab: 'calendar' | 'notifications' =
-      activeTab === 'notifications' ? 'notifications' : 'calendar';
-    const personalTabBtnClass = (tab: 'calendar' | 'notifications') =>
+    type PersonalTab = 'calendar' | 'notifications' | 'knowledge';
+    const personalTab: PersonalTab =
+      activeTab === 'notifications'
+        ? 'notifications'
+        : activeTab === 'knowledge' && isKnowledgePublisher
+          ? 'knowledge'
+          : 'calendar';
+    const personalTabBtnClass = (tab: PersonalTab) =>
       cn(
         'rounded-md',
         personalTab === tab
           ? 'bg-violet-600 text-white hover:bg-violet-700 hover:text-white'
           : 'text-gray-500 hover:bg-transparent hover:text-foreground'
       );
+    const renderPersonalTab = (tab: PersonalTab) => {
+      switch (tab) {
+        case 'calendar':
+          return <CalendarIntegrationsSection />;
+        case 'notifications':
+          return <UserNotificationPreferencesSection />;
+        case 'knowledge':
+          return <KnowledgeCentreSettingsSection />;
+        default: {
+          const exhaustive: never = tab;
+          return exhaustive;
+        }
+      }
+    };
     return (
       <div className={cn(appPageMainClass, 'flex w-full flex-col gap-6')}>
         <div data-tour="settings-page-header">
@@ -1382,8 +1406,20 @@ export function SettingsContent() {
             <Bell className="mr-2 size-4" />
             {t('chrome.tabs.notifications')}
           </Button>
+          {isKnowledgePublisher ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setActiveTab('knowledge')}
+              className={personalTabBtnClass('knowledge')}
+            >
+              <BookOpen className="mr-2 size-4" />
+              {t('chrome.tabs.knowledge')}
+            </Button>
+          ) : null}
         </div>
-        {personalTab === 'calendar' ? <CalendarIntegrationsSection /> : <UserNotificationPreferencesSection />}
+        {renderPersonalTab(personalTab)}
       </div>
     );
   }
@@ -1533,6 +1569,16 @@ export function SettingsContent() {
             >
               <PhoneCall className="mr-2 size-4" />
               {t('chrome.tabs.callQuality')}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setActiveTab('knowledge')}
+              className={tabBtnClass('knowledge')}
+            >
+              <BookOpen className="mr-2 size-4" />
+              {t('chrome.tabs.knowledge')}
             </Button>
             {canManageWebhooks(backendUserData?.accessLevel) ? (
               <Button type="button" variant="ghost" size="sm" onClick={() => setActiveTab('webhooks')} className={tabBtnClass('webhooks')}>{t('chrome.tabs.webhooks')}</Button>
@@ -3546,6 +3592,8 @@ export function SettingsContent() {
           {activeTab === 'call-quality' && orgRef && (
             <CallQualitySettingsSection orgRef={orgRef} />
           )}
+          {activeTab === 'knowledge' && <KnowledgeCentreSettingsSection />}
+
           {activeTab === 'webhooks' && canManageWebhooks(backendUserData?.accessLevel) ? <WebhooksSection /> : null}
 
           {activeTab === 'notifications' && <UserNotificationPreferencesSection />}
