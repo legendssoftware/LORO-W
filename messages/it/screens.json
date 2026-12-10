@@ -1868,6 +1868,36 @@
         "title": "La mappa",
         "description": "I pin sono filiali, sede centrale, concorrenti e clienti. Seleziona un pin per leggere che cos'è. Un pin mancante di solito significa che l'indirizzo non è ancora stato geocodificato. Usa Geocodifica negli strumenti quando gli indirizzi sono vuoti. Percorsi e simulazioni si disegnano sopra questi pin. Non spostano l'indirizzo salvato di un cliente."
       }
+    },
+    "knowledge": {
+      "header": {
+        "title": "Centro conoscenze",
+        "description": "Qui l'azienda pubblica i suoi documenti ufficiali. Le policy e procedure sono le regole che ogni reparto si aspetta che tu rispetti. Le schede tecniche sono i dati tecnici (TDS) dei prodotti che vendiamo. Ogni reparto aggiorna i propri documenti dalle Impostazioni, quindi qui vedi sempre la versione in vigore."
+      },
+      "policies": {
+        "title": "Policy e procedure",
+        "description": "Questa scheda elenca tutte le policy che ti riguardano: HR, Vendite, Finanza, Operazioni, IT e altri reparti. Il badge rosa 'Lettura obbligatoria' indica che devi ancora aprire il documento e confermarlo. Il badge verde 'Confermato' indica che hai già confermato la versione attuale. Quando una policy viene aggiornata torna su 'Lettura obbligatoria' così puoi leggere la nuova versione."
+      },
+      "datasheets": {
+        "title": "Schede tecniche",
+        "description": "Questa scheda raccoglie le schede tecniche dei prodotti di ogni azienda, come BitDrywall e FuseChem. Le schede sono di consultazione e non richiedono mai conferma. Aprine una per vedere il PDF o copia il link per inviarlo a un cliente. Il link scade dopo un’ora."
+      },
+      "pending": {
+        "title": "Documenti in attesa",
+        "description": "Questo avviso conta le policy che devi ancora leggere e confermare. Fai clic su 'Mostra cosa devo leggere' per filtrare l'elenco solo su quei documenti. L'avviso scompare quando tutto è confermato. Ricevi anche una notifica di promemoria se una policy resta non confermata per alcuni giorni."
+      },
+      "filters": {
+        "title": "Filtri",
+        "description": "In Policy, filtra per reparto responsabile e per stato della conferma. In Schede tecniche, filtra per azienda e poi per categoria di prodotto. I filtri cambiano solo ciò che vedi in questa pagina. Scegli la prima opzione di ogni elenco per rivedere tutto."
+      },
+      "search": {
+        "title": "Ricerca",
+        "description": "Digita parte di un titolo, codice, azienda o categoria per restringere l'elenco mentre scrivi. La ricerca funziona nella scheda in cui ti trovi. Svuota il campo per rivedere tutti i documenti."
+      },
+      "list": {
+        "title": "Apri e conferma",
+        "description": "Fai clic su un documento per aprirne i dettagli. Usa Visualizza PDF per leggere la versione attuale, spunta la casella di conferma e fai clic su Conferma. La casella resta disattivata finché non apri il PDF. Il tuo nome, la data e la versione vengono registrati nel report di conformità. La cronologia versioni mostra cosa è cambiato in ogni pubblicazione."
+      }
     }
   },
   "tables": {
@@ -3861,7 +3891,29 @@
     "noFileChosen": "Nessun file selezionato",
     "requiredFields": "Titolo, file e persona sono obbligatori",
     "uploaded": "Documento caricato",
-    "uploadFailed": "Impossibile caricare"
+    "uploadFailed": "Impossibile caricare",
+    "typeLabel": "Tipo",
+    "sizeLabel": "Dimensione",
+    "allTypes": "Tutti i tipi",
+    "allSizes": "Tutte le dimensioni",
+    "kinds": {
+      "image": "Immagine",
+      "pdf": "PDF",
+      "word": "Documento Word",
+      "spreadsheet": "Foglio di calcolo",
+      "other": "Altro"
+    },
+    "sizes": {
+      "small": "Meno di 100 KB",
+      "medium": "100 KB – 1 MB",
+      "large": "1 – 5 MB",
+      "xlarge": "Oltre 5 MB"
+    },
+    "noPreview": "Nessuna anteprima per questo tipo di file. Scaricalo per aprirlo.",
+    "deleteTitle": "Eliminare il documento?",
+    "deleteDescription": "\"{{title}}\" verrà rimosso dallo storage e dalla libreria. Questa azione non può essere annullata.",
+    "deleted": "Documento eliminato",
+    "deleteFailed": "Impossibile eliminare il documento"
   },
   "warnings": {
     "issueWarning": "Emetti richiamo",
@@ -4031,5 +4083,128 @@
     "stepNav": "Passi del modulo",
     "hasErrors": "contiene errori",
     "empty": "—"
+  },
+  "knowledge": {
+    "title": "Centro Conoscenze",
+    "description": "Politiche, procedure e documentazione dei prodotti aziendali.",
+    "searchPlaceholder": "Cerca documenti",
+    "tabs": {
+      "policies": "Politiche e Procedure",
+      "datasheets": "Schede Tecniche"
+    },
+    "allDepartments": "Tutti",
+    "allCompanies": "Tutte le aziende",
+    "allCategories": "Tutte le categorie",
+    "empty": "Non sono ancora stati pubblicati documenti.",
+    "emptyFiltered": "Nessun documento corrisponde ai filtri.",
+    "pendingBanner": "Hai {{count}} politica/e da leggere e confermare.",
+    "ackStatus": {
+      "required": "Lettura obbligatoria",
+      "acknowledged": "Confermato",
+      "notRequired": "Riferimento"
+    },
+    "updated": "Aggiornato il {{date}}",
+    "viewPdf": "Apri PDF",
+    "share": "Copia link",
+    "linkCopied": "Link copiato. Scade tra un'ora.",
+    "versionHistory": "Cronologia versioni",
+    "noFile": "Non è ancora stato pubblicato alcun file.",
+    "acknowledge": {
+      "title": "Conferma questa politica",
+      "checkbox": "Ho letto e compreso {{title}} {{version}}.",
+      "confirm": "Conferma",
+      "openFirst": "Apri il documento prima di confermarlo.",
+      "done": "Confermato il {{date}}",
+      "success": "Grazie. La tua conferma è stata registrata.",
+      "stale": "È stata pubblicata una versione più recente. Aprila e conferma di nuovo."
+    },
+    "errors": {
+      "openFailed": "Impossibile aprire il documento.",
+      "ackFailed": "Impossibile registrare la tua conferma."
+    },
+    "settings": {
+      "title": "Centro Conoscenze",
+      "description": "Carica e pubblica politiche, procedure e schede tecniche. Il personale le legge sul web e nell'app mobile.",
+      "sections": {
+        "documents": "Documenti",
+        "compliance": "Conformità",
+        "departments": "Reparti ed editori"
+      },
+      "newDocument": "Nuovo documento",
+      "editDocument": "Modifica documento",
+      "newVersion": "Nuova versione",
+      "archive": "Archivia",
+      "restore": "Ripristina",
+      "compliance": "Conformità",
+      "status": {
+        "draft": "Bozza",
+        "published": "Pubblicato",
+        "archived": "Archiviato"
+      },
+      "kind": {
+        "policy": "Politica / procedura",
+        "datasheet": "Scheda tecnica"
+      },
+      "allKinds": "Tutti i tipi",
+      "noManageAccess": "Non sei editor di alcun reparto. Chiedi a un amministratore di aggiungerti.",
+      "noDocuments": "Nessun documento. Crea il primo.",
+      "fields": {
+        "kind": "Tipo",
+        "title": "Titolo",
+        "code": "Codice di riferimento",
+        "description": "Descrizione",
+        "department": "Reparto responsabile",
+        "company": "Azienda",
+        "category": "Categoria",
+        "audience": "Chi deve leggerlo",
+        "audienceAll": "Tutto il personale",
+        "audienceDepartments": "Reparti selezionati",
+        "requiresAck": "Richiedi conferma elettronica",
+        "file": "File PDF",
+        "versionLabel": "Versione",
+        "changeSummary": "Cosa è cambiato"
+      },
+      "fileHint": "Pubblicare un nuovo file chiede a tutti i destinatari di confermare di nuovo.",
+      "currentFile": "Versione attuale: {{version}}",
+      "saveDraft": "Salva bozza",
+      "saveAndPublish": "Salva e pubblica",
+      "saving": "Salvataggio…",
+      "saved": "Documento salvato",
+      "published": "Versione pubblicata",
+      "saveFailed": "Impossibile salvare il documento",
+      "pdfOnly": "Scegli un file PDF.",
+      "titleRequired": "Inserisci un titolo e scegli un reparto.",
+      "complianceView": {
+        "empty": "Nessuna politica pubblicata richiede ancora conferma.",
+        "acknowledged": "Confermato",
+        "pending": "In attesa",
+        "export": "Esporta CSV",
+        "employee": "Dipendente",
+        "department": "Reparto",
+        "viewedAt": "Aperto",
+        "acknowledgedAt": "Confermato",
+        "notYet": "Non ancora",
+        "progress": "{{acknowledged}} su {{total}} dipendenti",
+        "details": "Vedi personale"
+      },
+      "departments": {
+        "add": "Aggiungi reparto",
+        "name": "Nome",
+        "code": "Codice",
+        "codeHint": "Deve corrispondere al reparto nei profili dei dipendenti, ad esempio sales.",
+        "publishers": "Editori",
+        "addPublisher": "Aggiungi editore",
+        "selectUser": "Seleziona un utente",
+        "noPublishers": "Nessun editore. Solo amministratori e proprietari possono pubblicare.",
+        "remove": "Rimuovi",
+        "created": "Reparto aggiunto",
+        "inactive": "Inattivo",
+        "adminOnly": "Solo amministratori e proprietari possono modificare reparti ed editori."
+      }
+    },
+    "allDepartmentsLong": "Tutti i reparti",
+    "allStatuses": "Tutti gli stati",
+    "statusFilter": "Stato della conferma",
+    "showPending": "Mostra cosa devo leggere"
   }
 }

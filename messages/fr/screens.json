@@ -1868,6 +1868,36 @@
         "title": "La carte",
         "description": "Les épingles sont les agences, le siège, les concurrents et les clients. Sélectionnez une épingle pour lire ce qu’elle est. Une épingle manquante signifie en général que l’adresse n’a pas encore été géocodée. Utilisez Géocoder dans les outils lorsque les adresses sont vides. Les itinéraires et les simulations se dessinent par-dessus ces épingles. Ils ne déplacent pas l’adresse enregistrée d’un client."
       }
+    },
+    "knowledge": {
+      "header": {
+        "title": "Centre de connaissances",
+        "description": "C'est ici que l'entreprise publie ses documents officiels. Les politiques et procédures sont les règles que chaque service attend que vous respectiez. Les fiches techniques sont les données techniques (TDS) des produits que nous vendons. Chaque service tient ses documents à jour depuis les Paramètres, vous voyez donc toujours la version en vigueur."
+      },
+      "policies": {
+        "title": "Politiques et procédures",
+        "description": "Cet onglet liste toutes les politiques qui vous concernent : RH, ventes, finances, opérations, informatique et autres services. Le badge rose « Lecture obligatoire » signifie que vous devez encore ouvrir le document et le confirmer. Le badge vert « Confirmé » signifie que vous avez déjà confirmé la version actuelle. Quand une politique est mise à jour, elle repasse en « Lecture obligatoire » pour que vous lisiez la nouvelle version."
+      },
+      "datasheets": {
+        "title": "Fiches techniques",
+        "description": "Cet onglet regroupe les fiches techniques des produits de chaque société, comme BitDrywall et FuseChem. Les fiches sont à titre de référence et ne demandent jamais de confirmation. Ouvrez-en une pour voir le PDF ou copiez le lien pour l'envoyer à un client. Le lien expire au bout d'une heure."
+      },
+      "pending": {
+        "title": "Documents en attente",
+        "description": "Ce bandeau compte les politiques que vous devez encore lire et confirmer. Cliquez sur « Afficher ce que je dois lire » pour ne garder que ces documents. Le bandeau disparaît quand tout est confirmé. Vous recevez aussi une notification de rappel si une politique reste non confirmée pendant quelques jours."
+      },
+      "filters": {
+        "title": "Filtres",
+        "description": "Dans Politiques, filtrez par service responsable et par statut de confirmation. Dans Fiches techniques, filtrez par société puis par catégorie de produit. Les filtres ne changent que l'affichage de cette page. Choisissez la première option de chaque liste pour tout revoir."
+      },
+      "search": {
+        "title": "Recherche",
+        "description": "Saisissez une partie d'un titre, d'un code, d'une société ou d'une catégorie pour réduire la liste au fil de la saisie. La recherche porte sur l'onglet affiché. Videz le champ pour revoir tous les documents."
+      },
+      "list": {
+        "title": "Ouvrir et confirmer",
+        "description": "Cliquez sur un document pour ouvrir ses détails. Utilisez Voir le PDF pour lire la version actuelle, cochez la case de confirmation puis cliquez sur Confirmer. La case reste désactivée tant que vous n'avez pas ouvert le PDF. Votre nom, la date et la version sont enregistrés pour le rapport de conformité. L'historique des versions indique ce qui a changé à chaque publication."
+      }
     }
   },
   "tables": {
@@ -3861,7 +3891,29 @@
     "noFileChosen": "Aucun fichier choisi",
     "requiredFields": "Le titre, le fichier et la personne sont requis",
     "uploaded": "Document téléversé",
-    "uploadFailed": "Impossible de téléverser"
+    "uploadFailed": "Impossible de téléverser",
+    "typeLabel": "Type",
+    "sizeLabel": "Taille",
+    "allTypes": "Tous les types",
+    "allSizes": "Toutes les tailles",
+    "kinds": {
+      "image": "Image",
+      "pdf": "PDF",
+      "word": "Document Word",
+      "spreadsheet": "Feuille de calcul",
+      "other": "Autre"
+    },
+    "sizes": {
+      "small": "Moins de 100 Ko",
+      "medium": "100 Ko – 1 Mo",
+      "large": "1 – 5 Mo",
+      "xlarge": "Plus de 5 Mo"
+    },
+    "noPreview": "Aucun aperçu pour ce type de fichier. Téléchargez-le pour l'ouvrir.",
+    "deleteTitle": "Supprimer le document ?",
+    "deleteDescription": "« {{title}} » sera supprimé du stockage et de la bibliothèque. Cette action est irréversible.",
+    "deleted": "Document supprimé",
+    "deleteFailed": "Impossible de supprimer le document"
   },
   "warnings": {
     "issueWarning": "Émettre un avertissement",
@@ -4031,5 +4083,128 @@
     "stepNav": "Étapes du formulaire",
     "hasErrors": "contient des erreurs",
     "empty": "—"
+  },
+  "knowledge": {
+    "title": "Centre de connaissances",
+    "description": "Politiques, procédures et documentation produit de l'entreprise.",
+    "searchPlaceholder": "Rechercher des documents",
+    "tabs": {
+      "policies": "Politiques et procédures",
+      "datasheets": "Fiches techniques"
+    },
+    "allDepartments": "Tous",
+    "allCompanies": "Toutes les sociétés",
+    "allCategories": "Toutes les catégories",
+    "empty": "Aucun document n'a encore été publié.",
+    "emptyFiltered": "Aucun document ne correspond à vos filtres.",
+    "pendingBanner": "Vous avez {{count}} politique(s) à lire et à accuser réception.",
+    "ackStatus": {
+      "required": "Lecture requise",
+      "acknowledged": "Accusé de réception",
+      "notRequired": "Référence"
+    },
+    "updated": "Mis à jour le {{date}}",
+    "viewPdf": "Voir le PDF",
+    "share": "Copier le lien",
+    "linkCopied": "Lien copié. Il expire dans une heure.",
+    "versionHistory": "Historique des versions",
+    "noFile": "Aucun fichier n'a encore été publié.",
+    "acknowledge": {
+      "title": "Accuser réception de cette politique",
+      "checkbox": "J'ai lu et compris {{title}} {{version}}.",
+      "confirm": "Accuser réception",
+      "openFirst": "Ouvrez le document avant d'en accuser réception.",
+      "done": "Accusé de réception le {{date}}",
+      "success": "Merci. Votre accusé de réception a été enregistré.",
+      "stale": "Une version plus récente a été publiée. Ouvrez-la et accusez réception à nouveau."
+    },
+    "errors": {
+      "openFailed": "Impossible d'ouvrir le document.",
+      "ackFailed": "Impossible d'enregistrer votre accusé de réception."
+    },
+    "settings": {
+      "title": "Centre de connaissances",
+      "description": "Téléversez et publiez des politiques, procédures et fiches techniques. Le personnel les lit sur le web et dans l'application mobile.",
+      "sections": {
+        "documents": "Documents",
+        "compliance": "Conformité",
+        "departments": "Départements et éditeurs"
+      },
+      "newDocument": "Nouveau document",
+      "editDocument": "Modifier le document",
+      "newVersion": "Nouvelle version",
+      "archive": "Archiver",
+      "restore": "Restaurer",
+      "compliance": "Conformité",
+      "status": {
+        "draft": "Brouillon",
+        "published": "Publié",
+        "archived": "Archivé"
+      },
+      "kind": {
+        "policy": "Politique / procédure",
+        "datasheet": "Fiche technique"
+      },
+      "allKinds": "Tous les types",
+      "noManageAccess": "Vous n'êtes éditeur d'aucun département. Demandez à un administrateur de vous ajouter.",
+      "noDocuments": "Aucun document pour l'instant. Créez le premier.",
+      "fields": {
+        "kind": "Type",
+        "title": "Titre",
+        "code": "Code de référence",
+        "description": "Description",
+        "department": "Département responsable",
+        "company": "Société",
+        "category": "Catégorie",
+        "audience": "Qui doit le lire",
+        "audienceAll": "Tout le personnel",
+        "audienceDepartments": "Départements sélectionnés",
+        "requiresAck": "Exiger un accusé de réception électronique",
+        "file": "Fichier PDF",
+        "versionLabel": "Version",
+        "changeSummary": "Ce qui a changé"
+      },
+      "fileHint": "Publier un nouveau fichier demande à tous les destinataires d'accuser réception à nouveau.",
+      "currentFile": "Version actuelle : {{version}}",
+      "saveDraft": "Enregistrer le brouillon",
+      "saveAndPublish": "Enregistrer et publier",
+      "saving": "Enregistrement…",
+      "saved": "Document enregistré",
+      "published": "Version publiée",
+      "saveFailed": "Impossible d'enregistrer le document",
+      "pdfOnly": "Veuillez choisir un fichier PDF.",
+      "titleRequired": "Saisissez un titre et choisissez un département.",
+      "complianceView": {
+        "empty": "Aucune politique publiée ne nécessite encore d'accusé de réception.",
+        "acknowledged": "Accusé de réception",
+        "pending": "En attente",
+        "export": "Exporter en CSV",
+        "employee": "Employé",
+        "department": "Département",
+        "viewedAt": "Ouvert",
+        "acknowledgedAt": "Accusé de réception",
+        "notYet": "Pas encore",
+        "progress": "{{acknowledged}} sur {{total}} employés",
+        "details": "Voir le personnel"
+      },
+      "departments": {
+        "add": "Ajouter un département",
+        "name": "Nom",
+        "code": "Code",
+        "codeHint": "Doit correspondre au département des profils employés, par exemple sales.",
+        "publishers": "Éditeurs",
+        "addPublisher": "Ajouter un éditeur",
+        "selectUser": "Sélectionnez un utilisateur",
+        "noPublishers": "Aucun éditeur pour l'instant. Seuls les administrateurs et propriétaires peuvent publier.",
+        "remove": "Retirer",
+        "created": "Département ajouté",
+        "inactive": "Inactif",
+        "adminOnly": "Seuls les administrateurs et propriétaires peuvent modifier les départements et les éditeurs."
+      }
+    },
+    "allDepartmentsLong": "Tous les services",
+    "allStatuses": "Tous les statuts",
+    "statusFilter": "Statut de confirmation",
+    "showPending": "Afficher ce que je dois lire"
   }
 }

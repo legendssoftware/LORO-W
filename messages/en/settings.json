@@ -266,7 +266,8 @@
       "performancePolicy": "Performance policy",
       "callQuality": "Call quality",
       "webhooks": "Webhooks",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "knowledge": "Knowledge Centre"
     },
     "sections": {
       "selectOrg": "Select an organisation in Clerk, then open Settings again.",

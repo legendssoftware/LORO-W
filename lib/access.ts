@@ -16,6 +16,7 @@ export const STANDARD_USER_PATHS = [
     "/deliveries",
     "/assets",
     "/payslips",
+    "/knowledge",
     "/reports",
     "/settings",
 ] as const;
@@ -474,6 +475,12 @@ export function canAccessDocuments(accessLevel: string | undefined): boolean {
     return hasAccessLevel(accessLevel, DOCUMENTS_ACCESS_LEVELS);
 }
 
+/** Knowledge Centre (policies, procedures, datasheets) is readable by every staff role. */
+export function canAccessKnowledge(accessLevel: string | undefined): boolean {
+    const level = normalize(accessLevel);
+    return level !== "" && !isClientPortalUser(accessLevel);
+}
+
 /** Org document library management. Other readers see their own files. */
 export function canManageDocuments(accessLevel: string | undefined): boolean {
     return hasAccessLevel(accessLevel, CATALOGUE_ADMIN_LEVELS);
@@ -716,6 +723,9 @@ export function canAccess(
     if (pathNormalized === "/documents" || pathNormalized.startsWith("/documents/")) {
         return canAccessDocuments(accessLevel);
     }
+    if (pathNormalized === "/knowledge" || pathNormalized.startsWith("/knowledge/")) {
+        return canAccessKnowledge(accessLevel);
+    }
     if (pathNormalized === "/feedback" || pathNormalized.startsWith("/feedback/")) {
         return canAccessFeedback(accessLevel);
     }
@@ -791,6 +801,7 @@ export const STAFF_SIDEBAR_ROUTES: { path: string; label: string }[] = [
     { path: "/leave", label: "Leave" },
     { path: "/warnings", label: "Warnings" },
     { path: "/documents", label: "Documents" },
+    { path: "/knowledge", label: "Knowledge Centre" },
     { path: "/feedback", label: "Feedback" },
     { path: "/geofences", label: "Geofences" },
     { path: "/usage", label: "Usage" },
@@ -922,6 +933,7 @@ export function getAllowedRoutes(
         ...(canAccessLeave(accessLevel) ? [{ path: "/leave", label: "Leave" }] : []),
         ...(canAccessWarnings(accessLevel) ? [{ path: "/warnings", label: "Warnings" }] : []),
         ...(canAccessDocuments(accessLevel) ? [{ path: "/documents", label: "Documents" }] : []),
+        ...(canAccessKnowledge(accessLevel) ? [{ path: "/knowledge", label: "Knowledge Centre" }] : []),
         ...(canAccessFeedback(accessLevel) ? [{ path: "/feedback", label: "Feedback" }] : []),
         ...(canAccessGeofences(accessLevel) ? [{ path: "/geofences", label: "Geofences" }] : []),
         ...(canAccessUsage(accessLevel) ? [{ path: "/usage", label: "Usage" }] : []),
@@ -983,6 +995,7 @@ export function getAllowedRoutes(
         if (path === "/leave") return canAccessLeave(accessLevel);
         if (path === "/warnings") return canAccessWarnings(accessLevel);
         if (path === "/documents") return canAccessDocuments(accessLevel);
+        if (path === "/knowledge") return canAccessKnowledge(accessLevel);
         if (path === "/feedback") return canAccessFeedback(accessLevel);
         if (path === "/geofences") return canAccessGeofences(accessLevel);
         if (path === "/usage") return canAccessUsage(accessLevel);

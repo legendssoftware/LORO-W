@@ -15,6 +15,7 @@ import {
   canAccessUserSettings,
   canAccessWellbeingDashboard,
   canAccessDocuments,
+  canAccessKnowledge,
   canAccessFeedback,
   canAccessGeofences,
   canAccessLeave,
@@ -80,6 +81,7 @@ import {
   Lightbulb,
   Trophy,
   Gift,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FaqModal } from "@/components/faq-modal";
@@ -128,6 +130,7 @@ const ROUTE_ICONS: Record<
   "/leave": CalendarOff,
   "/warnings": AlertTriangle,
   "/documents": Files,
+  "/knowledge": BookOpen,
   "/feedback": MessageSquare,
   "/geofences": MapPinned,
   "/usage": Gauge,
@@ -175,6 +178,7 @@ function getSidebarRoutes(profile: PerformanceAccessUser | null | undefined, app
       if (r.path === "/leave") return canAccessLeave(accessLevel);
       if (r.path === "/warnings") return canAccessWarnings(accessLevel);
       if (r.path === "/documents") return canAccessDocuments(accessLevel);
+      if (r.path === "/knowledge") return canAccessKnowledge(accessLevel);
       if (r.path === "/feedback") return canAccessFeedback(accessLevel);
       if (r.path === "/geofences") return canAccessGeofences(accessLevel);
       if (r.path === "/usage") return canAccessUsage(accessLevel);

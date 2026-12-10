@@ -250,6 +250,11 @@ export const PAGE_COPY = {
     description:
       'List, download, and attach documents to a person. Visit and claim uploads stay on those screens.',
   },
+  knowledge: {
+    title: 'Knowledge Centre — Policies, procedures and datasheets',
+    description:
+      'Read company policies and procedures, acknowledge them electronically, and open technical datasheets.',
+  },
   feedback: {
     title: 'Feedback — Inbox and response status',
     description:
