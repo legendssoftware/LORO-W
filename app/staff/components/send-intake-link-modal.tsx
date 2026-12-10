@@ -4,17 +4,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  DetailDialogCloseButton,
-  DETAIL_DIALOG_CONTENT_CLASS,
-} from '@/components/detail-dialog/detail-dialog-primitives';
+import { StepFormDialog, useStepForm, type StepDefinition } from '@/components/step-form';
 import {
   Form,
   FormControl,
@@ -73,6 +63,11 @@ type SendIntakeFormValues = z.infer<typeof sendIntakeSchema>;
 const MODAL_SELECT_TRIGGER =
   'h-9 w-full border-border bg-background text-foreground';
 
+const INTAKE_STEPS: StepDefinition[] = [
+  { id: 'recipient', label: 'Recipient', fields: ['channel', 'prefillEmail', 'phone'] },
+  { id: 'access', label: 'Access', fields: ['accessLevel', 'workforceType', 'branchId'] },
+];
+
 const accessLevels = INTAKE_ACCESS_LEVELS;
 const workforceTypes = Object.values(WorkforceType);
 
@@ -99,6 +94,9 @@ export function SendIntakeLinkModal({ open, onOpenChange }: SendIntakeLinkModalP
       expiresInDays: 30,
     },
   });
+
+  const nav = useStepForm({ form, steps: INTAKE_STEPS, mode: 'create' });
+  const stepId = nav.steps[nav.step]?.id;
 
   useEffect(() => {
     if (!open) {
@@ -146,23 +144,32 @@ export function SendIntakeLinkModal({ open, onOpenChange }: SendIntakeLinkModalP
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={DETAIL_DIALOG_CONTENT_CLASS}>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Link2 className="size-5" />
-            Send employee intake link
-          </DialogTitle>
-          <DialogDescription>
-            Generate a public link for a new hire to complete their profile. Org, branch, and
-            access are pre-assigned; the employee fills personal and employment details without
-            signing in.
-          </DialogDescription>
-        </DialogHeader>
-        <DetailDialogCloseButton />
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+    <Form {...form}>
+      <StepFormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        icon={Link2}
+        title="Send employee intake link"
+        description="Generate a public link for a new hire to complete their profile. Org, branch, and access are pre-assigned; the employee fills personal and employment details without signing in."
+        nav={nav}
+        onSubmit={form.handleSubmit(onSubmit, nav.handleInvalid)}
+        isPending={createMutation.isPending}
+        submitDisabled={generatedUrl != null}
+        submitLabel="Create link"
+      >
+          <div className="space-y-4">
+            {generatedUrl ? (
+              <div className="rounded-md border bg-muted/40 p-3 space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">Intake link</p>
+                <p className="break-all text-sm">{generatedUrl}</p>
+                <Button type="button" variant="outline" size="sm" onClick={copyLink}>
+                  <Copy className="mr-2 size-4" />
+                  Copy link
+                </Button>
+              </div>
+            ) : null}
+            {!generatedUrl && stepId === 'recipient' && (
+            <>
             <FormField
               control={form.control}
               name="channel"
@@ -232,7 +239,11 @@ export function SendIntakeLinkModal({ open, onOpenChange }: SendIntakeLinkModalP
                 </FormItem>
               )}
             />
+            </>
+            )}
 
+            {!generatedUrl && stepId === 'access' && (
+            <>
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField
                 control={form.control}
@@ -308,31 +319,10 @@ export function SendIntakeLinkModal({ open, onOpenChange }: SendIntakeLinkModalP
                 </FormItem>
               )}
             />
-
-            {generatedUrl ? (
-              <div className="rounded-md border bg-muted/40 p-3 space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">Intake link</p>
-                <p className="break-all text-sm">{generatedUrl}</p>
-                <Button type="button" variant="outline" size="sm" onClick={copyLink}>
-                  <Copy className="mr-2 size-4" />
-                  Copy link
-                </Button>
-              </div>
-            ) : null}
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                {generatedUrl ? 'Close' : 'Cancel'}
-              </Button>
-              {!generatedUrl ? (
-                <Button type="submit" disabled={createMutation.isPending}>
-                  {createMutation.isPending ? 'Creating…' : 'Create link'}
-                </Button>
-              ) : null}
-            </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+            </>
+            )}
+          </div>
+      </StepFormDialog>
+    </Form>
   );
 }

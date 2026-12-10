@@ -29,6 +29,8 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
+const SIDEBAR_HOVER_OPEN_MS = 200;
+
 export function AppHeader() {
   const { sessionId } = useAuth();
   const { isLoaded, isSignedIn, user } = useUser();
@@ -40,10 +42,39 @@ export function AppHeader() {
   const [isProfileMounted, setIsProfileMounted] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { backendUserData } = useSessionSync();
-  const { toggleSidebar, open, openMobile, isMobile } = useSidebar();
+  const { toggleSidebar, setOpen, open, openMobile, isMobile } = useSidebar();
   const sidebarOpen = isMobile ? openMobile : open;
+  const sidebarHoverTimerRef = useRef<number | null>(null);
   const { t } = useTranslation(['common', 'nav']);
   const profileUser = isProfileMounted ? user : undefined;
+
+  const clearSidebarHoverTimer = () => {
+    if (sidebarHoverTimerRef.current == null) return;
+    window.clearTimeout(sidebarHoverTimerRef.current);
+    sidebarHoverTimerRef.current = null;
+  };
+
+  const handleSidebarIconMouseEnter = () => {
+    if (isMobile || sidebarOpen) return;
+    clearSidebarHoverTimer();
+    sidebarHoverTimerRef.current = window.setTimeout(() => {
+      sidebarHoverTimerRef.current = null;
+      setOpen(true);
+    }, SIDEBAR_HOVER_OPEN_MS);
+  };
+
+  const handleSidebarIconClick = () => {
+    clearSidebarHoverTimer();
+    toggleSidebar();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (sidebarHoverTimerRef.current != null) {
+        window.clearTimeout(sidebarHoverTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSignOut = () => {
     setIsSigningOut(true);
@@ -113,7 +144,9 @@ export function AppHeader() {
               variant="ghost"
               size="icon"
               aria-label={t('openSidebar')}
-              onClick={toggleSidebar}
+              onClick={handleSidebarIconClick}
+              onMouseEnter={handleSidebarIconMouseEnter}
+              onMouseLeave={clearSidebarHoverTimer}
               className="shrink-0"
             >
               <LayoutDashboardIcon className="size-6" />
@@ -162,8 +195,12 @@ export function AppHeader() {
               <button
                 type="button"
                 onClick={() => openUserProfile?.()}
-                aria-label={t('manageAccount')}
-                className="flex min-w-0 items-center gap-3 rounded-md transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={
+                  profileUser?.fullName || profileUser?.firstName
+                    ? `${profileUser.fullName ?? profileUser.firstName}. ${t('manageAccount')}`
+                    : t('manageAccount')
+                }
+                className="rounded-full transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -171,26 +208,10 @@ export function AppHeader() {
                   }
                 }}
               >
-                <div className="hidden min-w-0 max-w-[200px] shrink text-right sm:block md:max-w-none">
-                  <p
-                    className="truncate text-sm font-medium text-foreground"
-                    title={profileUser?.fullName ?? profileUser?.firstName ?? undefined}
-                  >
-                    {profileUser
-                      ? (profileUser.fullName ?? profileUser.firstName ?? t('user'))
-                      : '\u00a0'}
-                  </p>
-                  <p
-                    className="truncate text-xs text-muted-foreground"
-                    title={profileUser?.primaryEmailAddress?.emailAddress ?? undefined}
-                  >
-                    {profileUser?.primaryEmailAddress?.emailAddress ?? ''}
-                  </p>
-                </div>
                 <Avatar className="size-9 shrink-0">
                   <AvatarImage
                     src={profileUser?.imageUrl}
-                    alt={profileUser?.fullName ?? undefined}
+                    alt=""
                   />
                   <AvatarFallback className="text-xs">
                     {profileUser?.firstName?.[0]}
@@ -269,28 +290,23 @@ export function AppHeader() {
                         setIsMobileMenuOpen(false);
                         openUserProfile?.();
                       }}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-muted"
+                      aria-label={
+                        profileUser?.fullName || profileUser?.firstName
+                          ? `${profileUser.fullName ?? profileUser.firstName}. ${t('manageAccount')}`
+                          : t('manageAccount')
+                      }
+                      className="flex w-full items-center justify-center rounded-xl px-3 py-2 transition-colors hover:bg-muted"
                     >
                       <Avatar className="size-10 shrink-0">
                         <AvatarImage
                           src={profileUser?.imageUrl}
-                          alt={profileUser?.fullName ?? undefined}
+                          alt=""
                         />
                         <AvatarFallback className="text-xs">
                           {profileUser?.firstName?.[0]}
                           {profileUser?.lastName?.[0]}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-foreground">
-                          {profileUser
-                            ? (profileUser.fullName ?? profileUser.firstName ?? t('user'))
-                            : t('user')}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {profileUser?.primaryEmailAddress?.emailAddress ?? ''}
-                        </p>
-                      </div>
                     </button>
                     <Button
                       variant="outline"

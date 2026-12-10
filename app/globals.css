@@ -239,26 +239,41 @@ body {
   background: var(--muted-foreground);
 }
 
-/* Center Clerk sign-in/sign-up modal on viewport (x and y) */
+/*
+ * Center Clerk auth modals only. Page-embedded SignIn/SignUp (.cl-rootBox) stay in
+ * normal flow so short screens can scroll the document to the submit button.
+ * A fixed, vertically centered root box clips the card with no scroll on phones.
+ */
 .cl-modalContent {
   position: fixed !important;
   left: 50% !important;
   top: 50% !important;
   transform: translate(-50%, -50%) !important;
   margin: 0 !important;
-}
-.cl-rootBox {
-  position: fixed !important;
-  left: 50% !important;
-  top: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  margin: 0 !important;
+  width: min(100vw - 1.5rem, 30rem) !important;
+  max-height: calc(100svh - 1.5rem) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
 }
 /* If Clerk uses a wrapper portal, center its content */
 body > [id^="clerk"] {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+}
+@media (max-width: 639px) {
+  body > [id^="clerk"] {
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.75rem 0 max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .cl-modalContent {
+    top: 0.75rem !important;
+    transform: translate(-50%, 0) !important;
+    max-height: none !important;
+  }
 }
 
 @layer base {

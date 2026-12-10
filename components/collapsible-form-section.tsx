@@ -16,6 +16,7 @@ export function CollapsibleFormSection({
   description,
   children,
   defaultOpen = true,
+  collapsible = true,
   titleClassName,
   cardClassName,
   contentClassName,
@@ -24,10 +25,28 @@ export function CollapsibleFormSection({
   description?: string;
   children: ReactNode;
   defaultOpen?: boolean;
+  /** When false, the section is a static card (used inside a step view). */
+  collapsible?: boolean;
   titleClassName?: string;
   cardClassName?: string;
   contentClassName?: string;
 }) {
+  if (!collapsible) {
+    return (
+      <Card className={cardClassName}>
+        <CardHeader>
+          <div className="min-w-0 space-y-1">
+            <CardTitle className={cn('text-sm sm:text-base', titleClassName)}>{title}</CardTitle>
+            {description ? (
+              <p className="text-xs sm:text-sm text-muted-foreground">{description}</p>
+            ) : null}
+          </div>
+        </CardHeader>
+        <CardContent className={contentClassName}>{children}</CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Collapsible defaultOpen={defaultOpen}>
       <Card className={cardClassName}>

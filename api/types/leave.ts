@@ -46,8 +46,11 @@ export interface CreateLeavePayload {
   duration: number;
   motivation?: string;
   isHalfDay: boolean;
+  halfDayPeriod?: 'FIRST_HALF' | 'SECOND_HALF';
+  attachments?: string[];
   isPublicHoliday: boolean;
   isPaid: boolean;
+  paidAmount?: number;
 }
 
 export interface LeaveListFilters {

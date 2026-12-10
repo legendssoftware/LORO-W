@@ -19,15 +19,48 @@ import {
   PROJECT_STATUS_VALUES,
   PROJECT_TYPE_VALUES,
 } from '@/lib/project-constants';
-import { Button } from '@/components/ui/button';
-import { DatePickerField } from '@/components/ui/date-picker-field';
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  Ban,
+  Building,
+  Building2,
+  Check,
+  CircleCheck,
+  CircleDot,
+  ClipboardList,
+  Clock,
+  Eye,
+  Factory,
+  FolderKanban,
+  Hammer,
+  Hospital,
+  Hotel,
+  House,
+  Landmark,
+  Minus,
+  Pause,
+  Pencil,
+  Play,
+  School,
+  Search,
+  ShoppingBag,
+  Siren,
+  Store,
+  Utensils,
+  Warehouse,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
+import {
+  FormDateButton,
+  FormOptionPicker,
+  StepFormDialog,
+  formOptionIcon,
+  useStepForm,
+  type StepDefinition,
+} from '@/components/step-form';
 import {
   Form,
   FormControl,
@@ -39,13 +72,46 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { formPlaceholder } from '@/lib/form-placeholders';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+
+const PROJECT_TYPE_ICONS: Record<(typeof PROJECT_TYPE_VALUES)[number], LucideIcon> = {
+  residential_house: House,
+  commercial_building: Building2,
+  industrial_facility: Factory,
+  retail_space: Store,
+  office_building: Building,
+  warehouse: Warehouse,
+  hotel: Hotel,
+  restaurant: Utensils,
+  hospital: Hospital,
+  school: School,
+  apartment_complex: Building2,
+  shopping_center: ShoppingBag,
+  infrastructure: Landmark,
+  renovation: Hammer,
+  maintenance: Wrench,
+  other: CircleDot,
+};
+
+const PROJECT_STATUS_ICONS: Record<(typeof PROJECT_STATUS_VALUES)[number], LucideIcon> = {
+  planning: ClipboardList,
+  design: Pencil,
+  approved: Check,
+  sourcing: Search,
+  in_progress: Play,
+  on_hold: Pause,
+  completed: CircleCheck,
+  cancelled: Ban,
+  delayed: Clock,
+  review: Eye,
+};
+
+const PROJECT_PRIORITY_ICONS: Record<(typeof PROJECT_PRIORITY_VALUES)[number], LucideIcon> = {
+  low: ArrowDown,
+  medium: Minus,
+  high: ArrowUp,
+  urgent: AlertTriangle,
+  critical: Siren,
+};
 
 const optionalNumber = z.string().optional().or(z.literal(''));
 
@@ -105,6 +171,27 @@ const projectFormSchema = z
   });
 
 type ProjectFormValues = z.infer<typeof projectFormSchema>;
+
+const PROJECT_STEPS: StepDefinition[] = [
+  {
+    id: 'basic',
+    label: 'Basic',
+    fields: ['name', 'description', 'status', 'type', 'priority', 'progressPercentage'],
+  },
+  {
+    id: 'financials',
+    label: 'Financials',
+    fields: ['budget', 'currentSpent', 'value', 'totalCost', 'currency'],
+  },
+  { id: 'timeline', label: 'Timeline', fields: ['startDate', 'endDate', 'expectedCompletionDate'] },
+  { id: 'contact', label: 'Contact', fields: ['contactEmail', 'contactPhone'] },
+  { id: 'location', label: 'Location', fields: ['address', 'latitude', 'longitude'] },
+  {
+    id: 'additional',
+    label: 'Additional',
+    fields: ['requirements', 'tags', 'linkedInvoices', 'notes'],
+  },
+];
 
 function defaultFormValues(): ProjectFormValues {
   return {
@@ -273,6 +360,8 @@ export function CreateProjectDialog({
     resolver: zodResolver(projectFormSchema),
     defaultValues: defaultFormValues(),
   });
+  const nav = useStepForm({ form, steps: PROJECT_STEPS, mode: 'create' });
+  const stepId = nav.steps[nav.step]?.id;
 
   useEffect(() => {
     if (!open) return;
@@ -296,13 +385,18 @@ export function CreateProjectDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('chrome.projects.create')}</DialogTitle>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+    <Form {...form}>
+      <StepFormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        icon={FolderKanban}
+        title={t('chrome.projects.create')}
+        nav={nav}
+        onSubmit={form.handleSubmit(onSubmit, nav.handleInvalid)}
+        isPending={createMutation.isPending}
+        submitLabel="Create"
+      >
+            {stepId === 'basic' && (
             <FormSection title="Basic">
               <FormField
                 control={form.control}
@@ -337,20 +431,16 @@ export function CreateProjectDialog({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t('forms.projects.status')}</FormLabel>
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {PROJECT_STATUS_VALUES.map((s) => (
-                            <SelectItem key={s} value={s} className="capitalize">
-                              {s.replace(/_/g, ' ')}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <FormOptionPicker
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        placeholder={t('forms.projects.status')}
+                        options={PROJECT_STATUS_VALUES.map((status) => ({
+                          value: status,
+                          label: status.replace(/_/g, ' '),
+                          icon: formOptionIcon(PROJECT_STATUS_ICONS[status]),
+                        }))}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -361,20 +451,16 @@ export function CreateProjectDialog({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t('forms.projects.type')}</FormLabel>
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {PROJECT_TYPE_VALUES.map((t) => (
-                            <SelectItem key={t} value={t} className="capitalize">
-                              {t.replace(/_/g, ' ')}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <FormOptionPicker
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        placeholder={t('forms.projects.type')}
+                        options={PROJECT_TYPE_VALUES.map((type) => ({
+                          value: type,
+                          label: type.replace(/_/g, ' '),
+                          icon: formOptionIcon(PROJECT_TYPE_ICONS[type]),
+                        }))}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -385,20 +471,16 @@ export function CreateProjectDialog({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t('forms.projects.priority')}</FormLabel>
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {PROJECT_PRIORITY_VALUES.map((p) => (
-                            <SelectItem key={p} value={p} className="capitalize">
-                              {p}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <FormOptionPicker
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        placeholder={t('forms.projects.priority')}
+                        options={PROJECT_PRIORITY_VALUES.map((priority) => ({
+                          value: priority,
+                          label: priority,
+                          icon: formOptionIcon(PROJECT_PRIORITY_ICONS[priority]),
+                        }))}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -424,7 +506,9 @@ export function CreateProjectDialog({
                 />
               </div>
             </FormSection>
+            )}
 
+            {stepId === 'financials' && (
             <FormSection title="Financials">
               <div className="grid gap-3 sm:grid-cols-2">
                 <FormField
@@ -514,7 +598,9 @@ export function CreateProjectDialog({
                 />
               </div>
             </FormSection>
+            )}
 
+            {stepId === 'timeline' && (
             <FormSection title="Timeline">
               <div className="grid gap-3 sm:grid-cols-2">
                 <FormField
@@ -523,12 +609,10 @@ export function CreateProjectDialog({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t('forms.projects.startDate')}</FormLabel>
-                      <FormControl>
-                        <DatePickerField
-                          value={field.value ?? null}
-                          onChange={(next) => field.onChange(next ?? '')}
-                        />
-                      </FormControl>
+                      <FormDateButton
+                        value={field.value ?? null}
+                        onChange={(next) => field.onChange(next ?? '')}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -539,12 +623,10 @@ export function CreateProjectDialog({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t('forms.projects.endDate')}</FormLabel>
-                      <FormControl>
-                        <DatePickerField
-                          value={field.value ?? null}
-                          onChange={(next) => field.onChange(next ?? '')}
-                        />
-                      </FormControl>
+                      <FormDateButton
+                        value={field.value ?? null}
+                        onChange={(next) => field.onChange(next ?? '')}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -555,19 +637,19 @@ export function CreateProjectDialog({
                   render={({ field }) => (
                     <FormItem className="sm:col-span-2">
                       <FormLabel>{t('forms.projects.expectedCompletion')}</FormLabel>
-                      <FormControl>
-                        <DatePickerField
-                          value={field.value ?? null}
-                          onChange={(next) => field.onChange(next ?? '')}
-                        />
-                      </FormControl>
+                      <FormDateButton
+                        value={field.value ?? null}
+                        onChange={(next) => field.onChange(next ?? '')}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
             </FormSection>
+            )}
 
+            {stepId === 'contact' && (
             <FormSection title="Contact">
               <div className="grid gap-3 sm:grid-cols-2">
                 <FormField
@@ -598,7 +680,9 @@ export function CreateProjectDialog({
                 />
               </div>
             </FormSection>
+            )}
 
+            {stepId === 'location' && (
             <FormSection title="Location">
               <div className="grid gap-3 sm:grid-cols-2">
                 <FormField
@@ -717,7 +801,9 @@ export function CreateProjectDialog({
                 />
               </div>
             </FormSection>
+            )}
 
+            {stepId === 'additional' && (
             <FormSection title="Additional">
               <FormField
                 control={form.control}
@@ -776,22 +862,9 @@ export function CreateProjectDialog({
                 )}
               />
             </FormSection>
+            )}
 
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={createMutation.isPending}>
-                {createMutation.isPending ? 'Creating…' : 'Create'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+      </StepFormDialog>
+    </Form>
   );
 }

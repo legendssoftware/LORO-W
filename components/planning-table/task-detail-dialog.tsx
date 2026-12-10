@@ -10,10 +10,16 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  StepFooter,
+  StepIndicator,
+  SteppedSections,
+  useStepNavigation,
+  type StepDefinition,
+} from '@/components/step-form';
 import {
   DetailDialogCloseButton,
   DetailFieldRow,
@@ -57,7 +63,6 @@ import {
   Square,
   CheckCircle2,
   Trash2,
-  ClipboardList,
   AlignLeft,
   Users,
   Building2,
@@ -118,6 +123,14 @@ import {
 
 const MODAL_SELECT_TRIGGER =
   'h-9 w-full border-border bg-background text-foreground';
+
+const TASK_EDIT_STEPS: StepDefinition[] = [
+  { id: 'basics', label: 'Basics' },
+  { id: 'status', label: 'Status' },
+  { id: 'schedule', label: 'Schedule' },
+  { id: 'people', label: 'People' },
+  { id: 'other', label: 'Other' },
+];
 
 type EditSubtaskRow = SubtaskPayload & { uid?: number };
 
@@ -184,6 +197,8 @@ export function TaskDetailDialog({
 }: TaskDetailDialogProps) {
   const { t } = useTranslation('screens');
   const [isEditing, setIsEditing] = useState(false);
+  const editNav = useStepNavigation({ steps: TASK_EDIT_STEPS, mode: 'edit' });
+  const editStepId = editNav.steps[editNav.step]?.id;
   const [editForm, setEditForm] = useState<TaskEditForm>({});
   const [deadlinePickerOpen, setDeadlinePickerOpen] = useState(false);
   const [repetitionDeadlinePickerOpen, setRepetitionDeadlinePickerOpen] =
@@ -556,6 +571,7 @@ export function TaskDetailDialog({
                 className="gap-1.5 rounded-full bg-purple-600 text-white hover:bg-purple-700"
                 onClick={(e) => {
                   e.stopPropagation();
+                  editNav.reset();
                   setIsEditing(true);
                 }}
               >
@@ -577,10 +593,19 @@ export function TaskDetailDialog({
         </DialogHeader>
         <div className="space-y-6 text-sm">
           <div>
-            <DetailSectionHeading title="Details" icon={ClipboardList} />
+            {isEditing ? (
+              <StepIndicator
+                steps={editNav.steps}
+                currentStep={editNav.step}
+                onStepClick={editNav.goTo}
+                isStepClickable={editNav.canJump}
+              />
+            ) : null}
             {isEditing ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {editStepId === 'basics' && (
+                  <>
                   <div className="grid gap-2 sm:col-span-2">
                     <Label>Title</Label>
                     <Input
@@ -621,6 +646,10 @@ export function TaskDetailDialog({
                       className="resize-none"
                     />
                   </div>
+                  </>
+                  )}
+                  {editStepId === 'status' && (
+                  <>
                   <div className="grid gap-2">
                     <Label>Status</Label>
                     <Select
@@ -715,6 +744,10 @@ export function TaskDetailDialog({
                       }
                     />
                   </div>
+                  </>
+                  )}
+                  {editStepId === 'schedule' && (
+                  <>
                   <div className="grid gap-2">
                     <Label>Deadline *</Label>
                     <Popover
@@ -839,6 +872,10 @@ export function TaskDetailDialog({
                       </Popover>
                     </div>
                   )}
+                  </>
+                  )}
+                  {editStepId === 'people' && (
+                  <>
                   <div className="grid gap-2">
                     <Label>Assignees</Label>
                     <Popover
@@ -901,6 +938,10 @@ export function TaskDetailDialog({
                       </PopoverContent>
                     </Popover>
                   </div>
+                  </>
+                  )}
+                  {editStepId === 'other' && (
+                  <>
                   <div className="grid gap-2 sm:col-span-2">
                     <Label>Target category</Label>
                     <Input
@@ -930,7 +971,10 @@ export function TaskDetailDialog({
                       placeholder="URLs"
                     />
                   </div>
+                  </>
+                  )}
                 </div>
+                {editStepId === 'other' && (
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <Label>Subtasks</Label>
@@ -981,9 +1025,17 @@ export function TaskDetailDialog({
                     ))}
                   </div>
                 </div>
+                )}
               </div>
             ) : (
               <div className="space-y-6">
+                <SteppedSections
+                  sections={[
+                    {
+                      id: 'details',
+                      label: 'Details',
+                      content: (
+                        <>
                 <div>
                   <dl className={cn(DETAIL_FIELD_GRID_CLASS, 'gap-y-4')}>
                     <DetailFieldRow label="Title" icon={FileText} value={displayTask.title} />
@@ -1060,12 +1112,35 @@ export function TaskDetailDialog({
                     <p className="mt-2 text-amber-600 font-medium">Overdue</p>
                   )}
                 </div>
-                <Separator className="my-2" />
+                        </>
+                      ),
+                    },
+                    {
+                      id: 'description',
+                      label: 'Description',
+                      content: (
+                        <>
                 <div>
                   <DetailSectionHeading title="Description" icon={AlignLeft} />
                   <p className="text-muted-foreground">{displayTask.description || '-'}</p>
                 </div>
-                <Separator className="my-2" />
+                {displayTask.comment?.trim() ? (
+                  <>
+                    <Separator className="my-2" />
+                    <div>
+                      <DetailSectionHeading title="Notes" icon={MessageSquare} />
+                      <p className="text-muted-foreground whitespace-pre-wrap">{displayTask.comment}</p>
+                    </div>
+                  </>
+                ) : null}
+                        </>
+                      ),
+                    },
+                    {
+                      id: 'people',
+                      label: 'People',
+                      content: (
+                        <>
                 <div>
                   <DetailSectionHeading title="Assignees" icon={Users} />
                   {(displayTask.assignees ?? []).length === 0 ? (
@@ -1127,15 +1202,14 @@ export function TaskDetailDialog({
                     );
                   })()}
                 </div>
-                {displayTask.comment?.trim() ? (
-                  <>
-                    <Separator className="my-2" />
-                    <div>
-                      <DetailSectionHeading title="Notes" icon={MessageSquare} />
-                      <p className="text-muted-foreground whitespace-pre-wrap">{displayTask.comment}</p>
-                    </div>
-                  </>
-                ) : null}
+                        </>
+                      ),
+                    },
+                    {
+                      id: 'activity',
+                      label: 'Activity',
+                      content: (
+                        <>
                 {displayTask.uid ? (
                   <>
                     <Separator className="my-2" />
@@ -1207,44 +1281,31 @@ export function TaskDetailDialog({
                     </div>
                   </>
                 )}
+                        </>
+                      ),
+                    },
+                  ]}
+                />
               </div>
             )}
           </div>
         </div>
         {isEditing && (
-          <DialogFooter className="gap-3 sm:flex-row sm:justify-end">
-            <div className="flex w-full gap-3 sm:ml-auto sm:max-w-md">
-              <Button
-                variant="cancel"
-                className="flex-1 rounded-md"
-                onClick={handleCancelEdit}
-                disabled={
-                  updateMutation.isPending ||
-                  updateSubtaskMutation.isPending ||
-                  deleteSubtaskMutation.isPending
-                }
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="success"
-                className="flex-[2] rounded-md"
-                onClick={() => void handleSaveEdit()}
-                disabled={
-                  updateMutation.isPending ||
-                  updateSubtaskMutation.isPending ||
-                  deleteSubtaskMutation.isPending
-                }
-              >
-                {(updateMutation.isPending ||
-                  updateSubtaskMutation.isPending ||
-                  deleteSubtaskMutation.isPending) && (
-                  <Loader2Icon className="size-4 animate-spin shrink-0" />
-                )}
-                Save
-              </Button>
-            </div>
-          </DialogFooter>
+          <StepFooter
+            className="mt-4"
+            isFirst={editNav.isFirst}
+            isLast={editNav.isLast}
+            mode="edit"
+            isPending={
+              updateMutation.isPending ||
+              updateSubtaskMutation.isPending ||
+              deleteSubtaskMutation.isPending
+            }
+            onBack={editNav.back}
+            onNext={() => void editNav.next()}
+            onCancel={handleCancelEdit}
+            onSubmit={() => void handleSaveEdit()}
+          />
         )}
             </>
           ) : null}

@@ -2,15 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useRef } from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { StepFormDialog, useStepNavigation } from '@/components/step-form';
 import {
   useSessionSync,
   useBranches,
@@ -19,12 +11,13 @@ import {
   getBranchDisplayLabel,
 } from '@/api/hooks';
 import { uploadFile } from '@/api/endpoints/upload';
-import { Loader2Icon, HandshakeIcon } from '@/lib/icons';
+import { HandshakeIcon } from '@/lib/icons';
 import toast from 'react-hot-toast';
 import {
   LeadFormBody,
   createDefaultLeadForm,
   DEFAULT_LEAD_FORM_COLLAPSED,
+  LEAD_FORM_STEPS,
   formStateToCreatePayload,
   type CreateLeadModalInitialValues,
   type LeadFormCollapsedKey,
@@ -122,7 +115,10 @@ export function CreateLeadModal({
   }
 
   async function handleSubmit() {
-    if (!validate()) return;
+    if (!validate()) {
+      nav.jumpTo(0);
+      return;
+    }
 
     let imageUrl: string | undefined;
     const attachmentUrls: string[] = [];
@@ -180,6 +176,12 @@ export function CreateLeadModal({
           (form.phone ?? '').trim() !== '') &&
         !createMutation.isPending;
 
+  const nav = useStepNavigation({
+    steps: LEAD_FORM_STEPS,
+    mode: 'create',
+    validateStep: (index) => index !== 0 || validate(),
+  });
+
   function toggleSection(key: LeadFormCollapsedKey) {
     setCollapsed((c) => ({ ...c, [key]: !c[key] }));
   }
@@ -187,17 +189,23 @@ export function CreateLeadModal({
   const displayImageSrc = imagePreview;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="sm:max-w-[36rem] max-h-[90vh] overflow-y-auto"
-        showCloseButton
-      >
-        <DialogHeader>
-          <DialogTitle>{t('leads.createLead')}</DialogTitle>
-          <DialogDescription>{t('leads.createDescription')}</DialogDescription>
-        </DialogHeader>
-
+    <StepFormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      icon={HandshakeIcon}
+      title={t('leads.createLead')}
+      description={t('leads.createDescription')}
+      nav={nav}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void handleSubmit();
+      }}
+      isPending={createMutation.isPending}
+      submitDisabled={!canSubmit}
+      submitLabel={t('leads.createLead')}
+    >
         <LeadFormBody
+          visibleSections={LEAD_FORM_STEPS[nav.step]?.sections}
           form={form}
           setForm={setForm}
           collapsed={collapsed}
@@ -224,25 +232,6 @@ export function CreateLeadModal({
           getBranchDisplayLabel={getBranchDisplayLabel}
           validationError={validationError}
         />
-
-        <DialogFooter className="gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={createMutation.isPending}
-          >{t('actions.cancel')}</Button>
-          <Button type="button" onClick={handleSubmit} disabled={!canSubmit} className="gap-2">
-            {createMutation.isPending ? (
-              <>
-                <Loader2Icon className="size-4 shrink-0 animate-spin" />{t('leads.creating')}</>
-            ) : (
-              <>
-                <HandshakeIcon className="size-4 shrink-0" />{t('leads.createLead')}</>
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </StepFormDialog>
   );
 }

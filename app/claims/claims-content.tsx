@@ -21,7 +21,7 @@ import {
   ClaimsFiltersBar,
   type ClaimsPageViewMode,
 } from '@/app/claims/components/claims-filters-bar';
-import { ClaimCreateDialog } from '@/app/claims/components/claim-create-dialog';
+import { ClaimFormDialog } from '@/app/claims/components/claim-form-dialog';
 import { ClaimExportDialog } from '@/app/claims/components/claim-export-dialog';
 import { ClaimFoldersPanel } from '@/app/claims/components/claim-folders-panel';
 import {
@@ -352,7 +352,7 @@ export function ClaimsContent() {
         ) : null}
       </main>
 
-      <ClaimCreateDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <ClaimFormDialog mode="create" open={createOpen} onOpenChange={setCreateOpen} />
       <ClaimExportDialog
         open={exportOpen}
         onOpenChange={setExportOpen}

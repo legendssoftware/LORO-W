@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { Download, FileText, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useApiClient } from '@/api/hooks';
+import { useQueryClient } from '@tanstack/react-query';
+import { invalidateFuelBalances, useApiClient } from '@/api/hooks';
 import { fetchTravelAnalysis } from '@/api/endpoints/reports-travel-analysis';
 import { downloadTravelExport } from '@/api/endpoints/reports-travel-export';
 import {
@@ -79,6 +80,7 @@ export function StaffTravelExportDialog({
   userName: string;
 }) {
   const client = useApiClient();
+  const queryClient = useQueryClient();
   const [startDate, setStartDate] = useState(utcToday);
   const [endDate, setEndDate] = useState(utcToday);
   const [fuelPriceInput, setFuelPriceInput] = useState('');
@@ -100,7 +102,8 @@ export function StaffTravelExportDialog({
     setQuoteStale(false);
     setIsExporting(false);
     setIsAnalysing(false);
-  }, [open]);
+    void invalidateFuelBalances(queryClient);
+  }, [open, queryClient]);
 
   useEffect(() => {
     if (!open || typedPrice.invalid) return;

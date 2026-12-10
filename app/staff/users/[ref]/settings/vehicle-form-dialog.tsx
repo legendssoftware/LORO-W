@@ -4,20 +4,16 @@ import { useEffect, useState } from 'react';
 import type { AssetRecord, CreateAssetPayload, UpdateAssetPayload } from '@/api/types/asset';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Bus, Car, CarFront, CircleDot, Droplet, Fuel, Truck } from 'lucide-react';
+import toast from 'react-hot-toast';
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  FormOptionPicker,
+  StepFormDialog,
+  StepReviewList,
+  formOptionIcon,
+  useStepNavigation,
+  type StepDefinition,
+} from '@/components/step-form';
 import { Loader2Icon } from '@/lib/icons';
 import { savedFieldPlaceholder } from '@/lib/user-form/field-placeholder';
 
@@ -31,9 +27,23 @@ const VEHICLE_SIZE_OPTIONS = [
 ] as const;
 
 const FUEL_TYPE_OPTIONS = [
-  { value: 'petrol', label: 'Petrol' },
-  { value: 'diesel', label: 'Diesel' },
+  { value: 'petrol', label: 'Petrol', icon: Fuel },
+  { value: 'diesel', label: 'Diesel', icon: Droplet },
 ] as const;
+
+const VEHICLE_SIZE_ICONS = {
+  compact: Car,
+  sedan: Car,
+  suv: CarFront,
+  bakkie: Truck,
+  van: Bus,
+  other: CircleDot,
+} as const;
+
+const VEHICLE_STEPS: StepDefinition[] = [
+  { id: 'details', label: 'Details' },
+  { id: 'review', label: 'Review' },
+];
 
 export type VehicleFormValues = {
   displayName: string;
@@ -120,13 +130,56 @@ export function VehicleFormDialog({
   }
 
   const valid = isFormValid(form);
+  const nav = useStepNavigation({
+    steps: VEHICLE_STEPS,
+    mode: mode === 'add' ? 'create' : 'edit',
+    validateStep: (index) => {
+      if (index !== 0 || valid) return true;
+      toast.error('Make, model, and a rated km/L above zero are required.');
+      return false;
+    },
+  });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{mode === 'add' ? 'Add vehicle' : 'Edit vehicle'}</DialogTitle>
-        </DialogHeader>
+    <StepFormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      icon={Car}
+      title={mode === 'add' ? 'Add vehicle' : 'Edit vehicle'}
+      nav={nav}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!valid) {
+          nav.jumpTo(0);
+          return;
+        }
+        void onSubmit(form);
+      }}
+      isPending={isPending}
+      submitDisabled={isDeletePending || !canSubmit || !valid}
+      submitLabel={mode === 'add' ? 'Save vehicle' : 'Save changes'}
+      contentClassName="sm:max-w-md"
+      footerExtra={
+        mode === 'edit' && onDelete ? (
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={isPending || isDeletePending}
+            onClick={onDelete}
+          >
+            {isDeletePending ? (
+              <>
+                <Loader2Icon className="mr-1 size-4 animate-spin" />
+                Deleting…
+              </>
+            ) : (
+              'Delete vehicle'
+            )}
+          </Button>
+        ) : null
+      }
+    >
+      {nav.step === 0 && (
         <div className="grid gap-3 py-2">
           <div className="grid gap-1">
             <label className="text-sm font-medium">Display name</label>
@@ -157,39 +210,29 @@ export function VehicleFormDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-1">
               <label className="text-sm font-medium">Size class</label>
-              <Select
+              <FormOptionPicker
                 value={form.vehicleSizeClass}
                 onValueChange={(v) => updateField('vehicleSizeClass', v)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {VEHICLE_SIZE_OPTIONS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                placeholder="Size class"
+                options={VEHICLE_SIZE_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: opt.label,
+                  icon: formOptionIcon(VEHICLE_SIZE_ICONS[opt.value]),
+                }))}
+              />
             </div>
             <div className="grid gap-1">
               <label className="text-sm font-medium">Fuel type</label>
-              <Select
+              <FormOptionPicker
                 value={form.fuelType}
                 onValueChange={(v) => updateField('fuelType', v)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {FUEL_TYPE_OPTIONS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                placeholder="Fuel type"
+                options={FUEL_TYPE_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: opt.label,
+                  icon: formOptionIcon(opt.icon),
+                }))}
+              />
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -220,57 +263,27 @@ export function VehicleFormDialog({
             </p>
           ) : null}
         </div>
-        <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
-          {mode === 'edit' && onDelete ? (
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={isPending || isDeletePending}
-              onClick={onDelete}
-            >
-              {isDeletePending ? (
-                <>
-                  <Loader2Icon className="mr-1 size-4 animate-spin" />
-                  Deleting…
-                </>
-              ) : (
-                'Delete vehicle'
-              )}
-            </Button>
-          ) : (
-            <span />
-          )}
-          <div className="flex gap-2 sm:ml-auto">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isPending || isDeletePending}
-              onClick={() => onOpenChange(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              disabled={isPending || isDeletePending || !canSubmit || !valid}
-              onClick={() => {
-                void onSubmit(form);
-              }}
-            >
-              {isPending ? (
-                <>
-                  <Loader2Icon className="mr-1 size-4 animate-spin" />
-                  Saving…
-                </>
-              ) : mode === 'add' ? (
-                'Save vehicle'
-              ) : (
-                'Save changes'
-              )}
-            </Button>
-          </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      )}
+      {nav.step === 1 && (
+        <StepReviewList
+          items={[
+            { label: 'Display name', value: form.displayName.trim() || null },
+            { label: 'Make', value: form.make.trim() || null },
+            { label: 'Model', value: form.model.trim() || null },
+            {
+              label: 'Size class',
+              value: VEHICLE_SIZE_OPTIONS.find((o) => o.value === form.vehicleSizeClass)?.label,
+            },
+            {
+              label: 'Fuel type',
+              value: FUEL_TYPE_OPTIONS.find((o) => o.value === form.fuelType)?.label,
+            },
+            { label: 'Rated km/L', value: form.ratedKmPerLitre || null },
+            { label: 'Registration', value: form.registrationPlate.trim() || null },
+          ]}
+        />
+      )}
+    </StepFormDialog>
   );
 }
 

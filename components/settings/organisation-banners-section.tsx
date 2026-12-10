@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useApiClient } from '@/api/hooks/use-api-client';
-import { DateTimePickerField } from '@/components/ui/date-time-picker-field';
 import { useSessionSync } from '@/api/hooks/use-session-sync';
 import { useTokenReady } from '@/api/hooks/use-token-ready';
 import {
@@ -36,7 +35,11 @@ import type {
   OrganisationBannerRecord,
 } from '@/api/types/organisation-banner';
 import { settingsOrgBannersKey } from '@/api/query-keys/settings';
-import { LogoField } from '@/components/settings/logo-field';
+import {
+  BANNER_CATEGORIES,
+  BannerFormDialog,
+  validateBannerForm,
+} from '@/components/settings/banner-form-dialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -76,25 +79,14 @@ import {
   BANNER_SCHEDULE_FILTERS,
   bannerScheduleFilterLabel,
   bannerScheduleStatusLabel,
-  defaultEndsAtIso,
-  fromDateTimeLocalValue,
   getBannerScheduleLabel,
   getBannerScheduleStatus,
-  toDateTimeLocalValue,
   type BannerScheduleFilter,
   type BannerScheduleStatus,
 } from '@/lib/banner-schedule';
 
 const PANEL_CLASS = 'rounded-xl border border-border bg-card shadow-sm';
 const DAILY_AI_LIMIT = 5;
-
-const BANNER_CATEGORIES = [
-  { value: 'news', label: 'News' },
-  { value: 'promotions', label: 'Promotions' },
-  { value: 'events', label: 'Events' },
-  { value: 'blog', label: 'Blog' },
-  { value: 'other', label: 'Other' },
-] as const;
 
 function emptyBannerBody(): CreateOrganisationBannerBody {
   return {
@@ -139,23 +131,6 @@ function formToPreviewRecord(form: CreateOrganisationBannerBody, uid = 0): Organ
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
-}
-
-function validateBannerForm(form: CreateOrganisationBannerBody): string | null {
-  if (!form.title.trim()) return 'Title is required';
-  if (!form.subtitle.trim()) return 'Subtitle is required';
-  if (!form.description.trim()) return 'Description is required';
-  if (!form.image.trim()) return 'Image URL or upload is required';
-  if (!form.category.trim()) return 'Category is required';
-  if (!form.startsAt) return 'Start time is required';
-  const start = new Date(form.startsAt);
-  if (Number.isNaN(start.getTime())) return 'Start time is invalid';
-  if (form.endsAt) {
-    const end = new Date(form.endsAt);
-    if (Number.isNaN(end.getTime())) return 'End time is invalid';
-    if (end <= start) return 'End time must be after start time';
-  }
-  return null;
 }
 
 function scheduleStatusBadge(status: BannerScheduleStatus) {
@@ -342,11 +317,6 @@ export function OrganisationBannersSection() {
     if (listFilter === 'all') return banners;
     return banners.filter((banner) => getBannerScheduleStatus(banner) === listFilter);
   }, [banners, listFilter]);
-
-  const formError = useMemo(() => {
-    if (editingUid === null) return null;
-    return validateBannerForm(form);
-  }, [editingUid, form]);
 
   const activeDirty = useMemo(() => {
     if (draftActiveUids.length !== liveInAppUids.length) return true;
@@ -720,162 +690,19 @@ export function OrganisationBannersSection() {
         )}
       </div>
 
-      {/* Create / edit banner dialog */}
-      <Dialog
+      <BannerFormDialog
         open={editingUid !== null}
         onOpenChange={(open) => {
           if (!open) setEditingUid(null);
         }}
-      >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>{editingUid === 'new' ? 'Create banner' : 'Edit banner'}</DialogTitle>
-            {editingUid === 'new' ? (
-              <DialogDescription>
-                Published banners that are currently in their play window are added at position 1
-                when saved. Schedule a future start to plan ahead, then add the banner to the carousel
-                so it goes live automatically.
-              </DialogDescription>
-            ) : null}
-          </DialogHeader>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="banner-title">Title</Label>
-              <Input
-                id="banner-title"
-                value={form.title}
-                onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
-                placeholder="e.g. Summer Sale"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="banner-subtitle">Subtitle</Label>
-              <Input
-                id="banner-subtitle"
-                value={form.subtitle}
-                onChange={(e) => setForm((prev) => ({ ...prev, subtitle: e.target.value }))}
-                placeholder="e.g. Up to 30% off"
-              />
-            </div>
-            <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="banner-description">Description</Label>
-              <Textarea
-                id="banner-description"
-                rows={4}
-                value={form.description}
-                onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-                placeholder="Short banner copy for the app carousel"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Category</Label>
-              <Select
-                value={form.category}
-                onValueChange={(value) => setForm((prev) => ({ ...prev, category: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {BANNER_CATEGORIES.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex items-center gap-3">
-              <Switch
-                id="banner-published"
-                checked={form.isPublished ?? true}
-                onCheckedChange={(checked) => setForm((prev) => ({ ...prev, isPublished: checked }))}
-              />
-              <Label htmlFor="banner-published">Published in mobile app</Label>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="banner-starts-at">Start time</Label>
-              <DateTimePickerField
-                id="banner-starts-at"
-                value={toDateTimeLocalValue(form.startsAt)}
-                onChange={(next) => {
-                  if (!next) return;
-                  setForm((prev) => ({ ...prev, startsAt: fromDateTimeLocalValue(next) }));
-                }}
-              />
-            </div>
-            <div className="flex items-center gap-3">
-              <Switch
-                id="banner-no-end"
-                checked={!form.endsAt}
-                onCheckedChange={(checked) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    endsAt: checked ? null : prev.endsAt ?? defaultEndsAtIso(),
-                  }))
-                }
-              />
-              <Label htmlFor="banner-no-end">No end date</Label>
-            </div>
-            {form.endsAt ? (
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="banner-ends-at">End time</Label>
-                <DateTimePickerField
-                  id="banner-ends-at"
-                  value={toDateTimeLocalValue(form.endsAt)}
-                  onChange={(next) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      endsAt: next ? fromDateTimeLocalValue(next) : null,
-                    }))
-                  }
-                />
-              </div>
-            ) : null}
-            <p className="text-xs text-muted-foreground md:col-span-2">
-              Published banners play only inside this window. Add scheduled banners to a carousel slot
-              so they go live automatically at start time.
-            </p>
-          </div>
-
-          <LogoField
-            client={client}
-            value={form.image}
-            onChange={(url) => setForm((prev) => ({ ...prev, image: url }))}
-            urlInputId="banner-image"
-          />
-
-          {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
-
-          <DialogFooter className="flex flex-row justify-end gap-2 sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={openFormPreview}
-              disabled={Boolean(formError)}
-            >
-              <Eye className="mr-2 size-4" />
-              Preview
-            </Button>
-            <Button
-              type="button"
-              onClick={() => saveMut.mutate()}
-              disabled={saveMut.isPending || Boolean(formError)}
-              className="bg-violet-600 text-white hover:bg-violet-700"
-            >
-              {saveMut.isPending ? 'Saving…' : 'Save banner'}
-            </Button>
-            <Button
-              type="button"
-              onClick={() => setEditingUid(null)}
-              className="bg-red-600 text-white hover:bg-red-700"
-            >
-              Cancel
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        isNew={editingUid === 'new'}
+        form={form}
+        setForm={setForm}
+        client={client}
+        isPending={saveMut.isPending}
+        onSave={() => saveMut.mutate()}
+        onPreview={openFormPreview}
+      />
 
       {/* Saved / form preview dialog — phone width, matching the app carousel and detail modal */}
       <Dialog open={Boolean(previewBanner)} onOpenChange={(open) => !open && setPreviewBanner(null)}>

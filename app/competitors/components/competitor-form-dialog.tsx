@@ -11,14 +11,28 @@ import {
   useUpdateCompetitorMutation,
 } from '@/api/hooks';
 import type { CompetitorDetail, CreateCompetitorPayload, UpdateCompetitorPayload } from '@/api/types/competitors';
-import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  AlertTriangle,
+  Ban,
+  Bell,
+  CircleCheck,
+  CircleOff,
+  Eye,
+  Handshake,
+  GitMerge,
+  Shield,
+  ShieldAlert,
+  Siren,
+  Sparkles,
+  Swords,
+} from 'lucide-react';
+import {
+  FormOptionPicker,
+  StepFormDialog,
+  formOptionIcon,
+  useStepForm,
+  type StepDefinition,
+} from '@/components/step-form';
 import {
   Form,
   FormControl,
@@ -29,21 +43,38 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { LoadingSpinner } from '@/components/loading-spinner';
-import { COMPETITOR_MODAL_CONTENT_CLASS } from './competitor-dialog-shared';
 import { COMPETITOR_STATUS_VALUES } from '@/lib/competitor-filter-utils';
-import { cn } from '@/lib/utils';
 import { formPlaceholder } from '@/lib/form-placeholders';
 
 const geofenceValues = ['none', 'notify', 'alert', 'restricted'] as const;
+
+const COMPETITOR_STATUS_ICONS = {
+  active: CircleCheck,
+  inactive: CircleOff,
+  acquired: Handshake,
+  bankrupt: Ban,
+  merged: GitMerge,
+  potential: Sparkles,
+  watching: Eye,
+} as const;
+
+const THREAT_ICONS = {
+  none: CircleOff,
+  '1': Shield,
+  '2': Shield,
+  '3': ShieldAlert,
+  '4': AlertTriangle,
+  '5': Siren,
+} as const;
+
+const GEOFENCE_ICONS = {
+  none: CircleOff,
+  notify: Bell,
+  alert: AlertTriangle,
+  restricted: Ban,
+} as const;
 
 const addressSchema = z.object({
   street: z.string().min(5, 'Street is required (min 5 chars)'),
@@ -89,6 +120,28 @@ const competitorFormSchema = z
   });
 
 export type CompetitorFormValues = z.infer<typeof competitorFormSchema>;
+
+const COMPETITOR_STEPS: StepDefinition[] = [
+  { id: 'basics', label: 'Basics', fields: ['name', 'contactEmail', 'contactPhone', 'website'] },
+  {
+    id: 'market',
+    label: 'Market',
+    fields: ['industry', 'status', 'threatLevelStr', 'isDirect', 'description'],
+  },
+  {
+    id: 'location',
+    label: 'Location',
+    fields: [
+      'latitude',
+      'longitude',
+      'logoUrl',
+      'enableGeofence',
+      'geofenceType',
+      'geofenceRadiusStr',
+    ],
+  },
+  { id: 'address', label: 'Address', fields: ['address'] },
+];
 
 const defaultValues: CompetitorFormValues = {
   name: '',
@@ -233,6 +286,7 @@ export function CompetitorFormDialog({
     resolver: zodResolver(competitorFormSchema),
     defaultValues,
   });
+  const nav = useStepForm({ form, steps: COMPETITOR_STEPS, mode });
 
   useEffect(() => {
     if (!open) return;
@@ -264,25 +318,29 @@ export function CompetitorFormDialog({
 
   const busy = createMutation.isPending || updateMutation.isPending;
   const showSpinner = mode === 'edit' && open && (detailLoading || !competitorDetail);
+  const stepId = nav.steps[nav.step]?.id;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(COMPETITOR_MODAL_CONTENT_CLASS)}>
-        <DialogHeader className="shrink-0 space-y-1 px-6 pt-6 pb-2 pr-12">
-          <DialogTitle>{mode === 'create' ? t('chrome.competitors.add') : t('chrome.competitors.edit')}</DialogTitle>
-        </DialogHeader>
+    <Form {...form}>
+      <StepFormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        icon={Swords}
+        title={mode === 'create' ? t('chrome.competitors.add') : t('chrome.competitors.edit')}
+        nav={nav}
+        onSubmit={form.handleSubmit(onSubmit, nav.handleInvalid)}
+        isPending={busy}
+        submitDisabled={showSpinner}
+        submitLabel={mode === 'create' ? 'Create' : 'Save changes'}
+      >
         {showSpinner ? (
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-12">
+          <div className="flex flex-col items-center justify-center py-12">
             <LoadingSpinner wrapperClassName="py-8" />
           </div>
         ) : (
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="flex min-h-0 flex-1 flex-col overflow-hidden"
-            >
-              <div className="min-h-0 flex-1 overflow-y-auto px-6">
                 <div className="space-y-4 pb-4 pr-3">
+                  {stepId === 'basics' && (
+                  <>
                   <FormField
                     control={form.control}
                     name="name"
@@ -337,6 +395,10 @@ export function CompetitorFormDialog({
                       </FormItem>
                     )}
                   />
+                  </>
+                  )}
+                  {stepId === 'market' && (
+                  <>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -357,20 +419,16 @@ export function CompetitorFormDialog({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>{t('forms.competitors.status')}</FormLabel>
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <FormControl>
-                              <SelectTrigger className="border-border bg-background">
-                                <SelectValue placeholder={t('forms.competitors.status')} />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {COMPETITOR_STATUS_VALUES.map((v) => (
-                                <SelectItem key={v} value={v}>
-                                  <span className="capitalize">{v}</span>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <FormOptionPicker
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            placeholder={t('forms.competitors.status')}
+                            options={COMPETITOR_STATUS_VALUES.map((status) => ({
+                              value: status,
+                              label: status,
+                              icon: formOptionIcon(COMPETITOR_STATUS_ICONS[status]),
+                            }))}
+                          />
                           <FormMessage />
                         </FormItem>
                       )}
@@ -383,21 +441,19 @@ export function CompetitorFormDialog({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>{t('forms.competitors.threatLevel')}</FormLabel>
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <FormControl>
-                              <SelectTrigger className="border-border bg-background">
-                                <SelectValue placeholder={t('forms.competitors.notSet')} />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="none">Not set</SelectItem>
-                              {[1, 2, 3, 4, 5].map((n) => (
-                                <SelectItem key={n} value={String(n)}>
-                                  {n} / 5
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <FormOptionPicker
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            placeholder={t('forms.competitors.notSet')}
+                            options={[
+                              { value: 'none', label: 'Not set', icon: formOptionIcon(THREAT_ICONS.none) },
+                              ...[1, 2, 3, 4, 5].map((level) => ({
+                                value: String(level),
+                                label: `${level} / 5`,
+                                icon: formOptionIcon(THREAT_ICONS[String(level) as keyof typeof THREAT_ICONS]),
+                              })),
+                            ]}
+                          />
                           <FormMessage />
                         </FormItem>
                       )}
@@ -435,6 +491,10 @@ export function CompetitorFormDialog({
                       </FormItem>
                     )}
                   />
+                  </>
+                  )}
+                  {stepId === 'location' && (
+                  <>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -496,20 +556,16 @@ export function CompetitorFormDialog({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>{t('forms.competitors.geofenceType')}</FormLabel>
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <FormControl>
-                              <SelectTrigger className="border-border bg-background">
-                                <SelectValue />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {geofenceValues.map((v) => (
-                                <SelectItem key={v} value={v}>
-                                  {v}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <FormOptionPicker
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            placeholder={t('forms.competitors.geofenceType')}
+                            options={geofenceValues.map((value) => ({
+                              value,
+                              label: value,
+                              icon: formOptionIcon(GEOFENCE_ICONS[value]),
+                            }))}
+                          />
                           <FormMessage />
                         </FormItem>
                       )}
@@ -528,7 +584,10 @@ export function CompetitorFormDialog({
                       )}
                     />
                   </div>
-                  <p className="pt-2 text-sm font-semibold text-foreground">Address</p>
+                  </>
+                  )}
+                  {stepId === 'address' && (
+                  <>
                   <FormField
                     control={form.control}
                     name="address.street"
@@ -609,20 +668,11 @@ export function CompetitorFormDialog({
                       )}
                     />
                   </div>
+                  </>
+                  )}
                 </div>
-              </div>
-              <DialogFooter className="shrink-0 gap-2 border-t border-border px-6 py-3">
-                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={busy} className="bg-violet-600 text-white hover:bg-violet-700">
-                  {busy ? 'Saving…' : mode === 'create' ? 'Create' : 'Save changes'}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
         )}
-      </DialogContent>
-    </Dialog>
+      </StepFormDialog>
+    </Form>
   );
 }

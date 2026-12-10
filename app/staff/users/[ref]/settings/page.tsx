@@ -1,8 +1,8 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -73,6 +73,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { CollapsibleFormSection } from '@/components/collapsible-form-section';
+import {
+  SectionStep,
+  UrlSectionSteps,
+  collectErrorPaths,
+  findFirstErrorStep,
+  getErrorSteps,
+  type StepDefinition,
+} from '@/components/step-form';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -228,6 +236,22 @@ function workforceTypeRowIcon(value: string): React.ComponentType<{ className?: 
 const formSchema = userFormSchema;
 type FormValues = UserFormValues;
 
+/** Step view for the user detail page. `fields` mark which step owns a validation error. */
+const USER_SETTINGS_STEPS: readonly StepDefinition[] = [
+  { id: 'basic', label: 'Basic details', fields: ['name', 'surname', 'email', 'phone', 'pbxExtension', 'businesscardURL'] },
+  { id: 'identity', label: 'Identity & access', fields: ['userref', 'hrID', 'role', 'status', 'accessLevel', 'workforceType', 'departmentId', 'approvableTypes', 'canAccessPerformanceTracking'] },
+  { id: 'branch', label: 'Primary branch', fields: ['branchUid'] },
+  { id: 'personnel', label: 'Personnel details', fields: ['profile'] },
+  { id: 'job', label: 'Job information', fields: ['employmentProfile'] },
+  { id: 'clients', label: 'Assigned clients', fields: ['assignedClientIds'] },
+  { id: 'performance', label: 'Performance warnings', fields: [] },
+  { id: 'warnings', label: 'Formal warnings', fields: [] },
+  { id: 'targets', label: 'User targets', fields: [] },
+  { id: 'managed-branches', label: 'Managed branches', fields: ['managedBranches'] },
+  { id: 'managed-staff', label: 'Managed staff', fields: ['managedStaff'] },
+  { id: 'danger', label: 'Danger zone', fields: [] },
+];
+
 function formValuesFromUser(user: UserResponse): FormValues {
   const profile = user.userProfile ?? null;
   const emp = user.userEmployeementProfile ?? null;
@@ -272,6 +296,8 @@ export default function UserSettingsPage() {
   const { t } = useTranslation('screens');
   const params = useParams();
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const ref = typeof params.ref === 'string' ? params.ref : null;
   const { backendUserData: sessionUser } = useSessionSync();
   // Use clerk ID or "me" when viewing own profile so server hits cache (guard already loaded by clerk ID)
@@ -487,6 +513,25 @@ export default function UserSettingsPage() {
     lastHydratedTargetUid.current = user.uid;
   }, [user, targetForm]);
 
+  const openSection = useCallback(
+    (id: string) => {
+      const next = new URLSearchParams(searchParams.toString());
+      next.set('section', id);
+      router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    },
+    [pathname, router, searchParams]
+  );
+
+  const userErrorPaths = collectErrorPaths(form.formState.errors);
+  const errorStepIds = new Set(
+    getErrorSteps(USER_SETTINGS_STEPS, userErrorPaths).map(
+      (index) => USER_SETTINGS_STEPS[index].id
+    )
+  );
+  if (collectErrorPaths(targetForm.formState.errors).length > 0) {
+    errorStepIds.add('targets');
+  }
+
   const onSubmit = (values: FormValues) => {
     const body = buildPatchBody(user ?? undefined, values);
     const targetBaseline = getDefaultTargetValues(
@@ -604,7 +649,16 @@ export default function UserSettingsPage() {
         </Link>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+          <form
+            onSubmit={form.handleSubmit(onSubmit, (invalid) => {
+              const index = findFirstErrorStep(
+                USER_SETTINGS_STEPS,
+                collectErrorPaths(invalid)
+              );
+              if (index >= 0) openSection(USER_SETTINGS_STEPS[index].id);
+            })}
+            className="space-y-4 sm:space-y-6"
+          >
             {canInviteOthers && !isSelfProfile && (
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <Badge
@@ -634,10 +688,44 @@ export default function UserSettingsPage() {
               </div>
             )}
 
+            <UrlSectionSteps
+              showLabels
+              indicatorClassName="sticky top-0 z-20 bg-background/95 py-2 backdrop-blur"
+              footerExtra={
+                <>
+                  <Button
+                    type="button"
+                    variant="cancel"
+                    size="sm"
+                    onClick={() => router.push('/staff')}
+                  >
+                    {t('actions.cancel')}
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={patchUser.isPending}
+                    className="bg-purple-600 text-white hover:bg-purple-700"
+                  >
+                    {patchUser.isPending ? (
+                      <Loader2Icon className="size-4 animate-spin" />
+                    ) : (
+                      t('actions.save')
+                    )}
+                  </Button>
+                </>
+              }
+            >
+            <SectionStep
+              id="basic"
+              label={t('chrome.staff.settings.sections.basicDetails')}
+              hasError={errorStepIds.has('basic')}
+            >
             <CollapsibleFormSection
               title={t('chrome.staff.settings.sections.basicDetails')}
               description={t('chrome.staff.settings.sections.basicDetailsDesc')}
               contentClassName="space-y-3 sm:space-y-4"
+              collapsible={false}
             >
                 <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                   <FormField
@@ -750,11 +838,18 @@ export default function UserSettingsPage() {
                   )}
                 />
               </CollapsibleFormSection>
+            </SectionStep>
 
+            <SectionStep
+              id="identity"
+              label={t('chrome.staff.settings.sections.identityAccess')}
+              hasError={errorStepIds.has('identity')}
+            >
             <CollapsibleFormSection
               title={t('chrome.staff.settings.sections.identityAccess')}
               description={t('chrome.staff.settings.sections.identityAccessDesc')}
               contentClassName="space-y-3 sm:space-y-4"
+              collapsible={false}
             >
                 <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                   <FormField
@@ -988,10 +1083,17 @@ export default function UserSettingsPage() {
                   )}
                 />
               </CollapsibleFormSection>
+            </SectionStep>
 
+            <SectionStep
+              id="branch"
+              label={t('chrome.staff.settings.sections.primaryBranch')}
+              hasError={errorStepIds.has('branch')}
+            >
             <CollapsibleFormSection
               title={t('chrome.staff.settings.sections.primaryBranch')}
               description={t('chrome.staff.settings.sections.primaryBranchDesc')}
+              collapsible={false}
             >
                 <FormField
                   control={form.control}
@@ -1103,13 +1205,33 @@ export default function UserSettingsPage() {
                 />
               </CollapsibleFormSection>
 
-            <PersonnelDetailsCard control={form.control} />
+            </SectionStep>
 
-            <JobInformationCard control={form.control} />
+            <SectionStep
+              id="personnel"
+              label={t('chrome.staff.settings.sections.personnelDetails')}
+              hasError={errorStepIds.has('personnel')}
+            >
+            <PersonnelDetailsCard control={form.control} collapsible={false} />
+            </SectionStep>
 
+            <SectionStep
+              id="job"
+              label={t('chrome.staff.settings.sections.jobInformation')}
+              hasError={errorStepIds.has('job')}
+            >
+            <JobInformationCard control={form.control} collapsible={false} />
+            </SectionStep>
+
+            <SectionStep
+              id="clients"
+              label={t('chrome.staff.settings.sections.assignedClients')}
+              hasError={errorStepIds.has('clients')}
+            >
             <CollapsibleFormSection
               title={t('chrome.staff.settings.sections.assignedClients')}
               description={t('chrome.staff.settings.sections.assignedClientsDesc')}
+              collapsible={false}
             >
                 <FormField
                   control={form.control}
@@ -1241,6 +1363,7 @@ export default function UserSettingsPage() {
 
                 {ref ? <ActiveVisitSchedules userRef={ref} /> : null}
             </CollapsibleFormSection>
+            </SectionStep>
 
             {ref ? (
               <PlanClientVisitsDialog
@@ -1256,26 +1379,42 @@ export default function UserSettingsPage() {
               />
             ) : null}
 
-            {/* Performance warnings (staff-card chip) */}
             {ref ? (
-              <PerformanceWarningsCard
-                userRef={ref}
-                canManage={canInviteOthers}
-              />
+              <SectionStep
+                id="performance"
+                label={t('chrome.staff.settings.sections.performanceWarnings')}
+                hasError={errorStepIds.has('performance')}
+              >
+                <PerformanceWarningsCard
+                  userRef={ref}
+                  canManage={canInviteOthers}
+                />
+              </SectionStep>
             ) : null}
 
-            {/* Formal HR warnings */}
             {user.uid != null ? (
-              <UserWarningsCard
-                userRef={user.clerkUserId?.trim() || user.uid}
-                recipientClerkId={user.clerkUserId}
-                canManage={canInviteOthers}
-              />
+              <SectionStep
+                id="warnings"
+                label={t('chrome.staff.settings.sections.formalWarnings')}
+                hasError={errorStepIds.has('warnings')}
+              >
+                <UserWarningsCard
+                  userRef={user.clerkUserId?.trim() || user.uid}
+                  recipientClerkId={user.clerkUserId}
+                  canManage={canInviteOthers}
+                />
+              </SectionStep>
             ) : null}
 
+            <SectionStep
+              id="targets"
+              label={t('chrome.staff.settings.sections.userTargets')}
+              hasError={errorStepIds.has('targets')}
+            >
             <CollapsibleFormSection
               title={t('chrome.staff.settings.sections.userTargets')}
               description={t('chrome.staff.settings.sections.userTargetsDesc')}
+              collapsible={false}
             >
                 <Form {...targetForm}>
                   <div className="space-y-3 sm:space-y-4">
@@ -1738,10 +1877,17 @@ export default function UserSettingsPage() {
                   </div>
                 </Form>
               </CollapsibleFormSection>
+            </SectionStep>
 
+            <SectionStep
+              id="managed-branches"
+              label={t('chrome.staff.settings.sections.managedBranches')}
+              hasError={errorStepIds.has('managed-branches')}
+            >
             <CollapsibleFormSection
               title={t('chrome.staff.settings.sections.managedBranches')}
               description={t('chrome.staff.settings.sections.managedBranchesDesc')}
+              collapsible={false}
             >
                 <FormField
                   control={form.control}
@@ -1856,10 +2002,17 @@ export default function UserSettingsPage() {
                   )}
                 />
               </CollapsibleFormSection>
+            </SectionStep>
 
+            <SectionStep
+              id="managed-staff"
+              label={t('chrome.staff.settings.sections.managedStaff')}
+              hasError={errorStepIds.has('managed-staff')}
+            >
             <CollapsibleFormSection
               title={t('chrome.staff.settings.sections.managedStaff')}
               description={t('chrome.staff.settings.sections.managedStaffDesc')}
+              collapsible={false}
             >
                 <FormField
                   control={form.control}
@@ -1995,13 +2148,20 @@ export default function UserSettingsPage() {
                   }}
                 />
               </CollapsibleFormSection>
+            </SectionStep>
 
+            <SectionStep
+              id="danger"
+              label={t('chrome.staff.settings.sections.dangerZone')}
+              hasError={errorStepIds.has('danger')}
+            >
             <CollapsibleFormSection
               title={t('chrome.staff.settings.sections.dangerZone')}
               description={t('chrome.staff.settings.sections.dangerZoneDesc')}
               titleClassName="text-destructive"
               cardClassName="border-destructive/50"
               contentClassName="flex flex-col gap-3"
+              collapsible={false}
             >
                 {(user as { isDeleted?: boolean })?.isDeleted ? (
                   <>
@@ -2058,28 +2218,8 @@ export default function UserSettingsPage() {
                   </>
                 )}
               </CollapsibleFormSection>
-
-            <div className="flex flex-row gap-2">
-              <Button
-                type="button"
-                variant="cancel"
-                className="flex-1 sm:flex-none"
-                onClick={() => router.push('/staff')}
-              >
-                {t('actions.cancel')}
-              </Button>
-              <Button
-                type="submit"
-                disabled={patchUser.isPending}
-                className="flex-1 sm:flex-none bg-purple-600 hover:bg-purple-700 text-white"
-              >
-                {patchUser.isPending ? (
-                  <Loader2Icon className="size-4 animate-spin" />
-                ) : (
-                  t('actions.save')
-                )}
-              </Button>
-            </div>
+            </SectionStep>
+            </UrlSectionSteps>
           </form>
         </Form>
 
