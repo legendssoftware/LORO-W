@@ -199,7 +199,7 @@ export function CardEditor({ uid = null }: CardEditorProps) {
 
         <section
           className={cn(
-            'min-h-0 min-w-0 flex-1 flex-col bg-muted',
+            'min-h-0 min-w-[36rem] flex-1 flex-col bg-muted',
             mode === 'preview' ? 'flex' : 'hidden lg:flex',
           )}
           aria-label="Live card preview"

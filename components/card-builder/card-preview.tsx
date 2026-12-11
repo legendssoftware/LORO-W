@@ -19,6 +19,7 @@ import {
   UserRoundPlus,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { IconBrandTelegram, IconBrandWechat } from '@tabler/icons-react';
 import type { CardEmployeeView, DigitalCardView } from '@/api/types/card-builder';
 import { publicQrUrl, publicVcardUrl } from '@/api/endpoints/card-builder';
 import styles from './card-preview.module.css';
@@ -44,6 +45,8 @@ const socialTones: Record<string, string> = {
   facebook: '#1877F2',
   x: '#111111',
   whatsapp: '#25D366',
+  wechat: '#07C160',
+  telegram: '#229ED9',
   youtube: '#FF0000',
   tiktok: '#111111',
   github: '#24292F',
@@ -58,14 +61,17 @@ interface CardPreviewProps {
   compact?: boolean;
   shareUrl?: string;
   device?: 'mobile' | 'desktop';
-  /** Save Contact is only for the published page, not the builder preview. */
+  /** Accepted for callers. Save Contact is not part of the card. */
   publicView?: boolean;
+  /** Slightly wider mobile frame for the published cards list. */
+  spacious?: boolean;
 }
 
-const DEFAULT_SOCIALS: readonly { platform: string; label: string }[] = [
-  { platform: 'linkedin', label: 'LinkedIn' },
-  { platform: 'instagram', label: 'Instagram' },
-  { platform: 'x', label: 'X' },
+const DEFAULT_SOCIALS: readonly { platform: string; label: string; url: string }[] = [
+  { platform: 'whatsapp', label: 'WhatsApp', url: '' },
+  { platform: 'wechat', label: 'WeChat', url: 'https://www.wechat.com/en' },
+  { platform: 'telegram', label: 'Telegram', url: 'https://web.telegram.org/a/' },
+  { platform: 'linkedin', label: 'LinkedIn', url: '' },
 ];
 
 function followLink(url: string): void {
@@ -86,20 +92,27 @@ function cardSocials(card: DigitalCardView): DigitalCardView['links'] {
   const byPlatform = new Map(card.links.map((link) => [link.platform, link]));
   const defaults = DEFAULT_SOCIALS.map((item, index) => {
     const existing = byPlatform.get(item.platform);
-    return existing ?? {
-      uid: -index - 1,
-      platform: item.platform,
-      label: item.label,
-      url: '',
-      sortOrder: index,
-    };
+    const url = existing?.url.trim() || item.url;
+    return existing
+      ? { ...existing, url }
+      : {
+          uid: -index - 1,
+          platform: item.platform,
+          label: item.label,
+          url,
+          sortOrder: index,
+        };
   });
-  const extras = card.links.filter((link) => !DEFAULT_SOCIALS.some((item) => item.platform === link.platform));
-  return [...defaults, ...extras];
+  return defaults;
 }
 
 function safeLink(url: string): string {
   return /^(https?:\/\/|mailto:|tel:)/i.test(url) ? url : `https://${url}`;
+}
+
+/** Card face shows the host only: no https:// prefix and no trailing slash. */
+function displayWebsite(value: string): string {
+  return value.trim().replace(/^https:\/\//i, '').replace(/\/+$/, '');
 }
 
 const POSTAL_CODE = /^\d{4,}$/;
@@ -163,12 +176,14 @@ function SocialGlyph({ platform }: { platform: string }) {
   }
   if (platform === 'facebook') return <MessageCircle size={16} aria-hidden />;
   if (platform === 'whatsapp') return <MessageCircle size={16} aria-hidden />;
+  if (platform === 'wechat') return <IconBrandWechat size={16} stroke={2} aria-hidden />;
+  if (platform === 'telegram') return <IconBrandTelegram size={16} stroke={2} aria-hidden />;
   if (platform === 'github') return <Globe size={16} aria-hidden />;
   return <Globe size={16} aria-hidden />;
 }
 
 /** Renders one of the seven templates from the saved card design. */
-export function CardPreview({ card, compact = false, shareUrl, device = 'mobile', publicView = false }: CardPreviewProps) {
+export function CardPreview({ card, compact = false, shareUrl, device = 'mobile', spacious = false }: CardPreviewProps) {
   const name = fieldValue(card, 'full_name') || card.name;
   const title = fieldValue(card, 'job_title');
   const company = fieldValue(card, 'company');
@@ -180,7 +195,7 @@ export function CardPreview({ card, compact = false, shareUrl, device = 'mobile'
   const design = card.design;
   const layout = 'standard';
   const scale = design.fontSize > 40 ? design.fontSize / 100 : Math.max(design.fontSize, 12) / 16;
-  const actions = design.actions.filter((action) => action.enabled && (publicView || action.id !== 'save'));
+  const actions = design.actions.filter((action) => action.enabled && action.id !== 'save');
   const patternClass = design.pattern === 'Lines' ? styles.patternLines : design.pattern === 'Dots' ? styles.patternDots : '';
   const coverImage = card.assets.background
     ? { backgroundImage: `url(${card.assets.background})`, backgroundPosition: `center ${design.backgroundPosition}%`, backgroundSize: 'cover' }
@@ -234,7 +249,7 @@ export function CardPreview({ card, compact = false, shareUrl, device = 'mobile'
     }
   };
 
-  const shell = `${styles.card} ${layoutClass[layout] ?? ''} ${compact ? styles.compact : ''} ${device === 'desktop' ? styles.wide : ''}`;
+  const shell = `${styles.card} ${layoutClass[layout] ?? ''} ${compact ? styles.compact : ''} ${device === 'desktop' ? styles.wide : ''} ${spacious ? styles.spacious : ''}`;
 
   if (layout === 'standard') {
     return (
@@ -248,13 +263,11 @@ export function CardPreview({ card, compact = false, shareUrl, device = 'mobile'
         website={website}
         address={address}
         bio={bio}
-        actions={actions}
         patternClass={patternClass}
         coverImage={coverImage}
         className={shell}
         style={style}
         onAction={(id) => void runAction(id)}
-        publicView={publicView}
       />
     );
   }
@@ -456,7 +469,7 @@ function EmployeePanel({ card }: { card: DigitalCardView }) {
 }
 
 function StandardCard({
-  card, name, title, company, phone, email, website, address, bio, actions, patternClass, coverImage, className, style, onAction, publicView,
+  card, name, title, company, phone, email, website, address, bio, patternClass, coverImage, className, style, onAction,
 }: {
   card: DigitalCardView;
   name: string;
@@ -467,13 +480,11 @@ function StandardCard({
   website: string;
   address: string;
   bio: string;
-  actions: DigitalCardView['design']['actions'];
   patternClass: string;
   coverImage: CSSProperties | undefined;
   className: string;
   style: CSSProperties;
   onAction: (id: string) => void;
-  publicView: boolean;
 }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || (company.replace(/\s+/g, '') || 'Card').slice(0, 2).toUpperCase();
   const addressLines = formatCardAddressLines(address);
@@ -481,10 +492,8 @@ function StandardCard({
   const contacts = [
     { icon: Phone, value: phone },
     { icon: Mail, value: email },
-    { icon: Globe, value: website },
+    { icon: Globe, value: displayWebsite(website) },
   ].filter((item) => item.value);
-  const lead = publicView ? actions.find((action) => action.id === 'save') : undefined;
-  const LeadIcon = lead ? actionIcons[lead.id] ?? Share2 : Share2;
 
   return (
     <motion.article key="standard" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className={className} style={style}>
@@ -533,12 +542,6 @@ function StandardCard({
               </div>
             </div>
           </div>
-        ) : null}
-        {lead ? (
-          <button type="button" className={styles.lead} aria-label={lead.label} onClick={() => onAction(lead.id)}>
-            <LeadIcon size={16} />
-            {lead.label}
-          </button>
         ) : null}
         <div className={styles.shareBar}>
           <button type="button" className={styles.shareMine} aria-label="Share My Card" onClick={() => onAction('share')}>

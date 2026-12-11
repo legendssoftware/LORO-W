@@ -110,6 +110,8 @@ export const LINK_PLATFORMS = [
   'instagram',
   'x',
   'whatsapp',
+  'wechat',
+  'telegram',
   'youtube',
   'tiktok',
   'github',
