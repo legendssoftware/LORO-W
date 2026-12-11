@@ -36,7 +36,17 @@ describe('collectIntakeFormSections', () => {
       'Address',
       'Employment',
     ]);
-    expect(sections[0]?.rows.map((row) => row.name)).toContain('accessLevel');
+    expect(sections[0]?.rows.map((row) => row.name)).toEqual([
+      'name',
+      'surname',
+      'email',
+      'phone',
+      'status',
+      'accessLevel',
+    ]);
+    expect(sections.find((section) => section.title === 'Employment')?.rows.map((row) => row.name)).toEqual([
+      'contactNumber',
+    ]);
     expect(sections.find((section) => section.title === 'Banking')).toBeUndefined();
   });
 

@@ -1,11 +1,69 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildPatchBody,
   buildUserTargetPatchBody,
   fillPrimaryVehicleUidFromOwned,
   getDefaultTargetValues,
   preserveAssignedVehicleUids,
+  parseFormDateInput,
 } from './build-patch-body';
-import type { TargetFormValues } from './schemas';
+import {
+  getEmptyEmploymentProfile,
+  getEmptyPersonnelProfile,
+  mapEmploymentFromApi,
+  mapProfileFromApi,
+} from './personnel-fields';
+import type { TargetFormValues, UserFormValues } from './schemas';
+
+describe('buildPatchBody personnel fields', () => {
+  const savedProfile = {
+    uid: 7,
+    ownerClerkUserId: 'user_1',
+    nationalId: '9001015800085',
+    dateOfBirth: '1990-01-01T00:00:00.000Z',
+    bankName: 'FNB',
+  };
+  const savedEmployment = { uid: '3', position: 'Sales Representative', ratePerHour: '85.50', isCurrentlyEmployed: true };
+  const user = {
+    name: 'Jane',
+    surname: 'Smith',
+    email: 'jane@example.com',
+    userProfile: savedProfile,
+    userEmployeementProfile: savedEmployment,
+  };
+
+  function formValues(overrides: Partial<UserFormValues> = {}): UserFormValues {
+    return {
+      name: 'Jane',
+      surname: 'Smith',
+      email: 'jane@example.com',
+      profile: mapProfileFromApi(savedProfile, parseFormDateInput),
+      employmentProfile: mapEmploymentFromApi(savedEmployment, parseFormDateInput),
+      ...overrides,
+    };
+  }
+
+  it('sends nothing when hydrated personnel values are unchanged', () => {
+    const body = buildPatchBody(user, formValues());
+    expect(body.profile).toBeUndefined();
+    expect(body.employmentProfile).toBeUndefined();
+  });
+
+  it('sends only the edited profile field', () => {
+    const values = formValues();
+    values.profile = { ...values.profile!, religion: 'Christian' };
+    expect(buildPatchBody(user, values).profile).toEqual({ religion: 'Christian' });
+  });
+
+  it('does not wipe saved data when the user has no profile loaded and the form is empty', () => {
+    const body = buildPatchBody(
+      { ...user, userProfile: null, userEmployeementProfile: null },
+      formValues({ profile: getEmptyPersonnelProfile(), employmentProfile: getEmptyEmploymentProfile() })
+    );
+    expect(body.profile).toBeUndefined();
+    expect(body.employmentProfile).toBeUndefined();
+  });
+});
 
 function withVehicles(
   values: TargetFormValues,

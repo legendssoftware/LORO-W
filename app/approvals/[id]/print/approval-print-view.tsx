@@ -30,6 +30,13 @@ function personName(person?: { name?: string; surname?: string; email?: string }
   return name || person?.email || '—';
 }
 
+function formatPrintDateTime(value: string | undefined, locale: string): string {
+  if (!value?.trim()) return '—';
+  const parsed = Date.parse(value);
+  if (Number.isNaN(parsed)) return value;
+  return new Date(parsed).toLocaleString(locale);
+}
+
 function isPhoto(row: IntakeFormRow): boolean {
   return (row.name === 'photoURL' || row.name.endsWith('.photoURL')) && /^https?:\/\//i.test(row.value);
 }
@@ -118,7 +125,7 @@ export function ApprovalPrintView({ approvalId }: { approvalId: number | null })
       detailsTitle: t('approvals.detailsSection'),
       t,
       locale,
-      skipKeys: sourceKeys,
+      skipKeys: [...sourceKeys, 'submittedIntake'],
     });
   }, [locale, record?.entityData, record?.metadata, record?.sourceRecord, t]);
 
@@ -131,10 +138,24 @@ export function ApprovalPrintView({ approvalId }: { approvalId: number | null })
         {
           name: 'submitted',
           label: t('approvals.submitted'),
-          value: record.submittedAt ?? record.createdAt ?? '—',
+          value: formatPrintDateTime(record.submittedAt ?? record.createdAt, locale),
         },
+        ...(record.description
+          ? [{
+              name: 'description',
+              label: t('approvals.fieldLabels.description', { defaultValue: 'Description' }),
+              value: record.description,
+            }]
+          : []),
         ...(record.approver
           ? [{ name: 'approver', label: t('approvals.approver'), value: personName(record.approver) }]
+          : []),
+        ...(record.deadline
+          ? [{
+              name: 'deadline',
+              label: t('approvals.deadline'),
+              value: formatPrintDateTime(record.deadline, locale),
+            }]
           : []),
         ...(formatApprovalAmount(resolveApprovalAmount(record), record.currency)
           ? [{

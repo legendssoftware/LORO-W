@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
@@ -197,13 +198,13 @@ export function ApprovalDetailDialog({
       t,
       locale: activeLocale,
       skipKeys: [
-        'userId',
+        ...(intakeForm ? [] : ['userId']),
         'claimId',
         'leaveId',
         'clientId',
         'clientAuthId',
         'clientClerkUserId',
-        ...(intakeForm ? ['hireName', 'hireEmail', 'email', 'invitationUid', 'source'] : []),
+        'submittedIntake',
         ...sourceKeys,
       ],
     });
@@ -508,8 +509,16 @@ function ApprovalLifecycleActions({ approvalId }: { approvalId: number }) {
   const client = useApiClient();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
-  const [history, setHistory] = useState<ApprovalActivityRow[] | null>(null);
-  const [signatures, setSignatures] = useState<ApprovalActivityRow[] | null>(null);
+  const historyQuery = useQuery({
+    queryKey: ['approvals', 'history', approvalId],
+    queryFn: () => getApprovalHistory(client, approvalId),
+  });
+  const signatureQuery = useQuery({
+    queryKey: ['approvals', 'signatures', approvalId],
+    queryFn: () => getApprovalSignatures(client, approvalId),
+  });
+  const history = approvalHistoryRows(historyQuery.data);
+  const signatures = approvalSignatureRows(signatureQuery.data);
 
   async function run(label: string, task: () => Promise<unknown>, refresh: boolean) {
     setBusy(label);
@@ -534,8 +543,7 @@ function ApprovalLifecycleActions({ approvalId }: { approvalId: number }) {
   async function showHistory() {
     setBusy('history');
     try {
-      const result = await getApprovalHistory(client, approvalId);
-      setHistory(approvalHistoryRows(result));
+      await historyQuery.refetch();
     } catch (error) {
       toast.error(actionErrorMessage(error, t('approvals.couldNotAction', { action: t('approvals.history') })));
     } finally {
@@ -546,8 +554,7 @@ function ApprovalLifecycleActions({ approvalId }: { approvalId: number }) {
   async function showSignatures() {
     setBusy('signatures');
     try {
-      const result = await getApprovalSignatures(client, approvalId);
-      setSignatures(approvalSignatureRows(result));
+      await signatureQuery.refetch();
     } catch (error) {
       toast.error(actionErrorMessage(error, t('approvals.couldNotAction', { action: t('approvals.signatures') })));
     } finally {
@@ -572,12 +579,16 @@ function ApprovalLifecycleActions({ approvalId }: { approvalId: number }) {
         <Button type="button" size="sm" variant="outline" disabled={busy != null} onClick={() => void showSignatures()}>{t('approvals.signatures')}</Button>
         <Button type="button" size="sm" variant="outline" disabled={busy != null} onClick={() => void run(t('approvals.bulkSent'), () => bulkApprovalAction(client, [approvalId], 'approve'), true)}>{t('approvals.bulkApprove')}</Button>
       </div>
-      {history ? (
-        <ActivityList title={t('approvals.history')} empty={t('approvals.noHistory')} rows={history} />
-      ) : null}
-      {signatures ? (
-        <ActivityList title={t('approvals.signatures')} empty={t('approvals.noSignatures')} rows={signatures} />
-      ) : null}
+      <ActivityList
+        title={t('approvals.history')}
+        empty={historyQuery.isLoading ? t('approvals.loading') : t('approvals.noHistory')}
+        rows={history}
+      />
+      <ActivityList
+        title={t('approvals.signatures')}
+        empty={signatureQuery.isLoading ? t('approvals.loading') : t('approvals.noSignatures')}
+        rows={signatures}
+      />
     </div>
   );
 }

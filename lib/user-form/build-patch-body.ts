@@ -4,6 +4,7 @@ import type {
   TargetFormValues,
   UserFormValues,
 } from './schemas';
+import { mapEmploymentFromApi, mapProfileFromApi } from './personnel-fields';
 
 /** Normalize API date strings (ISO or yyyy-mm-dd) for date inputs. */
 export function parseFormDateInput(v: unknown): string | null {
@@ -312,44 +313,49 @@ export function buildPatchBody(
   if (norm(user.businesscardURL ?? null) !== norm(values.businesscardURL ?? null))
     body.businesscardURL = values.businesscardURL ?? undefined;
 
-  const sameProfile = (
-    a: Record<string, unknown> | null | undefined,
-    b: UserFormValues['profile'] | UserFormValues['employmentProfile']
-  ) => {
-    if (!a && !b) return true;
-    if (!a || !b) return false;
-    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-    for (const k of keys) {
-      const av = (a as Record<string, unknown>)[k];
-      const bv = (b as Record<string, unknown>)[k];
-      const as = av === null || av === undefined ? '' : String(av).trim();
-      const bs = bv === null || bv === undefined ? '' : String(bv).trim();
-      if (as !== bs) return false;
+  if (values.profile) {
+    const changed = diffPersonnelFields(
+      mapProfileFromApi(user.userProfile ?? null, parseFormDateInput),
+      values.profile
+    );
+    if (changed) body.profile = changed as PatchUserBody['profile'];
+  }
+  if (values.employmentProfile) {
+    const changed = diffPersonnelFields(
+      mapEmploymentFromApi(user.userEmployeementProfile ?? null, parseFormDateInput),
+      values.employmentProfile
+    );
+    if (changed) {
+      if (changed.isCurrentlyEmployed === null) changed.isCurrentlyEmployed = undefined;
+      body.employmentProfile = changed as PatchUserBody['employmentProfile'];
     }
-    return true;
-  };
-  if (
-    !sameProfile(user.userProfile ?? null, values.profile ?? null) &&
-    values.profile
-  )
-    body.profile = values.profile as PatchUserBody['profile'];
-  if (
-    !sameProfile(
-      user.userEmployeementProfile ?? null,
-      values.employmentProfile ?? null
-    ) &&
-    values.employmentProfile
-  )
-    body.employmentProfile = {
-      ...values.employmentProfile,
-      isCurrentlyEmployed:
-        values.employmentProfile.isCurrentlyEmployed ?? undefined,
-    } as PatchUserBody['employmentProfile'];
+  }
 
   if (!sameArr(user.assignedClientIds, values.assignedClientIds))
     body.assignedClientIds = values.assignedClientIds ?? [];
 
   return body;
+}
+
+function personnelFieldText(value: unknown): string {
+  return value === null || value === undefined ? '' : String(value).trim();
+}
+
+/**
+ * Keys whose form value differs from the saved value. Untouched fields stay out
+ * of the PATCH so an empty form cannot overwrite stored personnel data.
+ */
+export function diffPersonnelFields<T extends Record<string, unknown>>(
+  saved: T,
+  next: T
+): Partial<T> | undefined {
+  const changed: Partial<T> = {};
+  for (const key of Object.keys(next) as (keyof T)[]) {
+    if (personnelFieldText(saved[key]) !== personnelFieldText(next[key])) {
+      changed[key] = next[key];
+    }
+  }
+  return Object.keys(changed).length > 0 ? changed : undefined;
 }
 
 function hasEmploymentData(
