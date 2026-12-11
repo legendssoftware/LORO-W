@@ -47,6 +47,7 @@ export function statusFilterIconClass(status: string): string {
     key === 'absent' ||
     key === 'failed' ||
     key === 'banned' ||
+    key === 'deleted' ||
     key === 'offline' ||
     key === 'disconnected' ||
     key === 'bankrupt'
@@ -58,7 +59,7 @@ export function statusFilterIconClass(status: string): string {
     return 'text-blue-500';
   }
 
-  if (key === 'overdue' || key === 'late' || key === 'expired' || key === 'on_hold' || key === 'behind_on_hours') {
+  if (key === 'overdue' || key === 'late' || key === 'expired' || key === 'on_hold' || key === 'behind_on_hours' || key === 'suspended') {
     return 'text-orange-500';
   }
 

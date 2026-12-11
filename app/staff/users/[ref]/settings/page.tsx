@@ -41,6 +41,7 @@ import {
   Briefcase,
   ChevronsUpDown,
   Mail,
+  Trash2,
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -110,6 +111,7 @@ import { PerformanceWarningsCard } from './performance-warnings-card';
 import { PolicyAgreementForm } from '@/app/reports/components/policy-agreement-form';
 import { PrimaryVehicleSection } from './primary-vehicle-section';
 import { PersonnelDetailsCard } from './personnel-details-card';
+import { PersonalDocumentsCard } from './personal-documents-card';
 import { JobInformationCard } from './job-information-card';
 import { ApprovableTypesPicker } from '@/components/approvable-types-picker';
 import {
@@ -131,6 +133,7 @@ import {
   type TargetFormValues,
   type UserFormValues,
 } from '@/lib/user-form';
+import { formatIsoToDisplay } from '@/lib/user-form/date-input';
 
 function userSettingsMatchesSearch(haystack: string, query: string): boolean {
   const q = query.trim().toLowerCase();
@@ -242,6 +245,7 @@ const USER_SETTINGS_STEPS: readonly StepDefinition[] = [
   { id: 'identity', label: 'Identity & access', fields: ['userref', 'hrID', 'role', 'status', 'accessLevel', 'workforceType', 'departmentId', 'approvableTypes', 'canAccessPerformanceTracking'] },
   { id: 'branch', label: 'Primary branch', fields: ['branchUid'] },
   { id: 'personnel', label: 'Personnel details', fields: ['profile'] },
+  { id: 'personal-docs', label: 'Personal documents', fields: [] },
   { id: 'job', label: 'Job information', fields: ['employmentProfile'] },
   { id: 'clients', label: 'Assigned clients', fields: ['assignedClientIds'] },
   { id: 'performance', label: 'Performance warnings', fields: [] },
@@ -285,6 +289,12 @@ function formValuesFromUser(user: UserResponse): FormValues {
 }
 
 /** Format enum value for display (e.g. "event planner" -> "Event planner"). */
+function resolvedSelectValue(value: string | null | undefined, options: readonly string[]): string {
+  const text = (value ?? '').trim();
+  if (!text) return '';
+  return options.find((option) => option.toLowerCase() === text.toLowerCase()) ?? text;
+}
+
 function formatEnumLabel(value: string): string {
   return value
     .split(/[\s_-]+/)
@@ -685,6 +695,26 @@ export default function UserSettingsPage() {
                   )}
                   {hasClerkLink ? t('chrome.staff.settings.reInviteUser') : t('chrome.staff.settings.inviteUser')}
                 </Button>
+                {!(user as { isDeleted?: boolean }).isDeleted && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    className="gap-2"
+                    disabled={deletePermanentMutation.isPending}
+                    onClick={() => {
+                      setPermanentConfirmText('');
+                      setPermanentOpen(true);
+                    }}
+                  >
+                    {deletePermanentMutation.isPending ? (
+                      <Loader2Icon className="size-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="size-4" />
+                    )}
+                    {t('chrome.staff.settings.deleteUser')}
+                  </Button>
+                )}
               </div>
             )}
 
@@ -899,19 +929,24 @@ export default function UserSettingsPage() {
                   <FormField
                     control={form.control}
                     name="role"
-                    render={({ field }) => (
+                    render={({ field }) => {
+                      const selected = resolvedSelectValue(field.value, accessLevels);
+                      return (
                       <FormItem>
                         <FormLabel>{t('chrome.staff.settings.role')}</FormLabel>
                         <Select
                           onValueChange={field.onChange}
-                          value={field.value ?? ''}
+                          value={selected}
                         >
                           <FormControl>
                             <SelectTrigger className="w-full min-w-0">
-                              <SelectValue placeholder={savedFieldPlaceholder(field.value, 'Role')} />
+                              <SelectValue placeholder={savedFieldPlaceholder(selected, 'Role')} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
+                            {selected && !accessLevels.includes(selected) ? (
+                              <SelectItem value={selected}>{selected}</SelectItem>
+                            ) : null}
                             {accessLevels.map((role) => {
                               const RoleIcon = ACCESS_LEVEL_ICONS[role] ?? User;
                               return (
@@ -927,24 +962,30 @@ export default function UserSettingsPage() {
                         </Select>
                         <FormMessage />
                       </FormItem>
-                    )}
+                      );
+                    }}
                   />
                   <FormField
                     control={form.control}
                     name="accessLevel"
-                    render={({ field }) => (
+                    render={({ field }) => {
+                      const selected = resolvedSelectValue(field.value, accessLevels);
+                      return (
                       <FormItem>
                         <FormLabel>{t('chrome.staff.settings.accessLevel')}</FormLabel>
                         <Select
                           onValueChange={field.onChange}
-                          value={field.value ?? ''}
+                          value={selected}
                         >
                           <FormControl>
                             <SelectTrigger className="w-full min-w-0">
-                              <SelectValue placeholder={savedFieldPlaceholder(field.value, 'Access level')} />
+                              <SelectValue placeholder={savedFieldPlaceholder(selected, 'Access level')} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
+                            {selected && !accessLevels.includes(selected) ? (
+                              <SelectItem value={selected}>{selected}</SelectItem>
+                            ) : null}
                             {accessLevels.map((level) => {
                               const LevelIcon = ACCESS_LEVEL_ICONS[level] ?? User;
                               return (
@@ -960,25 +1001,32 @@ export default function UserSettingsPage() {
                         </Select>
                         <FormMessage />
                       </FormItem>
-                    )}
+                      );
+                    }}
                   />
                   <FormField
                     control={form.control}
                     name="status"
-                    render={({ field }) => (
+                    render={({ field }) => {
+                      const statusOptions = ['active', 'inactive', 'suspended'] as const;
+                      const selected = resolvedSelectValue(field.value, statusOptions);
+                      return (
                       <FormItem>
                         <FormLabel>{t('tables.status')}</FormLabel>
                         <Select
                           onValueChange={field.onChange}
-                          value={field.value ?? 'active'}
+                          value={selected || 'active'}
                         >
                           <FormControl>
                             <SelectTrigger className="w-full min-w-0">
-                              <SelectValue placeholder={savedFieldPlaceholder(field.value, 'Status')} />
+                              <SelectValue placeholder={savedFieldPlaceholder(selected, 'Status')} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {(['active', 'inactive', 'suspended'] as const).map((statusValue) => {
+                            {selected && !statusOptions.includes(selected as (typeof statusOptions)[number]) ? (
+                              <SelectItem value={selected}>{selected}</SelectItem>
+                            ) : null}
+                            {statusOptions.map((statusValue) => {
                               const StatusIcon = USER_STATUS_ICONS[statusValue] ?? User;
                               const label = t(`chrome.staff.settings.status${statusValue.charAt(0).toUpperCase() + statusValue.slice(1)}`);
                               return (
@@ -994,24 +1042,30 @@ export default function UserSettingsPage() {
                         </Select>
                         <FormMessage />
                       </FormItem>
-                    )}
+                      );
+                    }}
                   />
                   <FormField
                     control={form.control}
                     name="workforceType"
-                    render={({ field }) => (
+                    render={({ field }) => {
+                      const selected = resolvedSelectValue(field.value, workforceTypeOptions);
+                      return (
                       <FormItem>
                         <FormLabel>{t('chrome.staff.settings.workforceType')}</FormLabel>
                         <Select
                           onValueChange={field.onChange}
-                          value={field.value ?? ''}
+                          value={selected}
                         >
                           <FormControl>
                             <SelectTrigger className="w-full min-w-0">
-                              <SelectValue placeholder={savedFieldPlaceholder(field.value, 'Workforce type')} />
+                              <SelectValue placeholder={savedFieldPlaceholder(selected, 'Workforce type')} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
+                            {selected && !workforceTypeOptions.includes(selected) ? (
+                              <SelectItem value={selected}>{selected}</SelectItem>
+                            ) : null}
                             {workforceTypeOptions.map((wt) => {
                               const WtIcon = workforceTypeRowIcon(wt);
                               return (
@@ -1027,7 +1081,8 @@ export default function UserSettingsPage() {
                         </Select>
                         <FormMessage />
                       </FormItem>
-                    )}
+                      );
+                    }}
                   />
                 </div>
                 <FormField
@@ -1213,6 +1268,17 @@ export default function UserSettingsPage() {
               hasError={errorStepIds.has('personnel')}
             >
             <PersonnelDetailsCard control={form.control} collapsible={false} />
+            </SectionStep>
+
+            <SectionStep
+              id="personal-docs"
+              label={t('chrome.staff.settings.sections.personalDocuments')}
+              hasError={false}
+            >
+            <PersonalDocumentsCard
+              userRef={String(user.uid)}
+              clerkUserId={user.clerkUserId ?? null}
+            />
             </SectionStep>
 
             <SectionStep
@@ -1633,7 +1699,7 @@ export default function UserSettingsPage() {
                               <DatePickerField
                             value={field.value}
                             onChange={field.onChange}
-                            placeholder={savedFieldPlaceholder(field.value, 'DD/MM/YYYY')}
+                            placeholder={savedFieldPlaceholder(formatIsoToDisplay(field.value) || field.value, 'DD/MM/YYYY')}
                           />
                             </FormControl>
                             <FormMessage />
@@ -1650,7 +1716,7 @@ export default function UserSettingsPage() {
                               <DatePickerField
                             value={field.value}
                             onChange={field.onChange}
-                            placeholder={savedFieldPlaceholder(field.value, 'DD/MM/YYYY')}
+                            placeholder={savedFieldPlaceholder(formatIsoToDisplay(field.value) || field.value, 'DD/MM/YYYY')}
                           />
                             </FormControl>
                             <FormMessage />

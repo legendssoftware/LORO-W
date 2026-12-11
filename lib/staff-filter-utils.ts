@@ -22,6 +22,8 @@ import {
   Cpu,
   ShoppingBag,
   CarFront,
+  PauseCircle,
+  Trash2,
 } from 'lucide-react';
 import type { ReportCardUser, StatusFilter } from '@/lib/types/staff-report-types';
 import { OPTION_KEY_TO_LABEL } from '@/lib/clock-in-options';
@@ -230,6 +232,8 @@ export const STAFF_STATUS_FILTER_OPTIONS: {
   { value: 'all', label: 'All', icon: LayoutGrid },
   { value: 'present', label: 'Present', icon: UserCheck },
   { value: 'absent', label: 'Absent', icon: UserX },
+  { value: 'suspended', label: 'Suspended', icon: PauseCircle },
+  { value: 'deleted', label: 'Deleted', icon: Trash2 },
   { value: 'late', label: 'Late', icon: Clock },
   { value: 'early', label: 'Early', icon: Clock },
   { value: 'behind_on_hours', label: 'Behind on hours', icon: AlertCircle },

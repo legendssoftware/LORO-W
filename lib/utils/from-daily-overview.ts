@@ -55,6 +55,7 @@ export function fromDailyOverviewMergeMonthly(
       lastSeenDate: !present ? (u.lastSeenDate ?? null) : null,
       employeeSince: u.employeeSince ?? null,
       isActive: u.isActive ?? undefined,
+      accountStatus: u.accountStatus ?? null,
       totalShifts: monthly?.totalShifts ?? undefined,
       overtimeHours: monthly?.overtimeHours ?? undefined,
       firstAttendanceInPeriod: u.firstAttendanceInPeriod ?? null,

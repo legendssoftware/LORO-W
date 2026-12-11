@@ -1,9 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useEffect, useMemo, useState } from 'react';
+import axios from 'axios';
 import toast from 'react-hot-toast';
+import { useQueryClient } from '@tanstack/react-query';
 import { parseISO } from 'date-fns';
 import {
   Calendar,
@@ -13,13 +16,25 @@ import {
   FileText,
   Loader2Icon,
   Paperclip,
+  Printer,
   Shield,
   User,
   X,
 } from 'lucide-react';
 import type { Approval, ApprovalSourceItem } from '@/api/types/approvals';
 import { useApiClient } from '@/api/hooks/use-api-client';
-import { useApproval, usePerformApprovalAction } from '@/api/hooks/use-approvals';
+import {
+  invalidateApprovalsQueries,
+  useApproval,
+  usePerformApprovalAction,
+} from '@/api/hooks/use-approvals';
+import {
+  approvalActionFailed,
+  approvalActionMessage,
+  approvalHistoryRows,
+  approvalSignatureRows,
+  type ApprovalActivityRow,
+} from '@/app/approvals/approval-activity';
 import {
   archiveApproval,
   bulkApprovalAction,
@@ -447,26 +462,122 @@ export function ApprovalDetailDialog({
   );
 }
 
+function actionErrorMessage(error: unknown, fallback: string): string {
+  if (axios.isAxiosError(error)) {
+    const message = (error.response?.data as { message?: unknown } | undefined)?.message;
+    if (typeof message === 'string' && message.trim()) return message;
+    if (Array.isArray(message)) {
+      return message.filter((item) => typeof item === 'string').join(', ');
+    }
+  }
+  if (error instanceof Error && error.message.trim()) return error.message;
+  return fallback;
+}
+
+function ActivityList({
+  title,
+  empty,
+  rows,
+}: {
+  title: string;
+  empty: string;
+  rows: ApprovalActivityRow[];
+}) {
+  return (
+    <div className="rounded-md border border-border p-3">
+      <p className="text-sm font-medium">{title}</p>
+      {rows.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">{empty}</p>
+      ) : (
+        <ul className="mt-2 space-y-2">
+          {rows.map((row) => (
+            <li key={row.id} className="text-sm">
+              <p className="font-medium capitalize">{row.title.replace(/_/g, ' ')}</p>
+              {row.detail ? <p className="text-muted-foreground">{row.detail}</p> : null}
+              {row.when ? <p className="text-xs text-muted-foreground">{row.when}</p> : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function ApprovalLifecycleActions({ approvalId }: { approvalId: number }) {
   const { t } = useTranslation('screens');
   const client = useApiClient();
-  async function run(label: string, task: () => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [history, setHistory] = useState<ApprovalActivityRow[] | null>(null);
+  const [signatures, setSignatures] = useState<ApprovalActivityRow[] | null>(null);
+
+  async function run(label: string, task: () => Promise<unknown>, refresh: boolean) {
+    setBusy(label);
     try {
       const result = await task();
-      toast.success(typeof result === 'object' && result && 'message' in result ? String((result as { message?: string }).message) : label);
-    } catch {
-      toast.error(t('approvals.couldNotAction', { action: label }));
+      const message = approvalActionMessage(result, label);
+      if (approvalActionFailed(result)) {
+        toast.error(message);
+      } else {
+        toast.success(message);
+      }
+      if (refresh) {
+        invalidateApprovalsQueries(queryClient, { detailUid: approvalId });
+      }
+    } catch (error) {
+      toast.error(actionErrorMessage(error, t('approvals.couldNotAction', { action: label })));
+    } finally {
+      setBusy(null);
     }
   }
+
+  async function showHistory() {
+    setBusy('history');
+    try {
+      const result = await getApprovalHistory(client, approvalId);
+      setHistory(approvalHistoryRows(result));
+    } catch (error) {
+      toast.error(actionErrorMessage(error, t('approvals.couldNotAction', { action: t('approvals.history') })));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function showSignatures() {
+    setBusy('signatures');
+    try {
+      const result = await getApprovalSignatures(client, approvalId);
+      setSignatures(approvalSignatureRows(result));
+    } catch (error) {
+      toast.error(actionErrorMessage(error, t('approvals.couldNotAction', { action: t('approvals.signatures') })));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button type="button" size="sm" variant="outline" onClick={() => void run(t('approvals.submittedDone'), () => submitApproval(client, approvalId))}>{t('actions.submit')}</Button>
-      <Button type="button" size="sm" variant="outline" onClick={() => void run(t('approvals.signedDone'), () => signApproval(client, approvalId))}>{t('approvals.sign')}</Button>
-      <Button type="button" size="sm" variant="outline" onClick={() => void run(t('approvals.withdrawnDone'), () => withdrawApproval(client, approvalId))}>{t('approvals.withdraw')}</Button>
-      <Button type="button" size="sm" variant="outline" onClick={() => void run(t('approvals.archivedDone'), () => archiveApproval(client, approvalId))}>{t('approvals.archive')}</Button>
-      <Button type="button" size="sm" variant="outline" onClick={() => void run(t('approvals.historyLoaded'), () => getApprovalHistory(client, approvalId))}>{t('approvals.history')}</Button>
-      <Button type="button" size="sm" variant="outline" onClick={() => void run(t('approvals.signaturesLoaded'), () => getApprovalSignatures(client, approvalId))}>{t('approvals.signatures')}</Button>
-      <Button type="button" size="sm" variant="outline" onClick={() => void run(t('approvals.bulkSent'), () => bulkApprovalAction(client, [approvalId], 'approve'))}>{t('approvals.bulkApprove')}</Button>
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" size="sm" variant="outline" asChild>
+          <Link href={`/approvals/${approvalId}/print`} target="_blank" rel="noreferrer">
+            <Printer className="size-4" />
+            {t('approvals.print')}
+          </Link>
+        </Button>
+        <Button type="button" size="sm" variant="outline" disabled={busy != null} onClick={() => void run(t('approvals.submittedDone'), () => submitApproval(client, approvalId), true)}>{t('actions.submit')}</Button>
+        <Button type="button" size="sm" variant="outline" disabled={busy != null} onClick={() => void run(t('approvals.signedDone'), () => signApproval(client, approvalId), true)}>{t('approvals.sign')}</Button>
+        <Button type="button" size="sm" variant="outline" disabled={busy != null} onClick={() => void run(t('approvals.withdrawnDone'), () => withdrawApproval(client, approvalId), true)}>{t('approvals.withdraw')}</Button>
+        <Button type="button" size="sm" variant="outline" disabled={busy != null} onClick={() => void run(t('approvals.archivedDone'), () => archiveApproval(client, approvalId), true)}>{t('approvals.archive')}</Button>
+        <Button type="button" size="sm" variant="outline" disabled={busy != null} onClick={() => void showHistory()}>{t('approvals.history')}</Button>
+        <Button type="button" size="sm" variant="outline" disabled={busy != null} onClick={() => void showSignatures()}>{t('approvals.signatures')}</Button>
+        <Button type="button" size="sm" variant="outline" disabled={busy != null} onClick={() => void run(t('approvals.bulkSent'), () => bulkApprovalAction(client, [approvalId], 'approve'), true)}>{t('approvals.bulkApprove')}</Button>
+      </div>
+      {history ? (
+        <ActivityList title={t('approvals.history')} empty={t('approvals.noHistory')} rows={history} />
+      ) : null}
+      {signatures ? (
+        <ActivityList title={t('approvals.signatures')} empty={t('approvals.noSignatures')} rows={signatures} />
+      ) : null}
     </div>
   );
 }

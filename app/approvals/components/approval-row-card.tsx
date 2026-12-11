@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { format, parseISO } from 'date-fns';
-import { Calendar, Clock, DollarSign, FileText, User } from 'lucide-react';
+import { Calendar, Clock, DollarSign, FileText, Printer, User } from 'lucide-react';
 import type { Approval } from '@/api/types/approvals';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -202,6 +203,16 @@ export function ApprovalRowCard({
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <ApprovalSourceOpenButton href={sourceHref} entityType={sourceType} />
+            <Link
+              href={`/approvals/${approval.uid}/print`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-foreground"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <Printer className="size-3.5" />
+              {t('approvals.print')}
+            </Link>
             <span className="text-xs italic text-blue-600">{t('approvals.viewDetails')}</span>
           </div>
         </div>

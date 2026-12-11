@@ -174,13 +174,22 @@ export function StaffContent() {
     dailyQuery.data?.data?.branchLocationRadiusMeters ?? 50;
 
   const statusFilteredUsers = useMemo(() => {
-    if (statusFilter === 'all') return cardUsersWithFuel;
-    if (statusFilter === 'present') return cardUsersWithFuel.filter((u) => u.isPresent);
-    if (statusFilter === 'absent') return cardUsersWithFuel.filter((u) => !u.isPresent);
-    if (statusFilter === 'late') return cardUsersWithFuel.filter((u) => u.isPresent && (u.lateMinutes != null && u.lateMinutes > 0));
-    if (statusFilter === 'early') return cardUsersWithFuel.filter((u) => u.isPresent && (u.earlyMinutes != null && u.earlyMinutes > 0));
+    const accountStatus = (user: ReportCardUser) =>
+      (user.accountStatus ?? '').trim().toLowerCase();
+    if (statusFilter === 'deleted') {
+      return cardUsersWithFuel.filter((user) => accountStatus(user) === 'deleted');
+    }
+    const roster = cardUsersWithFuel.filter((user) => accountStatus(user) !== 'deleted');
+    if (statusFilter === 'all') return roster;
+    if (statusFilter === 'suspended') {
+      return roster.filter((user) => accountStatus(user) === 'suspended');
+    }
+    if (statusFilter === 'present') return roster.filter((u) => u.isPresent);
+    if (statusFilter === 'absent') return roster.filter((u) => !u.isPresent);
+    if (statusFilter === 'late') return roster.filter((u) => u.isPresent && (u.lateMinutes != null && u.lateMinutes > 0));
+    if (statusFilter === 'early') return roster.filter((u) => u.isPresent && (u.earlyMinutes != null && u.earlyMinutes > 0));
     if (statusFilter === 'behind_on_hours') {
-      return cardUsersWithFuel.filter((u) => {
+      return roster.filter((u) => {
         if (u.payrollExpectedByNow != null && u.payrollHours != null) {
           return (u.payrollExpectedByNow - u.payrollHours) > HOURS_BEHIND_BADGE_THRESHOLD;
         }
@@ -190,7 +199,7 @@ export function StaffContent() {
     }
     if (statusFilter === 'idle') {
       const sevenDaysAgo = subDays(today, 7);
-      return cardUsersWithFuel.filter((u) => {
+      return roster.filter((u) => {
         if (!u.lastAppAccessAt) return true;
         try {
           const lastAt = parse(u.lastAppAccessAt, 'MMM d, yyyy h:mm a', new Date());
@@ -206,18 +215,18 @@ export function StaffContent() {
       statusFilter === 'no_clock_in_gt_10'
     ) {
       const minDays = NO_CLOCK_IN_FILTER_DAYS[statusFilter];
-      return cardUsersWithFuel.filter((u) =>
+      return roster.filter((u) =>
         staffHasNotClockedInMoreThan(u, minDays, today)
       );
     }
     if (statusFilter === 'sales_warning_1') {
-      return cardUsersWithFuel.filter((u) => u.targetWarnings?.level === 1);
+      return roster.filter((u) => u.targetWarnings?.level === 1);
     }
     if (statusFilter === 'sales_warning_2') {
-      return cardUsersWithFuel.filter((u) => u.targetWarnings?.level === 2);
+      return roster.filter((u) => u.targetWarnings?.level === 2);
     }
     if (statusFilter === 'sales_warning_3') {
-      return cardUsersWithFuel.filter((u) => u.targetWarnings?.level === 3);
+      return roster.filter((u) => u.targetWarnings?.level === 3);
     }
     if (
       statusFilter === 'at_office' ||
@@ -226,7 +235,7 @@ export function StaffContent() {
       statusFilter === 'offsite' ||
       statusFilter === 'driving'
     ) {
-      return cardUsersWithFuel.filter(
+      return roster.filter(
         (u) =>
           clockInModeKeyForFilter(
             u.isPresent,
@@ -237,30 +246,30 @@ export function StaffContent() {
       );
     }
     if (statusFilter === 'with_vehicle') {
-      return cardUsersWithFuel.filter((u) => u.hasVehicle);
+      return roster.filter((u) => u.hasVehicle);
     }
     if (statusFilter === 'without_vehicle') {
-      return cardUsersWithFuel.filter((u) => !u.hasVehicle);
+      return roster.filter((u) => !u.hasVehicle);
     }
     if (statusFilter === 'with_targets') {
-      return cardUsersWithFuel.filter((u) => u.hasTargets);
+      return roster.filter((u) => u.hasTargets);
     }
     if (statusFilter === 'without_targets') {
-      return cardUsersWithFuel.filter((u) => !u.hasTargets);
+      return roster.filter((u) => !u.hasTargets);
     }
     if (statusFilter === 'with_sales_code') {
-      return cardUsersWithFuel.filter((u) => staffUserHasSalesCode(u));
+      return roster.filter((u) => staffUserHasSalesCode(u));
     }
     if (statusFilter === 'without_sales_code') {
-      return cardUsersWithFuel.filter((u) => !staffUserHasSalesCode(u));
+      return roster.filter((u) => !staffUserHasSalesCode(u));
     }
     if (statusFilter === 'with_hrid') {
-      return cardUsersWithFuel.filter((u) => staffUserHasHrid(u));
+      return roster.filter((u) => staffUserHasHrid(u));
     }
     if (statusFilter === 'without_hrid') {
-      return cardUsersWithFuel.filter((u) => !staffUserHasHrid(u));
+      return roster.filter((u) => !staffUserHasHrid(u));
     }
-    return cardUsersWithFuel;
+    return roster;
   }, [
     cardUsersWithFuel,
     statusFilter,

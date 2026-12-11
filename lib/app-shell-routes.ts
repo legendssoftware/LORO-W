@@ -18,6 +18,7 @@ export const FULL_DOCUMENT_ROUTES = [
 ] as const;
 
 export function isFullDocumentRoute(pathname: string): boolean {
+  if (/^\/approvals\/[^/]+\/print\/?$/.test(pathname)) return true;
   return FULL_DOCUMENT_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );

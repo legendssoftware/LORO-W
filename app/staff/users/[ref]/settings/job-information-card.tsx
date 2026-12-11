@@ -15,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { JOB_INFORMATION_FIELDS } from '@/lib/user-form/personnel-fields';
 import type { UserFormValues } from '@/lib/user-form';
 import { savedFieldPlaceholder } from '@/lib/user-form/field-placeholder';
+import { formatIsoToDisplay } from '@/lib/user-form/date-input';
 import { PersonnelFieldGrid } from '@/components/personnel-field-grid';
 import { CollapsibleFormSection } from '@/components/collapsible-form-section';
 
@@ -80,7 +81,7 @@ export function JobInformationCard({
               <FormItem>
                 <FormLabel>{t('chrome.staff.settings.startDate')}</FormLabel>
                 <FormControl>
-                  <DatePickerField value={field.value} onChange={field.onChange} placeholder={savedFieldPlaceholder(field.value, 'DD/MM/YYYY')} />
+                  <DatePickerField value={field.value} onChange={field.onChange} placeholder={savedFieldPlaceholder(formatIsoToDisplay(field.value) || field.value, 'DD/MM/YYYY')} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -93,7 +94,7 @@ export function JobInformationCard({
               <FormItem>
                 <FormLabel>{t('chrome.staff.settings.endDate')}</FormLabel>
                 <FormControl>
-                  <DatePickerField value={field.value} onChange={field.onChange} placeholder={savedFieldPlaceholder(field.value, 'DD/MM/YYYY')} />
+                  <DatePickerField value={field.value} onChange={field.onChange} placeholder={savedFieldPlaceholder(formatIsoToDisplay(field.value) || field.value, 'DD/MM/YYYY')} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

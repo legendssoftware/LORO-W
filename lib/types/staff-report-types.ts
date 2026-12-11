@@ -28,7 +28,9 @@ export type StatusFilter =
   | 'with_sales_code'
   | 'without_sales_code'
   | 'with_hrid'
-  | 'without_hrid';
+  | 'without_hrid'
+  | 'suspended'
+  | 'deleted';
 
 /** Unified card item: user identity + hours + present/absent for the period. */
 export interface ReportCardUser {
@@ -59,6 +61,8 @@ export interface ReportCardUser {
   lastSeenDate?: string | null;
   employeeSince?: string | null;
   isActive?: boolean;
+  /** Account status such as active, inactive, or suspended. */
+  accountStatus?: string | null;
   /** From monthly metrics */
   totalShifts?: number;
   overtimeHours?: number;

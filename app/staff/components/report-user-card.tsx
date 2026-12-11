@@ -42,7 +42,13 @@ function staffMetaLine(user: ReportCardUser): string {
   const workforce = user.workforceType?.trim()
     ? formatEnumLabel(user.workforceType.trim())
     : '—';
-  return `- ${branch} - ${role} - ${workforce}`;
+  const account =
+    user.accountStatus && user.accountStatus !== 'active'
+      ? formatEnumLabel(user.accountStatus)
+      : null;
+  return account
+    ? `- ${branch} - ${role} - ${workforce} - ${account}`
+    : `- ${branch} - ${role} - ${workforce}`;
 }
 
 function StaffProfileAttributeIcons({ user }: { user: ReportCardUser }) {

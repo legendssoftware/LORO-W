@@ -388,6 +388,8 @@ export interface DailyOverviewUser {
     lastSeenDate?: string | null;
     employeeSince?: string;
     isActive?: boolean;
+    /** Account status. Fully removed users are not returned. */
+    accountStatus?: string | null;
     role?: string;
     /** Workforce cohort (server WorkforceType), for staff filtering and cards. */
     workforceType?: string | null;

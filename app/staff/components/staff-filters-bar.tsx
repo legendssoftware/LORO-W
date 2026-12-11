@@ -67,6 +67,8 @@ const STAFF_STATUS_LABEL_KEYS: Record<StatusFilter, string> = {
   all: 'actions.all',
   present: 'chrome.staff.status.present',
   absent: 'chrome.staff.status.absent',
+  suspended: 'chrome.staff.status.suspended',
+  deleted: 'chrome.staff.status.deleted',
   late: 'chrome.staff.status.late',
   early: 'chrome.staff.status.early',
   behind_on_hours: 'chrome.staff.status.behindOnHours',

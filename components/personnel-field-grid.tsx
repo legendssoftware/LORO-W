@@ -41,6 +41,7 @@ import {
 import type { PersonnelFieldSpec } from '@/lib/user-form/personnel-fields';
 import { FORM_PLACEHOLDERS, formPlaceholder, type FormPlaceholderKey } from '@/lib/form-placeholders';
 import { savedFieldPlaceholder } from '@/lib/user-form/field-placeholder';
+import { formatIsoToDisplay } from '@/lib/user-form/date-input';
 import { cn } from '@/lib/utils';
 
 const EMPTY_SELECT_VALUE = '__empty__';
@@ -144,7 +145,12 @@ function PersonnelFieldControl({
 }) {
   const { t } = useTranslation('common');
   const translatedPlaceholder = resolvePersonnelPlaceholder(t, spec.placeholder);
-  const placeholder = savedFieldPlaceholder(field.value, translatedPlaceholder);
+  const dateText =
+    spec.kind === 'date' ? formatIsoToDisplay(field.value as string | null | undefined) : '';
+  const placeholder = savedFieldPlaceholder(
+    spec.kind === 'date' ? dateText || field.value : field.value,
+    translatedPlaceholder,
+  );
   switch (spec.kind) {
     case 'date':
       return (
@@ -176,14 +182,18 @@ function PersonnelFieldControl({
       );
     case 'select': {
       const iconConfig = PERSONNEL_SELECT_ICONS[spec.name];
-      const current =
-        spec.valueAsNumber
-          ? typeof field.value === 'number'
-            ? String(field.value)
-            : EMPTY_SELECT_VALUE
-          : typeof field.value === 'string' && field.value
-            ? field.value
-            : EMPTY_SELECT_VALUE;
+      const raw = spec.valueAsNumber
+        ? typeof field.value === 'number'
+          ? String(field.value)
+          : ''
+        : typeof field.value === 'string'
+          ? field.value.trim()
+          : '';
+      const matched = (spec.options ?? []).find(
+        (option) => option.value.toLowerCase() === raw.toLowerCase(),
+      );
+      const current = raw ? (matched?.value ?? raw) : EMPTY_SELECT_VALUE;
+      const unmatched = Boolean(raw) && !matched;
       return (
         <Select
           onValueChange={(value) => {
@@ -211,6 +221,9 @@ function PersonnelFieldControl({
               {iconConfig ? <SelectFieldIcon icon={iconConfig} /> : null}
               {t('personnel.notSpecified')}
             </SelectItem>
+            {unmatched ? (
+              <SelectItem value={current}>{current}</SelectItem>
+            ) : null}
             {(spec.options ?? []).map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {iconConfig ? <SelectFieldIcon icon={iconConfig} /> : null}

@@ -35,6 +35,54 @@ export async function uploadDocFile(
 /**
  * Upload a visit image or document via POST /docs/upload and return the public URL.
  */
+export type StaffDoc = {
+  uid: number;
+  title?: string | null;
+  url?: string | null;
+  mimeType?: string | null;
+  docType?: string | null;
+  metadata?: Record<string, unknown> | null;
+  createdAt?: string | null;
+};
+
+export type UpdateStaffDocBody = {
+  title?: string;
+  ownerClerkUserId?: string;
+  docType?: string;
+  metadata?: Record<string, unknown>;
+};
+
+/** Documents owned by a user. `ref` may be a numeric uid or a Clerk user id. */
+export async function getUserDocs(client: AxiosInstance, ref: string): Promise<StaffDoc[]> {
+  const { data } = await client.get<{ docs?: StaffDoc[] | null }>(`/docs/user/${encodeURIComponent(ref)}`, {
+    meta: { skipErrorToast: true },
+  });
+  return Array.isArray(data?.docs) ? data.docs : [];
+}
+
+/** Link an uploaded file to an employee and set its personal-document type. */
+export async function updateDoc(
+  client: AxiosInstance,
+  ref: number,
+  body: UpdateStaffDocBody,
+): Promise<{ message: string }> {
+  const { data } = await client.patch<{ message: string }>(`/docs/${ref}`, body, {
+    meta: { skipErrorToast: true },
+  });
+  return data;
+}
+
+/** Remove a document record and its stored file. */
+export async function removeDoc(
+  client: AxiosInstance,
+  ref: number,
+): Promise<{ message: string }> {
+  const { data } = await client.post<{ message: string }>(`/docs/remove/${ref}`, undefined, {
+    meta: { skipErrorToast: true },
+  });
+  return data;
+}
+
 export async function uploadVisitFile(
   client: AxiosInstance,
   file: File
