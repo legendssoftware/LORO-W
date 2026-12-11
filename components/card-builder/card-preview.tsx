@@ -498,7 +498,30 @@ function StandardCard({
   return (
     <motion.article key="standard" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className={className} style={style}>
       <div className={`${styles.corners} ${patternClass}`} style={coverImage} aria-hidden>
-        <span /><span /><span />
+        <svg className={styles.cornersArt} viewBox="0 0 168 124" preserveAspectRatio="none" aria-hidden>
+          <defs>
+            <linearGradient id={`corner-green-${card.uid}`} x1="100%" y1="0%" x2="0%" y2="80%">
+              <stop offset="0%" stopColor="#0f5c3a" />
+              <stop offset="40%" stopColor="var(--card-primary)" />
+              <stop offset="100%" stopColor="#9dff57" />
+            </linearGradient>
+            <linearGradient id={`corner-green-inner-${card.uid}`} x1="100%" y1="20%" x2="0%" y2="90%">
+              <stop offset="0%" stopColor="var(--card-primary)" />
+              <stop offset="100%" stopColor="#c8ff78" />
+            </linearGradient>
+            <linearGradient id={`corner-dark-${card.uid}`} x1="100%" y1="0%" x2="0%" y2="90%">
+              <stop offset="0%" stopColor="#4a4a4a" />
+              <stop offset="50%" stopColor="#1c1c1c" />
+              <stop offset="100%" stopColor="#0a0a0a" />
+            </linearGradient>
+          </defs>
+          {/* A. Primary green triangle — two long edges meet at a sharp left tip. */}
+          <path fill={`url(#corner-green-${card.uid})`} d="M4 92 L168 0 L168 58 Z" />
+          {/* B. Secondary lighter green triangle nested along the bottom edge. */}
+          <path fill={`url(#corner-green-inner-${card.uid})`} d="M22 88 L168 50 L168 62 Z" />
+          {/* C. Black triangle beneath the green graphic. */}
+          <path fill={`url(#corner-dark-${card.uid})`} d="M46 96 L168 72 L168 114 Z" />
+        </svg>
       </div>
       <div className={styles.standardBody}>
         <div className={styles.notch} aria-hidden />
