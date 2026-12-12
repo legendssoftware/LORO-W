@@ -86,7 +86,7 @@ export function CardEditor({ uid = null }: CardEditorProps) {
     return <p className="p-6 text-sm text-muted-foreground">Loading your card…</p>;
   }
 
-  const persist = async () => {
+  const persist = async (quiet = false) => {
     const saved = await mutations.save.mutateAsync({
       uid: draft.uid,
       body: {
@@ -98,7 +98,16 @@ export function CardEditor({ uid = null }: CardEditorProps) {
       },
     });
     setDraft(cloneCard(saved));
-    toast.success('Card saved');
+    if (!quiet) toast.success('Card saved');
+    return saved;
+  };
+
+  const togglePublish = async () => {
+    const nextPublished = !draft.isPublished;
+    await persist(true);
+    const saved = await mutations.publish.mutateAsync({ uid: draft.uid, isPublished: nextPublished });
+    setDraft(cloneCard(saved));
+    toast.success(saved.isPublished ? 'Card published' : 'Card unpublished');
   };
 
   const share = async () => {
@@ -137,12 +146,8 @@ export function CardEditor({ uid = null }: CardEditorProps) {
           type="button"
           size="sm"
           variant="outline"
-          onClick={() =>
-            void mutations.publish.mutateAsync({ uid: draft.uid, isPublished: !draft.isPublished }).then((saved) => {
-              setDraft(cloneCard(saved));
-              toast.success(saved.isPublished ? 'Card published' : 'Card unpublished');
-            })
-          }
+          disabled={mutations.save.isPending || mutations.publish.isPending}
+          onClick={() => void togglePublish()}
         >
           {draft.isPublished ? 'Unpublish' : 'Publish'}
         </Button>

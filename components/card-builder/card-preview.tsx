@@ -419,7 +419,10 @@ function EmployeePanel({ card }: { card: DigitalCardView }) {
   const employee = card.employee;
   const facts = EMPLOYEE_FACTS.map((fact) => ({
     ...fact,
-    value: employee?.[fact.key]?.trim() ?? '',
+    value:
+      fact.key === 'bloodType'
+        ? employee?.[fact.key]?.trim() || 'N/A'
+        : employee?.[fact.key]?.trim() ?? '',
   })).filter((fact) => fact.value);
   const qrSrc = card.qrDataUrl?.trim() || publicQrUrl(card.slug);
   const orgName = employee?.organisationName?.trim();

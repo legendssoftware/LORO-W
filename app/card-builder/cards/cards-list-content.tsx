@@ -3,11 +3,25 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
+import { FolderOpen, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CardPreview } from '@/components/card-builder/card-preview';
 import { useCardMutations, useCards } from '@/api/hooks/use-card-builder';
 import type { DigitalCardView } from '@/api/types/card-builder';
+
+async function shareCard(card: DigitalCardView) {
+  if (!card.isPublished) {
+    toast.error('Publish the card before sharing it');
+    return;
+  }
+  if (navigator.share) {
+    await navigator.share({ title: card.name, url: card.publicUrl });
+    return;
+  }
+  await navigator.clipboard.writeText(card.publicUrl);
+  toast.success('Link copied');
+}
 
 function CardActions({ card }: { card: DigitalCardView }) {
   const mutations = useCardMutations();
@@ -16,25 +30,18 @@ function CardActions({ card }: { card: DigitalCardView }) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button type="button" variant="outline" asChild>
-        <Link href={editorHref}>Open</Link>
+        <Link href={editorHref}>
+          <FolderOpen size={15} /> Open
+        </Link>
       </Button>
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => {
-          if (!card.isPublished) {
-            toast.error('Publish the card before copying the link');
-            return;
-          }
-          void navigator.clipboard.writeText(card.publicUrl);
-          toast.success('Link copied');
-        }}
-      >
-        Copy link
+      <Button type="button" variant="outline" onClick={() => void shareCard(card)}>
+        <Share2 size={15} /> Share
       </Button>
-      <Button type="button" variant="outline" onClick={() => void mutations.duplicate.mutateAsync(card.uid)}>
-        Duplicate
-      </Button>
+      {!card.isPublished ? (
+        <Button type="button" variant="outline" onClick={() => void mutations.duplicate.mutateAsync(card.uid)}>
+          Duplicate
+        </Button>
+      ) : null}
       {card.kind !== 'PERSONAL' ? (
         <Button type="button" variant="ghost" onClick={() => void mutations.remove.mutateAsync(card.uid)}>
           Delete
