@@ -404,9 +404,9 @@ export function StoreOperationsContent() {
                         <TableRow>
                           <TableHead className="whitespace-nowrap">{t('tables.store')}</TableHead>
                           <TableHead className="whitespace-nowrap">{t('tables.scheduledOpen')}</TableHead>
-                          <TableHead className="whitespace-nowrap">{t('tables.actualOpen')}</TableHead>
+                          <TableHead className="whitespace-nowrap">{t('tables.cameraOpen')}</TableHead>
                           <TableHead className="whitespace-nowrap">{t('tables.scheduledClose')}</TableHead>
-                          <TableHead className="whitespace-nowrap">{t('tables.actualClose')}</TableHead>
+                          <TableHead className="whitespace-nowrap">{t('tables.cameraClose')}</TableHead>
                           <TableHead className="whitespace-nowrap">{t('tables.status')}</TableHead>
                           <TableHead className="whitespace-nowrap">{t('tables.checklist')}</TableHead>
                         </TableRow>
@@ -766,6 +766,46 @@ function SummaryCard({
   );
 }
 
+/** Scheduled vs camera open/close cell — VieW is source of truth when mapped. */
+function CameraTimeCell({
+  camera,
+  scheduled,
+  source,
+  deltaMinutes,
+  late,
+}: {
+  camera: string | null | undefined;
+  scheduled: string | null | undefined;
+  source?: 'view' | 'staff' | null;
+  deltaMinutes?: number | null;
+  late?: boolean;
+}) {
+  if (!camera) return <span className="text-muted-foreground">—</span>;
+  const deltaLabel =
+    deltaMinutes == null
+      ? null
+      : deltaMinutes === 0
+        ? 'on time'
+        : deltaMinutes > 0
+          ? `+${deltaMinutes}m`
+          : `${deltaMinutes}m`;
+  return (
+    <span className="inline-flex flex-col gap-0.5">
+      <span className="inline-flex items-center gap-1.5">
+        <span className={cn(late ? 'font-medium text-amber-700 dark:text-amber-400' : undefined)}>{camera}</span>
+        {source === 'view' ? (
+          <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">VieW</span>
+        ) : null}
+      </span>
+      {deltaLabel && scheduled ? (
+        <span className="text-[10px] text-muted-foreground">
+          vs {scheduled} · {deltaLabel}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 function StoreRow({ store }: { store: StoreOperationsStore }) {
   const label = getBranchDisplayLabel({ name: store.name, alias: store.alias });
   const flag = store.country.trim() ? getCountryFlag(store.country).flag : '🌍';
@@ -782,10 +822,24 @@ function StoreRow({ store }: { store: StoreOperationsStore }) {
           </span>
         </span>
       </TableCell>
-      <TableCell className="whitespace-nowrap">{store.scheduledOpen ?? '—'}</TableCell>
-      <TableCell className="whitespace-nowrap">{store.actualOpen ?? '—'}</TableCell>
-      <TableCell className="whitespace-nowrap">{store.scheduledClose ?? '—'}</TableCell>
-      <TableCell className="whitespace-nowrap">{store.actualClose ?? '—'}</TableCell>
+      <TableCell className="whitespace-nowrap text-muted-foreground">{store.scheduledOpen ?? '—'}</TableCell>
+      <TableCell className="whitespace-nowrap">
+        <CameraTimeCell
+          camera={store.cameraOpen ?? store.actualOpen}
+          scheduled={store.scheduledOpen}
+          source={store.openCloseSource}
+          deltaMinutes={store.openDeltaMinutes}
+          late={store.openedLate}
+        />
+      </TableCell>
+      <TableCell className="whitespace-nowrap text-muted-foreground">{store.scheduledClose ?? '—'}</TableCell>
+      <TableCell className="whitespace-nowrap">
+        <CameraTimeCell
+          camera={store.cameraClose ?? store.actualClose}
+          scheduled={store.scheduledClose}
+          source={store.openCloseSource}
+        />
+      </TableCell>
       <TableCell className="whitespace-nowrap">
         <Badge variant="outline" className={cn('border-transparent', statusPillClass(tone))}>
           {STATUS_LABEL[store.status] ?? store.status}
@@ -807,18 +861,20 @@ export function storeMatchesCard(store: StoreOperationsStore, filter: StoreCardF
     case 'all':
       return true;
     case 'opened_on_time':
-      return Boolean(store.actualOpen) && !store.openedLate;
+      return Boolean(store.cameraOpen ?? store.actualOpen) && !store.openedLate;
     case 'late':
       return store.openedLate;
     case 'missed':
       return store.status === 'missed';
-    case 'closed_on_time':
+    case 'closed_on_time': {
+      const cameraClose = store.cameraClose ?? store.actualClose;
       return (
         store.status === 'closed' &&
-        store.actualClose != null &&
+        cameraClose != null &&
         store.scheduledClose != null &&
-        store.actualClose <= store.scheduledClose
+        cameraClose <= store.scheduledClose
       );
+    }
     case 'checklists':
       return store.checklistPercent === 100;
     default: {
@@ -830,10 +886,11 @@ export function storeMatchesCard(store: StoreOperationsStore, filter: StoreCardF
 
 /** Missed is red. Opened stores use early, on time, or late. */
 export function openingTone(store: StoreOperationsStore): OpeningTone {
+  const cameraOpen = store.cameraOpen ?? store.actualOpen;
   if (store.status === 'missed') return 'missed';
   if (store.openedLate) return 'late';
-  if (store.actualOpen && store.scheduledOpen && store.actualOpen < store.scheduledOpen) return 'early';
-  if (store.actualOpen) return 'on_time';
+  if (cameraOpen && store.scheduledOpen && cameraOpen < store.scheduledOpen) return 'early';
+  if (cameraOpen) return 'on_time';
   return 'neutral';
 }
 

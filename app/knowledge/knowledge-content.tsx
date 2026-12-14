@@ -1,14 +1,15 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { BookOpen, Building2, ChevronRight, ClipboardCheck, FileText, Search, Tags } from 'lucide-react';
+import { BookOpen, Building2, ChevronRight, ClipboardCheck, FilePlus2, FileText, Search, Settings2, Tags } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSessionSync, useTokenReady } from '@/api/hooks';
-import { useKnowledgeDepartments, useKnowledgeDocuments } from '@/api/hooks/use-knowledge';
+import { useKnowledgeDepartments, useKnowledgeDocuments, useKnowledgeManageContext } from '@/api/hooks/use-knowledge';
 import type { KnowledgeDocument, KnowledgeDocumentKind } from '@/api/types/knowledge';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
 import { KnowledgeAckBadge } from '@/components/knowledge/knowledge-ack-badge';
 import { KnowledgeDocumentDialog } from '@/components/knowledge/knowledge-document-dialog';
+import { KnowledgeCentreSettingsSection } from '@/components/settings/knowledge/knowledge-centre-settings-section';
 import { Button } from '@/components/ui/button';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -20,7 +21,14 @@ import { cn } from '@/lib/utils';
 
 const ALL = 'all';
 
+type KnowledgeView = KnowledgeDocumentKind | 'manage';
+
 type AckFilter = typeof ALL | 'required' | 'acknowledged';
+
+function toView(value: string): KnowledgeView {
+  if (value === 'datasheet' || value === 'manage') return value;
+  return 'policy';
+}
 
 function toAckFilter(value: string): AckFilter {
   return value === 'required' || value === 'acknowledged' ? value : ALL;
@@ -38,7 +46,8 @@ export function KnowledgeContent() {
   const ready = isTokenReady && !isSyncing;
   const allowed = canAccessKnowledge(backendUserData?.accessLevel);
 
-  const [kind, setKind] = useState<KnowledgeDocumentKind>('policy');
+  const [view, setView] = useState<KnowledgeView>('policy');
+  const [createSignal, setCreateSignal] = useState(0);
   const [search, setSearch] = useState('');
   const [departmentUid, setDepartmentUid] = useState<number | typeof ALL>(ALL);
   const [company, setCompany] = useState<string>(ALL);
@@ -48,6 +57,16 @@ export function KnowledgeContent() {
 
   const documentsQuery = useKnowledgeDocuments({}, { enabled: ready && allowed });
   const departmentsQuery = useKnowledgeDepartments({ enabled: ready && allowed });
+  const manageContext = useKnowledgeManageContext({ enabled: ready && allowed });
+  const canManage =
+    (manageContext.data?.canManageAll ?? false) || (manageContext.data?.manageableDepartmentUids.length ?? 0) > 0;
+  const kind: KnowledgeDocumentKind = view === 'datasheet' ? 'datasheet' : 'policy';
+  const isReader = view !== 'manage';
+
+  function requestCreate() {
+    setView('manage');
+    setCreateSignal((n) => n + 1);
+  }
 
   const all = useMemo(() => documentsQuery.data ?? [], [documentsQuery.data]);
   const ofKind = useMemo(() => all.filter((d) => d.kind === kind), [all, kind]);
@@ -195,7 +214,7 @@ export function KnowledgeContent() {
         title={t('knowledge.title')}
         description={t('knowledge.description')}
         tabs={
-          <Tabs value={kind} onValueChange={(v) => setKind(v === 'datasheet' ? 'datasheet' : 'policy')}>
+          <Tabs value={view} onValueChange={(value) => setView(toView(value))}>
             <TabsList className={pageTabListClass}>
               <TabsTrigger value="policy" className={pageTabTriggerClass} data-tour="knowledge-tab-policy">
                 <ClipboardCheck className="size-4 shrink-0" aria-hidden />
@@ -205,61 +224,91 @@ export function KnowledgeContent() {
                 <BookOpen className="size-4 shrink-0" aria-hidden />
                 {t('knowledge.tabs.datasheets')}
               </TabsTrigger>
+              {canManage ? (
+                <TabsTrigger value="manage" className={pageTabTriggerClass}>
+                  <Settings2 className="size-4 shrink-0" aria-hidden />
+                  {t('knowledge.tabs.manage')}
+                </TabsTrigger>
+              ) : null}
             </TabsList>
           </Tabs>
         }
-        filters={filterNodes}
+        filters={isReader ? filterNodes : undefined}
         search={
-          <div className="relative w-56">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden
-            />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t('knowledge.searchPlaceholder')}
-              aria-label={t('knowledge.searchPlaceholder')}
-              className={`${filterToolbarSearchInputClassName} pl-8`}
-            />
-          </div>
+          isReader ? (
+            <div className="relative w-56">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('knowledge.searchPlaceholder')}
+                aria-label={t('knowledge.searchPlaceholder')}
+                className={`${filterToolbarSearchInputClassName} pl-8`}
+              />
+            </div>
+          ) : undefined
         }
-        isLoading={!ready || documentsQuery.isLoading}
-        isError={documentsQuery.isError}
+        actions={
+          view === 'manage' && canManage ? (
+            <Button type="button" size="sm" onClick={requestCreate}>
+              <FilePlus2 className="mr-2 size-4" aria-hidden />
+              {t('knowledge.settings.newDocument')}
+            </Button>
+          ) : undefined
+        }
+        isLoading={!ready || (isReader && documentsQuery.isLoading)}
+        isError={isReader && documentsQuery.isError}
         error={documentsQuery.error}
         onRetry={() => void documentsQuery.refetch()}
         isEmpty={false}
         emptyMessage=""
       >
-        {pendingCount > 0 ? (
-          <div
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-pink-200 bg-pink-50 px-4 py-3 text-sm text-pink-800 dark:border-pink-900 dark:bg-pink-950 dark:text-pink-200"
-            data-tour="knowledge-pending"
-          >
-            <span>{t('knowledge.pendingBanner', { count: pendingCount })}</span>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setKind('policy');
-                setAckFilter('required');
-              }}
-            >
-              {t('knowledge.showPending')}
-            </Button>
-          </div>
-        ) : null}
-
-        {filtered.length === 0 ? (
-          <p
-            className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground"
-            data-tour="knowledge-list"
-          >
-            {ofKind.length === 0 ? t('knowledge.empty') : t('knowledge.emptyFiltered')}
-          </p>
+        {view === 'manage' ? (
+          <KnowledgeCentreSettingsSection embedded createSignal={createSignal} />
         ) : (
-          <ul className="grid gap-3 lg:grid-cols-2" data-tour="knowledge-list">{filtered.map(renderRow)}</ul>
+          <>
+            {pendingCount > 0 ? (
+              <div
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-pink-200 bg-pink-50 px-4 py-3 text-sm text-pink-800 dark:border-pink-900 dark:bg-pink-950 dark:text-pink-200"
+                data-tour="knowledge-pending"
+              >
+                <span>{t('knowledge.pendingBanner', { count: pendingCount })}</span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setView('policy');
+                    setAckFilter('required');
+                  }}
+                >
+                  {t('knowledge.showPending')}
+                </Button>
+              </div>
+            ) : null}
+
+            {filtered.length === 0 ? (
+              <div
+                className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-10 text-center"
+                data-tour="knowledge-list"
+              >
+                <p className="text-sm text-muted-foreground">
+                  {ofKind.length === 0 ? t('knowledge.empty') : t('knowledge.emptyFiltered')}
+                </p>
+                {ofKind.length === 0 && canManage ? (
+                  <Button type="button" size="sm" onClick={requestCreate}>
+                    <FilePlus2 className="mr-2 size-4" aria-hidden />
+                    {t('knowledge.settings.newDocument')}
+                  </Button>
+                ) : null}
+              </div>
+            ) : (
+              <ul className="grid gap-3 lg:grid-cols-2" data-tour="knowledge-list">{filtered.map(renderRow)}</ul>
+            )}
+          </>
         )}
       </FeatureShell>
 

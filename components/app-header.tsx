@@ -194,6 +194,7 @@ export function AppHeader() {
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
+                data-tour="header-user-profile"
                 onClick={() => openUserProfile?.()}
                 aria-label={
                   profileUser?.fullName || profileUser?.firstName

@@ -1872,7 +1872,7 @@
     "knowledge": {
       "header": {
         "title": "Centro de Conhecimento",
-        "description": "É aqui que a empresa publica os seus documentos oficiais. As Políticas e Procedimentos são as regras que cada departamento espera que cumpra. As Fichas Técnicas são os dados técnicos (TDS) dos produtos que vendemos. Cada departamento mantém os seus documentos atualizados nas Definições, por isso o que vê aqui é sempre a versão em vigor."
+        "description": "É aqui que a empresa publica os seus documentos oficiais. As Políticas e Procedimentos são as regras que cada departamento espera que cumpra. As Fichas Técnicas são os dados técnicos (TDS) dos produtos que vendemos. Quem publica mantém os documentos atualizados no separador Gerir desta página, por isso o que vê aqui é sempre a versão em vigor."
       },
       "policies": {
         "title": "Políticas e Procedimentos",
@@ -1897,6 +1897,268 @@
       "list": {
         "title": "Abrir e confirmar",
         "description": "Clique num documento para abrir os detalhes. Use Ver PDF para ler a versão atual, marque a caixa de confirmação e clique em Confirmar. A caixa fica desativada até abrir o PDF. O seu nome, a data e a versão ficam registados no relatório de conformidade. O histórico de versões mostra o que mudou em cada publicação."
+      }
+    },
+    "navigation": {
+      "welcome": {
+        "title": "Your menu is the map of the app",
+        "description": "This walkthrough goes through every item in the left menu that you can see for your role. It is long, so you can close it and continue later from the same step. Use Next to move forward and Previous to go back. When you finish, shorter tours on individual pages can start. Those page tours stay open until you finish them."
+      },
+      "how-menu-works": {
+        "title": "How the menu works",
+        "description": "The sidebar is how you move between areas of the product. Links are grouped under section labels such as People, Operations, Sales, Finance, Insights, and Account. Only the links allowed for your access level appear here. Opening a link changes the main page; it does not change your theme or your personal login details. Those controls are covered later in this tour."
+      },
+      "sections": {
+        "overview": {
+          "title": "Overview section",
+          "description": "Overview holds your main home entry. Start here when you want the day-to-day landing page after you sign in. Other sections sit below it and go deeper into people, field work, sales, money, and reports."
+        },
+        "people": {
+          "title": "People section",
+          "description": "People groups HR and workforce tools: staff directory, wellbeing, leave, warnings, payslips, documents, knowledge, and feedback. Use this block when the task is about a person or a policy that applies to people, not about a customer deal or a delivery."
+        },
+        "operations": {
+          "title": "Operations section",
+          "description": "Operations covers field and day-to-day delivery work: visits, merchandise, call recordings, deliveries, store operations, assets, planning, geofences, and IoT. Open these when you are tracking work in the field or on the floor, not when you are editing a sales pipeline."
+        },
+        "sales": {
+          "title": "Sales section",
+          "description": "Sales holds leads, pipeline, clients, takeoff, products, resellers, competitors, competitor overview, sales tips, news, rewards, and loyalty. Use this block for commercial follow-up and market tools. People and finance links stay in their own sections."
+        },
+        "finance": {
+          "title": "Finance section",
+          "description": "Finance is for claims and approvals. Come here when money or a decision workflow needs action. It is not where you change your login email or password."
+        },
+        "insights": {
+          "title": "Insights section",
+          "description": "Insights holds reports, performance, and usage. Use these when you need numbers and trends across the organisation. They summarise activity; they do not replace the operational screens where the work is done."
+        },
+        "commerce": {
+          "title": "Commerce section",
+          "description": "Commerce is for the client portal: store, orders, and projects. Staff sidebars usually hide this block. If you see it, these links are your shopping and project surfaces for the account."
+        },
+        "account": {
+          "title": "Account section",
+          "description": "Account holds organisation settings and related admin tools such as banners and call quality, or your client account page. Organisation settings are not the same as your personal profile picture, email, and password. Those open from your avatar in the header, which this tour covers after the menu links."
+        }
+      },
+      "links": {
+        "dashboard": {
+          "title": "Home",
+          "description": "Home is your main landing page after sign-in. For staff it centres on attendance and the day view so you can clock in or out and review the month. For client portal users it is the portal home. Use Home when you want the default starting place; use other menu links when you need a specific tool."
+        },
+        "staff": {
+          "title": "Staff",
+          "description": "Staff is the people directory for the organisation. Open it to find someone, read their profile, and reach HR actions that sit on that person. It is not leave, payslips, or warnings by themselves—those have their own menu links—but a warning or document you create for someone still ties back to their staff record."
+        },
+        "wellbeing": {
+          "title": "Wellbeing",
+          "description": "Wellbeing is the pulse and wellbeing dashboard for managers and HR roles that can see it. Use it to review how people are checking in and where attention is needed. It does not replace one-to-one conversations, and it is not the place to change your own password or email."
+        },
+        "leave": {
+          "title": "Leave",
+          "description": "Leave is the inbox for time-off requests. Request leave, follow the status, and—if you can manage leave—approve or reject requests. Your own requests stay visible even when you only manage yourself. This is not the staff directory and not payroll."
+        },
+        "warnings": {
+          "title": "Warnings",
+          "description": "Warnings is the shared list of formal warnings for the organisation. Issue a warning here or from a staff profile; both places stay in sync for the list. Removing a warning here removes it from that shared list. Only people who can manage warnings see the issue action."
+        },
+        "payslips": {
+          "title": "Payslips",
+          "description": "Payslips is where pay documents for people are listed and opened. Use it to find and download a payslip. It does not change your login password, and it is not where organisation branding is set."
+        },
+        "documents": {
+          "title": "Documents",
+          "description": "Documents lists files attached to people in the organisation. Find, download, or attach a file to a person. The file stays linked to that person after you save it. Use Staff when you need the rest of their profile beyond the file list."
+        },
+        "knowledge": {
+          "title": "Knowledge Centre",
+          "description": "Knowledge Centre holds guides and reference material for the organisation. Open articles to learn how processes work. Publishing and editing may be limited to certain roles. This is documentation, not your personal account settings."
+        },
+        "feedback": {
+          "title": "Feedback",
+          "description": "Feedback is where organisation feedback is collected and reviewed by roles that can see it. Use it to read or submit feedback according to your access. It is not a substitute for Support calls or the FAQ in the sidebar footer."
+        },
+        "visits": {
+          "title": "Visits",
+          "description": "Visits is the field-visit workspace. Plan, record, and review visits to customers or sites. Use it when the work happens on location. Pipeline and leads stay under Sales; deliveries and assets stay under Operations beside this link."
+        },
+        "merchandise": {
+          "title": "Merchandise",
+          "description": "Merchandise tracks merchandise activity and related stock or placement work for roles that can access it. Open it for merchandise workflows, not for general product catalogue admin, which lives under Products when you have that link."
+        },
+        "calls": {
+          "title": "Call recordings",
+          "description": "Call recordings is the admin list of recorded calls. Open a recording to review quality or content. Call quality settings for the organisation live under Account when you have that link. This page does not change your personal phone number on your Clerk profile."
+        },
+        "deliveries": {
+          "title": "Deliveries",
+          "description": "Deliveries tracks delivery work and status. Use it to follow consignments and delivery tasks. Store operations and visits are separate links for floor and field work that is not a delivery run."
+        },
+        "store-operations": {
+          "title": "Store operations",
+          "description": "Store operations is for in-store operational workflows for roles that can access it. Use it for floor and store processes. The client portal Store link under Commerce is a different shopping surface for clients."
+        },
+        "assets": {
+          "title": "Assets",
+          "description": "Assets is the register of company assets. Find an asset, review its record, and follow assignments or status according to your access. It is not IoT device telemetry—that has its own link when available."
+        },
+        "planning": {
+          "title": "Planning",
+          "description": "Planning is the task and planning board for operational work. Create and track planned work here. It complements visits and deliveries but does not replace the sales pipeline."
+        },
+        "geofences": {
+          "title": "Geofences",
+          "description": "Geofences defines geographic boundaries used for location-aware work. Open it to review or manage fences when your role allows. Visits and planning still use their own screens for the day-to-day activity inside those areas."
+        },
+        "iot": {
+          "title": "IoT",
+          "description": "IoT is the connected-device and telemetry area for roles that can see it. Use it for device status and related monitoring. Ordinary asset records stay under Assets."
+        },
+        "leads": {
+          "title": "Leads",
+          "description": "Leads is where you create and follow people to contact. Search the list, import from a spreadsheet or maps when available, and open a lead to call or message. Pipeline is the deal stages after a lead progresses; Clients is the customer register."
+        },
+        "pipeline": {
+          "title": "Pipeline",
+          "description": "Pipeline shows deals moving through sales stages. Move opportunities forward here. Create early contacts under Leads first when they are not deals yet. Reports summarise results; they do not replace working the board."
+        },
+        "clients": {
+          "title": "Clients",
+          "description": "Clients is the customer register. Open a client card for the full record. Leads and pipeline are for pursuit; this list is for accounts you keep on file as clients."
+        },
+        "takeoff": {
+          "title": "Takeoff",
+          "description": "Takeoff is the measurement and takeoff workspace for commercial jobs. Use it when quantifying work for a quote or job. Products and pipeline remain separate for catalogue and deal stage."
+        },
+        "products": {
+          "title": "Products",
+          "description": "Products is the product catalogue administration for roles that can manage it. Add or edit what you sell. Merchandise and store operations are operational surfaces, not the master catalogue."
+        },
+        "resellers": {
+          "title": "Resellers",
+          "description": "Resellers manages reseller partners for roles that can access it. Keep partner records here. Clients is for end customers; resellers are the channel partners."
+        },
+        "competitors": {
+          "title": "Competitors",
+          "description": "Competitors holds competitor records and related notes. Competitor Overview is the map-style visualiser of that landscape. Use Competitors for the list and detail; use Competitor Overview for the spatial view."
+        },
+        "visualiser": {
+          "title": "Competitor Overview",
+          "description": "Competitor Overview visualises competitor presence on a map-style overview. Use it to see the landscape at a glance. Edit individual competitor records under Competitors."
+        },
+        "sales-tips": {
+          "title": "Sales tips",
+          "description": "Sales tips shares coaching tips for the sales team when your role can see them. Read tips here; process documentation that is not sales coaching lives in Knowledge Centre."
+        },
+        "news": {
+          "title": "News",
+          "description": "News is the organisation news feed for roles that can access it. Read announcements here. Banners under Account are a different admin surface for promotional banner configuration."
+        },
+        "rewards": {
+          "title": "Rewards",
+          "description": "Rewards covers incentive and reward programmes for roles that can see them. Loyalty is a related but separate programme surface when both appear in your menu."
+        },
+        "loyalty": {
+          "title": "Loyalty",
+          "description": "Loyalty is the loyalty programme area for roles that can access it. Manage or review loyalty activity here. Rewards is the sibling incentives link when both are visible."
+        },
+        "claims": {
+          "title": "Claims",
+          "description": "Claims is where expense or commercial claims are submitted and tracked. Approvals is the decision inbox for items that need a formal approve or reject step. Use Claims for the claim record itself."
+        },
+        "approvals": {
+          "title": "Approvals",
+          "description": "Approvals is the inbox of items waiting for a decision. Approve or reject according to your authority. The underlying claim, leave, or other record still lives in its own menu area; this link is the decision queue."
+        },
+        "reports": {
+          "title": "Reports",
+          "description": "Reports is the reporting hub for charts and exports you are allowed to see. Use it for historical and summary views. Performance focuses on tracking targets and scorecards; Usage focuses on how the product is used."
+        },
+        "performance": {
+          "title": "Performance",
+          "description": "Performance tracks targets, scorecards, and related performance policy views for roles that can access it. It may show welcome or acknowledgment flows when a warning is pending. Reports remain the broader reporting hub."
+        },
+        "usage": {
+          "title": "Usage",
+          "description": "Usage shows how the product is being used across the organisation for roles that can see it. It is an insights screen, not a place to change theme or personal profile details."
+        },
+        "store": {
+          "title": "Store",
+          "description": "Store is the client portal shop. Browse and place commercial orders for your account. Staff Store operations is a different internal link. Orders tracks what you have already placed."
+        },
+        "orders": {
+          "title": "Orders",
+          "description": "Orders lists client portal orders for your account. Open an order to see status and detail. New shopping starts from Store; project collaboration sits under Projects."
+        },
+        "projects": {
+          "title": "Projects",
+          "description": "Projects is the client portal project list for your account. Open a project for collaboration and status. Account holds your company profile details for the portal."
+        },
+        "settings": {
+          "title": "Settings",
+          "description": "Settings is organisation and workspace configuration: profile for the company, regional options including language, hours, branches, calendar, notices, and more depending on your role. It is not where you change your personal login email, password, or profile photo. Those open from your avatar in the header. Your light and dark theme toggle is in the sidebar footer, which this tour covers next after the remaining account links."
+        },
+        "banners": {
+          "title": "Banners",
+          "description": "Banners is organisation banner administration for roles that can manage org settings. Configure promotional or notice banners here. News is the feed readers see; this link is the admin configuration."
+        },
+        "call-quality": {
+          "title": "Call quality",
+          "description": "Call quality is organisation call-quality configuration for roles that can manage it. Call recordings is the list of recorded calls. Use this link for quality settings, not for listening to a specific recording."
+        },
+        "account": {
+          "title": "Account",
+          "description": "Account in the client portal is your company profile for the portal: contact and commercial details for the account. Edit and save there when you need to update company fields. Your personal login email, password, and photo still open from the header avatar, not from this page alone."
+        }
+      },
+      "theme": {
+        "intro": {
+          "title": "Change the theme here",
+          "description": "This control in the sidebar footer switches how the whole app looks on your device. Click the sun and moon button to open a short menu with Light, Dark, and System. It does not change organisation branding in Settings, and it does not change your password or email. The next three steps explain each choice so you know what to pick after the tour."
+        },
+        "light": {
+          "title": "Light theme",
+          "description": "After you click this theme button, choose Light for a bright interface. The choice is saved for your browser on this device. Pick Light when you work in a bright room or prefer a white background. It does not affect other users."
+        },
+        "dark": {
+          "title": "Dark theme",
+          "description": "After you click this theme button, choose Dark for a darker interface that is easier on the eyes in low light. Like Light, it only applies to you on this browser. Organisation logos and colours in Settings are separate from this personal theme toggle."
+        },
+        "system": {
+          "title": "System theme",
+          "description": "After you click this theme button, choose System to follow your device setting. When the operating system switches between light and dark, the app follows. Use System if you want the app to match the rest of your computer or phone automatically."
+        }
+      },
+      "faq": {
+        "title": "FAQ",
+        "description": "FAQ opens common questions about the product in a modal from this sidebar footer button. Use it for quick answers without leaving the page. Deep process guides also live in Knowledge Centre. Support below this button starts a live help call when available."
+      },
+      "support": {
+        "title": "Support",
+        "description": "Support starts a guided support call when the service is available. Use it when FAQ is not enough. Ending an active call uses the same control. This is not the place to reset your password; use your header avatar for account security settings."
+      },
+      "profile": {
+        "intro": {
+          "title": "Your profile avatar",
+          "description": "This avatar in the header is how you manage your personal account. Click it to open the account profile panel. There you change the email you sign in with, your password, and your profile picture. Organisation Settings in the sidebar is a different place for company configuration and does not replace this panel."
+        },
+        "email": {
+          "title": "Change your email",
+          "description": "After you click the avatar, open the account profile panel and find the email section. Add or switch the email address you use to sign in, and follow any verification steps shown there. Changing email here updates your login identity. It does not change the company contact email on a client Account page or organisation Settings."
+        },
+        "password": {
+          "title": "Change your password",
+          "description": "In the same account profile panel from this avatar, open security or password settings to set a new password. Use a strong password only you know. If you cannot sign in at all, use Forgot password on the sign-in screen instead. Sidebar Settings does not reset your personal password."
+        },
+        "photo": {
+          "title": "Change your profile picture",
+          "description": "Still in the account profile panel from this avatar, update your profile photo so others recognise you in the app. Upload a new image and save in that panel. Organisation logos under Settings are company branding, not your personal photo."
+        }
+      },
+      "done": {
+        "title": "You are ready to use the menu",
+        "description": "You have walked every menu link available to you, plus theme and personal profile controls. Use the sidebar to open a page when you need it. Shorter tours on individual pages can appear after this one, and those stay open until you finish them."
       }
     }
   },
@@ -1924,9 +2186,12 @@
     "actions": "Ações",
     "store": "Loja",
     "scheduledOpen": "Abertura prevista",
-    "actualOpen": "Abertura real",
+    "actualOpen": "Abertura câmara",
+    "cameraOpen": "Abertura câmara",
     "scheduledClose": "Fecho previsto",
-    "actualClose": "Fecho real",
+    "actualClose": "Fecho câmara",
+    "cameraClose": "Fecho câmara",
+    "vsScheduled": "vs previsto",
     "checklist": "Lista de verificação",
     "when": "Quando",
     "origin": "Origem",
@@ -4090,7 +4355,8 @@
     "searchPlaceholder": "Pesquisar documentos",
     "tabs": {
       "policies": "Políticas e Procedimentos",
-      "datasheets": "Fichas Técnicas"
+      "datasheets": "Fichas Técnicas",
+      "manage": "Gerir"
     },
     "allDepartments": "Todos",
     "allCompanies": "Todas as empresas",

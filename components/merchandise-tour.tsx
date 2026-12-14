@@ -10,7 +10,7 @@ import { useSessionSync } from '@/api/hooks/use-session-sync';
 import { canAccessMerchandise } from '@/lib/access';
 import { readMerchandiseTourState, writeMerchandiseTourState } from '@/lib/merchandise-tour-storage';
 import { useMonthlyPageTour } from '@/lib/use-monthly-page-tour';
-import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
+import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
 const SEL_HEADER = '[data-tour="merchandise-page-header"]';
 const SEL_CREATE = '[data-tour="merchandise-create-button"]';
@@ -77,7 +77,7 @@ export function MerchandiseTour() {
   const pathname = usePathname();
   const { isLoaded, isSignedIn, userId } = useAuth();
   const { backendUserData } = useSessionSync();
-  const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
+  const blockTours = usePageTourGate();
   const allowed = canAccessMerchandise(backendUserData?.accessLevel);
 
   const enabled = useMemo(

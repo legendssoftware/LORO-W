@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { PerformanceWarningGateProvider } from '@/contexts/performance-warning-pending-context';
+import { NavigationTourGateProvider } from '@/contexts/navigation-tour-gate-context';
 import { ConditionalLayoutShellInner } from '@/components/conditional-layout-shell-inner';
 import { isFullDocumentRoute } from '@/lib/app-shell-routes';
 
@@ -20,7 +21,9 @@ export function ConditionalLayoutShell({ children }: { children: React.ReactNode
 
   return (
     <PerformanceWarningGateProvider>
-      <ConditionalLayoutShellInner>{children}</ConditionalLayoutShellInner>
+      <NavigationTourGateProvider>
+        <ConditionalLayoutShellInner>{children}</ConditionalLayoutShellInner>
+      </NavigationTourGateProvider>
     </PerformanceWarningGateProvider>
   );
 }

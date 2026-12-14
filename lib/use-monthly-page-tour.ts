@@ -47,7 +47,8 @@ function activeStepElement(activeDriver: Driver): string {
 
 /**
  * Starts a monthly driver.js tour once `enabled` and the DOM anchors are ready.
- * Done on the last step marks the month complete. Leaving the page only saves the resume index.
+ * Done on the last step marks the month complete. Page tours cannot be paused;
+ * only the home menu tour keeps a step to resume later.
  */
 export function useMonthlyPageTour({
   enabled,
@@ -61,7 +62,6 @@ export function useMonthlyPageTour({
 }: MonthlyPageTourOptions): void {
   const { t: tCommon } = useTranslation('common');
   const tCommonRef = useRef(tCommon);
-  tCommonRef.current = tCommon;
   const driverRef = useRef<Driver | null>(null);
   const hasAttemptedStartRef = useRef(false);
   const wasCompletedRef = useRef(false);
@@ -72,12 +72,16 @@ export function useMonthlyPageTour({
   const readRef = useRef(read);
   const writeRef = useRef(write);
   const maxPollCountRef = useRef(maxPollCount);
-  maxPollCountRef.current = maxPollCount;
-  onHighlightRef.current = onHighlight;
-  areTargetsReadyRef.current = areTargetsReady;
-  getStepsRef.current = getSteps;
-  readRef.current = read;
-  writeRef.current = write;
+
+  useEffect(() => {
+    tCommonRef.current = tCommon;
+    maxPollCountRef.current = maxPollCount;
+    onHighlightRef.current = onHighlight;
+    areTargetsReadyRef.current = areTargetsReady;
+    getStepsRef.current = getSteps;
+    readRef.current = read;
+    writeRef.current = write;
+  });
 
   useEffect(() => {
     if (!enabled || !userId) {
@@ -116,14 +120,11 @@ export function useMonthlyPageTour({
       maxPollCount: maxPollCountRef.current,
       onReady: () => {
         const steps = getStepsRef.current();
-        const boundedStartIndex = Math.min(
-          Math.max(0, currentState.resumeIndex),
-          Math.max(0, steps.length - 1)
-        );
+        const boundedStartIndex = 0;
 
         writeRef.current(userId, {
           period,
-          resumeIndex: boundedStartIndex,
+          resumeIndex: 0,
           completedThisMonth: false,
         });
 
@@ -139,10 +140,18 @@ export function useMonthlyPageTour({
           onHighlighted: (_element, _step, { driver: activeDriver }) => {
             const stepElement = activeStepElement(activeDriver);
             onHighlightRef.current?.(stepElement, activeDriver);
-            const activeIndex = activeDriver.getActiveIndex() ?? 0;
+            if (stepElement) {
+              const node = document.querySelector(stepElement);
+              if (node instanceof HTMLElement) {
+                node.scrollIntoView({ block: 'center', inline: 'nearest' });
+                requestAnimationFrame(() => {
+                  if (activeDriver.isActive()) activeDriver.refresh();
+                });
+              }
+            }
             writeRef.current(userId, {
               period: getCurrentYearMonth(),
-              resumeIndex: activeIndex,
+              resumeIndex: 0,
               completedThisMonth: false,
             });
           },

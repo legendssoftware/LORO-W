@@ -8,7 +8,7 @@ import type { TFunction } from 'i18next';
 import type { DriveStep } from 'driver.js';
 import { readAssetsTourState, writeAssetsTourState } from '@/lib/assets-tour-storage';
 import { useMonthlyPageTour } from '@/lib/use-monthly-page-tour';
-import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
+import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
 const SEL_HEADER = '[data-tour="assets-page-header"]';
 const SEL_ADD = '[data-tour="assets-add-button"]';
@@ -74,7 +74,7 @@ export function AssetsTour() {
   const { t } = useTranslation('screens');
   const pathname = usePathname();
   const { isLoaded, isSignedIn, userId } = useAuth();
-  const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
+  const blockTours = usePageTourGate();
 
   const enabled = useMemo(
     () => Boolean(isLoaded && isSignedIn && userId && pathname === '/assets' && !blockTours),

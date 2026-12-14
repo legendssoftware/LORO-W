@@ -32,7 +32,7 @@ export function readLeadsTourState(userId: string): LeadsTourState | null {
     }
     return {
       period: parsed.period,
-      resumeIndex: Math.max(0, Math.floor(parsed.resumeIndex)),
+        resumeIndex: 0,
       completedThisMonth: parsed.completedThisMonth,
     };
   } catch {
