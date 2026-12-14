@@ -30,6 +30,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -1110,18 +1117,60 @@ function ViewDayDetailBody({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ViewEventCard title="Open event (first enter)" event={detail?.openEvent ?? null} timezone={timezone} />
-        <ViewEventCard title="Close event (last leave)" event={detail?.closeEvent ?? null} timezone={timezone} />
+        <ViewEventCard
+          title="Open"
+          event={detail?.openEvent ?? null}
+          timezone={timezone}
+          accent="open"
+        />
+        <ViewEventCard
+          title="Close"
+          event={detail?.closeEvent ?? null}
+          timezone={timezone}
+          accent="close"
+        />
       </div>
 
       {detail?.recentEvents?.length ? (
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold">Recent camera events</h3>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {detail.recentEvents.map((event) => (
-              <ViewEventCard key={event.id} title={event.type} event={event} timezone={timezone} compact />
-            ))}
-          </div>
+          <h3 className="text-sm font-semibold">Day progression</h3>
+          <Carousel
+            opts={{ loop: false, align: 'start' }}
+            className="w-full px-12"
+          >
+            <CarouselContent>
+              {detail.recentEvents.map((event) => {
+                const accent =
+                  event.id === detail.openEvent?.id
+                    ? 'open'
+                    : event.id === detail.closeEvent?.id
+                      ? 'close'
+                      : 'default';
+                const title =
+                  accent === 'open'
+                    ? 'Open'
+                    : accent === 'close'
+                      ? 'Close'
+                      : 'Day progression';
+                return (
+                  <CarouselItem
+                    key={event.id}
+                    className="basis-[85%] sm:basis-1/2 lg:basis-1/3"
+                  >
+                    <ViewEventCard
+                      title={title}
+                      event={event}
+                      timezone={timezone}
+                      compact
+                      accent={accent}
+                    />
+                  </CarouselItem>
+                );
+              })}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+          </Carousel>
         </div>
       ) : null}
     </div>
@@ -1133,14 +1182,23 @@ function ViewEventCard({
   event,
   timezone,
   compact = false,
+  accent = 'default',
 }: {
   title: string;
   event: ViewDayEvent | null;
   timezone: string | null | undefined;
   compact?: boolean;
+  accent?: 'open' | 'close' | 'default';
 }) {
+  const borderClass =
+    accent === 'open'
+      ? 'border-emerald-500'
+      : accent === 'close'
+        ? 'border-red-500'
+        : 'border-border';
+
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
+    <div className={cn('overflow-hidden rounded-xl border bg-card', borderClass)}>
       <div className="border-b border-border px-3 py-2">
         <p className="text-sm font-medium">{title}</p>
         {event ? (
