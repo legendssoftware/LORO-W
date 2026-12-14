@@ -10,12 +10,14 @@ import {
   Plus,
   RefreshCw,
   Save,
+  Search,
   Smartphone,
   Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { useApiClient } from '@/api/hooks/use-api-client';
 import { useSessionSync } from '@/api/hooks/use-session-sync';
 import { useTokenReady } from '@/api/hooks/use-token-ready';
@@ -40,6 +42,15 @@ import {
   BannerFormDialog,
   validateBannerForm,
 } from '@/components/settings/banner-form-dialog';
+import { FeatureDenied, FeatureShell } from '@/components/feature-page';
+import {
+  ListViewToggle,
+  StandardEntityCard,
+  StandardEntityGrid,
+  StandardListPagination,
+  useStandardListPagination,
+  type StandardListViewMode,
+} from '@/components/standard-list';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -60,13 +71,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import {
   Select,
   SelectContent,
@@ -74,7 +84,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import {
   BANNER_SCHEDULE_FILTERS,
   bannerScheduleFilterLabel,
@@ -84,8 +101,9 @@ import {
   type BannerScheduleFilter,
   type BannerScheduleStatus,
 } from '@/lib/banner-schedule';
+import { canAccessOrgSettings } from '@/lib/access';
 
-const PANEL_CLASS = 'rounded-xl border border-border bg-card shadow-sm';
+const PAGE_SIZE_KEY = 'loro:banners-page-size';
 const DAILY_AI_LIMIT = 5;
 
 function emptyBannerBody(): CreateOrganisationBannerBody {
@@ -167,13 +185,16 @@ function carouselSlotBadge(status: BannerScheduleStatus, rank: number) {
   }
 }
 
-export function OrganisationBannersSection() {
+export function BannersContent() {
+  const { t } = useTranslation('screens');
   const client = useApiClient();
   const queryClient = useQueryClient();
   const { isTokenReady } = useTokenReady();
-  const { backendUserData } = useSessionSync();
+  const { isSyncing: isLoading, backendUserData } = useSessionSync();
+  const ready = isTokenReady && !isLoading;
   const orgRef = backendUserData?.organisationRef ?? '';
-  const enabled = Boolean(orgRef) && isTokenReady;
+  const canManage = canAccessOrgSettings(backendUserData?.accessLevel);
+  const enabled = Boolean(orgRef) && ready && canManage;
 
   const [editingUid, setEditingUid] = useState<number | 'new' | null>(null);
   const [form, setForm] = useState<CreateOrganisationBannerBody>(() => emptyBannerBody());
@@ -185,6 +206,9 @@ export function OrganisationBannersSection() {
   const [aiCount, setAiCount] = useState(DAILY_AI_LIMIT);
   const [aiSuggestions, setAiSuggestions] = useState<BannerSuggestion[]>([]);
   const [listFilter, setListFilter] = useState<BannerScheduleFilter>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | string>('all');
+  const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState<StandardListViewMode>('list');
 
   const bannersQuery = useQuery({
     queryKey: settingsOrgBannersKey(orgRef),
@@ -314,14 +338,32 @@ export function OrganisationBannersSection() {
   );
 
   const filteredBanners = useMemo(() => {
-    if (listFilter === 'all') return banners;
-    return banners.filter((banner) => getBannerScheduleStatus(banner) === listFilter);
-  }, [banners, listFilter]);
+    return banners.filter((banner) => {
+      if (listFilter !== 'all' && getBannerScheduleStatus(banner) !== listFilter) return false;
+      if (categoryFilter !== 'all' && banner.category !== categoryFilter) return false;
+      const query = search.trim().toLowerCase();
+      if (!query) return true;
+      return `${banner.title} ${banner.subtitle} ${banner.description} ${banner.category}`
+        .toLowerCase()
+        .includes(query);
+    });
+  }, [banners, categoryFilter, listFilter, search]);
+
+  const { page, pageSize, total, totalPages, pageItems, setPage, handlePageSizeChange } =
+    useStandardListPagination({
+      items: filteredBanners,
+      storageKey: PAGE_SIZE_KEY,
+      resetKey: `${search}|${listFilter}|${categoryFilter}`,
+    });
 
   const activeDirty = useMemo(() => {
     if (draftActiveUids.length !== liveInAppUids.length) return true;
     return draftActiveUids.some((uid, i) => uid !== liveInAppUids[i]);
   }, [draftActiveUids, liveInAppUids]);
+
+  if (ready && !canManage) {
+    return <FeatureDenied title={t('pages.banners.title')} />;
+  }
 
   function startCreate() {
     setForm(emptyBannerBody());
@@ -391,24 +433,13 @@ export function OrganisationBannersSection() {
   }
 
   return (
-    <div className={PANEL_CLASS} data-tour="settings-active-panel">
-      <div className="px-6 pt-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-medium">
-              <ImageIcon className="size-5" />
-              App banners &amp; news
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Manage carousel banners shown in the mobile app. Every published banner you add can play
-              in Home and Sales, in the order below. Position 1 plays first. New published banners that
-              are already in their play window enter position 1 automatically.
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              AI saved today: {aiGeneratedToday}/{DAILY_AI_LIMIT}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+    <>
+      <FeatureShell
+        tourId="banners"
+        title={t('pages.banners.title')}
+        description={t('pages.banners.description')}
+        actions={
+          <>
             <Button
               type="button"
               size="sm"
@@ -436,259 +467,361 @@ export function OrganisationBannersSection() {
               <Plus className="mr-2 size-4" />
               New banner
             </Button>
-          </div>
-        </div>
-      </div>
-
-      <Separator className="my-6" />
-
-      {/* Active carousel selection */}
-      <div className="space-y-3 px-6 pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Smartphone className="size-4 text-muted-foreground" />
-            <h3 className="text-sm font-medium">Active carousel (mobile app)</h3>
-            <Badge variant="outline">
-              {draftActiveUids.length} active
-            </Badge>
-          </div>
-          {activeDirty ? (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => activeMut.mutate(draftActiveUids)}
-              disabled={activeMut.isPending}
+          </>
+        }
+        filters={
+          <>
+            <Select
+              value={listFilter}
+              onValueChange={(value) => {
+                if (BANNER_SCHEDULE_FILTERS.includes(value as BannerScheduleFilter)) {
+                  setListFilter(value as BannerScheduleFilter);
+                }
+              }}
             >
-              <Save className="mr-2 size-4" />
-              {activeMut.isPending ? 'Saving…' : 'Save active selection'}
-            </Button>
-          ) : null}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Add as many published banners as you need. Position 1 appears first in Home and Sales.
-          Scheduled banners stay in this order and go live automatically at their start time.
-        </p>
-
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          {draftActiveUids.map((uid, slotIndex) => {
-            const banner = banners.find((b) => b.uid === uid);
-            const slotStatus = banner ? getBannerScheduleStatus(banner) : null;
-            return (
-              <Card key={uid} className="w-52 shrink-0 overflow-hidden">
-                <div className="flex items-center justify-between gap-1 border-b bg-muted/40 px-2 py-1">
-                  <Badge className="bg-violet-600">#{slotIndex + 1}</Badge>
-                  <div className="flex items-center gap-0.5">
-                    {slotStatus ? scheduleStatusBadge(slotStatus) : null}
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      className="size-6"
-                      aria-label={`Remove banner ${slotIndex + 1}`}
-                      onClick={() => removeSlot(slotIndex)}
-                    >
-                      <X className="size-3" />
-                    </Button>
+              <SelectTrigger className="w-[160px]">
+                <SelectValue placeholder="Schedule" />
+              </SelectTrigger>
+              <SelectContent>
+                {BANNER_SCHEDULE_FILTERS.map((filter) => (
+                  <SelectItem key={filter} value={filter}>
+                    {bannerScheduleFilterLabel(filter)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
+              value={categoryFilter}
+              onValueChange={setCategoryFilter}
+            >
+              <SelectTrigger className="w-[160px]">
+                <SelectValue placeholder="Category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All categories</SelectItem>
+                {BANNER_CATEGORIES.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <ListViewToggle value={viewMode} onChange={setViewMode} />
+          </>
+        }
+        search={
+          <div className="relative w-56">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search banners"
+              aria-label="Search banners"
+              className={`${filterToolbarSearchInputClassName} pl-8`}
+            />
+          </div>
+        }
+        isLoading={!ready || bannersQuery.isLoading}
+        isError={bannersQuery.isError}
+        error={bannersQuery.error}
+        onRetry={() => void bannersQuery.refetch()}
+        isEmpty={filteredBanners.length === 0 && editingUid == null}
+        emptyMessage="No banners yet. Generate AI suggestions or create one manually."
+      >
+        <div className="space-y-3 rounded-lg border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Smartphone className="size-4 text-muted-foreground" />
+              <h3 className="text-sm font-medium">Active carousel (mobile app)</h3>
+              <Badge variant="outline">{draftActiveUids.length} active</Badge>
+              <span className="text-xs text-muted-foreground">
+                AI saved today: {aiGeneratedToday}/{DAILY_AI_LIMIT}
+              </span>
+            </div>
+            {activeDirty ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => activeMut.mutate(draftActiveUids)}
+                disabled={activeMut.isPending}
+              >
+                <Save className="mr-2 size-4" />
+                {activeMut.isPending ? 'Saving…' : 'Save active selection'}
+              </Button>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Add published banners in play order. Position 1 appears first in Home and Sales.
+          </p>
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {draftActiveUids.map((uid, slotIndex) => {
+              const banner = banners.find((b) => b.uid === uid);
+              const slotStatus = banner ? getBannerScheduleStatus(banner) : null;
+              return (
+                <Card key={uid} className="w-52 shrink-0 overflow-hidden">
+                  <div className="flex items-center justify-between gap-1 border-b bg-muted/40 px-2 py-1">
+                    <Badge className="bg-violet-600">#{slotIndex + 1}</Badge>
+                    <div className="flex items-center gap-0.5">
+                      {slotStatus ? scheduleStatusBadge(slotStatus) : null}
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="size-6"
+                        aria-label={`Remove banner ${slotIndex + 1}`}
+                        onClick={() => removeSlot(slotIndex)}
+                      >
+                        <X className="size-3" />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-                {banner?.image ? (
-                  <img src={banner.image} alt="" className="h-20 w-full object-cover" />
-                ) : (
-                  <div className="flex h-20 items-center justify-center bg-muted text-xs text-muted-foreground">
-                    Missing banner
-                  </div>
-                )}
-                <div className="space-y-2 p-2">
-                  <p className="line-clamp-2 text-xs font-medium">
-                    {banner?.title ?? `Banner #${uid}`}
-                  </p>
-                  {banner ? (
-                    <>
-                      <p className="line-clamp-1 text-xs text-muted-foreground">{banner.subtitle}</p>
+                  {banner?.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- banner CDN URLs
+                    <img src={banner.image} alt="" className="h-20 w-full object-cover" />
+                  ) : (
+                    <div className="flex h-20 items-center justify-center bg-muted text-xs text-muted-foreground">
+                      Missing banner
+                    </div>
+                  )}
+                  <div className="space-y-2 p-2">
+                    <p className="line-clamp-2 text-xs font-medium">
+                      {banner?.title ?? `Banner #${uid}`}
+                    </p>
+                    {banner ? (
                       <p className="line-clamp-2 text-[11px] text-muted-foreground">
                         {getBannerScheduleLabel(banner)}
                       </p>
-                    </>
-                  ) : null}
-                  <div className="flex gap-1">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="h-7 flex-1 px-2"
-                      disabled={slotIndex === 0}
-                      aria-label={`Move banner ${slotIndex + 1} earlier`}
-                      onClick={() => moveSlot(slotIndex, -1)}
-                    >
-                      <ChevronLeft className="size-3" />
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="h-7 flex-1 px-2"
-                      disabled={slotIndex === draftActiveUids.length - 1}
-                      aria-label={`Move banner ${slotIndex + 1} later`}
-                      onClick={() => moveSlot(slotIndex, 1)}
-                    >
-                      <ChevronRight className="size-3" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
-
-          <Card className="flex w-52 shrink-0 flex-col justify-between overflow-hidden">
-            <div className="flex items-center gap-1 border-b bg-muted/40 px-2 py-1">
-              <Badge variant="outline">Add</Badge>
-            </div>
-            <div className="flex flex-1 flex-col justify-center gap-2 p-3">
-              <p className="text-xs text-muted-foreground">
-                Append a published banner to the end of the carousel.
-              </p>
-              <Select
-                key={draftActiveUids.join(',') || 'none'}
-                onValueChange={appendBanner}
-                disabled={bannersAvailableToAdd.length === 0}
-              >
-                <SelectTrigger className="h-8 text-xs">
-                  <SelectValue
-                    placeholder={
-                      bannersAvailableToAdd.length === 0 ? 'All published added' : 'Add banner'
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {bannersAvailableToAdd.map((banner) => {
-                    const status = getBannerScheduleStatus(banner);
-                    return (
-                      <SelectItem key={banner.uid} value={String(banner.uid)}>
-                        {banner.title} ({bannerScheduleStatusLabel(status)})
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
-          </Card>
-        </div>
-      </div>
-
-      <Separator className="my-6" />
-
-      {/* All banners CRUD list */}
-      <div className="space-y-4 px-6 pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-medium">All banners</h3>
-          <ToggleGroup
-            type="single"
-            value={listFilter}
-            onValueChange={(value) => {
-              if (BANNER_SCHEDULE_FILTERS.includes(value as BannerScheduleFilter)) {
-                setListFilter(value as BannerScheduleFilter);
-              }
-            }}
-            variant="outline"
-            size="sm"
-            aria-label="Filter banners by schedule status"
-          >
-            {BANNER_SCHEDULE_FILTERS.map((filter) => (
-              <ToggleGroupItem key={filter} value={filter} className="px-3">
-                {bannerScheduleFilterLabel(filter)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
-        {bannersQuery.isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading banners…</p>
-        ) : bannersQuery.isError ? (
-          <p className="text-sm text-destructive">
-            Failed to load banners. Check your connection and try Refresh.
-          </p>
-        ) : banners.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No banners yet. Generate AI suggestions or create one manually.
-          </p>
-        ) : filteredBanners.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No banners match this filter.</p>
-        ) : (
-          filteredBanners.map((banner) => {
-            const rank = liveAppRank(banner.uid);
-            const isActive = liveInAppSet.has(banner.uid);
-            const status = getBannerScheduleStatus(banner);
-            return (
-              <Card key={banner.uid} className="p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-medium">{banner.title}</h3>
-                      {banner.isAiGenerated ? <Badge variant="secondary">AI generated</Badge> : null}
-                      {scheduleStatusBadge(status)}
-                      {isActive && rank ? carouselSlotBadge(status, rank) : null}
-                      <Badge variant="outline">{banner.category}</Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground">{banner.subtitle}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{getBannerScheduleLabel(banner)}</p>
-                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{banner.description}</p>
-                    {banner.sourceNewsUid ? (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        Linked news article #{banner.sourceNewsUid}
-                      </p>
                     ) : null}
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <Switch
-                        id={`publish-${banner.uid}`}
-                        checked={banner.isPublished}
-                        disabled={publishMut.isPending}
-                        onCheckedChange={(checked) =>
-                          publishMut.mutate({ uid: banner.uid, isPublished: checked })
-                        }
-                      />
-                      <Label htmlFor={`publish-${banner.uid}`} className="text-xs">
-                        Published
-                      </Label>
-                      {banner.isPublished ? (
+                    <div className="flex gap-1">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-7 flex-1 px-2"
+                        disabled={slotIndex === 0}
+                        aria-label={`Move banner ${slotIndex + 1} earlier`}
+                        onClick={() => moveSlot(slotIndex, -1)}
+                      >
+                        <ChevronLeft className="size-3" />
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-7 flex-1 px-2"
+                        disabled={slotIndex === draftActiveUids.length - 1}
+                        aria-label={`Move banner ${slotIndex + 1} later`}
+                        onClick={() => moveSlot(slotIndex, 1)}
+                      >
+                        <ChevronRight className="size-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+            <Card className="flex w-52 shrink-0 flex-col justify-between overflow-hidden">
+              <div className="flex items-center gap-1 border-b bg-muted/40 px-2 py-1">
+                <Badge variant="outline">Add</Badge>
+              </div>
+              <div className="flex flex-1 flex-col justify-center gap-2 p-3">
+                <Select
+                  key={draftActiveUids.join(',') || 'none'}
+                  onValueChange={appendBanner}
+                  disabled={bannersAvailableToAdd.length === 0}
+                >
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue
+                      placeholder={
+                        bannersAvailableToAdd.length === 0 ? 'All published added' : 'Add banner'
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {bannersAvailableToAdd.map((banner) => {
+                      const status = getBannerScheduleStatus(banner);
+                      return (
+                        <SelectItem key={banner.uid} value={String(banner.uid)}>
+                          {banner.title} ({bannerScheduleStatusLabel(status)})
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+            </Card>
+          </div>
+        </div>
+
+        {viewMode === 'list' ? (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-14" />
+                <TableHead>Title</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Schedule</TableHead>
+                <TableHead>Published</TableHead>
+                <TableHead>Carousel</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {pageItems.map((banner) => {
+                const rank = liveAppRank(banner.uid);
+                const isActive = liveInAppSet.has(banner.uid);
+                const status = getBannerScheduleStatus(banner);
+                return (
+                  <TableRow key={banner.uid}>
+                    <TableCell>
+                      {banner.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- banner CDN URLs
+                        <img
+                          src={banner.image}
+                          alt=""
+                          className="size-10 rounded-md border border-border object-cover bg-muted"
+                        />
+                      ) : (
+                        <span className="flex size-10 items-center justify-center rounded-md border border-border bg-muted">
+                          <ImageIcon className="size-4 text-muted-foreground" aria-hidden />
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground">{banner.title}</p>
+                        <p className="truncate text-xs text-muted-foreground">{banner.subtitle}</p>
+                        {banner.isAiGenerated ? (
+                          <Badge variant="secondary" className="mt-1">AI generated</Badge>
+                        ) : null}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{banner.category}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="space-y-1">
+                        {scheduleStatusBadge(status)}
+                        <p className="text-xs text-muted-foreground">{getBannerScheduleLabel(banner)}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          id={`publish-${banner.uid}`}
+                          checked={banner.isPublished}
+                          disabled={publishMut.isPending}
+                          onCheckedChange={(checked) =>
+                            publishMut.mutate({ uid: banner.uid, isPublished: checked })
+                          }
+                        />
+                        <Label htmlFor={`publish-${banner.uid}`} className="text-xs">
+                          Published
+                        </Label>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {isActive && rank ? carouselSlotBadge(status, rank) : (
+                        banner.isPublished ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs"
+                            onClick={() => toggleActive(banner.uid)}
+                          >
+                            Add to carousel
+                          </Button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )
+                      )}
+                      {isActive ? (
                         <Button
                           type="button"
                           size="sm"
-                          variant={isActive ? 'secondary' : 'outline'}
-                          className="h-7 text-xs"
+                          variant="ghost"
+                          className="mt-1 h-7 text-xs"
                           onClick={() => toggleActive(banner.uid)}
                         >
-                          {isActive ? 'Remove from carousel' : 'Add to carousel'}
+                          Remove
                         </Button>
                       ) : null}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <Button type="button" size="sm" variant="outline" onClick={() => setPreviewBanner(banner)}>
+                          <Eye className="mr-2 size-4" />
+                          Preview
+                        </Button>
+                        <Button type="button" size="sm" variant="outline" onClick={() => startEdit(banner)}>
+                          Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => setDeleteUid(banner.uid)}
+                          disabled={deleteMut.isPending}
+                        >
+                          <Trash2 className="mr-2 size-4" />
+                          Delete
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        ) : (
+          <StandardEntityGrid dataTour="banners-grid">
+            {pageItems.map((banner) => {
+              const status = getBannerScheduleStatus(banner);
+              const rank = liveAppRank(banner.uid);
+              const isActive = liveInAppSet.has(banner.uid);
+              return (
+                <StandardEntityCard key={banner.uid} onClick={() => startEdit(banner)}>
+                  {banner.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- banner CDN URLs
+                    <img
+                      src={banner.image}
+                      alt=""
+                      className="h-36 w-full rounded-md border border-border object-cover bg-muted"
+                    />
+                  ) : (
+                    <div className="flex h-36 w-full items-center justify-center rounded-md border border-border bg-muted">
+                      <ImageIcon className="size-8 text-muted-foreground" aria-hidden />
+                    </div>
+                  )}
+                  <div className="min-w-0 space-y-1">
+                    <p className="truncate font-medium text-foreground">{banner.title}</p>
+                    <div className="flex flex-wrap gap-1">
+                      {scheduleStatusBadge(status)}
+                      <Badge variant="outline">{banner.category}</Badge>
+                      {isActive && rank ? carouselSlotBadge(status, rank) : null}
                     </div>
                   </div>
-                  {banner.image ? (
-                    <img src={banner.image} alt="" className="h-16 w-28 rounded-md border object-cover" />
-                  ) : null}
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" size="sm" variant="outline" onClick={() => setPreviewBanner(banner)}>
-                      <Eye className="mr-2 size-4" />
-                      Preview
-                    </Button>
-                    <Button type="button" size="sm" variant="outline" onClick={() => startEdit(banner)}>
-                      Edit
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => setDeleteUid(banner.uid)}
-                      disabled={deleteMut.isPending}
-                    >
-                      <Trash2 className="mr-2 size-4" />
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            );
-          })
+                </StandardEntityCard>
+              );
+            })}
+          </StandardEntityGrid>
         )}
-      </div>
+        <StandardListPagination
+          page={page}
+          totalPages={totalPages}
+          total={total}
+          pageSize={pageSize}
+          isFetching={bannersQuery.isFetching && !bannersQuery.isLoading}
+          onPageChange={setPage}
+          onPageSizeChange={handlePageSizeChange}
+          dataTour="banners-pagination"
+          className="rounded-lg border border-border"
+        />
+      </FeatureShell>
 
       <BannerFormDialog
         open={editingUid !== null}
@@ -939,6 +1072,6 @@ export function OrganisationBannersSection() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

@@ -178,6 +178,8 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
   '/usage': featureTour('/usage', 'usage'),
   '/products': featureTour('/products', 'products', { actions: true }),
   '/news': featureTour('/news', 'news', { actions: true }),
+  '/banners': featureTour('/banners', 'banners', { actions: true, filters: true }),
+  '/call-quality': featureTour('/call-quality', 'callQuality'),
   '/sales-tips': featureTour('/sales-tips', 'sales-tips', { actions: true }),
   '/resellers': featureTour('/resellers', 'resellers', { actions: true }),
   '/rewards': featureTour('/rewards', 'rewards'),

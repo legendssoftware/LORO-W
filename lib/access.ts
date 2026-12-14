@@ -597,6 +597,15 @@ function isSettingsPath(pathNormalized: string): boolean {
     );
 }
 
+function isOrgSettingsPagePath(pathNormalized: string): boolean {
+    return (
+        pathNormalized === "/banners" ||
+        pathNormalized.startsWith("/banners/") ||
+        pathNormalized === "/call-quality" ||
+        pathNormalized.startsWith("/call-quality/")
+    );
+}
+
 /** True when the user is a linked-client portal user (not staff CRM "clients" page). */
 export function isClientPortalUser(accessLevel: string | undefined): boolean {
     return normalize(accessLevel) === "client";
@@ -639,6 +648,10 @@ export function canAccess(
 
     if (isSettingsPath(pathNormalized)) {
         return canAccessUserSettings(accessLevel);
+    }
+
+    if (isOrgSettingsPagePath(pathNormalized)) {
+        return canAccessOrgSettings(accessLevel);
     }
 
     if (
@@ -821,6 +834,12 @@ export const STAFF_SIDEBAR_ROUTES: { path: string; label: string }[] = [
 /** Sidebar item for user settings (calendar for all staff; org tabs for admin / owner / manager). */
 export const STAFF_SETTINGS_ROUTE = { path: "/settings", label: "Settings" } as const;
 
+/** Org-admin Account routes (banners + call quality scorecard). */
+export const STAFF_ORG_SETTINGS_ROUTES = [
+  { path: "/banners", label: "Banners" },
+  { path: "/call-quality", label: "Call quality" },
+] as const;
+
 /**
  * Whether the user may assign, cancel, and otherwise run ePOD dispatch.
  * Admin, manager, and owner qualify. Workforce type management qualifies on its own.
@@ -988,7 +1007,13 @@ export function getAllowedRoutes(
     }
 
     if (!RESTRICTED_ACCESS_LEVELS.has(level)) {
-        return fullNav;
+        const accountRoutes: AllowedRoute[] = canAccessUserSettings(accessLevel)
+            ? [STAFF_SETTINGS_ROUTE]
+            : [];
+        if (canAccessOrgSettings(accessLevel)) {
+            accountRoutes.push(...STAFF_ORG_SETTINGS_ROUTES);
+        }
+        return [...fullNav, ...accountRoutes];
     }
 
     const gapRouteAllowed = (path: string): boolean => {
@@ -1075,7 +1100,11 @@ export function getAllowedRoutes(
     }
 
     if (canAccessUserSettings(accessLevel)) {
-        return [...restrictedNav, STAFF_SETTINGS_ROUTE];
+        const accountRoutes: AllowedRoute[] = [STAFF_SETTINGS_ROUTE];
+        if (canAccessOrgSettings(accessLevel)) {
+            accountRoutes.push(...STAFF_ORG_SETTINGS_ROUTES);
+        }
+        return [...restrictedNav, ...accountRoutes];
     }
 
     return restrictedNav;

@@ -1,6 +1,6 @@
 {
   "pageTitle": "Settings",
-  "pageDescription": "Manage organisation profile, appearance, regional defaults, hours, branches, scrapping, notices, and app banners.",
+  "pageDescription": "Manage organisation profile and appearance, regional defaults, hours, branches, scrapping, notices, and performance policy.",
   "pageDescriptionCalendarOnly": "Connect your Outlook or Google Calendar using your LORO account email.",
   "yourLanguage": "Your language",
   "yourLanguageDescription": "This choice is yours. Auto follows your device language or country. It does not change the organisation locale below.",

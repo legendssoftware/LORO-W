@@ -300,6 +300,16 @@ export const PAGE_COPY = {
     description:
       'Manage the loyalty catalogue, member profiles, claim history, and programme analytics.',
   },
+  banners: {
+    title: 'Banners — App carousel & promotions',
+    description:
+      'Create, schedule, and order promotional banners for the mobile app Home and Sales carousels.',
+  },
+  callQuality: {
+    title: 'Call quality — AI scorecard settings',
+    description:
+      'Configure the AI call quality scorecard, metrics, coaching prompts, and review thresholds for your organisation.',
+  },
   settings: {
     title: 'Settings - Brand, branches & defaults under your control',
     description:

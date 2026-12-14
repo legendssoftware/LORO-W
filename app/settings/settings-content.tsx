@@ -111,8 +111,6 @@ import {
   User,
   CalendarDays,
   Megaphone,
-  ImageIcon,
-  PhoneCall,
   MapPin,
   ShieldCheck,
   BookOpen,
@@ -121,8 +119,6 @@ import { CalendarIntegrationsSection } from '@/components/settings/calendar-inte
 import { UserNotificationPreferencesSection } from '@/components/settings/user-notification-preferences-section';
 import { OrganisationCalendarSettingsSection } from '@/components/settings/organisation-calendar-settings-section';
 import { OrganisationNoticesSection } from '@/components/settings/organisation-notices-section';
-import { OrganisationBannersSection } from '@/components/settings/organisation-banners-section';
-import { CallQualitySettingsSection } from '@/components/settings/call-quality-settings-section';
 import { PerformancePolicySettingsSection } from '@/components/settings/performance-policy-settings-section';
 import { ApifyLeadJobsSection } from '@/components/settings/apify-lead-jobs-section';
 import { KnowledgeCentreSettingsSection } from '@/components/settings/knowledge/knowledge-centre-settings-section';
@@ -389,7 +385,7 @@ function Row({
   );
 }
 
-type SettingsTab = 'profile' | 'appearance' | 'regional' | 'hours' | 'branches' | 'calendar' | 'scrapping' | 'notices' | 'banners' | 'call-quality' | 'performance-policy' | 'knowledge' | 'webhooks' | 'notifications';
+type SettingsTab = 'profile' | 'regional' | 'hours' | 'branches' | 'calendar' | 'scrapping' | 'notices' | 'performance-policy' | 'knowledge' | 'webhooks' | 'notifications';
 
 function addressPostalCode(addr: BranchListItem['address']): string {
   if (!addr) return '';
@@ -1473,16 +1469,6 @@ export function SettingsContent() {
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => setActiveTab('appearance')}
-              className={tabBtnClass('appearance')}
-            >
-              <Palette className="mr-2 size-4" />
-              {t('chrome.tabs.appearance')}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
               onClick={() => setActiveTab('regional')}
               className={tabBtnClass('regional')}
               data-tour="settings-tab-regional"
@@ -1544,31 +1530,11 @@ export function SettingsContent() {
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => setActiveTab('banners')}
-              className={tabBtnClass('banners')}
-            >
-              <ImageIcon className="mr-2 size-4" />
-              {t('chrome.tabs.banners')}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
               onClick={() => setActiveTab('performance-policy')}
               className={tabBtnClass('performance-policy')}
             >
               <ShieldCheck className="mr-2 size-4" />
               {t('chrome.tabs.performancePolicy')}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setActiveTab('call-quality')}
-              className={tabBtnClass('call-quality')}
-            >
-              <PhoneCall className="mr-2 size-4" />
-              {t('chrome.tabs.callQuality')}
             </Button>
             <Button
               type="button"
@@ -1596,334 +1562,334 @@ export function SettingsContent() {
           </div>
 
           {activeTab === 'profile' && (
-            <div className={PANEL_CLASS} data-tour="settings-active-panel">
-              <div className="px-6 pt-6">
-                <h2 className="text-lg font-medium">{t('chrome.sections.orgProfile.title')}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {t('chrome.sections.orgProfile.description')}
-                </p>
-              </div>
-              <Separator className="mt-4" />
-              <div className="px-6">
-                <Row title={t('chrome.sections.orgName.title')} description={t('chrome.sections.orgName.description')}>
-                  <Input
-                    id="org-name"
-                    value={profileForm.name}
-                    onChange={(e) =>
-                      setProfileForm((s) => ({ ...s, name: e.target.value }))
-                    }
-                    placeholder={t('placeholders.organisationName')}
-                    aria-required
-                  />
-                </Row>
-                <Separator />
-                <Row title={t('chrome.sections.orgAlias.title')} description={t('chrome.sections.orgAlias.description')}>
-                  <Input
-                    id="org-alias"
-                    value={profileForm.alias}
-                    onChange={(e) =>
-                      setProfileForm((s) => ({ ...s, alias: e.target.value }))
-                    }
-                    placeholder={t('placeholders.shortName')}
-                  />
-                </Row>
-                <Separator />
-                <Row title={t('chrome.sections.orgStatus.title')} description={t('chrome.sections.orgStatus.description')}>
-                  <Select
-                    value={profileForm.status}
-                    onValueChange={(v) =>
-                      setProfileForm((s) => ({ ...s, status: v }))
-                    }
-                  >
-                    <SelectTrigger id="org-status" className="max-w-xs bg-background border-border">
-                      {/* 
-                        Radix SelectValue renders the selected SelectItem's ItemText.
-                        Our SelectItems include an icon + label, so rendering an icon here
-                        duplicates the selected icon (the bug shown in screenshots).
-                      */}
-                      <SelectValue placeholder={t('placeholders.status')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {!optionByValue(ORG_STATUS_SELECT_OPTIONS, profileForm.status) ? (
-                        <SelectItem value={profileForm.status}>
-                          <div className="flex items-center gap-2">
-                            <HelpCircle className="size-4 shrink-0" />
-                            {profileForm.status}
-                          </div>
-                        </SelectItem>
-                      ) : null}
-                      {ORG_STATUS_SELECT_OPTIONS.map(({ value, label, Icon }) => (
-                        <SelectItem key={value} value={value}>
-                          <div className="flex items-center gap-2">
-                            <Icon className="size-4 shrink-0" />
-                            {label}
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Row>
-                <Separator />
-                <Row title={t('chrome.sections.contact.title')} description={t('chrome.sections.contact.description')}>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="org-email">{t('forms.email')}</Label>
-                      <Input
-                        id="org-email"
-                        type="email"
-                        value={profileForm.email}
-                        onChange={(e) =>
-                          setProfileForm((s) => ({ ...s, email: e.target.value }))
-                        }
-                        placeholder={formPlaceholder(tCommon, 'email')}
-                        className="bg-background border-border"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="org-phone">{t('forms.phone')}</Label>
-                      <Input
-                        id="org-phone"
-                        value={profileForm.phone}
-                        onChange={(e) =>
-                          setProfileForm((s) => ({ ...s, phone: e.target.value }))
-                        }
-                        placeholder={t('placeholders.phoneLocal')}
-                        className="bg-background border-border"
-                      />
-                    </div>
-                    <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="org-website">{t('forms.website')}</Label>
-                      <Input
-                        id="org-website"
-                        value={profileForm.website}
-                        onChange={(e) =>
-                          setProfileForm((s) => ({ ...s, website: e.target.value }))
-                        }
-                        placeholder={t('placeholders.websiteZa')}
-                        className="bg-background border-border"
-                      />
-                    </div>
-                    <div className="space-y-2 sm:col-span-2">
-                      <Label className="text-foreground">{t('forms.logo')}</Label>
-                      <LogoField
-                        client={client}
-                        value={profileForm.logo}
-                        onChange={(logo) => setProfileForm((s) => ({ ...s, logo }))}
-                        urlInputId="org-logo"
-                      />
-                    </div>
-                  </div>
-                </Row>
-                <Separator />
-                <Row title={t('chrome.sections.address.title')} description={t('chrome.sections.address.description')}>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {[
-                      ['street', t('forms.street'), profileForm.street],
-                      ['suburb', t('forms.suburb'), profileForm.suburb],
-                      ['city', t('forms.city'), profileForm.city],
-                      ['state', t('forms.province'), profileForm.state],
-                      ['country', t('forms.country'), profileForm.country],
-                      ['postalCode', t('forms.postalCode'), profileForm.postalCode],
-                    ].map(([key, label, val]) => (
-                      <div key={key as string} className="space-y-2">
-                        <Label htmlFor={`addr-${key}`}>{label}</Label>
-                        <Input
-                          id={`addr-${key}`}
-                          value={val as string}
-                          onChange={(e) =>
-                            setProfileForm((s) => ({
-                              ...s,
-                              [key as string]: e.target.value,
-                            }))
-                          }
-                          placeholder={addressFieldPlaceholder(tCommon, key)}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </Row>
-              </div>
-              <div
-                className="flex justify-end gap-2 border-t border-border px-6 py-4"
-                data-tour="settings-panel-actions"
-              >
-                <Button type="button" variant="cancel" onClick={resetProfile}>
-                  {tCommon('cancel')}
-                </Button>
-                <Button
-                  type="button"
-                  variant="success"
-                  onClick={() => patchProfileMut.mutate()}
-                  disabled={!profileOrg || patchProfileMut.isPending}
-                >
-                  {tCommon('saveChanges')}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'appearance' && (
-            <div className={PANEL_CLASS} data-tour="settings-active-panel">
-              <div className="px-6 pt-6">
-                <h2 className="text-lg font-medium">{t('chrome.sections.appearance.title')}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {t('chrome.sections.appearance.description')}
-                </p>
-              </div>
-              <Separator className="mt-4" />
-              <div className="px-6">
-                <Row
-                  title={t('chrome.sections.brandColour.title')}
-                  description={t('chrome.sections.brandColour.description')}
-                >
-                  <div className="flex flex-wrap items-center gap-3">
-                    <input
-                      type="color"
-                      aria-label={t('forms.primaryColour')}
-                      value={
-                        appearanceForm.primaryColor?.startsWith('#')
-                          ? appearanceForm.primaryColor
-                          : '#444CE7'
-                      }
-                      onChange={(e) =>
-                        setAppearanceForm((s) => ({
-                          ...s,
-                          primaryColor: e.target.value,
-                        }))
-                      }
-                      className="h-10 w-14 cursor-pointer rounded border border-input bg-background"
-                    />
+            <div className="space-y-6" data-tour="settings-active-panel">
+              <div className={PANEL_CLASS}>
+                <div className="px-6 pt-6">
+                  <h2 className="text-lg font-medium">{t('chrome.sections.orgProfile.title')}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t('chrome.sections.orgProfile.description')}
+                  </p>
+                </div>
+                <Separator className="mt-4" />
+                <div className="px-6">
+                  <Row title={t('chrome.sections.orgName.title')} description={t('chrome.sections.orgName.description')}>
                     <Input
-                      className="max-w-[120px] font-mono text-sm"
-                      value={appearanceForm.primaryColor}
+                      id="org-name"
+                      value={profileForm.name}
                       onChange={(e) =>
-                        setAppearanceForm((s) => ({
-                          ...s,
-                          primaryColor: e.target.value,
-                        }))
+                        setProfileForm((s) => ({ ...s, name: e.target.value }))
                       }
-                      placeholder={t('placeholders.hexPrimary')}
-                      aria-label={t('forms.primaryColourHex')}
+                      placeholder={t('placeholders.organisationName')}
+                      aria-required
                     />
-                  </div>
-                </Row>
-                <Separator />
-                <Row title={t('chrome.sections.additionalColours.title')} description={t('chrome.sections.additionalColours.description')}>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {(
-                      [
-                        ['secondaryColor', t('forms.secondaryColour')],
-                        ['accentColor', t('forms.accentColour')],
-                        ['errorColor', t('forms.errorColour')],
-                        ['successColor', t('forms.successColour')],
-                      ] as const
-                    ).map(([key, label]) => (
-                      <div key={key} className="space-y-2">
-                        <Label htmlFor={key}>{label}</Label>
+                  </Row>
+                  <Separator />
+                  <Row title={t('chrome.sections.orgAlias.title')} description={t('chrome.sections.orgAlias.description')}>
+                    <Input
+                      id="org-alias"
+                      value={profileForm.alias}
+                      onChange={(e) =>
+                        setProfileForm((s) => ({ ...s, alias: e.target.value }))
+                      }
+                      placeholder={t('placeholders.shortName')}
+                    />
+                  </Row>
+                  <Separator />
+                  <Row title={t('chrome.sections.orgStatus.title')} description={t('chrome.sections.orgStatus.description')}>
+                    <Select
+                      value={profileForm.status}
+                      onValueChange={(v) =>
+                        setProfileForm((s) => ({ ...s, status: v }))
+                      }
+                    >
+                      <SelectTrigger id="org-status" className="max-w-xs bg-background border-border">
+                        {/* 
+                          Radix SelectValue renders the selected SelectItem's ItemText.
+                          Our SelectItems include an icon + label, so rendering an icon here
+                          duplicates the selected icon (the bug shown in screenshots).
+                        */}
+                        <SelectValue placeholder={t('placeholders.status')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {!optionByValue(ORG_STATUS_SELECT_OPTIONS, profileForm.status) ? (
+                          <SelectItem value={profileForm.status}>
+                            <div className="flex items-center gap-2">
+                              <HelpCircle className="size-4 shrink-0" />
+                              {profileForm.status}
+                            </div>
+                          </SelectItem>
+                        ) : null}
+                        {ORG_STATUS_SELECT_OPTIONS.map(({ value, label, Icon }) => (
+                          <SelectItem key={value} value={value}>
+                            <div className="flex items-center gap-2">
+                              <Icon className="size-4 shrink-0" />
+                              {label}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Row>
+                  <Separator />
+                  <Row title={t('chrome.sections.contact.title')} description={t('chrome.sections.contact.description')}>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="org-email">{t('forms.email')}</Label>
                         <Input
-                          id={key}
-                          value={appearanceForm[key]}
+                          id="org-email"
+                          type="email"
+                          value={profileForm.email}
                           onChange={(e) =>
-                            setAppearanceForm((s) => ({ ...s, [key]: e.target.value }))
+                            setProfileForm((s) => ({ ...s, email: e.target.value }))
                           }
-                          placeholder={t('placeholders.hexBlack')}
-                          className="font-mono text-sm"
+                          placeholder={formPlaceholder(tCommon, 'email')}
+                          className="bg-background border-border"
                         />
                       </div>
-                    ))}
-                  </div>
-                </Row>
-                <Separator />
-                <Row title={t('chrome.sections.logo.title')} description={t('chrome.sections.logo.description')}>
-                  <div className="space-y-3">
-                    <LogoField
-                      client={client}
-                      value={appearanceForm.logoUrl}
-                      onChange={(logoUrl) =>
-                        setAppearanceForm((s) => ({ ...s, logoUrl }))
-                      }
-                      urlInputId="appearance-logo"
-                    />
-                    <div className="space-y-2">
-                      <Label htmlFor="appearance-logo-alt">{t('forms.altText')}</Label>
-                      <Input
-                        id="appearance-logo-alt"
-                        value={appearanceForm.logoAltText}
+                      <div className="space-y-2">
+                        <Label htmlFor="org-phone">{t('forms.phone')}</Label>
+                        <Input
+                          id="org-phone"
+                          value={profileForm.phone}
+                          onChange={(e) =>
+                            setProfileForm((s) => ({ ...s, phone: e.target.value }))
+                          }
+                          placeholder={t('placeholders.phoneLocal')}
+                          className="bg-background border-border"
+                        />
+                      </div>
+                      <div className="space-y-2 sm:col-span-2">
+                        <Label htmlFor="org-website">{t('forms.website')}</Label>
+                        <Input
+                          id="org-website"
+                          value={profileForm.website}
+                          onChange={(e) =>
+                            setProfileForm((s) => ({ ...s, website: e.target.value }))
+                          }
+                          placeholder={t('placeholders.websiteZa')}
+                          className="bg-background border-border"
+                        />
+                      </div>
+                      <div className="space-y-2 sm:col-span-2">
+                        <Label className="text-foreground">{t('forms.logo')}</Label>
+                        <LogoField
+                          client={client}
+                          value={profileForm.logo}
+                          onChange={(logo) => setProfileForm((s) => ({ ...s, logo }))}
+                          urlInputId="org-logo"
+                        />
+                      </div>
+                    </div>
+                  </Row>
+                  <Separator />
+                  <Row title={t('chrome.sections.address.title')} description={t('chrome.sections.address.description')}>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {[
+                        ['street', t('forms.street'), profileForm.street],
+                        ['suburb', t('forms.suburb'), profileForm.suburb],
+                        ['city', t('forms.city'), profileForm.city],
+                        ['state', t('forms.province'), profileForm.state],
+                        ['country', t('forms.country'), profileForm.country],
+                        ['postalCode', t('forms.postalCode'), profileForm.postalCode],
+                      ].map(([key, label, val]) => (
+                        <div key={key as string} className="space-y-2">
+                          <Label htmlFor={`addr-${key}`}>{label}</Label>
+                          <Input
+                            id={`addr-${key}`}
+                            value={val as string}
+                            onChange={(e) =>
+                              setProfileForm((s) => ({
+                                ...s,
+                                [key as string]: e.target.value,
+                              }))
+                            }
+                            placeholder={addressFieldPlaceholder(tCommon, key)}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </Row>
+                </div>
+                <div
+                  className="flex justify-end gap-2 border-t border-border px-6 py-4"
+                  data-tour="settings-panel-actions"
+                >
+                  <Button type="button" variant="cancel" onClick={resetProfile}>
+                    {tCommon('cancel')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="success"
+                    onClick={() => patchProfileMut.mutate()}
+                    disabled={!profileOrg || patchProfileMut.isPending}
+                  >
+                    {tCommon('saveChanges')}
+                  </Button>
+                </div>
+              </div>
+
+              <div className={PANEL_CLASS}>
+                <div className="px-6 pt-6">
+                  <h2 className="flex items-center gap-2 text-lg font-medium">
+                    <Palette className="size-5" />
+                    {t('chrome.sections.appearance.title')}
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t('chrome.sections.appearance.description')}
+                  </p>
+                </div>
+                <Separator className="mt-4" />
+                <div className="px-6">
+                  <Row
+                    title={t('chrome.sections.brandColour.title')}
+                    description={t('chrome.sections.brandColour.description')}
+                  >
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input
+                        type="color"
+                        aria-label={t('forms.primaryColour')}
+                        value={
+                          appearanceForm.primaryColor?.startsWith('#')
+                            ? appearanceForm.primaryColor
+                            : '#444CE7'
+                        }
                         onChange={(e) =>
                           setAppearanceForm((s) => ({
                             ...s,
-                            logoAltText: e.target.value,
+                            primaryColor: e.target.value,
                           }))
                         }
-                        placeholder={t('placeholders.altText')}
-                        className="bg-background border-border"
+                        className="h-10 w-14 cursor-pointer rounded border border-input bg-background"
+                      />
+                      <Input
+                        className="max-w-[120px] font-mono text-sm"
+                        value={appearanceForm.primaryColor}
+                        onChange={(e) =>
+                          setAppearanceForm((s) => ({
+                            ...s,
+                            primaryColor: e.target.value,
+                          }))
+                        }
+                        placeholder={t('placeholders.hexPrimary')}
+                        aria-label={t('forms.primaryColourHex')}
                       />
                     </div>
-                  </div>
-                </Row>
-                <Separator />
-                <Row
-                  title={t('chrome.sections.dashboardOptions.title')}
-                  description={t('chrome.sections.dashboardOptions.description')}
-                >
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="chart-layout">{t('forms.dashboardCharts')}</Label>
-                      <Select
-                        value={regionalForm.chartLayout}
-                        onValueChange={(value) =>
-                          setRegionalForm((current) => ({
-                            ...current,
-                            chartLayout: value as 'compact' | 'comfortable',
-                          }))
-                        }
-                      >
-                        <SelectTrigger id="chart-layout"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="comfortable">{t('chrome.sections.dashboardOptions.comfortable')}</SelectItem>
-                          <SelectItem value="compact">{t('chrome.sections.dashboardOptions.compact')}</SelectItem>
-                        </SelectContent>
-                      </Select>
+                  </Row>
+                  <Separator />
+                  <Row title={t('chrome.sections.additionalColours.title')} description={t('chrome.sections.additionalColours.description')}>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {(
+                        [
+                          ['secondaryColor', t('forms.secondaryColour')],
+                          ['accentColor', t('forms.accentColour')],
+                          ['errorColor', t('forms.errorColour')],
+                          ['successColor', t('forms.successColour')],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <div key={key} className="space-y-2">
+                          <Label htmlFor={key}>{label}</Label>
+                          <Input
+                            id={key}
+                            value={appearanceForm[key]}
+                            onChange={(e) =>
+                              setAppearanceForm((s) => ({ ...s, [key]: e.target.value }))
+                            }
+                            placeholder={t('placeholders.hexBlack')}
+                            className="font-mono text-sm"
+                          />
+                        </div>
+                      ))}
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="cookie-banner">{t('forms.cookieBanner')}</Label>
-                      <Select
-                        value={regionalForm.showCookieBanner ? 'on' : 'off'}
-                        onValueChange={(value) =>
-                          setRegionalForm((current) => ({
-                            ...current,
-                            showCookieBanner: value === 'on',
-                          }))
+                  </Row>
+                  <Separator />
+                  <Row title={t('chrome.sections.logo.title')} description={t('chrome.sections.logo.description')}>
+                    <div className="space-y-3">
+                      <LogoField
+                        client={client}
+                        value={appearanceForm.logoUrl}
+                        onChange={(logoUrl) =>
+                          setAppearanceForm((s) => ({ ...s, logoUrl }))
                         }
-                      >
-                        <SelectTrigger id="cookie-banner"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="off">{t('chrome.sections.dashboardOptions.hidden')}</SelectItem>
-                          <SelectItem value="on">{t('chrome.sections.dashboardOptions.shownOnHome')}</SelectItem>
-                        </SelectContent>
-                      </Select>
+                        urlInputId="appearance-logo"
+                      />
+                      <div className="space-y-2">
+                        <Label htmlFor="appearance-logo-alt">{t('forms.altText')}</Label>
+                        <Input
+                          id="appearance-logo-alt"
+                          value={appearanceForm.logoAltText}
+                          onChange={(e) =>
+                            setAppearanceForm((s) => ({
+                              ...s,
+                              logoAltText: e.target.value,
+                            }))
+                          }
+                          placeholder={t('placeholders.altText')}
+                          className="bg-background border-border"
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <Button type="button" className="mt-3" onClick={() => saveSettingsMut.mutate()} disabled={saveSettingsMut.isPending}>
-                    {t('chrome.sections.dashboardOptions.save')}
+                  </Row>
+                  <Separator />
+                  <Row
+                    title={t('chrome.sections.dashboardOptions.title')}
+                    description={t('chrome.sections.dashboardOptions.description')}
+                  >
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="chart-layout">{t('forms.dashboardCharts')}</Label>
+                        <Select
+                          value={regionalForm.chartLayout}
+                          onValueChange={(value) =>
+                            setRegionalForm((current) => ({
+                              ...current,
+                              chartLayout: value as 'compact' | 'comfortable',
+                            }))
+                          }
+                        >
+                          <SelectTrigger id="chart-layout"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="comfortable">{t('chrome.sections.dashboardOptions.comfortable')}</SelectItem>
+                            <SelectItem value="compact">{t('chrome.sections.dashboardOptions.compact')}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="cookie-banner">{t('forms.cookieBanner')}</Label>
+                        <Select
+                          value={regionalForm.showCookieBanner ? 'on' : 'off'}
+                          onValueChange={(value) =>
+                            setRegionalForm((current) => ({
+                              ...current,
+                              showCookieBanner: value === 'on',
+                            }))
+                          }
+                        >
+                          <SelectTrigger id="cookie-banner"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="off">{t('chrome.sections.dashboardOptions.hidden')}</SelectItem>
+                            <SelectItem value="on">{t('chrome.sections.dashboardOptions.shownOnHome')}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <Button type="button" className="mt-3" onClick={() => saveSettingsMut.mutate()} disabled={saveSettingsMut.isPending}>
+                      {t('chrome.sections.dashboardOptions.save')}
+                    </Button>
+                  </Row>
+                </div>
+                <div className="flex justify-end gap-2 border-t border-border px-6 py-4">
+                  <Button type="button" variant="cancel" onClick={resetAppearance}>
+                    {tCommon('cancel')}
                   </Button>
-                </Row>
-              </div>
-              <div
-                className="flex justify-end gap-2 border-t border-border px-6 py-4"
-                data-tour="settings-panel-actions"
-              >
-                <Button type="button" variant="cancel" onClick={resetAppearance}>
-                  {tCommon('cancel')}
-                </Button>
-                <Button
-                  type="button"
-                  variant="success"
-                  onClick={() => saveAppearanceMut.mutate()}
-                  disabled={saveAppearanceMut.isPending}
-                >
-                  {tCommon('saveChanges')}
-                </Button>
+                  <Button
+                    type="button"
+                    variant="success"
+                    onClick={() => saveAppearanceMut.mutate()}
+                    disabled={saveAppearanceMut.isPending}
+                  >
+                    {tCommon('saveChanges')}
+                  </Button>
+                </div>
               </div>
             </div>
           )}
@@ -3581,17 +3547,10 @@ export function SettingsContent() {
             <OrganisationNoticesSection />
           )}
 
-          {activeTab === 'banners' && (
-            <OrganisationBannersSection />
-          )}
-
           {activeTab === 'performance-policy' && orgRef && (
             <PerformancePolicySettingsSection orgRef={orgRef} />
           )}
 
-          {activeTab === 'call-quality' && orgRef && (
-            <CallQualitySettingsSection orgRef={orgRef} />
-          )}
           {activeTab === 'knowledge' && <KnowledgeCentreSettingsSection />}
 
           {activeTab === 'webhooks' && canManageWebhooks(backendUserData?.accessLevel) ? <WebhooksSection /> : null}

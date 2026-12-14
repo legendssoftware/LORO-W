@@ -56,7 +56,7 @@ const SECTION_PATHS: Record<NavSectionId, readonly string[]> = {
   finance: ["/claims", "/approvals"],
   insights: ["/reports", "/performance", "/usage"],
   commerce: ["/store", "/orders", "/projects"],
-  account: ["/settings", "/account"],
+  account: ["/settings", "/banners", "/call-quality", "/account"],
 };
 
 export type GroupedNavSection<T> = {

@@ -12,6 +12,7 @@ import {
   canAccessCompetitors,
   canAccessPerformanceTracker,
   canAccessReports,
+  canAccessOrgSettings,
   canAccessUserSettings,
   canAccessWellbeingDashboard,
   canAccessDocuments,
@@ -34,6 +35,7 @@ import {
   getClientSidebarRoutes,
   isClientPortalUser,
   isStaffDashboardVisible,
+  STAFF_ORG_SETTINGS_ROUTES,
   STAFF_SETTINGS_ROUTE,
   STAFF_SIDEBAR_ROUTES,
   type PerformanceAccessUser,
@@ -82,6 +84,8 @@ import {
   Trophy,
   Gift,
   BookOpen,
+  ImageIcon,
+  PhoneCall,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FaqModal } from "@/components/faq-modal";
@@ -146,6 +150,8 @@ const ROUTE_ICONS: Record<
   "/wellbeing": HeartPulse,
   "/iot": CpuIcon,
   "/settings": SettingsIcon,
+  "/banners": ImageIcon,
+  "/call-quality": PhoneCall,
   "/store": ShoppingBag,
   "/orders": Package,
   "/projects": FolderKanban,
@@ -190,10 +196,11 @@ function getSidebarRoutes(profile: PerformanceAccessUser | null | undefined, app
       if (r.path === "/loyalty") return canAccessLoyalty(accessLevel);
       return true;
     });
-    return [
-      ...staffRoutes,
+    const accountRoutes = [
       ...(canAccessUserSettings(accessLevel) ? [STAFF_SETTINGS_ROUTE] : []),
+      ...(canAccessOrgSettings(accessLevel) ? [...STAFF_ORG_SETTINGS_ROUTES] : []),
     ];
+    return [...staffRoutes, ...accountRoutes];
   }
 
   return getAllowedRoutes(accessLevel, approvableTypes, profile);

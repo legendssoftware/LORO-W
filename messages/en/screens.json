@@ -961,6 +961,15 @@
       "title": "News",
       "description": "Organisation announcements."
     },
+    "banners": {
+      "title": "Banners",
+      "description": "Manage carousel banners shown in the mobile app. Publish, schedule, and set play order for Home and Sales."
+    },
+    "callQuality": {
+      "title": "Call quality",
+      "description": "Configure the AI call quality scorecard, metrics, coaching prompts, and review thresholds.",
+      "missingOrg": "No organisation is linked to your account, so call quality settings cannot load."
+    },
     "salesTips": {
       "title": "Sales tips",
       "description": "Edit the catalogue. Home still shows the tip of the day."
@@ -1294,6 +1303,34 @@
       "content": {
         "title": "Edit a post",
         "description": "Click a row to change that announcement. Update the title or the message, then save. The list shows the saved version, not the text still sitting in the form. People reading the news see the post after the save, not while you are still editing."
+      }
+    },
+    "banners": {
+      "header": {
+        "title": "Banners",
+        "description": "Banners drive the mobile app carousel on Home and Sales. Create or generate banners, publish them, and choose which ones play and in what order. Position 1 plays first."
+      },
+      "actions": {
+        "title": "Create and refresh",
+        "description": "Use New banner for a manual draft, Generate with AI for suggestions that count toward the daily limit, or Refresh to reload the list from the server."
+      },
+      "filters": {
+        "title": "Filter the list",
+        "description": "Narrow by schedule status or category, switch list and grid view, and search by title or description."
+      },
+      "content": {
+        "title": "Carousel and table",
+        "description": "The strip at the top is the active carousel order. The table lists every banner so you can publish, preview, edit, delete, or add one to the carousel."
+      }
+    },
+    "callQuality": {
+      "header": {
+        "title": "Call quality",
+        "description": "This page sets how AI scores outbound calls. Turn the scorecard on, set daily targets and review thresholds, and define the metrics and coaching prompt your managers see."
+      },
+      "content": {
+        "title": "Scorecard settings",
+        "description": "Edit the scorecard switches, metrics table, and coaching prompt, then save. Changes apply to new scored calls for your organisation."
       }
     },
     "sales-tips": {
