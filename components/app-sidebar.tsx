@@ -249,14 +249,14 @@ export function AppSidebar() {
           />
           <SidebarTrigger className="absolute right-3 md:static" />
         </SidebarHeader>
-        <SidebarContent className="justify-start">
+        <SidebarContent className="justify-start" data-tour="nav-sidebar">
           {sections.map((section, index) => (
             <SidebarGroup
               key={section.id}
               className="py-1 group-data-[state=expanded]:motion-safe:animate-in group-data-[state=expanded]:motion-safe:fade-in-0 group-data-[state=expanded]:motion-safe:slide-in-from-left-2 group-data-[state=expanded]:motion-safe:duration-300 group-data-[state=expanded]:motion-safe:fill-mode-both"
               style={{ animationDelay: `${Math.min(index, 6) * 30}ms` }}
             >
-              <SidebarGroupLabel>
+              <SidebarGroupLabel data-tour={`nav-section-${section.id}`}>
                 {t(section.id, { defaultValue: section.id })}
               </SidebarGroupLabel>
               <SidebarGroupContent className="w-full">
@@ -279,6 +279,7 @@ export function AppSidebar() {
                         >
                           <Link
                             href={route.path}
+                            data-tour={`nav-link-${route.path}`}
                             onClick={closeSidebar}
                             onPointerEnter={() => {
                               if (route.path === "/dashboard" && !isClient) {
@@ -308,6 +309,7 @@ export function AppSidebar() {
           </div>
           <Button
             variant="ghost"
+            data-tour="nav-faq"
             className="w-full justify-center gap-3 px-3 py-2 text-center text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:justify-start md:text-left"
             aria-label={t("faq")}
             onClick={() => setFaqOpen(true)}
@@ -317,6 +319,7 @@ export function AppSidebar() {
           </Button>
           <Button
             variant="ghost"
+            data-tour="nav-support"
             className={cn(
               "w-full justify-center gap-3 px-3 py-2 text-center text-sm font-medium hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:justify-start md:text-left",
               isCallActive && "text-red-500 hover:text-red-600",

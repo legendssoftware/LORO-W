@@ -13,7 +13,7 @@ import {
   writeVisualiserTourState,
 } from '@/lib/visualiser-tour-storage';
 import { useMonthlyPageTour } from '@/lib/use-monthly-page-tour';
-import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
+import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
 const SEL_HEADER = '[data-tour="visualiser-page-header"]';
 const SEL_ACTIONS = '[data-tour="visualiser-header-actions"]';
@@ -63,7 +63,7 @@ export function VisualiserTour() {
   const pathname = usePathname();
   const { isLoaded, isSignedIn, userId } = useAuth();
   const { backendUserData } = useSessionSync();
-  const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
+  const blockTours = usePageTourGate();
   const allowed = canAccessCompetitors(backendUserData?.accessLevel);
 
   const enabled = useMemo(

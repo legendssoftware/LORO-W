@@ -13,7 +13,7 @@ import {
   writePerformanceTourState,
 } from '@/lib/performance-tour-storage';
 import { useMonthlyPageTour } from '@/lib/use-monthly-page-tour';
-import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
+import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
 const SEL_HEADER = '[data-tour="performance-page-header"]';
 const SEL_TOOLBAR = '[data-tour="performance-toolbar"]';
@@ -91,7 +91,7 @@ export function PerformanceTour() {
   const pathname = usePathname();
   const { isLoaded, isSignedIn, userId } = useAuth();
   const { backendUserData } = useSessionSync();
-  const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
+  const blockTours = usePageTourGate();
   const allowed = canAccessPerformanceTracker(backendUserData);
 
   const enabled = useMemo(

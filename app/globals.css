@@ -214,6 +214,19 @@ body {
   border-right-color: transparent;
 }
 
+/* Sidebar chrome is z-index 100001 so maps stay underneath. The tour overlay
+   defaults to 10000, which leaves the card floating over the page with no
+   cutout on the menu item. Lift it above the sidebar; the popover stays higher. */
+body.driver-active .driver-overlay {
+  z-index: 100050 !important;
+}
+
+/* Driver disables pointer events on the page. Keep the menu close control
+   usable so the home tour can be paused from it. */
+body.driver-active [data-sidebar="trigger"] {
+  pointer-events: auto !important;
+}
+
 .font-serif {
   font-family: var(--font-serif);
 }

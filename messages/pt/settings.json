@@ -266,8 +266,7 @@
       "performancePolicy": "Política de desempenho",
       "callQuality": "Qualidade das chamadas",
       "webhooks": "Webhooks",
-      "notifications": "Notificações",
-      "knowledge": "Centro de Conhecimento"
+      "notifications": "Notificações"
     },
     "sections": {
       "selectOrg": "Selecione uma organização no Clerk e volte a abrir as Definições.",

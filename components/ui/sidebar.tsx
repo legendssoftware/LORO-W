@@ -5,6 +5,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeft, X } from "lucide-react";
 
+import { NAVIGATION_TOUR_PAUSE_EVENT } from "@/lib/navigation-tour-storage";
 import { cn } from "@/lib/utils";
 import { MODAL_OVERLAY_CLASS } from "@/lib/modal-overlay";
 import {
@@ -170,7 +171,10 @@ function Sidebar({
   React.useEffect(() => {
     if (isMobile || !isExpanded) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeSidebar();
+      if (event.key !== "Escape") return;
+      // Keep the menu open while an unskippable driver.js tour is highlighting it.
+      if (document.body.classList.contains("driver-active")) return;
+      closeSidebar();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -190,9 +194,11 @@ function Sidebar({
   const handlePointerLeave = React.useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       if (event.pointerType !== "mouse" || !isExpanded) return;
+      if (document.body.classList.contains("driver-active")) return;
       cancelLeaveClose();
       leaveTimerRef.current = setTimeout(() => {
         leaveTimerRef.current = null;
+        if (document.body.classList.contains("driver-active")) return;
         closeSidebar();
       }, SIDEBAR_HOVER_CLOSE_DELAY_MS);
     },
@@ -308,6 +314,10 @@ function SidebarTrigger({
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
+    if (isOpen && document.body.dataset.navTour === "active") {
+      window.dispatchEvent(new Event(NAVIGATION_TOUR_PAUSE_EVENT));
+      return;
+    }
     if (isOpen) {
       closeSidebar();
     } else {
@@ -371,6 +381,7 @@ function SidebarThemeToggle({ className }: { className?: string } = {}) {
   return (
     <div
       data-slot="sidebar-theme-toggle"
+      data-tour="nav-theme"
       className={cn("relative", zAboveLeafletFullscreenThemeToggle, className)}
     >
       <ModeToggle contentClassName={zAboveLeafletFullscreenThemeToggle} />

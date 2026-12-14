@@ -10,7 +10,7 @@ import { useSessionSync } from '@/api/hooks/use-session-sync';
 import { canAccessReports } from '@/lib/access';
 import { readReportsTourState, writeReportsTourState } from '@/lib/reports-tour-storage';
 import { useMonthlyPageTour } from '@/lib/use-monthly-page-tour';
-import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
+import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
 const SEL_HEADER = '[data-tour="reports-page-header"]';
 const SEL_TABS = '[data-tour="reports-tabs"]';
@@ -139,7 +139,7 @@ export function ReportsTour() {
   const pathname = usePathname();
   const { isLoaded, isSignedIn, userId } = useAuth();
   const { backendUserData } = useSessionSync();
-  const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
+  const blockTours = usePageTourGate();
   const allowed = canAccessReports(backendUserData?.accessLevel);
 
   const enabled = useMemo(
