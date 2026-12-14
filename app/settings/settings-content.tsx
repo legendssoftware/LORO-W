@@ -679,15 +679,19 @@ export function SettingsContent() {
   useEffect(() => {
     const a = appearanceQuery.data;
     if (!a) return;
+    const logoUrl = a.logoUrl ?? '';
     setAppearanceForm({
       primaryColor: a.primaryColor ?? '#444CE7',
       secondaryColor: a.secondaryColor ?? '',
       accentColor: a.accentColor ?? '',
       errorColor: a.errorColor ?? '',
       successColor: a.successColor ?? '',
-      logoUrl: a.logoUrl ?? '',
+      logoUrl,
       logoAltText: a.logoAltText ?? '',
     });
+    if (logoUrl) {
+      setProfileForm((s) => (s.logo === logoUrl ? s : { ...s, logo: logoUrl }));
+    }
   }, [appearanceQuery.data]);
 
   const saveAppearanceMut = useMutation({
@@ -701,17 +705,21 @@ export function SettingsContent() {
         logoUrl: appearanceForm.logoUrl || undefined,
         logoAltText: appearanceForm.logoAltText || undefined,
       };
-      if (!appearanceQuery.data) {
-        return postOrganisationAppearance(client, orgRef, {
-          ...body,
-          primaryColor: body.primaryColor ?? '#444CE7',
-        });
-      }
-      return patchOrganisationAppearance(client, orgRef, body);
+      const appearanceResult = !appearanceQuery.data
+        ? await postOrganisationAppearance(client, orgRef, {
+            ...body,
+            primaryColor: body.primaryColor ?? '#444CE7',
+          })
+        : await patchOrganisationAppearance(client, orgRef, body);
+      await patchOrganisation(client, orgRef, {
+        logo: appearanceForm.logoUrl || undefined,
+      });
+      return appearanceResult;
     },
     onSuccess: () => {
       toast.success('Appearance saved');
       queryClient.invalidateQueries({ queryKey: settingsOrgAppearanceKey(orgRef) });
+      invalidateProfile();
     },
     onError: (e: Error) => toast.error(e.message || 'Failed to save'),
   });
@@ -1297,16 +1305,21 @@ export function SettingsContent() {
   const resetAppearance = useCallback(() => {
     const a = appearanceQuery.data;
     if (!a) return;
+    const logoUrl = a.logoUrl ?? '';
     setAppearanceForm({
       primaryColor: a.primaryColor ?? '#444CE7',
       secondaryColor: a.secondaryColor ?? '',
       accentColor: a.accentColor ?? '',
       errorColor: a.errorColor ?? '',
       successColor: a.successColor ?? '',
-      logoUrl: a.logoUrl ?? '',
+      logoUrl,
       logoAltText: a.logoAltText ?? '',
     });
-  }, [appearanceQuery.data]);
+    setProfileForm((s) => ({
+      ...s,
+      logo: logoUrl || (profileQuery.data?.organisation?.logo ?? s.logo),
+    }));
+  }, [appearanceQuery.data, profileQuery.data?.organisation?.logo]);
 
   const resetRegional = useCallback(() => {
     const s = settingsQuery.data?.settings;
@@ -1670,15 +1683,6 @@ export function SettingsContent() {
                           className="bg-background border-border"
                         />
                       </div>
-                      <div className="space-y-2 sm:col-span-2">
-                        <Label className="text-foreground">{t('forms.logo')}</Label>
-                        <LogoField
-                          client={client}
-                          value={profileForm.logo}
-                          onChange={(logo) => setProfileForm((s) => ({ ...s, logo }))}
-                          urlInputId="org-logo"
-                        />
-                      </div>
                     </div>
                   </Row>
                   <Separator />
@@ -1807,9 +1811,10 @@ export function SettingsContent() {
                       <LogoField
                         client={client}
                         value={appearanceForm.logoUrl}
-                        onChange={(logoUrl) =>
-                          setAppearanceForm((s) => ({ ...s, logoUrl }))
-                        }
+                        onChange={(logoUrl) => {
+                          setAppearanceForm((s) => ({ ...s, logoUrl }));
+                          setProfileForm((s) => ({ ...s, logo: logoUrl }));
+                        }}
                         urlInputId="appearance-logo"
                       />
                       <div className="space-y-2">
