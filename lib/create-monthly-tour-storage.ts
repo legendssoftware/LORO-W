@@ -31,7 +31,8 @@ export function createMonthlyTourStorage(prefix: string): {
       }
       return {
         period: parsed.period,
-        resumeIndex: Math.max(0, Math.floor(parsed.resumeIndex)),
+        // Page tours always start at the beginning until the month is completed.
+        resumeIndex: 0,
         completedThisMonth: parsed.completedThisMonth,
       };
     } catch {

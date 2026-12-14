@@ -45,11 +45,21 @@ function StatusBadge({ status }: { status: KnowledgeDocumentStatus }) {
   }
 }
 
+type KnowledgeCentreSettingsSectionProps = {
+  /** Rendered on the Knowledge Centre page, without the duplicate title card. */
+  embedded?: boolean;
+  /** Increment to open the new-document dialog once publishers are ready. */
+  createSignal?: number;
+};
+
 /**
- * Settings tab where department publishers (and admins/owners) upload and publish
- * Knowledge Centre documents, track acknowledgement compliance and manage publishers.
+ * Upload, edit, archive and compliance tools for department publishers and admins.
+ * Lives on the Knowledge Centre Manage tab.
  */
-export function KnowledgeCentreSettingsSection() {
+export function KnowledgeCentreSettingsSection({
+  embedded = false,
+  createSignal = 0,
+}: KnowledgeCentreSettingsSectionProps) {
   const { t } = useTranslation('screens');
   const formatDate = useFormatDate();
   const context = useKnowledgeManageContext();
@@ -77,6 +87,14 @@ export function KnowledgeCentreSettingsSection() {
 
   const canManageAll = context.data?.canManageAll ?? false;
   const canPublish = manageableDepartments.length > 0;
+  const [appliedCreateSignal, setAppliedCreateSignal] = useState(0);
+  const publishersReady = !context.isLoading && !departments.isLoading && canPublish;
+  if (embedded && createSignal > appliedCreateSignal && publishersReady) {
+    setAppliedCreateSignal(createSignal);
+    setEditing(null);
+    setDialogSession((session) => session + 1);
+    setDialogOpen(true);
+  }
 
   function openDialog(document: KnowledgeDocument | null) {
     setEditing(document);
@@ -92,28 +110,31 @@ export function KnowledgeCentreSettingsSection() {
   }
 
   return (
-    <div className={PANEL_CLASS} data-tour="settings-active-panel">
-      <div className="px-6 pt-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-medium">
-              <BookOpen className="size-5" aria-hidden />
-              {t('knowledge.settings.title')}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t('knowledge.settings.description')}</p>
+    <div className={embedded ? undefined : PANEL_CLASS}>
+      {embedded ? null : (
+        <>
+          <div className="px-6 pt-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-lg font-medium">
+                  <BookOpen className="size-5" aria-hidden />
+                  {t('knowledge.settings.title')}
+                </h2>
+                <p className="text-sm text-muted-foreground">{t('knowledge.settings.description')}</p>
+              </div>
+              {canPublish ? (
+                <Button type="button" size="sm" onClick={() => openDialog(null)}>
+                  <FilePlus2 className="mr-2 size-4" aria-hidden />
+                  {t('knowledge.settings.newDocument')}
+                </Button>
+              ) : null}
+            </div>
           </div>
-          {canPublish ? (
-            <Button type="button" size="sm" onClick={() => openDialog(null)}>
-              <FilePlus2 className="mr-2 size-4" aria-hidden />
-              {t('knowledge.settings.newDocument')}
-            </Button>
-          ) : null}
-        </div>
-      </div>
+          <Separator className="my-6" />
+        </>
+      )}
 
-      <Separator className="my-6" />
-
-      <div className="px-6 pb-6">
+      <div className={embedded ? undefined : 'px-6 pb-6'}>
         {context.isLoading || departments.isLoading ? (
           <p className="text-sm text-muted-foreground">{t('actions.loading')}</p>
         ) : !canPublish ? (
@@ -145,9 +166,13 @@ export function KnowledgeCentreSettingsSection() {
               {documents.isLoading ? (
                 <p className="text-sm text-muted-foreground">{t('actions.loading')}</p>
               ) : rows.length === 0 ? (
-                <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
-                  {t('knowledge.settings.noDocuments')}
-                </p>
+                <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-10 text-center">
+                  <p className="text-sm text-muted-foreground">{t('knowledge.settings.noDocuments')}</p>
+                  <Button type="button" size="sm" onClick={() => openDialog(null)}>
+                    <FilePlus2 className="mr-2 size-4" aria-hidden />
+                    {t('knowledge.settings.newDocument')}
+                  </Button>
+                </div>
               ) : (
                 <Table>
                   <TableHeader>

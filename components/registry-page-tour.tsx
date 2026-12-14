@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
+import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 import {
   arePageTourTargetsReady,
   buildPageTourSteps,
@@ -27,7 +27,7 @@ export function RegistryPageTour() {
   const pathname = usePathname() ?? '';
   const config = getPageTour(pathname);
   const { isLoaded, isSignedIn, userId } = useAuth();
-  const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
+  const blockTours = usePageTourGate();
 
   const enabled = useMemo(
     () => Boolean(config && isLoaded && isSignedIn && userId && !blockTours),

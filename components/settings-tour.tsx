@@ -17,7 +17,7 @@ import {
 } from '@/lib/settings-tour-storage';
 import { persistAfterDriverDestroyed } from '@/lib/tour-monthly-persist';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
-import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
+import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
 const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
 
@@ -111,7 +111,7 @@ export function SettingsTour() {
   const { isLoaded, isSignedIn, userId } = useAuth();
   const { backendUserData } = useSessionSync();
   const canManageOrgSettings = canAccessOrgSettings(backendUserData?.accessLevel);
-  const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
+  const blockTours = usePageTourGate();
   const driverRef = useRef<Driver | null>(null);
   const hasAttemptedStartRef = useRef(false);
   const wasCompletedRef = useRef(false);
@@ -200,12 +200,6 @@ export function SettingsTour() {
             const step = activeDriver.getActiveStep();
             const stepElement = typeof step?.element === 'string' ? step.element : '';
             revealSettingsStep(stepElement, activeDriver);
-            const activeIndex = activeDriver.getActiveIndex() ?? 0;
-            writeSettingsTourState(userId, {
-              period: getCurrentYearMonth(),
-              resumeIndex: activeIndex,
-              completedThisMonth: false,
-            });
           },
           onNextClick: (_element, _step, { driver: activeDriver }) => {
             if (activeDriver.isLastStep()) {

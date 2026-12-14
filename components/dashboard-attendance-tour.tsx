@@ -15,7 +15,7 @@ import {
 } from '@/lib/dashboard-attendance-tour-storage';
 import { persistAfterDriverDestroyed } from '@/lib/tour-monthly-persist';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
-import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
+import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
 const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
 
@@ -108,7 +108,7 @@ export function DashboardAttendanceTour() {
   const { t: tCommon } = useTranslation('common');
   const pathname = usePathname();
   const { isLoaded, isSignedIn, userId } = useAuth();
-  const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
+  const blockTours = usePageTourGate();
   const driverRef = useRef<Driver | null>(null);
   const hasAttemptedStartRef = useRef(false);
   const wasCompletedRef = useRef(false);
@@ -186,14 +186,6 @@ export function DashboardAttendanceTour() {
           popoverClass: DRIVER_TOUR_POPOVER_CLASS,
           ...tourButtonLabels(tCommon),
           steps,
-          onHighlighted: (_element, _step, { driver: activeDriver }) => {
-            const activeIndex = activeDriver.getActiveIndex() ?? 0;
-            writeDashboardAttendanceTourState(userId, {
-              period: getCurrentYearMonth(),
-              resumeIndex: activeIndex,
-              completedThisMonth: false,
-            });
-          },
           onNextClick: (_element, _step, { driver: activeDriver }) => {
             if (activeDriver.isLastStep()) {
               wasCompletedRef.current = true;

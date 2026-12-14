@@ -33,6 +33,7 @@ export function ModeToggle({
         size="icon"
         aria-label={t("theme.toggle")}
         disabled
+        data-tour="nav-theme-trigger"
         className={className}
       >
         <Sun className="size-5" />
@@ -48,6 +49,7 @@ export function ModeToggle({
           variant="ghost"
           size="icon"
           aria-label={t("theme.toggle")}
+          data-tour="nav-theme-trigger"
           className={className}
         >
           <Sun className="size-5 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
@@ -59,15 +61,24 @@ export function ModeToggle({
         align="end"
         className={cn(contentClassName ?? "z-[70]")}
       >
-        <DropdownMenuItem onClick={() => setTheme("light")}>
+        <DropdownMenuItem
+          data-tour="nav-theme-light"
+          onClick={() => setTheme("light")}
+        >
           <Sun className="size-4" />
           {t("theme.light")}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("dark")}>
+        <DropdownMenuItem
+          data-tour="nav-theme-dark"
+          onClick={() => setTheme("dark")}
+        >
           <Moon className="size-4" />
           {t("theme.dark")}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("system")}>
+        <DropdownMenuItem
+          data-tour="nav-theme-system"
+          onClick={() => setTheme("system")}
+        >
           <Monitor className="size-4" />
           {t("theme.system")}
         </DropdownMenuItem>

@@ -34,7 +34,7 @@ export function readDashboardAttendanceTourState(
     }
     return {
       period: parsed.period,
-      resumeIndex: Math.max(0, Math.floor(parsed.resumeIndex)),
+      resumeIndex: 0,
       completedThisMonth: parsed.completedThisMonth,
     };
   } catch {

@@ -22,6 +22,13 @@ export interface StoreOperationsStore {
   scheduledClose: string | null;
   actualOpen: string | null;
   actualClose: string | null;
+  /** Camera / VieW open HH:mm (same as actualOpen when VieW is source of truth). */
+  cameraOpen?: string | null;
+  cameraClose?: string | null;
+  /** VieW camera times are source of truth when the branch is mapped. */
+  openCloseSource?: 'view' | 'staff' | null;
+  /** Minutes camera open is after scheduled open (negative = early). */
+  openDeltaMinutes?: number | null;
   status: string;
   openedLate: boolean;
   checklistPercent: number;
