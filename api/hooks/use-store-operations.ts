@@ -1,7 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { getStockTakeManagement, getStoreOperationsDashboard } from '@/api/endpoints/store-operations';
+import {
+  getStockTakeManagement,
+  getStoreOperationsDashboard,
+  getStoreViewDayDetail,
+} from '@/api/endpoints/store-operations';
 import type { StockTakeManagementQuery, StoreOperationsDashboardQuery } from '@/api/types/store-operations';
 import { useApiClient } from '@/api/hooks/use-api-client';
 
@@ -42,5 +46,21 @@ export function useStockTakeManagement(query: StockTakeManagementQuery, enabled 
     enabled,
     staleTime: 30_000,
     refetchInterval: 30_000,
+  });
+}
+
+/**
+ * VieW day detail for the store operations wide dialog (snapshots + identity).
+ * @param branchUid Selected store
+ * @param date Business date
+ * @param enabled False until the dialog is open
+ */
+export function useStoreViewDayDetail(branchUid: number | null, date: string | null, enabled = true) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: [...STORE_OPERATIONS_QUERY_KEY, 'view-day', branchUid, date],
+    queryFn: () => getStoreViewDayDetail(client, branchUid as number, date ?? undefined),
+    enabled: enabled && branchUid != null && branchUid > 0,
+    staleTime: 30_000,
   });
 }

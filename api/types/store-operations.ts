@@ -25,10 +25,28 @@ export interface StoreOperationsStore {
   /** Camera / VieW open HH:mm (same as actualOpen when VieW is source of truth). */
   cameraOpen?: string | null;
   cameraClose?: string | null;
+  /** Staff app open HH:mm. */
+  appOpen?: string | null;
+  /** Staff app close HH:mm. */
+  appClose?: string | null;
   /** VieW camera times are source of truth when the branch is mapped. */
   openCloseSource?: 'view' | 'staff' | null;
+  /** VieW branch id when this store is camera-mapped. */
+  viewBranchId?: string | null;
+  /** Human-readable camera source (e.g. VieW camera · BitDenver). */
+  cameraSourceLabel?: string | null;
+  /** Camera openedAt ISO. */
+  cameraOpenedAt?: string | null;
+  /** Camera closedAt ISO. */
+  cameraClosedAt?: string | null;
+  /** Store timezone for HH:mm formatting. */
+  timezone?: string | null;
   /** Minutes camera open is after scheduled open (negative = early). */
   openDeltaMinutes?: number | null;
+  /** Opener attendance check-in HH:mm. */
+  shiftStart?: string | null;
+  /** Minutes store open is after shift start (negative = opened before clock-in). */
+  shiftOpenDeltaMinutes?: number | null;
   status: string;
   openedLate: boolean;
   checklistPercent: number;
@@ -66,6 +84,57 @@ export interface StoreOperationsDashboard {
   };
   country?: string;
   region?: string;
+}
+
+export interface ViewDayEventSnapshot {
+  id: string;
+  capturedAt: string | null;
+  imageUrl: string | null;
+  width: number | null;
+  height: number | null;
+}
+
+export interface ViewDayEvent {
+  id: string;
+  type: string;
+  occurredAt: string;
+  confidence: number | null;
+  personIdentified: boolean;
+  personName: string | null;
+  faceSimilarityScore: number | null;
+  snapshot: ViewDayEventSnapshot | null;
+}
+
+export interface StoreViewDayDetail {
+  date: string;
+  branchUid: number;
+  branchName: string;
+  alias: string | null;
+  viewBranchId: string | null;
+  viewBranchName: string | null;
+  timezone: string | null;
+  scheduledOpen: string | null;
+  scheduledClose: string | null;
+  cameraOpen: string | null;
+  cameraClose: string | null;
+  cameraOpenedAt: string | null;
+  cameraClosedAt: string | null;
+  appOpen: string | null;
+  appClose: string | null;
+  openCloseSource: 'view' | 'staff' | null;
+  cameraSourceLabel: string | null;
+  openDeltaMinutes: number | null;
+  status: string;
+  openedLate: boolean;
+  checklistPercent: number;
+  enteredCount: number | null;
+  leftCount: number | null;
+  enrolledPeopleCount: number;
+  anyPersonIdentified: boolean;
+  openEvent: ViewDayEvent | null;
+  closeEvent: ViewDayEvent | null;
+  recentEvents: ViewDayEvent[];
+  cameras: string[];
 }
 
 export interface StoreOperationsDashboardQuery {
