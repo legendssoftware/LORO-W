@@ -4,6 +4,7 @@ import type {
   StockTakeManagementQuery,
   StoreOperationsDashboard,
   StoreOperationsDashboardQuery,
+  StoreViewDayDetail,
 } from '@/api/types/store-operations';
 
 /**
@@ -40,5 +41,28 @@ export async function getStockTakeManagement(
       ...(query.cycle ? { cycle: query.cycle } : {}),
     },
   });
+  return data;
+}
+
+/**
+ * GET /store-operations/dashboard/stores/:branchUid/view-day
+ * @param client Authenticated axios instance
+ * @param branchUid Store branch uid
+ * @param date Business date YYYY-MM-DD
+ */
+export async function getStoreViewDayDetail(
+  client: AxiosInstance,
+  branchUid: number,
+  date?: string,
+): Promise<StoreViewDayDetail> {
+  const { data } = await client.get<StoreViewDayDetail>(
+    `/store-operations/dashboard/stores/${branchUid}/view-day`,
+    {
+      params: {
+        ...(date ? { date } : {}),
+      },
+      meta: { skipErrorToast: true },
+    },
+  );
   return data;
 }

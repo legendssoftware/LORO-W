@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   Boxes,
   CalendarIcon,
+  ChevronRight,
   ChevronsUpDown,
   Clock3,
   Filter,
@@ -14,9 +15,9 @@ import {
   List,
   MapPinned,
 } from 'lucide-react';
-import { useSessionSync, useStoreOperationsDashboard, useTokenReady } from '@/api/hooks';
+import { useSessionSync, useStoreOperationsDashboard, useStoreViewDayDetail, useTokenReady } from '@/api/hooks';
 import { getBranchDisplayLabel } from '@/api/types/branch';
-import type { StoreOperationsStore } from '@/api/types/store-operations';
+import type { StoreOperationsStore, StoreViewDayDetail, ViewDayEvent } from '@/api/types/store-operations';
 import {
   SearchableOptionListPicker,
   reportsFilterPortalHighZ,
@@ -177,6 +178,7 @@ export function StoreOperationsContent() {
   const [featuresOpen, setFeaturesOpen] = useState(false);
   const [tab, setTab] = useState('overview');
   const [cardFilter, setCardFilter] = useState<StoreCardFilter>('all');
+  const [detailStore, setDetailStore] = useState<StoreOperationsStore | null>(null);
   const query = useStoreOperationsDashboard(
     {
       date,
@@ -405,8 +407,11 @@ export function StoreOperationsContent() {
                           <TableHead className="whitespace-nowrap">{t('tables.store')}</TableHead>
                           <TableHead className="whitespace-nowrap">{t('tables.scheduledOpen')}</TableHead>
                           <TableHead className="whitespace-nowrap">{t('tables.cameraOpen')}</TableHead>
+                          <TableHead className="whitespace-nowrap">{t('tables.appOpen')}</TableHead>
+                          <TableHead className="whitespace-nowrap">{t('tables.shiftOpenDelta')}</TableHead>
                           <TableHead className="whitespace-nowrap">{t('tables.scheduledClose')}</TableHead>
                           <TableHead className="whitespace-nowrap">{t('tables.cameraClose')}</TableHead>
+                          <TableHead className="whitespace-nowrap">{t('tables.appClose')}</TableHead>
                           <TableHead className="whitespace-nowrap">{t('tables.status')}</TableHead>
                           <TableHead className="whitespace-nowrap">{t('tables.checklist')}</TableHead>
                         </TableRow>
@@ -421,7 +426,7 @@ export function StoreOperationsContent() {
                             <Fragment key={store.branchUid}>
                               {countryCode !== previous ? (
                                 <TableRow className="bg-muted/50 hover:bg-muted/50">
-                                  <TableCell colSpan={7} className="py-2">
+                                  <TableCell colSpan={10} className="py-2">
                                     <span className="inline-flex items-center gap-2 font-medium">
                                       <span className="text-base leading-none" aria-hidden>
                                         {country.flag}
@@ -434,7 +439,7 @@ export function StoreOperationsContent() {
                                   </TableCell>
                                 </TableRow>
                               ) : null}
-                              <StoreRow store={store} />
+                              <StoreRow store={store} onOpen={() => setDetailStore(store)} />
                             </Fragment>
                           );
                         })}
@@ -452,6 +457,14 @@ export function StoreOperationsContent() {
                   onPageSizeChange={setPageSize}
                 />
               </div>
+              <StoreViewDayDialog
+                store={detailStore}
+                date={date}
+                open={detailStore != null}
+                onOpenChange={(open) => {
+                  if (!open) setDetailStore(null);
+                }}
+              />
             </TabsContent>
 
             <TabsContent value="details" className="mt-0 flex min-h-0 flex-1 flex-col gap-4 outline-none">
@@ -767,38 +780,52 @@ function SummaryCard({
 }
 
 /** Scheduled vs camera open/close cell — VieW is source of truth when mapped. */
+function formatDeltaMinutes(deltaMinutes: number | null | undefined): string | null {
+  if (deltaMinutes == null) return null;
+  if (deltaMinutes === 0) return 'on time';
+  if (deltaMinutes > 0) return `+${deltaMinutes}m`;
+  return `${deltaMinutes}m`;
+}
+
+/** Negative deltas are early/good (green); zero or late are red. */
+function deltaToneClass(deltaMinutes: number | null | undefined): string | undefined {
+  if (deltaMinutes == null) return undefined;
+  if (deltaMinutes < 0) return 'font-medium text-emerald-600 dark:text-emerald-400';
+  return 'font-medium text-red-600 dark:text-red-400';
+}
+
 function CameraTimeCell({
   camera,
   scheduled,
   source,
+  sourceLabel,
   deltaMinutes,
   late,
 }: {
   camera: string | null | undefined;
   scheduled: string | null | undefined;
   source?: 'view' | 'staff' | null;
+  sourceLabel?: string | null;
   deltaMinutes?: number | null;
   late?: boolean;
 }) {
   if (!camera) return <span className="text-muted-foreground">—</span>;
-  const deltaLabel =
-    deltaMinutes == null
-      ? null
-      : deltaMinutes === 0
-        ? 'on time'
-        : deltaMinutes > 0
-          ? `+${deltaMinutes}m`
-          : `${deltaMinutes}m`;
+  const deltaLabel = formatDeltaMinutes(deltaMinutes);
+  const label =
+    sourceLabel?.trim() ||
+    (source === 'view' ? 'VieW camera' : source === 'staff' ? 'Staff app' : null);
   return (
     <span className="inline-flex flex-col gap-0.5">
-      <span className="inline-flex items-center gap-1.5">
+      <span className="inline-flex flex-wrap items-center gap-1.5">
         <span className={cn(late ? 'font-medium text-amber-700 dark:text-amber-400' : undefined)}>{camera}</span>
-        {source === 'view' ? (
-          <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">VieW</span>
+        {label ? (
+          <span className="rounded bg-muted px-1 py-0.5 text-[10px] font-medium text-muted-foreground">
+            {label}
+          </span>
         ) : null}
       </span>
       {deltaLabel && scheduled ? (
-        <span className="text-[10px] text-muted-foreground">
+        <span className={cn('text-[10px]', deltaToneClass(deltaMinutes) ?? 'text-muted-foreground')}>
           vs {scheduled} · {deltaLabel}
         </span>
       ) : null}
@@ -806,14 +833,78 @@ function CameraTimeCell({
   );
 }
 
-function StoreRow({ store }: { store: StoreOperationsStore }) {
+function formatCameraInstant(iso: string | null | undefined, timezone: string | null | undefined): string | null {
+  if (!iso) return null;
+  try {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return null;
+    const tz = timezone?.trim() || 'Africa/Johannesburg';
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: tz,
+    }).format(date);
+  } catch {
+    return iso;
+  }
+}
+
+function DetailItem({ label, value }: { label: string; value: string | null | undefined }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="truncate text-sm text-foreground">{value?.trim() || '—'}</p>
+    </div>
+  );
+}
+
+function ShiftOpenDeltaCell({
+  shiftStart,
+  deltaMinutes,
+}: {
+  shiftStart: string | null | undefined;
+  deltaMinutes: number | null | undefined;
+}) {
+  const deltaLabel = formatDeltaMinutes(deltaMinutes);
+  if (!shiftStart && deltaLabel == null) return <span className="text-muted-foreground">—</span>;
+  return (
+    <span className="inline-flex flex-col gap-0.5">
+      <span className={cn(deltaToneClass(deltaMinutes))}>{deltaLabel ?? '—'}</span>
+      {shiftStart ? (
+        <span className="text-[10px] text-muted-foreground">shift {shiftStart}</span>
+      ) : null}
+    </span>
+  );
+}
+
+function StoreRow({
+  store,
+  onOpen,
+}: {
+  store: StoreOperationsStore;
+  onOpen: () => void;
+}) {
   const label = getBranchDisplayLabel({ name: store.name, alias: store.alias });
   const flag = store.country.trim() ? getCountryFlag(store.country).flag : '🌍';
   const tone = openingTone(store);
+  const sourceLabel = store.cameraSourceLabel ?? null;
+
   return (
-    <TableRow>
+    <TableRow
+      className="cursor-pointer"
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
+      tabIndex={0}
+      aria-haspopup="dialog"
+    >
       <TableCell className="max-w-[14rem] font-medium">
         <span className="inline-flex max-w-full items-center gap-2">
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="shrink-0 text-base leading-none" aria-hidden>
             {flag}
           </span>
@@ -828,9 +919,14 @@ function StoreRow({ store }: { store: StoreOperationsStore }) {
           camera={store.cameraOpen ?? store.actualOpen}
           scheduled={store.scheduledOpen}
           source={store.openCloseSource}
+          sourceLabel={sourceLabel}
           deltaMinutes={store.openDeltaMinutes}
           late={store.openedLate}
         />
+      </TableCell>
+      <TableCell className="whitespace-nowrap">{store.appOpen ?? '—'}</TableCell>
+      <TableCell className="whitespace-nowrap">
+        <ShiftOpenDeltaCell shiftStart={store.shiftStart} deltaMinutes={store.shiftOpenDeltaMinutes} />
       </TableCell>
       <TableCell className="whitespace-nowrap text-muted-foreground">{store.scheduledClose ?? '—'}</TableCell>
       <TableCell className="whitespace-nowrap">
@@ -838,8 +934,10 @@ function StoreRow({ store }: { store: StoreOperationsStore }) {
           camera={store.cameraClose ?? store.actualClose}
           scheduled={store.scheduledClose}
           source={store.openCloseSource}
+          sourceLabel={sourceLabel}
         />
       </TableCell>
+      <TableCell className="whitespace-nowrap">{store.appClose ?? '—'}</TableCell>
       <TableCell className="whitespace-nowrap">
         <Badge variant="outline" className={cn('border-transparent', statusPillClass(tone))}>
           {STATUS_LABEL[store.status] ?? store.status}
@@ -847,6 +945,255 @@ function StoreRow({ store }: { store: StoreOperationsStore }) {
       </TableCell>
       <TableCell className="whitespace-nowrap">{store.checklistPercent}%</TableCell>
     </TableRow>
+  );
+}
+
+function StoreViewDayDialog({
+  store,
+  date,
+  open,
+  onOpenChange,
+}: {
+  store: StoreOperationsStore | null;
+  date: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const label = store
+    ? getBranchDisplayLabel({ name: store.name, alias: store.alias }) || store.name
+    : '';
+  const detailQuery = useStoreViewDayDetail(store?.branchUid ?? null, date, open && store != null);
+  const detail = detailQuery.data ?? null;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[90vh] w-[min(96vw,72rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl">
+        <DialogHeader className="shrink-0 border-b border-border px-6 py-4 text-left">
+          <DialogTitle className="text-lg">{label || 'Store detail'}</DialogTitle>
+          <DialogDescription>
+            Camera open/close for {date}
+            {detail?.viewBranchId ? ` · VieW branch ${detail.viewBranchName || detail.viewBranchId}` : ''}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+          {detailQuery.isLoading ? (
+            <div className="flex justify-center py-16">
+              <LoadingSpinner />
+            </div>
+          ) : detailQuery.isError ? (
+            <QueryErrorBanner
+              message={getQueryErrorMessage(
+                detailQuery.error,
+                'Could not load VieW store detail. Try again.',
+              )}
+              onRetry={() => void detailQuery.refetch()}
+            />
+          ) : detail ? (
+            <ViewDayDetailBody detail={detail} fallback={store} />
+          ) : store ? (
+            <ViewDayDetailBody detail={null} fallback={store} />
+          ) : null}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ViewDayDetailBody({
+  detail,
+  fallback,
+}: {
+  detail: StoreViewDayDetail | null;
+  fallback: StoreOperationsStore | null;
+}) {
+  const branchName = detail?.branchName ?? fallback?.name ?? '—';
+  const displayName =
+    detail?.alias ||
+    fallback?.alias ||
+    getBranchDisplayLabel({ name: fallback?.name ?? '', alias: fallback?.alias }) ||
+    branchName;
+  const timezone = detail?.timezone ?? fallback?.timezone ?? null;
+  const openDelta = formatDeltaMinutes(detail?.openDeltaMinutes ?? fallback?.openDeltaMinutes);
+  const sourceLabel =
+    detail?.cameraSourceLabel ??
+    fallback?.cameraSourceLabel ??
+    (detail?.openCloseSource === 'view' || fallback?.openCloseSource === 'view'
+      ? 'VieW camera'
+      : null);
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <DetailItem label="Branch" value={branchName} />
+        <DetailItem label="Display name" value={displayName} />
+        <DetailItem
+          label="Region"
+          value={[fallback?.region, fallback?.country].filter(Boolean).join(' · ') || null}
+        />
+        <DetailItem label="Timezone" value={timezone} />
+        <DetailItem label="Scheduled open" value={detail?.scheduledOpen ?? fallback?.scheduledOpen} />
+        <DetailItem
+          label="Camera open"
+          value={
+            [
+              detail?.cameraOpen ?? fallback?.cameraOpen ?? fallback?.actualOpen,
+              formatCameraInstant(
+                detail?.cameraOpenedAt ?? fallback?.cameraOpenedAt,
+                timezone,
+              ),
+            ]
+              .filter(Boolean)
+              .join(' · ') || null
+          }
+        />
+        <DetailItem label="App open" value={detail?.appOpen ?? fallback?.appOpen} />
+        <DetailItem
+          label="Open vs schedule"
+          value={
+            openDelta && (detail?.scheduledOpen ?? fallback?.scheduledOpen)
+              ? `${openDelta} (scheduled ${detail?.scheduledOpen ?? fallback?.scheduledOpen})`
+              : openDelta
+          }
+        />
+        <DetailItem label="Scheduled close" value={detail?.scheduledClose ?? fallback?.scheduledClose} />
+        <DetailItem
+          label="Camera close"
+          value={
+            [
+              detail?.cameraClose ?? fallback?.cameraClose ?? fallback?.actualClose,
+              formatCameraInstant(
+                detail?.cameraClosedAt ?? fallback?.cameraClosedAt,
+                timezone,
+              ),
+            ]
+              .filter(Boolean)
+              .join(' · ') || null
+          }
+        />
+        <DetailItem label="App close" value={detail?.appClose ?? fallback?.appClose} />
+        <DetailItem label="Open/close source" value={sourceLabel} />
+        <DetailItem label="VieW branch id" value={detail?.viewBranchId ?? fallback?.viewBranchId} />
+        <DetailItem label="VieW branch name" value={detail?.viewBranchName} />
+        <DetailItem
+          label="Footfall"
+          value={
+            detail?.enteredCount != null || detail?.leftCount != null
+              ? `Entered ${detail?.enteredCount ?? '—'} · Left ${detail?.leftCount ?? '—'}`
+              : null
+          }
+        />
+        <DetailItem
+          label="Person identity"
+          value={
+            detail
+              ? detail.anyPersonIdentified
+                ? 'Identified on at least one camera event'
+                : detail.enrolledPeopleCount > 0
+                  ? `Not identified (enrolled people: ${detail.enrolledPeopleCount})`
+                  : 'Not identified — no enrolled people in VieW'
+              : null
+          }
+        />
+        <DetailItem
+          label="Status"
+          value={STATUS_LABEL[detail?.status ?? fallback?.status ?? ''] ?? detail?.status ?? fallback?.status}
+        />
+        <DetailItem
+          label="Checklist"
+          value={`${detail?.checklistPercent ?? fallback?.checklistPercent ?? 0}%`}
+        />
+        <DetailItem
+          label="Cameras"
+          value={detail?.cameras?.length ? detail.cameras.join(', ') : null}
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ViewEventCard title="Open event (first enter)" event={detail?.openEvent ?? null} timezone={timezone} />
+        <ViewEventCard title="Close event (last leave)" event={detail?.closeEvent ?? null} timezone={timezone} />
+      </div>
+
+      {detail?.recentEvents?.length ? (
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold">Recent camera events</h3>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {detail.recentEvents.map((event) => (
+              <ViewEventCard key={event.id} title={event.type} event={event} timezone={timezone} compact />
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ViewEventCard({
+  title,
+  event,
+  timezone,
+  compact = false,
+}: {
+  title: string;
+  event: ViewDayEvent | null;
+  timezone: string | null | undefined;
+  compact?: boolean;
+}) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="border-b border-border px-3 py-2">
+        <p className="text-sm font-medium">{title}</p>
+        {event ? (
+          <p className="text-xs text-muted-foreground">
+            {formatCameraInstant(event.occurredAt, timezone) ?? event.occurredAt}
+            {event.confidence != null ? ` · confidence ${(event.confidence * 100).toFixed(0)}%` : ''}
+          </p>
+        ) : (
+          <p className="text-xs text-muted-foreground">No VieW event for this day</p>
+        )}
+      </div>
+      {event?.snapshot?.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- signed GCS URL
+        <img
+          src={event.snapshot.imageUrl}
+          alt={`${title} snapshot`}
+          className={cn('w-full bg-muted object-cover', compact ? 'h-36' : 'h-56')}
+        />
+      ) : (
+        <div
+          className={cn(
+            'flex items-center justify-center bg-muted text-xs text-muted-foreground',
+            compact ? 'h-36' : 'h-56',
+          )}
+        >
+          No snapshot
+        </div>
+      )}
+      <div className="space-y-1 px-3 py-2 text-xs">
+        <p>
+          <span className="text-muted-foreground">Person identified: </span>
+          {event == null
+            ? '—'
+            : event.personIdentified
+              ? event.personName
+                ? `Yes · ${event.personName}`
+                : 'Yes'
+              : 'No'}
+        </p>
+        {event?.faceSimilarityScore != null ? (
+          <p>
+            <span className="text-muted-foreground">Face match: </span>
+            {(event.faceSimilarityScore * 100).toFixed(0)}%
+          </p>
+        ) : null}
+        {event?.id ? (
+          <p className="truncate">
+            <span className="text-muted-foreground">Event id: </span>
+            {event.id}
+          </p>
+        ) : null}
+      </div>
+    </div>
   );
 }
 
