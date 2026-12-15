@@ -54,6 +54,7 @@ import {
 import {
   BarChart3,
   Building2,
+  Camera,
   FileCheck,
   FileText,
   FolderKanban,
@@ -151,6 +152,7 @@ const ROUTE_ICONS: Record<
   "/staff": UsersIcon,
   "/wellbeing": HeartPulse,
   "/iot": CpuIcon,
+  "/iot/cameras": Camera,
   "/settings": SettingsIcon,
   "/banners": ImageIcon,
   "/call-quality": PhoneCall,
@@ -240,6 +242,19 @@ export function AppSidebar() {
   const isClient = isClientPortalUser(profile?.accessLevel);
   const routeIcons = ROUTE_ICONS;
 
+  /** Longest matching sidebar path wins so `/iot` does not stay active on `/iot/cameras`. */
+  const activeRoutePath = (() => {
+    if (!pathname) return null;
+    let best: string | null = null;
+    for (const route of routes) {
+      const matches =
+        pathname === route.path || pathname.startsWith(`${route.path}/`);
+      if (!matches) continue;
+      if (!best || route.path.length > best.length) best = route.path;
+    }
+    return best;
+  })();
+
   return (
     <>
       <Sidebar collapsible="offcanvas">
@@ -268,9 +283,7 @@ export function AppSidebar() {
                     const label = t(route.path.replace(/^\//, ""), {
                       defaultValue: route.label,
                     });
-                    const isActive =
-                      pathname === route.path ||
-                      pathname?.startsWith(route.path + "/");
+                    const isActive = activeRoutePath === route.path;
 
                     return (
                       <SidebarMenuItem key={route.path} className="w-full">

@@ -25,11 +25,10 @@ const PERSONAL_FIELDS = [
   ['company', 'Company'],
   ['phone', 'Phone'],
   ['email', 'Email'],
-  ['website', 'Website'],
   ['address', 'Address'],
 ] as const;
 
-const PALETTE = ['#293f38', '#283c5c', '#654a46', '#202020', '#8B5CF6'] as const;
+const PALETTE = ['#05d96a', '#293f38', '#283c5c', '#654a46', '#202020', '#8B5CF6'] as const;
 
 interface EditorPanelProps {
   card: DigitalCardView;
@@ -45,7 +44,18 @@ function fieldValue(card: DigitalCardView, type: string): string {
 
 function setField(card: DigitalCardView, type: string, value: string): void {
   const field = card.fields.find((item) => item.fieldType === type);
-  if (field) field.value = value;
+  if (field) {
+    field.value = value;
+    return;
+  }
+  card.fields.push({
+    uid: 0,
+    fieldType: type,
+    label: type,
+    value,
+    sortOrder: card.fields.length,
+    isVisible: true,
+  });
 }
 
 function move<T>(items: T[], index: number, direction: number): void {
@@ -165,56 +175,82 @@ function SocialSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update
 
 function DesignSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update'>) {
   const design = card.design;
+  const fontValue = CARD_FONTS.includes(design.fontFamily as (typeof CARD_FONTS)[number])
+    ? design.fontFamily
+    : 'Urbanist';
+
   return (
     <>
       <p className="text-xs text-muted-foreground">Set the tone for the selected template.</p>
-      <div className="flex gap-2">
-        {PALETTE.map((color) => (
-          <button
-            key={color}
-            type="button"
-            aria-label={`Use ${color} as the primary colour`}
-            className={cn('size-7 rounded-full border-2 border-background ring-1 ring-border', design.primaryColor.toLowerCase() === color.toLowerCase() && 'ring-2 ring-primary')}
-            style={{ background: color }}
-            onClick={() => update((draft) => { draft.design.primaryColor = color; })}
-          />
+      <div className="flex flex-wrap gap-2.5">
+        {PALETTE.map((color) => {
+          const selected = design.primaryColor.toLowerCase() === color.toLowerCase();
+          return (
+            <button
+              key={color}
+              type="button"
+              aria-label={`Use ${color} as the primary colour`}
+              aria-pressed={selected}
+              className={cn(
+                'size-9 rounded-full shadow-sm transition-transform',
+                selected ? 'scale-110 ring-2 ring-primary ring-offset-2 ring-offset-background' : 'ring-1 ring-border hover:scale-105',
+              )}
+              style={{ background: color }}
+              onClick={() => update((draft) => { draft.design.primaryColor = color; })}
+            />
+          );
+        })}
+      </div>
+      <div className="flex flex-col gap-2">
+        {(
+          [
+            ['primaryColor', 'Primary'],
+            ['secondaryColor', 'Secondary'],
+            ['backgroundColor', 'Background'],
+            ['textColor', 'Text'],
+            ['accentColor', 'Accent'],
+          ] as const
+        ).map(([key, label]) => (
+          <label
+            key={key}
+            className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-3 py-2.5"
+            htmlFor={`design-${key}`}
+          >
+            <span className="text-xs font-medium text-muted-foreground">{label} colour</span>
+            <span className="flex items-center gap-2.5">
+              <span className="relative size-9 overflow-hidden rounded-md shadow-sm ring-1 ring-border">
+                <span className="absolute inset-0" style={{ background: design[key] }} aria-hidden />
+                <input
+                  id={`design-${key}`}
+                  type="color"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  value={design[key]}
+                  onChange={(event) => update((draft) => { draft.design[key] = event.target.value; })}
+                />
+              </span>
+              <span className="min-w-[4.75rem] font-mono text-[11px] uppercase tracking-wide text-foreground">
+                {design[key]}
+              </span>
+            </span>
+          </label>
         ))}
       </div>
-      {(
-        [
-          ['primaryColor', 'Primary'],
-          ['secondaryColor', 'Secondary'],
-          ['backgroundColor', 'Background'],
-          ['textColor', 'Text'],
-          ['accentColor', 'Accent'],
-        ] as const
-      ).map(([key, label]) => (
-        <label key={key} className="flex items-center justify-between text-xs font-medium text-muted-foreground" htmlFor={`design-${key}`}>
-          {label} colour
-          <span className="flex items-center gap-2 uppercase">
-            <input
-              id={`design-${key}`}
-              type="color"
-              className="h-7 w-8 border-0 bg-transparent p-0"
-              value={design[key]}
-              onChange={(event) => update((draft) => { draft.design[key] = event.target.value; })}
-            />
-            {design[key]}
-          </span>
-        </label>
-      ))}
       <div className="space-y-1.5">
         <Label htmlFor="font">Typography</Label>
         <select
           id="font"
           className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
-          value={design.fontFamily}
+          value={fontValue}
           onChange={(event) => update((draft) => { draft.design.fontFamily = event.target.value; })}
         >
-          {CARD_FONTS.map((font) => <option key={font} value={font}>{font}</option>)}
+          {CARD_FONTS.map((font) => (
+            <option key={font} value={font}>
+              {font === 'Urbanist' ? 'Urbanist (app font)' : font}
+            </option>
+          ))}
         </select>
       </div>
-      <RangeField label="Font size" value={design.fontSize} min={12} max={24} onChange={(value) => update((draft) => { draft.design.fontSize = value; })} />
+      <RangeField label="Font size" value={Math.min(18, Math.max(12, design.fontSize))} min={12} max={18} onChange={(value) => update((draft) => { draft.design.fontSize = value; })} />
       <RangeField label="Border radius" value={design.radius} min={0} max={32} onChange={(value) => update((draft) => { draft.design.radius = value; })} />
       <RangeField label="Shadow intensity" value={design.shadow} min={0} max={30} onChange={(value) => update((draft) => { draft.design.shadow = value; })} />
       <Button
@@ -288,11 +324,16 @@ function ActionSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update
 }
 
 function ExtraSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update'>) {
+  const companyWebsite = fieldValue(card, 'website');
   return (
     <>
       <div className="space-y-1.5">
-        <Label htmlFor="hours">Business hours</Label>
-        <Input id="hours" value={card.extras.hours} onChange={(event) => update((draft) => { draft.extras.hours = event.target.value; })} />
+        <Label>Business hours</Label>
+        <p className="text-sm text-foreground">{card.extras.hours.trim() || 'Set in organisation settings'}</p>
+      </div>
+      <div className="space-y-1.5">
+        <Label>Company website</Label>
+        <p className="text-sm text-foreground">{companyWebsite || 'Set in organisation settings'}</p>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="company-description">Company description</Label>

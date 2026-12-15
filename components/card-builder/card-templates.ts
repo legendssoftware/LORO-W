@@ -23,15 +23,15 @@ interface TemplatePalette {
   readonly shadow: number;
 }
 
-/** Starting colours and shape for Standard. Later edits stay on the card. */
+/** Starting colours and shape for Standard — Bit Drywall green brand. */
 export const TEMPLATE_DESIGNS: Record<string, TemplatePalette> = {
   standard: {
-    primaryColor: '#00d98a',
-    secondaryColor: '#00a36a',
+    primaryColor: '#05d96a',
+    secondaryColor: '#04b058',
     backgroundColor: '#ffffff',
-    textColor: '#1c1c1c',
-    accentColor: '#d7c6ff',
-    fontFamily: 'Sans',
+    textColor: '#171717',
+    accentColor: '#c8f7de',
+    fontFamily: 'Urbanist',
     fontSize: 16,
     radius: 28,
     shadow: 18,

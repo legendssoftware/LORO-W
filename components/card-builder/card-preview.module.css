@@ -134,9 +134,19 @@
 .layoutCreative .identity h2 { font-size: calc(29px * var(--card-scale)); }
 .layoutCreative .actions button { border-radius: 20px; }
 
-.layoutStandard { width: 400px; }
-.layoutStandard.wide { width: 400px; }
+.layoutStandard { width: 420px; }
+.layoutStandard.wide { width: min(680px, 100%); }
 .layoutStandard.compact { width: 280px; }
+
+.desktopMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 12px;
+}
+.desktopMain .person { margin-top: 0; }
+.desktopMain .employee { margin-top: 0; }
 
 .corners {
   position: absolute;
@@ -153,7 +163,7 @@
   height: 100%;
 }
 
-.standardBody { position: relative; padding: 12px 18px 32px; }
+.standardBody { position: relative; padding: 12px 18px 40px; }
 .notch { width: 56px; height: 14px; margin: 0 auto 12px; border-radius: 999px; background: #eceae4; }
 .brand { display: flex; align-items: center; max-width: calc(100% - 72px); }
 .brandLogo {
@@ -192,8 +202,9 @@
 }
 .blurb { margin: 4px 0 0; font-size: calc(11px * var(--card-scale)); line-height: 1.35; opacity: 0.72; }
 .contacts { display: flex; flex-direction: column; gap: 3px; margin: 6px 0 0; padding: 0; list-style: none; }
-.contacts li { display: flex; min-width: 0; align-items: center; gap: 8px; overflow: visible; font-size: calc(12px * var(--card-scale)); font-weight: 650; white-space: nowrap; }
-.contacts li span { display: grid; width: 18px; height: 18px; flex: none; place-items: center; border-radius: 50%; background: var(--card-primary); color: #fff; }
+.contacts li { display: flex; min-width: 0; align-items: center; gap: 8px; font-size: calc(12px * var(--card-scale)); font-weight: 650; white-space: nowrap; }
+.contactIcon { display: grid; width: 18px; height: 18px; flex: none; place-items: center; border-radius: 50%; background: var(--card-primary); color: #fff; }
+.contactValue { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .employee {
   display: flex;
   align-items: stretch;
@@ -294,7 +305,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  border: 1px solid color-mix(in srgb, var(--card-text) 12%, transparent);
+  border: 0;
   border-radius: 12px;
   background: var(--card-bg);
   padding: 8px 4px;
@@ -373,18 +384,18 @@
 .shareVcard svg,
 .shareBadge svg { flex: none; }
 .shareVcard {
-  border: 1.5px solid var(--card-primary);
+  border: 0;
   background: #fff;
   color: var(--card-primary);
 }
 .shareVcard span { color: #111111; }
 .shareBadge {
-  border: 1.5px solid #fff;
+  border: 0;
   background: linear-gradient(180deg, color-mix(in srgb, var(--card-primary) 88%, #fff) 0%, var(--card-primary) 55%, color-mix(in srgb, var(--card-primary) 78%, #000) 100%);
   color: #fff;
 }
 .shareBadge span { color: #fff; }
-.socials { flex: none; margin-top: 14px; border-top: 1px solid color-mix(in srgb, var(--card-text) 12%, transparent); padding: 12px 0 4px; }
+.socials { flex: none; margin-top: 14px; border-top: 1px solid color-mix(in srgb, var(--card-text) 12%, transparent); padding: 12px 0 8px; }
 .socials p { margin: 0 0 10px; text-align: center; font-size: 11px; opacity: 0.7; }
 .socials > div { display: flex; justify-content: space-around; gap: 8px; }
 .socials a,

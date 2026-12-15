@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   List,
   MapPinned,
+  Search,
 } from 'lucide-react';
 import { useSessionSync, useStoreOperationsDashboard, useStoreViewDayDetail, useTokenReady } from '@/api/hooks';
 import { getBranchDisplayLabel } from '@/api/types/branch';
@@ -45,6 +46,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Progress } from '@/components/ui/progress';
 import {
@@ -188,6 +190,9 @@ export function StoreOperationsContent() {
   const [tab, setTab] = useState('overview');
   const [cardFilter, setCardFilter] = useState<StoreCardFilter>('all');
   const [detailStore, setDetailStore] = useState<StoreOperationsStore | null>(null);
+  const [stockTakeSearch, setStockTakeSearch] = useState('');
+  const [stockTakeCycle, setStockTakeCycle] = useState<1 | 2 | 3 | undefined>(undefined);
+  const [stockTakeActiveCycle, setStockTakeActiveCycle] = useState<1 | 2 | 3>(1);
   const query = useStoreOperationsDashboard(
     {
       date,
@@ -293,6 +298,14 @@ export function StoreOperationsContent() {
               <Filter className="mr-2 size-4 shrink-0" aria-hidden />
               {t('actions.filter')}
             </Button>
+            {tab === 'stock-take' ? (
+              <StockTakeFilterExtras
+                search={stockTakeSearch}
+                onSearchChange={setStockTakeSearch}
+                activeCycle={stockTakeActiveCycle}
+                onCycleChange={setStockTakeCycle}
+              />
+            ) : null}
             <div className="flex justify-end">
               <FeaturesButton onClick={() => setFeaturesOpen(true)} />
             </div>
@@ -320,8 +333,8 @@ export function StoreOperationsContent() {
             </DialogContent>
           </Dialog>
 
-          <div className="hidden w-full min-w-0 items-center justify-between gap-3 md:flex">
-            <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="hidden w-full min-w-0 items-center gap-3 md:flex">
+            <div className="min-w-0 shrink-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               <StoreOperationsFilterControls
                 layout="row"
                 date={date}
@@ -334,6 +347,17 @@ export function StoreOperationsContent() {
                 regions={regions}
               />
             </div>
+            {tab === 'stock-take' ? (
+              <StockTakeFilterExtras
+                search={stockTakeSearch}
+                onSearchChange={setStockTakeSearch}
+                activeCycle={stockTakeActiveCycle}
+                onCycleChange={setStockTakeCycle}
+                compact
+              />
+            ) : (
+              <div className="min-w-0 flex-1" />
+            )}
             <div className="flex shrink-0 items-center gap-2">
               <FeaturesButton onClick={() => setFeaturesOpen(true)} />
             </div>
@@ -530,6 +554,9 @@ export function StoreOperationsContent() {
             country={country}
             region={region}
             enabled={isTokenReady && allowed && tab === 'stock-take'}
+            search={stockTakeSearch}
+            cycle={stockTakeCycle}
+            onActiveCycleChange={setStockTakeActiveCycle}
           />
         </TabsContent>
         </Tabs>
@@ -703,6 +730,53 @@ function ClearFilterButton({ label, onClick }: { label: string; onClick: () => v
     >
       <XIcon className="size-4 text-muted-foreground" />
     </button>
+  );
+}
+
+function StockTakeFilterExtras({
+  search,
+  onSearchChange,
+  activeCycle,
+  onCycleChange,
+  compact = false,
+}: {
+  search: string;
+  onSearchChange: (value: string) => void;
+  activeCycle: 1 | 2 | 3;
+  onCycleChange: (value: 1 | 2 | 3) => void;
+  compact?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        'flex min-w-0 items-center gap-2',
+        compact ? 'min-w-0 flex-1 justify-end' : 'w-full flex-col sm:flex-row',
+      )}
+    >
+      <div className={cn('relative min-w-0', compact ? 'w-full max-w-xs flex-1' : 'w-full flex-1')}>
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Input
+          value={search}
+          onChange={(event) => onSearchChange(event.target.value)}
+          placeholder="Search branch name or code"
+          className="h-9 pl-9"
+          aria-label="Search branches"
+        />
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        {([1, 2, 3] as const).map((value) => (
+          <Button
+            key={value}
+            type="button"
+            variant={activeCycle === value ? 'default' : 'outline'}
+            className="h-9"
+            onClick={() => onCycleChange(value)}
+          >
+            Cycle {value}
+          </Button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -1378,7 +1452,6 @@ export function statusPillClass(tone: OpeningTone): string {
     case 'late':
       return 'bg-amber-500 text-white';
     case 'early':
-      return 'bg-blue-600 text-white';
     case 'on_time':
       return 'bg-emerald-600 text-white';
     case 'neutral':

@@ -101,7 +101,7 @@ export interface PublicLeadPayload {
 
 export const CARD_LAYOUTS = ['standard'] as const;
 
-export const CARD_FONTS = ['Sans', 'Serif', 'Mono'] as const;
+export const CARD_FONTS = ['Urbanist', 'Sans', 'Serif', 'Mono'] as const;
 export const CARD_PATTERNS = ['None', 'Lines', 'Dots'] as const;
 
 export const LINK_PLATFORMS = [

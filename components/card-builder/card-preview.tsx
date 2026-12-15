@@ -11,22 +11,24 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  MessagesSquare,
   Phone,
   Power,
   RefreshCw,
+  Send,
   Share2,
   ShieldCheck,
   UserRoundPlus,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { IconBrandTelegram, IconBrandWechat } from '@tabler/icons-react';
 import type { CardEmployeeView, DigitalCardView } from '@/api/types/card-builder';
 import { publicQrUrl, publicVcardUrl } from '@/api/endpoints/card-builder';
 import styles from './card-preview.module.css';
 
 const fontFamily: Record<string, string> = {
-  Sans: 'Urbanist, ui-sans-serif, system-ui, sans-serif',
-  Serif: 'Georgia, "Times New Roman", serif',
+  Urbanist: 'var(--font-sans)',
+  Sans: 'var(--font-sans)',
+  Serif: 'var(--font-serif), Georgia, serif',
   Mono: 'ui-monospace, SFMono-Regular, Menlo, monospace',
 };
 
@@ -67,13 +69,6 @@ interface CardPreviewProps {
   spacious?: boolean;
 }
 
-const DEFAULT_SOCIALS: readonly { platform: string; label: string; url: string }[] = [
-  { platform: 'whatsapp', label: 'WhatsApp', url: '' },
-  { platform: 'wechat', label: 'WeChat', url: 'https://www.wechat.com/en' },
-  { platform: 'telegram', label: 'Telegram', url: 'https://web.telegram.org/a/' },
-  { platform: 'linkedin', label: 'LinkedIn', url: '' },
-];
-
 function followLink(url: string): void {
   const anchor = document.createElement('a');
   anchor.href = url;
@@ -84,26 +79,17 @@ function followLink(url: string): void {
 }
 
 function fieldValue(card: DigitalCardView, type: string): string {
-  const field = card.fields.find((item) => item.fieldType === type && item.isVisible);
+  const field = card.fields.find((item) => item.fieldType === type && item.isVisible !== false);
   return field?.value?.trim() ?? '';
 }
 
+/** Live preview uses the card's configured links only — no hard-coded defaults. */
 function cardSocials(card: DigitalCardView): DigitalCardView['links'] {
-  const byPlatform = new Map(card.links.map((link) => [link.platform, link]));
-  const defaults = DEFAULT_SOCIALS.map((item, index) => {
-    const existing = byPlatform.get(item.platform);
-    const url = existing?.url.trim() || item.url;
-    return existing
-      ? { ...existing, url }
-      : {
-          uid: -index - 1,
-          platform: item.platform,
-          label: item.label,
-          url,
-          sortOrder: index,
-        };
-  });
-  return defaults;
+  return [...card.links].sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+function actionEnabled(card: DigitalCardView, id: string): boolean {
+  return card.design.actions.find((action) => action.id === id)?.enabled === true;
 }
 
 function safeLink(url: string): string {
@@ -176,8 +162,8 @@ function SocialGlyph({ platform }: { platform: string }) {
   }
   if (platform === 'facebook') return <MessageCircle size={16} aria-hidden />;
   if (platform === 'whatsapp') return <MessageCircle size={16} aria-hidden />;
-  if (platform === 'wechat') return <IconBrandWechat size={16} stroke={2} aria-hidden />;
-  if (platform === 'telegram') return <IconBrandTelegram size={16} stroke={2} aria-hidden />;
+  if (platform === 'wechat') return <MessagesSquare size={16} aria-hidden />;
+  if (platform === 'telegram') return <Send size={16} aria-hidden />;
   if (platform === 'github') return <Globe size={16} aria-hidden />;
   return <Globe size={16} aria-hidden />;
 }
@@ -194,7 +180,10 @@ export function CardPreview({ card, compact = false, shareUrl, device = 'mobile'
   const bio = fieldValue(card, 'bio');
   const design = card.design;
   const layout = 'standard';
-  const scale = design.fontSize > 40 ? design.fontSize / 100 : Math.max(design.fontSize, 12) / 16;
+  // Cap at 18px (max editor zoom) so typography cannot blow past the card frame.
+  const scale = design.fontSize > 40
+    ? design.fontSize / 100
+    : Math.min(18, Math.max(design.fontSize, 12)) / 16;
   const actions = design.actions.filter((action) => action.enabled && action.id !== 'save');
   const patternClass = design.pattern === 'Lines' ? styles.patternLines : design.pattern === 'Dots' ? styles.patternDots : '';
   const coverImage = card.assets.background
@@ -267,6 +256,7 @@ export function CardPreview({ card, compact = false, shareUrl, device = 'mobile'
         coverImage={coverImage}
         className={shell}
         style={style}
+        device={device}
         onAction={(id) => void runAction(id)}
       />
     );
@@ -370,13 +360,16 @@ function SocialRow({ card }: { card: DigitalCardView }) {
 }
 
 function StandardSocials({ card }: { card: DigitalCardView }) {
+  const links = cardSocials(card);
+  if (links.length === 0) return null;
+
   return (
     <div className={styles.socials}>
       <p>Share via</p>
       <div>
-        {cardSocials(card).map((link, index) => {
+        {links.map((link, index) => {
           const label = link.label || link.platform;
-          const tone = { '--social': socialTones[link.platform] ?? '#00d98a' } as CSSProperties;
+          const tone = { '--social': socialTones[link.platform] ?? '#05d96a' } as CSSProperties;
           const body = (
             <>
               <SocialGlyph platform={link.platform} />
@@ -465,14 +458,14 @@ function EmployeePanel({ card }: { card: DigitalCardView }) {
           <ShieldCheck size={11} aria-hidden />
           Verify Employee
         </p>
-        <small>{orgName ? `(${orgName})` : '(Legend Systems HR)'}</small>
+        <small>{orgName || 'Legend Systems HR'}</small>
       </div>
     </div>
   );
 }
 
 function StandardCard({
-  card, name, title, company, phone, email, website, address, bio, patternClass, coverImage, className, style, onAction,
+  card, name, title, company, phone, email, website, address, bio, patternClass, coverImage, className, style, device, onAction,
 }: {
   card: DigitalCardView;
   name: string;
@@ -487,11 +480,26 @@ function StandardCard({
   coverImage: CSSProperties | undefined;
   className: string;
   style: CSSProperties;
+  device: 'mobile' | 'desktop';
   onAction: (id: string) => void;
 }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || (company.replace(/\s+/g, '') || 'Card').slice(0, 2).toUpperCase();
   const addressLines = formatCardAddressLines(address);
   const branchName = card.branchName?.trim() ?? '';
+  const isDesktop = device === 'desktop';
+  const showShare = actionEnabled(card, 'share');
+  const showSave = actionEnabled(card, 'save');
+  const showShareBar = showShare || showSave;
+  const quickActions = card.design.actions.filter(
+    (action) => action.enabled && (action.id === 'call' || action.id === 'email' || action.id === 'whatsapp' || action.id === 'website'),
+  );
+  const extras = card.extras;
+  const hasExtras = Boolean(
+    extras.hours?.trim()
+    || extras.companyDescription?.trim()
+    || extras.services?.trim()
+    || extras.extraLink?.trim(),
+  );
   const contacts = [
     { icon: Phone, value: phone },
     { icon: Mail, value: email },
@@ -504,13 +512,13 @@ function StandardCard({
         <svg className={styles.cornersArt} viewBox="0 0 168 124" preserveAspectRatio="none" aria-hidden>
           <defs>
             <linearGradient id={`corner-green-${card.uid}`} x1="100%" y1="0%" x2="0%" y2="80%">
-              <stop offset="0%" stopColor="#0f5c3a" />
+              <stop offset="0%" stopColor="color-mix(in srgb, var(--card-primary) 70%, #000)" />
               <stop offset="40%" stopColor="var(--card-primary)" />
-              <stop offset="100%" stopColor="#9dff57" />
+              <stop offset="100%" stopColor="color-mix(in srgb, var(--card-primary) 55%, #fff)" />
             </linearGradient>
             <linearGradient id={`corner-green-inner-${card.uid}`} x1="100%" y1="20%" x2="0%" y2="90%">
               <stop offset="0%" stopColor="var(--card-primary)" />
-              <stop offset="100%" stopColor="#c8ff78" />
+              <stop offset="100%" stopColor="color-mix(in srgb, var(--card-primary) 40%, #fff)" />
             </linearGradient>
             <linearGradient id={`corner-dark-${card.uid}`} x1="100%" y1="0%" x2="0%" y2="90%">
               <stop offset="0%" stopColor="#4a4a4a" />
@@ -534,25 +542,30 @@ function StandardCard({
             <img className={styles.brandLogo} src={card.assets.companyLogo} alt={`${company || 'Organisation'} logo`} />
           </div>
         ) : null}
-        <div className={styles.person}>
-          {card.assets.profile ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className={styles.standardPhoto} src={card.assets.profile} alt={name} />
-          ) : (
-            <span className={`${styles.standardPhoto} ${styles.initials}`} aria-hidden>{initials}</span>
-          )}
-          <div className={styles.standardIdentity}>
-            <h2>{name}</h2>
-            {title ? <p className={styles.pill}>{title}</p> : null}
-            {bio ? <p className={styles.blurb}>{bio}</p> : null}
-            <ul className={styles.contacts}>
-              {contacts.map(({ icon: Icon, value }) => (
-                <li key={value}><span><Icon size={12} /></span>{value}</li>
-              ))}
-            </ul>
+        <div className={isDesktop ? styles.desktopMain : undefined}>
+          <div className={styles.person}>
+            {card.assets.profile ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className={styles.standardPhoto} src={card.assets.profile} alt={name} />
+            ) : (
+              <span className={`${styles.standardPhoto} ${styles.initials}`} aria-hidden>{initials}</span>
+            )}
+            <div className={styles.standardIdentity}>
+              <h2>{name}</h2>
+              {title ? <p className={styles.pill}>{title}</p> : null}
+              {bio ? <p className={styles.blurb}>{bio}</p> : null}
+              <ul className={styles.contacts}>
+                {contacts.map(({ icon: Icon, value }) => (
+                  <li key={value}>
+                    <span className={styles.contactIcon}><Icon size={12} /></span>
+                    <span className={styles.contactValue}>{value}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
+          <EmployeePanel card={card} />
         </div>
-        <EmployeePanel card={card} />
         {addressLines.length > 0 ? (
           <div className={styles.location}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -569,23 +582,70 @@ function StandardCard({
             </div>
           </div>
         ) : null}
-        <div className={styles.shareBar}>
-          <button type="button" className={styles.shareMine} aria-label="Share My Card" onClick={() => onAction('share')}>
-            <Share2 size={18} strokeWidth={2.25} />
-            <span>Share My<br />Card</span>
-          </button>
-          <span className={styles.shareSep} aria-hidden />
-          <div className={styles.sharePills}>
-            <button type="button" className={styles.shareVcard} aria-label="Business Card" onClick={() => onAction('save')}>
-              <Mail size={15} strokeWidth={2.25} />
-              <span>Business<br />Card</span>
-            </button>
-            <button type="button" className={styles.shareBadge} aria-label="Employee Badge" onClick={() => onAction('badge')}>
-              <IdCard size={15} strokeWidth={2.25} />
-              <span>Employee<br />Badge</span>
-            </button>
+        {hasExtras ? (
+          <div className={styles.standardExtra}>
+            {extras.hours?.trim() ? <p><strong>Hours</strong> {extras.hours}</p> : null}
+            {extras.companyDescription?.trim() ? <p>{extras.companyDescription}</p> : null}
+            {extras.services?.trim() ? <p><strong>Services</strong> {extras.services}</p> : null}
+            {extras.extraLink?.trim() ? (
+              <p>
+                <a href={safeLink(extras.extraLink)} target="_blank" rel="noreferrer">
+                  {extras.extraLink}
+                </a>
+              </p>
+            ) : null}
           </div>
-        </div>
+        ) : null}
+        {quickActions.length > 0 ? (
+          <div className={styles.standardActions}>
+            {quickActions.map((action) => {
+              const Icon = actionIcons[action.id as keyof typeof actionIcons] ?? Share2;
+              return (
+                <button
+                  type="button"
+                  key={action.id}
+                  aria-label={action.label}
+                  onClick={() => onAction(action.id)}
+                >
+                  <Icon size={14} />
+                  <span>{action.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+        {showShareBar ? (
+          <div className={styles.shareBar}>
+            {showShare ? (
+              <button type="button" className={styles.shareMine} aria-label="Share My Card" onClick={() => onAction('share')}>
+                <Share2 size={18} strokeWidth={2.25} />
+                <span>Share My<br />Card</span>
+              </button>
+            ) : null}
+            {showShare && showSave ? <span className={styles.shareSep} aria-hidden /> : null}
+            <div className={styles.sharePills}>
+              {showSave ? (
+                <button type="button" className={styles.shareVcard} aria-label="Business Card" onClick={() => onAction('save')}>
+                  <Mail size={15} strokeWidth={2.25} />
+                  <span>Business<br />Card</span>
+                </button>
+              ) : null}
+              <button type="button" className={styles.shareBadge} aria-label="Employee Badge" onClick={() => onAction('badge')}>
+                <IdCard size={15} strokeWidth={2.25} />
+                <span>Employee<br />Badge</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className={styles.shareBar}>
+            <div className={styles.sharePills}>
+              <button type="button" className={styles.shareBadge} aria-label="Employee Badge" onClick={() => onAction('badge')}>
+                <IdCard size={15} strokeWidth={2.25} />
+                <span>Employee<br />Badge</span>
+              </button>
+            </div>
+          </div>
+        )}
         <StandardSocials card={card} />
       </div>
     </motion.article>

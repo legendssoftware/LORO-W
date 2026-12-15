@@ -11,7 +11,6 @@ import {
   Clock3,
   Package,
   RotateCcw,
-  Search,
 } from 'lucide-react';
 import { useStockTakeManagement } from '@/api/hooks';
 import type {
@@ -59,11 +58,20 @@ interface StockTakeTabProps {
   country: string;
   region: string;
   enabled: boolean;
+  search: string;
+  cycle: 1 | 2 | 3 | undefined;
+  onActiveCycleChange: (cycle: 1 | 2 | 3) => void;
 }
 
-export function StockTakeTab({ date, country, region, enabled }: StockTakeTabProps) {
-  const [cycle, setCycle] = useState<1 | 2 | 3 | undefined>(undefined);
-  const [search, setSearch] = useState('');
+export function StockTakeTab({
+  date,
+  country,
+  region,
+  enabled,
+  search,
+  cycle,
+  onActiveCycleChange,
+}: StockTakeTabProps) {
   const [branchFilter, setBranchFilter] = useState<BranchFilter>('all');
   const [branch, setBranch] = useState<StockTakeBranch | null>(null);
   const query = useStockTakeManagement({ date, cycle }, enabled);
@@ -79,6 +87,12 @@ export function StockTakeTab({ date, country, region, enabled }: StockTakeTabPro
     });
   }, [data?.branches, country, region, branchFilter, search]);
 
+  const resolvedCycle = data ? (cycle ?? data.cycleIndex) : undefined;
+  useEffect(() => {
+    if (resolvedCycle == null) return;
+    onActiveCycleChange(resolvedCycle);
+  }, [resolvedCycle, onActiveCycleChange]);
+
   if (query.isLoading) return <LoadingSpinner wrapperClassName="py-16" />;
   if (query.isError) {
     return (
@@ -91,7 +105,6 @@ export function StockTakeTab({ date, country, region, enabled }: StockTakeTabPro
   if (!data) return null;
 
   const summary = data.summary;
-  const activeCycle = cycle ?? data.cycleIndex;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -103,32 +116,6 @@ export function StockTakeTab({ date, country, region, enabled }: StockTakeTabPro
         <MetricCard label="Recounts" value={String(summary.recounts + summary.needsApproval + summary.escalated)} icon={RotateCcw} active={branchFilter === 'recounts'} onClick={() => setBranchFilter('recounts')} />
         <MetricCard label="In progress" value={String(data.branches.filter((item) => item.status === 'in_progress').length)} icon={Clock3} active={branchFilter === 'in_progress'} onClick={() => setBranchFilter('in_progress')} />
       </section>
-
-      <div className="mb-4 flex shrink-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search branch name or code"
-            className="h-9 pl-9"
-            aria-label="Search branches"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          {([1, 2, 3] as const).map((value) => (
-            <Button
-              key={value}
-              type="button"
-              variant={activeCycle === value ? 'default' : 'outline'}
-              className="h-9"
-              onClick={() => setCycle(value)}
-            >
-              Cycle {value}
-            </Button>
-          ))}
-        </div>
-      </div>
 
       <p className="mb-4 shrink-0 text-xs text-muted-foreground">
         Shortage {summary.shortageUnits} · Surplus {summary.surplusUnits}. Completion counts a product only when the physical count matches the system quantity.
