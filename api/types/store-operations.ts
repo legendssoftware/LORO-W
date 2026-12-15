@@ -189,6 +189,8 @@ export interface StockTakeLine {
   countedBy?: string | null;
   countedAt: string | null;
   fourthCountReplacedThird: boolean;
+  /** True when the SKU was on yesterday's tax invoices and should be counted first. */
+  soldYesterday?: boolean;
 }
 
 export interface StockTakeCategory extends StockTakeMetrics {

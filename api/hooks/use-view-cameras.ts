@@ -133,16 +133,30 @@ export function useEnrollmentJobsQuery(viewBranchId: string | null) {
   });
 }
 
-export function useCreateEnrollmentJobMutation(viewBranchId: string | null) {
+export function useCreateEnrollmentJobMutation(viewBranchId?: string | null) {
   const client = useApiClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { action: 'enroll' | 'delete'; subject: string; imageBase64?: string }) =>
-      createEnrollmentJob(client, viewBranchId!, body),
-    onSuccess: () => {
+    mutationFn: (body: {
+      action: 'enroll' | 'delete';
+      subject: string;
+      imageBase64?: string;
+      /** Overrides the hook-level branch when set (e.g. enroll wizard). */
+      viewBranchId?: string;
+    }) => {
+      const branchId = body.viewBranchId ?? viewBranchId;
+      if (!branchId) throw new Error('VieW branch is required');
+      return createEnrollmentJob(client, branchId, {
+        action: body.action,
+        subject: body.subject,
+        imageBase64: body.imageBase64,
+      });
+    },
+    onSuccess: (_data, vars) => {
+      const branchId = vars.viewBranchId ?? viewBranchId;
       toast.success('Enrollment job queued for the edge agent');
-      void qc.invalidateQueries({ queryKey: ['view', 'enrollment', viewBranchId] });
-      void qc.invalidateQueries({ queryKey: ['view', 'people', viewBranchId] });
+      void qc.invalidateQueries({ queryKey: ['view', 'enrollment', branchId] });
+      void qc.invalidateQueries({ queryKey: ['view', 'people', branchId] });
     },
     onError: (err) => toast.error(getQueryErrorMessage(err, 'Enrollment failed')),
   });

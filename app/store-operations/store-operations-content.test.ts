@@ -29,13 +29,13 @@ function store(partial: Partial<StoreOperationsStore>): StoreOperationsStore {
 }
 
 describe('openingTone', () => {
-  it('uses red for missed, amber for late, blue for early, and green for on time', () => {
+  it('uses red for missed, amber for late, and green for early or on time', () => {
     expect(openingTone(store({ status: 'missed', actualOpen: null }))).toBe('missed');
     expect(statusPillClass('missed')).toContain('bg-red-600');
     expect(openingTone(store({ openedLate: true, actualOpen: '07:25' }))).toBe('late');
     expect(statusPillClass('late')).toContain('bg-amber-500');
     expect(openingTone(store({ actualOpen: '06:40' }))).toBe('early');
-    expect(statusPillClass('early')).toContain('bg-blue-600');
+    expect(statusPillClass('early')).toContain('bg-emerald-600');
     expect(openingTone(store({ actualOpen: '07:03' }))).toBe('on_time');
     expect(statusPillClass('on_time')).toContain('bg-emerald-600');
     expect(openingTone(store({ status: 'not_open', actualOpen: null }))).toBe('neutral');
