@@ -28,6 +28,12 @@ export interface DeviceAnalytics {
   onTimeCount: number;
   lateCount: number;
   daysAbsent: number;
+  /** Johannesburg YYYY-MM-DD the today* fields belong to. */
+  todayDay?: string | null;
+  todayEnteredCount?: number | null;
+  todayLeftCount?: number | null;
+  todayOpenAt?: string | null;
+  todayCloseAt?: string | null;
 }
 
 export interface IotBranchSummary {

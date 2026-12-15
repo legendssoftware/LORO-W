@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -227,6 +228,13 @@ export function IotDeviceDialog({
 
   const sortedBranches = React.useMemo(() => sortBranches(branches), [branches]);
   const busy = createMutation.isPending || updateMutation.isPending;
+  const viewCamera = Boolean(device?.deviceID.startsWith('VIEW_'));
+  const HeaderIcon = DEVICE_TYPE_ICONS[device?.deviceType ?? deviceType] ?? Cpu;
+  const dialogTitle = viewCamera
+    ? getBranchDisplayLabel(device?.branch ?? undefined) || device?.devicLocation || 'VieW camera'
+    : isCreate
+      ? 'Register device'
+      : (device?.deviceID ?? 'Device');
   const nav = useStepNavigation({
     steps: IOT_DEVICE_STEPS,
     mode: isCreate ? 'create' : 'edit',
@@ -239,12 +247,14 @@ export function IotDeviceDialog({
       <StepFormDialog
         open={open}
         onOpenChange={handleClose}
-        icon={Cpu}
-        title={isCreate ? 'Register device' : (device?.deviceID ?? 'Device')}
+        icon={HeaderIcon}
+        title={dialogTitle}
         description={
           isCreate
             ? 'Add an IoT device for your organisation. Org scope is taken from your signed-in profile.'
-            : 'Update network settings, location, type, or status.'
+            : viewCamera
+              ? 'VieW camera open and close for this branch.'
+              : 'Update network settings, location, type, or status.'
         }
         nav={nav}
         onSubmit={(event) => void onSubmit(event)}
@@ -269,14 +279,52 @@ export function IotDeviceDialog({
             <>
             {!isCreate && device ? (
               <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground space-y-1">
-                <p>
-                  Opens / closes / total:{' '}
-                  <span className="font-medium text-foreground">
-                    {device.analytics?.openCount ?? 0} /{' '}
-                    {device.analytics?.closeCount ?? 0} /{' '}
-                    {device.analytics?.totalCount ?? 0}
-                  </span>
-                </p>
+                {viewCamera ? (
+                  <>
+                    <p>
+                      Today entered / left:{' '}
+                      <span className="font-medium text-foreground">
+                        {device.analytics?.todayEnteredCount ?? 0} /{' '}
+                        {device.analytics?.todayLeftCount ?? 0}
+                      </span>
+                    </p>
+                    <p>
+                      Today open:{' '}
+                      <span className="font-medium text-foreground">
+                        {device.analytics?.todayOpenAt
+                          ? new Date(device.analytics.todayOpenAt).toLocaleString('en-ZA', {
+                              timeZone: 'Africa/Johannesburg',
+                            })
+                          : 'No entry yet'}
+                      </span>
+                    </p>
+                    <p>
+                      Today close:{' '}
+                      <span className="font-medium text-foreground">
+                        {device.analytics?.todayCloseAt
+                          ? new Date(device.analytics.todayCloseAt).toLocaleString('en-ZA', {
+                              timeZone: 'Africa/Johannesburg',
+                            })
+                          : '—'}
+                      </span>
+                    </p>
+                    <Link
+                      href="/store-operations"
+                      className="inline-flex text-xs font-medium text-primary underline-offset-2 hover:underline"
+                    >
+                      Open store operations for this day
+                    </Link>
+                  </>
+                ) : (
+                  <p>
+                    Opens / closes / total:{' '}
+                    <span className="font-medium text-foreground">
+                      {device.analytics?.openCount ?? 0} /{' '}
+                      {device.analytics?.closeCount ?? 0} /{' '}
+                      {device.analytics?.totalCount ?? 0}
+                    </span>
+                  </p>
+                )}
                 <p>Database ID: {device.id}</p>
               </div>
             ) : null}

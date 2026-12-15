@@ -52,7 +52,7 @@ export function invalidateIotDeviceQueries(
 
 export function useIotDevices(
   params?: ListIotDevicesParams,
-  options?: { enabled?: boolean }
+  options?: { enabled?: boolean; refetchInterval?: number | false }
 ) {
   const client = useApiClient();
   const page = params?.page ?? 1;
@@ -74,6 +74,7 @@ export function useIotDevices(
     enabled: options?.enabled !== false,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
+    refetchInterval: options?.refetchInterval,
   });
 }
 

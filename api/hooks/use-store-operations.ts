@@ -62,5 +62,6 @@ export function useStoreViewDayDetail(branchUid: number | null, date: string | n
     queryFn: () => getStoreViewDayDetail(client, branchUid as number, date ?? undefined),
     enabled: enabled && branchUid != null && branchUid > 0,
     staleTime: 30_000,
+    refetchInterval: enabled ? 30_000 : false,
   });
 }

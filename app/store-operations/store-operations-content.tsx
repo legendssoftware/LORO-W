@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   Boxes,
   CalendarIcon,
+  Camera,
   ChevronRight,
   ChevronsUpDown,
   Clock3,
@@ -824,6 +825,7 @@ function CameraTimeCell({
   return (
     <span className="inline-flex flex-col gap-0.5">
       <span className="inline-flex flex-wrap items-center gap-1.5">
+        {source === 'view' ? <Camera className="size-3.5 text-muted-foreground" aria-hidden /> : null}
         <span className={cn(late ? 'font-medium text-amber-700 dark:text-amber-400' : undefined)}>{camera}</span>
         {label ? (
           <span className="rounded bg-muted px-1 py-0.5 text-[10px] font-medium text-muted-foreground">
@@ -976,7 +978,10 @@ function StoreViewDayDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[90vh] w-[min(96vw,72rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl">
         <DialogHeader className="shrink-0 border-b border-border px-6 py-4 text-left">
-          <DialogTitle className="text-lg">{label || 'Store detail'}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 text-lg">
+            <Camera className="size-4 text-muted-foreground" aria-hidden />
+            {label || 'Store detail'}
+          </DialogTitle>
           <DialogDescription>
             Camera open/close for {date}
             {detail?.viewBranchId ? ` · VieW branch ${detail.viewBranchName || detail.viewBranchId}` : ''}
@@ -1029,8 +1034,64 @@ function ViewDayDetailBody({
       ? 'VieW camera'
       : null);
 
+  const cameraOpenLabel =
+    [
+      detail?.cameraOpen ?? fallback?.cameraOpen ?? fallback?.actualOpen,
+      formatCameraInstant(detail?.cameraOpenedAt ?? fallback?.cameraOpenedAt, timezone),
+    ]
+      .filter(Boolean)
+      .join(' · ') || 'No entry yet';
+  const cameraCloseLabel =
+    [
+      detail?.cameraClose ?? fallback?.cameraClose ?? fallback?.actualClose,
+      formatCameraInstant(detail?.cameraClosedAt ?? fallback?.cameraClosedAt, timezone),
+    ]
+      .filter(Boolean)
+      .join(' · ') || '—';
+  const footfallLabel =
+    detail?.enteredCount != null || detail?.leftCount != null
+      ? `Entered ${detail?.enteredCount ?? '—'} · Left ${detail?.leftCount ?? '—'}`
+      : '—';
+  const identityLabel = detail
+    ? detail.anyPersonIdentified
+      ? 'Identified on at least one camera event'
+      : detail.enrolledPeopleCount > 0
+        ? `Not identified (enrolled people: ${detail.enrolledPeopleCount})`
+        : 'Not identified — no enrolled people in VieW'
+    : '—';
+
   return (
     <div className="space-y-6">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-border bg-muted/30 p-3">
+          <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <Camera className="size-3.5" aria-hidden />
+            Camera open
+          </p>
+          <p className="mt-1 text-sm font-medium text-foreground">{cameraOpenLabel}</p>
+          <p className="text-xs text-muted-foreground">
+            Scheduled {detail?.scheduledOpen ?? fallback?.scheduledOpen ?? '—'}
+            {openDelta ? ` · ${openDelta}` : ''}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-muted/30 p-3">
+          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Camera close</p>
+          <p className="mt-1 text-sm font-medium text-foreground">{cameraCloseLabel}</p>
+          <p className="text-xs text-muted-foreground">
+            Scheduled {detail?.scheduledClose ?? fallback?.scheduledClose ?? '—'}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-muted/30 p-3">
+          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Footfall</p>
+          <p className="mt-1 text-sm font-medium text-foreground">{footfallLabel}</p>
+          <p className="text-xs text-muted-foreground">App open {detail?.appOpen ?? fallback?.appOpen ?? '—'}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-muted/30 p-3">
+          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Person</p>
+          <p className="mt-1 text-sm font-medium text-foreground">{identityLabel}</p>
+          <p className="text-xs text-muted-foreground">{sourceLabel ?? 'Camera source'}</p>
+        </div>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <DetailItem label="Branch" value={branchName} />
         <DetailItem label="Display name" value={displayName} />

@@ -59,6 +59,7 @@ export function IotContent() {
 
   const devicesQuery = useIotDevices(listParams, {
     enabled: mounted && isTokenReady,
+    refetchInterval: 30_000,
   });
 
   const filteredDevices = useMemo(() => {
