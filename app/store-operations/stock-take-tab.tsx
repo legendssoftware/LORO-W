@@ -36,6 +36,9 @@ import { Input } from '@/components/ui/input';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
 import { cn } from '@/lib/utils';
 
+/** Matches the backend category created from yesterday's tax-invoice lines. */
+const SOLD_YESTERDAY_KEY = 'sold-yesterday';
+
 const STATUS_LABEL: Record<StockTakeBranchStatus | StockTakeLineStatus, string> = {
   empty: 'No products',
   not_started: 'Not started',
@@ -300,6 +303,7 @@ function BranchDialog({
                             <td className="py-2 pr-3">
                               <p className="font-medium">{line.name}</p>
                               <p className="text-xs text-muted-foreground">{line.sku}{line.unit ? ` · ${line.unit}` : ''}</p>
+                              {line.soldYesterday ? <Badge variant="outline" className="mt-1">Sold yesterday</Badge> : null}
                             </td>
                             <td className="py-2 pr-3">{line.systemQuantity}</td>
                             <td className="py-2 pr-3 text-xs">{countSummary(line)}</td>
@@ -324,6 +328,9 @@ function BranchDialog({
                     className={cn('rounded-lg border bg-card px-3 py-2 text-left hover:opacity-90', item.escalated > 0 || item.needsApproval > 0 ? 'border-red-500' : item.discrepancies > 0 ? 'border-amber-500' : item.completionPercent === 100 ? 'border-green-500' : 'border-border')}
                   >
                     <p className="text-sm font-medium">{item.label}</p>
+                    {item.key === SOLD_YESTERDAY_KEY ? (
+                      <Badge variant="outline" className="mt-2">Count first · sold yesterday</Badge>
+                    ) : null}
                     <p className="mt-1 text-xs text-muted-foreground">
                       {item.counted}/{item.productCount} counted · {item.outstanding} outstanding · {item.discrepancies} discrepancies · {formatPercent(item.completionPercent)}
                     </p>
@@ -351,6 +358,7 @@ function ProductAudit({ line, onBack }: { line: StockTakeLine; onBack: () => voi
       <div>
         <h3 className="text-sm font-medium">{line.name}</h3>
         <p className="text-xs text-muted-foreground">{line.sku}{line.description ? ` · ${line.description}` : ''}</p>
+        {line.soldYesterday ? <Badge variant="outline" className="mt-2 w-fit">Sold yesterday · count first</Badge> : null}
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
