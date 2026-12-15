@@ -28,6 +28,15 @@ function buildPerformanceSteps(t: TFunction): DriveStep[] {
     {
       element: SEL_HEADER,
       popover: {
+        title: t('tours.performance.welcome.title'),
+        description: t('tours.performance.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+    {
+      element: SEL_HEADER,
+      popover: {
         title: t('tours.performance.header.title'),
         description: t('tours.performance.header.description'),
         side: 'bottom',
@@ -77,6 +86,28 @@ function buildPerformanceSteps(t: TFunction): DriveStep[] {
       },
     });
   }
+
+  const tipAnchor = document.querySelector(SEL_CHARTS) ? SEL_CHARTS : SEL_CONSOLIDATED;
+  steps.push(
+    {
+      element: tipAnchor,
+      popover: {
+        title: t('tours.performance.workflow.title'),
+        description: t('tours.performance.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: tipAnchor,
+      popover: {
+        title: t('tours.performance.tips.title'),
+        description: t('tours.performance.tips.description'),
+        side: 'top',
+        align: 'start',
+      },
+    },
+  );
 
   return steps;
 }

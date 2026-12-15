@@ -798,6 +798,7 @@ export const STAFF_SIDEBAR_ROUTES: { path: string; label: string }[] = [
     { path: "/staff", label: "Staff" },
     { path: "/wellbeing", label: "Wellbeing" },
     { path: "/iot", label: "IoT" },
+    { path: "/iot/cameras", label: "Cameras" },
     { path: "/visits", label: "Visits" },
     { path: "/merchandise", label: "Merchandise" },
     { path: "/calls", label: "Call recordings" },

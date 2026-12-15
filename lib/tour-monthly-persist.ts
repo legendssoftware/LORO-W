@@ -10,11 +10,11 @@ export interface TourMonthState {
 
 /**
  * Done on the last step marks the current calendar month complete so the auto-tour
- * does not run again until `period` rolls over. Leaving a page tour does not keep
- * a paused step — only the home menu tour can be closed and resumed later.
+ * does not run again until `period` rolls over. Close, Esc, or leaving the page
+ * pauses and keeps `resumeIndex` so the tour resumes later.
  * Callers set `wasCompletedRef` before `destroy()` on the last step's Done button.
  * React effect teardown and other programmatic `destroy()` calls should set
- * `programmaticDestroyRef` first.
+ * `programmaticDestroyRef` first (progress is still saved).
  */
 export function persistAfterDriverDestroyed(options: {
   userId: string;
@@ -37,9 +37,15 @@ export function persistAfterDriverDestroyed(options: {
     return;
   }
 
+  const activeIndex = options.getActiveIndex();
+  const resumeIndex =
+    typeof activeIndex === 'number' && Number.isFinite(activeIndex)
+      ? Math.max(0, Math.floor(activeIndex))
+      : options.boundedStartIndex;
+
   options.write(options.userId, {
     period: periodNow,
-    resumeIndex: 0,
+    resumeIndex,
     completedThisMonth: false,
   });
 }

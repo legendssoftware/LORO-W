@@ -10,7 +10,7 @@ export interface PipelineTourState {
   completedThisMonth: boolean;
 }
 
-const PIPELINE_TOUR_KEY_PREFIX = 'loro_pipeline_tour_v4';
+const PIPELINE_TOUR_KEY_PREFIX = 'loro_pipeline_tour_v5';
 
 function buildPipelineTourKey(userId: string): string {
   return `${PIPELINE_TOUR_KEY_PREFIX}:${userId}`;
@@ -32,7 +32,7 @@ export function readPipelineTourState(userId: string): PipelineTourState | null 
     }
     return {
       period: parsed.period,
-        resumeIndex: 0,
+        resumeIndex: Math.max(0, Math.floor(parsed.resumeIndex)),
       completedThisMonth: parsed.completedThisMonth,
     };
   } catch {

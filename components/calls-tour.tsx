@@ -21,6 +21,16 @@ const REQUIRED = [SEL_HEADER, SEL_TOOLBAR, SEL_TABLE] as const;
 function buildCallsSteps(t: TFunction): DriveStep[] {
   return [
     {
+      element: '[data-tour="calls-page-header"]',
+      popover: {
+        title: t('tours.calls.welcome.title'),
+        description: t('tours.calls.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
+    {
       element: SEL_HEADER,
       popover: {
         title: t('tours.calls.header.title'),
@@ -45,6 +55,24 @@ function buildCallsSteps(t: TFunction): DriveStep[] {
         description: t('tours.calls.list.description'),
         side: 'top',
         align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="calls-table"]',
+      popover: {
+        title: t('tours.calls.workflow.title'),
+        description: t('tours.calls.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="calls-table"]',
+      popover: {
+        title: t('tours.calls.tips.title'),
+        description: t('tours.calls.tips.description'),
+        side: 'top',
+        align: 'start',
       },
     },
   ];

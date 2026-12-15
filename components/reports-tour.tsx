@@ -58,6 +58,16 @@ function buildReportsSteps(t: TFunction): DriveStep[] {
     {
       element: SEL_HEADER,
       popover: {
+        title: t('tours.reports.welcome.title'),
+        description: t('tours.reports.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
+    {
+      element: SEL_HEADER,
+      popover: {
         title: t('tours.reports.header.title'),
         description: t('tours.reports.header.description'),
         side: 'bottom',
@@ -125,6 +135,24 @@ function buildReportsSteps(t: TFunction): DriveStep[] {
         description: t('tours.reports.leadsActivity.description'),
         side: 'top',
         align: 'center',
+      },
+    },
+    {
+      element: SEL_TABS,
+      popover: {
+        title: t('tours.reports.workflow.title'),
+        description: t('tours.reports.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: SEL_TABS,
+      popover: {
+        title: t('tours.reports.tips.title'),
+        description: t('tours.reports.tips.description'),
+        side: 'top',
+        align: 'start',
       },
     },
   ];

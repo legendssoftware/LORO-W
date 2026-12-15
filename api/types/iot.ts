@@ -28,6 +28,12 @@ export interface DeviceAnalytics {
   onTimeCount: number;
   lateCount: number;
   daysAbsent: number;
+  /** Johannesburg YYYY-MM-DD the today* fields belong to. */
+  todayDay?: string | null;
+  todayEnteredCount?: number | null;
+  todayLeftCount?: number | null;
+  todayOpenAt?: string | null;
+  todayCloseAt?: string | null;
 }
 
 export interface IotBranchSummary {
@@ -57,6 +63,7 @@ export interface IotDevice {
   devicePort: number;
   devicLocation: string;
   deviceTag: string;
+  displayName?: string | null;
   currentStatus: DeviceStatus;
   createdAt: string;
   updatedAt: string;
@@ -84,6 +91,7 @@ export interface CreateIotDevicePayload {
   devicePort: number;
   devicLocation: string;
   deviceTag: string;
+  displayName?: string | null;
   currentStatus?: DeviceStatus;
   analytics?: Partial<DeviceAnalytics>;
 }
@@ -93,6 +101,7 @@ export interface UpdateIotDevicePayload {
   devicePort?: number;
   devicLocation?: string;
   deviceTag?: string;
+  displayName?: string | null;
   deviceType?: DeviceType;
   currentStatus?: DeviceStatus;
   branchID?: number;

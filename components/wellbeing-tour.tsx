@@ -54,6 +54,16 @@ function buildWellbeingSteps(t: TFunction): DriveStep[] {
     {
       element: SEL_HEADER,
       popover: {
+        title: t('tours.wellbeing.welcome.title'),
+        description: t('tours.wellbeing.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
+    {
+      element: SEL_HEADER,
+      popover: {
         title: t('tours.wellbeing.header.title'),
         description: t('tours.wellbeing.header.description'),
         side: 'bottom',
@@ -114,23 +124,40 @@ function buildWellbeingSteps(t: TFunction): DriveStep[] {
         align: 'center',
       },
     },
+    {
+      element: SEL_TODAY,
+      popover: {
+        title: t('tours.wellbeing.workflow.title'),
+        description: t('tours.wellbeing.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: SEL_TODAY,
+      popover: {
+        title: t('tours.wellbeing.tips.title'),
+        description: t('tours.wellbeing.tips.description'),
+        side: 'top',
+        align: 'start',
+      },
+    },
   ];
 }
 
 function withOptionalAdminStep(t: TFunction, steps: DriveStep[]): DriveStep[] {
   if (document.querySelector(SEL_TAB_ADMIN) === null) return steps;
-  return [
-    ...steps,
-    {
-      element: SEL_ADMIN,
-      popover: {
-        title: t('tours.wellbeing.admin.title'),
-        description: t('tours.wellbeing.admin.description'),
-        side: 'top',
-        align: 'center',
-      },
+  const adminStep: DriveStep = {
+    element: SEL_ADMIN,
+    popover: {
+      title: t('tours.wellbeing.admin.title'),
+      description: t('tours.wellbeing.admin.description'),
+      side: 'top',
+      align: 'center',
     },
-  ];
+  };
+  if (steps.length < 2) return [...steps, adminStep];
+  return [...steps.slice(0, -2), adminStep, ...steps.slice(-2)];
 }
 
 function areWellbeingTargetsReady(): boolean {

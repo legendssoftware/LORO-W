@@ -19,7 +19,7 @@ import {
   writeNavigationTourState,
 } from '@/lib/navigation-tour-storage';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
-import { tourButtonLabels } from '@/lib/use-monthly-page-tour';
+import { tourButtonLabels } from '@/lib/page-tour-driver-options';
 
 const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
 
@@ -59,7 +59,7 @@ function stepSelector(step: { element?: unknown } | undefined): string {
   return typeof step?.element === 'string' ? step.element : '';
 }
 
-function setNavTourActive(active: boolean): void {
+function setNavTourDataset(active: boolean): void {
   if (active) {
     document.body.dataset.navTour = 'active';
     return;
@@ -68,17 +68,20 @@ function setNavTourActive(active: boolean): void {
 }
 
 /**
- * First-run walkthrough of every visible sidebar link, theme, and Clerk
- * profile controls. This is the only tour that can be closed and resumed.
- * Page tours wait until this finishes.
+ * Optional first-run walkthrough of every visible sidebar link, theme, and
+ * Clerk profile controls. Close or Esc pauses; the tour resumes later from
+ * the same step. Page tours only wait while this overlay is actively showing.
  */
 export function NavigationTour() {
   const { t } = useTranslation('screens');
   const { t: tCommon } = useTranslation('common');
   const { isLoaded, isSignedIn, userId } = useAuth();
   const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
-  const { navigationTourComplete, markNavigationTourComplete } =
-    useNavigationTourGateSafe();
+  const {
+    navigationTourComplete,
+    markNavigationTourComplete,
+    setNavigationTourActive,
+  } = useNavigationTourGateSafe();
   const sidebar = useSidebar();
   const sidebarRef = useRef(sidebar);
   const driverRef = useRef<Driver | null>(null);
@@ -88,12 +91,19 @@ export function NavigationTour() {
   const programmaticDestroyRef = useRef(false);
   const tRef = useRef(t);
   const tCommonRef = useRef(tCommon);
+  const setNavigationTourActiveRef = useRef(setNavigationTourActive);
 
   useEffect(() => {
     sidebarRef.current = sidebar;
     tRef.current = t;
     tCommonRef.current = tCommon;
+    setNavigationTourActiveRef.current = setNavigationTourActive;
   });
+
+  function setNavTourActive(active: boolean): void {
+    setNavTourDataset(active);
+    setNavigationTourActiveRef.current(active);
+  }
 
   function openSidebarNow(): void {
     const current = sidebarRef.current;
@@ -216,7 +226,7 @@ export function NavigationTour() {
         const driverObj = driver({
           showProgress: true,
           smoothScroll: false,
-          allowClose: false,
+          allowClose: true,
           overlayClickBehavior: 'none',
           showButtons: ['next', 'previous', 'close'],
           popoverClass: DRIVER_TOUR_POPOVER_CLASS,
@@ -262,7 +272,6 @@ export function NavigationTour() {
               markNavigationTourComplete();
               return;
             }
-            if (programmaticDestroyRef.current) return;
             const activeIndex =
               activeDriver.getActiveIndex() ?? boundedStartIndex;
             writeNavigationTourState(userId, {

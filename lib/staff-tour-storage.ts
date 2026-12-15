@@ -10,7 +10,7 @@ export interface StaffTourState {
   completedThisMonth: boolean;
 }
 
-const STAFF_TOUR_KEY_PREFIX = 'loro_staff_tour_v4';
+const STAFF_TOUR_KEY_PREFIX = 'loro_staff_tour_v5';
 
 function buildStaffTourKey(userId: string): string {
   return `${STAFF_TOUR_KEY_PREFIX}:${userId}`;
@@ -32,7 +32,7 @@ export function readStaffTourState(userId: string): StaffTourState | null {
     }
     return {
       period: parsed.period,
-        resumeIndex: 0,
+        resumeIndex: Math.max(0, Math.floor(parsed.resumeIndex)),
       completedThisMonth: parsed.completedThisMonth,
     };
   } catch {

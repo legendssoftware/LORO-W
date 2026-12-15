@@ -22,11 +22,39 @@ const REQUIRED = [SEL_HEADER, SEL_TOOLBAR, SEL_LIST] as const;
 function buildMerchandiseSteps(t: TFunction): DriveStep[] {
   const steps: DriveStep[] = [
     {
+      element: '[data-tour="merchandise-page-header"]',
+      popover: {
+        title: t('tours.merchandise.welcome.title'),
+        description: t('tours.merchandise.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
+    {
       element: SEL_HEADER,
       popover: {
         title: t('tours.merchandise.header.title'),
         description: t('tours.merchandise.header.description'),
         side: 'bottom',
+        align: 'start',
+      },
+    },
+    {
+      element: '[data-tour="merchandise-list"]',
+      popover: {
+        title: t('tours.merchandise.workflow.title'),
+        description: t('tours.merchandise.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="merchandise-list"]',
+      popover: {
+        title: t('tours.merchandise.tips.title'),
+        description: t('tours.merchandise.tips.description'),
+        side: 'top',
         align: 'start',
       },
     },

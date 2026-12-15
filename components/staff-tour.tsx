@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { tourButtonLabels } from '@/lib/use-monthly-page-tour';
+import { pageTourDriverOptions } from '@/lib/page-tour-driver-options';
 import type { TFunction } from 'i18next';
 import { driver, type DriveStep, type Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
@@ -13,7 +13,6 @@ import { persistAfterDriverDestroyed } from '@/lib/tour-monthly-persist';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
 import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
-const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
 
 const SEL_HEADER = '[data-tour="staff-page-header"]';
 const SEL_TOOLBAR = '[data-tour="staff-toolbar"]';
@@ -26,11 +25,39 @@ const REQUIRED_SELECTORS = [SEL_HEADER, SEL_TOOLBAR, SEL_GRID] as const;
 function buildStaffSteps(t: TFunction): DriveStep[] {
   const steps: DriveStep[] = [
     {
+      element: '[data-tour="staff-page-header"]',
+      popover: {
+        title: t('tours.staff.welcome.title'),
+        description: t('tours.staff.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
+    {
       element: SEL_HEADER,
       popover: {
         title: t('tours.staff.header.title'),
         description: t('tours.staff.header.description'),
         side: 'bottom',
+        align: 'start',
+      },
+    },
+    {
+      element: '[data-tour="staff-grid"]',
+      popover: {
+        title: t('tours.staff.workflow.title'),
+        description: t('tours.staff.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="staff-grid"]',
+      popover: {
+        title: t('tours.staff.tips.title'),
+        description: t('tours.staff.tips.description'),
+        side: 'top',
         align: 'start',
       },
     },
@@ -163,13 +190,7 @@ export function StaffTour() {
         });
 
         const driverObj = driver({
-          showProgress: true,
-          smoothScroll: true,
-          allowClose: false,
-          overlayClickBehavior: 'none',
-          showButtons: ['next', 'previous'],
-          popoverClass: DRIVER_TOUR_POPOVER_CLASS,
-          ...tourButtonLabels(tCommon),
+          ...pageTourDriverOptions(tCommon),
           steps,
           onNextClick: (_element, _step, { driver: activeDriver }) => {
             if (activeDriver.isLastStep()) {
@@ -181,6 +202,9 @@ export function StaffTour() {
           },
           onPrevClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.movePrevious();
+          },
+          onCloseClick: (_element, _step, { driver: activeDriver }) => {
+            activeDriver.destroy();
           },
           onDestroyed: (_element, _step, { driver: activeDriver }) => {
             persistAfterDriverDestroyed({

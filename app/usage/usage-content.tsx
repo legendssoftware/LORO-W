@@ -71,18 +71,20 @@ export function UsageContent() {
       emptyMessage="No usage in the last 30 days."
     >
       {endpointRows.length > 0 ? (
-        <ChartContainer config={chartConfig} className="h-80 w-full">
-          <BarChart data={endpointRows.slice(0, 20)} layout="vertical" margin={{ left: 8 }}>
-            <CartesianGrid horizontal={false} />
-            <XAxis type="number" allowDecimals={false} />
-            <YAxis type="category" dataKey="endpoint" width={220} tickLine={false} axisLine={false} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="count" fill="var(--color-count)" radius={4} />
-          </BarChart>
-        </ChartContainer>
+        <div data-tour="usage-chart">
+          <ChartContainer config={chartConfig} className="h-80 w-full">
+            <BarChart data={endpointRows.slice(0, 20)} layout="vertical" margin={{ left: 8 }}>
+              <CartesianGrid horizontal={false} />
+              <XAxis type="number" allowDecimals={false} />
+              <YAxis type="category" dataKey="endpoint" width={220} tickLine={false} axisLine={false} />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Bar dataKey="count" fill="var(--color-count)" radius={4} />
+            </BarChart>
+          </ChartContainer>
+        </div>
       ) : null}
       {licenseSummary ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground" data-tour="usage-licence">
           {licenseSummary.totalRequests} requests · {licenseSummary.errorRate}% errors · {licenseSummary.licenseUsage?.totalQuotaConsumed ?? 0} license quota
         </p>
       ) : null}

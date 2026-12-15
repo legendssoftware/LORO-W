@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { tourButtonLabels } from '@/lib/use-monthly-page-tour';
+import { pageTourDriverOptions } from '@/lib/page-tour-driver-options';
 import type { TFunction } from 'i18next';
 import { driver, type DriveStep, type Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
@@ -17,7 +17,6 @@ import { persistAfterDriverDestroyed } from '@/lib/tour-monthly-persist';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
 import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
-const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
 
 const SEL_ATTENDANCE = '[data-tour="attendance-button"]';
 const SEL_VARIABLE_REM = '[data-tour="home-prr-benefits"]';
@@ -34,10 +33,38 @@ function buildDashboardSteps(t: TFunction): DriveStep[] {
     {
       element: SEL_ATTENDANCE,
       popover: {
+        title: t('tours.dashboard-attendance.welcome.title'),
+        description: t('tours.dashboard-attendance.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
+    {
+      element: SEL_ATTENDANCE,
+      popover: {
         title: t('tours.dashboard-attendance.clock.title'),
         description: t('tours.dashboard-attendance.clock.description'),
         side: 'bottom',
         align: 'center',
+      },
+    },
+    {
+      element: SEL_LIST,
+      popover: {
+        title: t('tours.dashboard-attendance.workflow.title'),
+        description: t('tours.dashboard-attendance.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: SEL_LIST,
+      popover: {
+        title: t('tours.dashboard-attendance.tips.title'),
+        description: t('tours.dashboard-attendance.tips.description'),
+        side: 'top',
+        align: 'start',
       },
     },
   ];
@@ -178,13 +205,7 @@ export function DashboardAttendanceTour() {
         });
 
         const driverObj = driver({
-          showProgress: true,
-          smoothScroll: true,
-          allowClose: false,
-          overlayClickBehavior: 'none',
-          showButtons: ['next', 'previous'],
-          popoverClass: DRIVER_TOUR_POPOVER_CLASS,
-          ...tourButtonLabels(tCommon),
+          ...pageTourDriverOptions(tCommon),
           steps,
           onNextClick: (_element, _step, { driver: activeDriver }) => {
             if (activeDriver.isLastStep()) {
@@ -196,6 +217,9 @@ export function DashboardAttendanceTour() {
           },
           onPrevClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.movePrevious();
+          },
+          onCloseClick: (_element, _step, { driver: activeDriver }) => {
+            activeDriver.destroy();
           },
           onDestroyed: (_element, _step, { driver: activeDriver }) => {
             persistAfterDriverDestroyed({

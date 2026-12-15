@@ -7,9 +7,68 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatEnumLabel } from '@/lib/format-enum-label';
 import { cn } from '@/lib/utils';
 import { getBranchDisplayLabel } from '@/api/types/branch';
-import { Cpu, MapPin } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
+import {
+  Box,
+  Camera,
+  Cog,
+  Cpu,
+  DoorOpen,
+  MapPin,
+  Nfc,
+  Radio,
+  RadioTower,
+  Router,
+  ScanBarcode,
+} from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
+
+const DEVICE_TYPE_ICONS: Record<string, typeof Cpu> = {
+  door_sensor: DoorOpen,
+  camera: Camera,
+  sensor: Radio,
+  actuator: Cog,
+  controller: Cpu,
+  gateway: Router,
+  rfid: Nfc,
+  nfc: Nfc,
+  barcode: ScanBarcode,
+  beacon: RadioTower,
+  other: Box,
+};
+
+const JOHANNESBURG = 'Africa/Johannesburg';
+
+function isViewCamera(device: IotDevice): boolean {
+  return device.deviceID.startsWith('VIEW_');
+}
+
+function isPlaceholderEndpoint(device: IotDevice): boolean {
+  return !device.deviceIP || device.deviceIP === '0.0.0.0' || device.devicePort === 0;
+}
+
+function johannesburgToday(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: JOHANNESBURG,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+function formatJohannesburg(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat('en-ZA', {
+    timeZone: JOHANNESBURG,
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date);
+}
 
 const STATUS_BADGE: Record<
   string,
@@ -28,15 +87,6 @@ const STATUS_BADGE: Record<
     className: 'bg-red-100 text-red-800 border border-red-200/80',
   },
 };
-
-function safeFormatTs(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  try {
-    return format(parseISO(iso), 'MMM d, yyyy HH:mm');
-  } catch {
-    return null;
-  }
-}
 
 export function IotDeviceCardSkeleton() {
   const isMobile = useIsMobile();
@@ -93,7 +143,24 @@ export function IotDeviceCard({
   const branchLabel = getBranchDisplayLabel(device.branch ?? undefined);
   const statusStyle =
     STATUS_BADGE[device.currentStatus] ?? STATUS_BADGE.offline;
-  const lastOpen = safeFormatTs(device.analytics?.lastOpenAt ?? null);
+  const viewCamera = isViewCamera(device);
+  const TypeIcon = DEVICE_TYPE_ICONS[device.deviceType] ?? Cpu;
+  const title = viewCamera
+    ? device.displayName?.trim() ||
+      branchLabel ||
+      device.devicLocation ||
+      'VieW camera'
+    : device.displayName?.trim() || device.deviceID;
+  const subtitle = viewCamera
+    ? device.deviceTag || 'VieW camera'
+    : device.deviceTag;
+  const today = johannesburgToday();
+  const hasToday = device.analytics?.todayDay === today;
+  const todayOpen = hasToday ? formatJohannesburg(device.analytics?.todayOpenAt) : null;
+  const todayClose = hasToday ? formatJohannesburg(device.analytics?.todayCloseAt) : null;
+  const lastOpen = formatJohannesburg(device.analytics?.lastOpenAt ?? null);
+  const lastClose = formatJohannesburg(device.analytics?.lastCloseAt ?? null);
+  const showEndpoint = !isPlaceholderEndpoint(device);
 
   const inner = (
     <>
@@ -101,14 +168,14 @@ export function IotDeviceCard({
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
-              <Cpu className="size-5 text-muted-foreground" aria-hidden />
+              <TypeIcon className="size-5 text-muted-foreground" aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium text-foreground text-sm sm:text-base">
-                {device.deviceID}
+                {title}
               </p>
               <p className="truncate text-xs text-muted-foreground">
-                {device.deviceTag}
+                {subtitle}
               </p>
             </div>
           </div>
@@ -117,8 +184,14 @@ export function IotDeviceCard({
         <div className="flex flex-wrap gap-1.5">
           <Badge
             variant="outline"
-            className={cn('text-[11px] font-medium', statusStyle.className)}
+            className={cn('inline-flex items-center gap-1 text-[11px] font-medium', statusStyle.className)}
           >
+            {device.currentStatus === 'online' ? (
+              <span className="relative flex size-1.5" aria-hidden>
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-400 opacity-75" />
+                <span className="relative inline-flex size-1.5 rounded-full bg-green-600" />
+              </span>
+            ) : null}
             {formatEnumLabel(device.currentStatus)}
           </Badge>
           <Badge variant="outline" className="text-[11px] font-medium border-border">
@@ -131,24 +204,50 @@ export function IotDeviceCard({
             <MapPin className="size-3.5 shrink-0 mt-0.5" aria-hidden />
             <span className="line-clamp-2">{device.devicLocation}</span>
           </p>
-          {branchLabel ? (
+          {!viewCamera && branchLabel ? (
             <p className="truncate">Branch: {branchLabel}</p>
           ) : null}
-          <p className="truncate font-mono text-[11px]">
-            {device.deviceIP}:{device.devicePort}
-          </p>
+          {showEndpoint ? (
+            <p className="truncate font-mono text-[11px]">
+              {device.deviceIP}:{device.devicePort}
+            </p>
+          ) : null}
         </div>
       </div>
 
       <div className="mt-3 shrink-0 border-t border-border/60 pt-3 text-xs text-muted-foreground space-y-0.5">
-        <p>
-          Opens / closes / total:{' '}
-          <span className="font-medium text-foreground">
-            {device.analytics?.openCount ?? 0} / {device.analytics?.closeCount ?? 0} /{' '}
-            {device.analytics?.totalCount ?? 0}
-          </span>
-        </p>
-        <p className="truncate">Last open: {lastOpen ?? '—'}</p>
+        {viewCamera ? (
+          <>
+            <p>
+              Today open:{' '}
+              <span className="font-medium text-foreground">{todayOpen ?? 'No entry yet'}</span>
+            </p>
+            <p>
+              Today close:{' '}
+              <span className="font-medium text-foreground">{todayClose ?? '—'}</span>
+            </p>
+            <p>
+              Entered / left:{' '}
+              <span className="font-medium text-foreground">
+                {hasToday ? (device.analytics?.todayEnteredCount ?? 0) : 0} /{' '}
+                {hasToday ? (device.analytics?.todayLeftCount ?? 0) : 0}
+              </span>
+            </p>
+            <p className="truncate">Last open: {lastOpen ?? '—'}</p>
+            <p className="truncate">Last close: {lastClose ?? '—'}</p>
+          </>
+        ) : (
+          <>
+            <p>
+              Opens / closes / total:{' '}
+              <span className="font-medium text-foreground">
+                {device.analytics?.openCount ?? 0} / {device.analytics?.closeCount ?? 0} /{' '}
+                {device.analytics?.totalCount ?? 0}
+              </span>
+            </p>
+            <p className="truncate">Last open: {lastOpen ?? '—'}</p>
+          </>
+        )}
       </div>
     </>
   );

@@ -1171,6 +1171,18 @@
       "content": {
         "title": "Abrir una solicitud",
         "description": "El gráfico cuenta las solicitudes por estado para que veas la mezcla antes de abrir una fila. Haz clic en una fila para leer las fechas y el motivo. Desde ahí puedes aprobar, rechazar o cancelar, según tu acceso. El estado de la fila se actualiza después de guardar la decisión."
+      },
+      "welcome": {
+        "title": "Bienvenida a Ausencias",
+        "description": "Este recorrido muestra cómo funciona Ausencias en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Ausencias",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "warnings": {
@@ -1189,6 +1201,18 @@
       "content": {
         "title": "Revisar un apercibimiento",
         "description": "Cada fila es un apercibimiento, con la persona y el motivo. Haz clic en una fila para leer el registro completo. Puedes eliminarlo desde ahí cuando te esté permitido. La fila sale de la lista después de eliminarla."
+      },
+      "welcome": {
+        "title": "Bienvenida a Apercibimientos",
+        "description": "Este recorrido muestra cómo funciona Apercibimientos en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Apercibimientos",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "documents": {
@@ -1207,6 +1231,18 @@
       "content": {
         "title": "Descargar un archivo",
         "description": "Cada fila es un documento vinculado a una persona. Descargar guarda ese archivo en tu dispositivo. Abre la fila si necesitas ver a quién pertenece. La descarga usa el archivo que se subió, no una copia nueva generada aquí."
+      },
+      "welcome": {
+        "title": "Bienvenida a Documentos",
+        "description": "Este recorrido muestra cómo funciona Documentos en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Documentos",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "feedback": {
@@ -1221,6 +1257,18 @@
       "content": {
         "title": "Resolver comentarios",
         "description": "El gráfico cuenta cada estado para que veas la carga antes de abrir una fila. Haz clic en Resolver en una fila para marcar ese elemento como resuelto. El conteo pasa del estado anterior a Resuelto después de guardar la actualización. Cerrado es un estado aparte si necesitas cerrarlo más tarde."
+      },
+      "welcome": {
+        "title": "Bienvenida a Comentarios",
+        "description": "Este recorrido muestra cómo funciona Comentarios en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Comentarios",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "geofences": {
@@ -1235,6 +1283,18 @@
       "content": {
         "title": "Abrir un área",
         "description": "Haz clic en una fila para editar el nombre, el centro o el radio. El mismo diálogo muestra cuántos eventos de entrada ha registrado esa área. Guardar escribe el límite nuevo. Los eventos ya registrados siguen adjuntos a esta área."
+      },
+      "welcome": {
+        "title": "Bienvenida a Geocercas",
+        "description": "Este recorrido muestra cómo funciona Geocercas en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Geocercas",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "usage": {
@@ -1245,6 +1305,26 @@
       "content": {
         "title": "Leer los últimos 30 días",
         "description": "El gráfico es el volumen de solicitudes de los últimos 30 días. Debajo, la línea de licencia muestra errores y cuánta cuota se ha usado. La lista desglosa las solicitudes por endpoint, para que veas qué partes de la app se llaman más. Las cifras se actualizan desde el servidor. No se editan en esta página."
+      },
+      "welcome": {
+        "title": "Bienvenida a Uso",
+        "description": "Este recorrido muestra cómo funciona Uso en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Uso",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
+      },
+      "chart": {
+        "title": "Gráfico de volumen de solicitudes",
+        "description": "Las barras muestran el volumen por endpoint en los últimos 30 días. Pasa el cursor para ver el recuento exacto. Es solo un informe; no cambia el tráfico ni las cuotas. Las cifras se actualizan al recargar desde el servidor."
+      },
+      "licence": {
+        "title": "Licencia y errores",
+        "description": "Esta línea resume solicitudes totales, tasa de errores y cuota de licencia consumida. Es de solo lectura. Úsala para detectar picos o límites cercanos. Ajustar la licencia ocurre fuera de esta página."
       }
     },
     "products": {
@@ -1259,6 +1339,18 @@
       "content": {
         "title": "Editar un producto",
         "description": "Haz clic en una fila para cambiar el nombre o el precio, o para archivarlo y restaurarlo después. Guardar precios actuales escribe los precios que ves en pantalla para las filas a la vista. Un cambio de precio se aplica a las cotizaciones nuevas. No reescribe las cotizaciones que ya se emitieron."
+      },
+      "welcome": {
+        "title": "Bienvenida a Productos",
+        "description": "Este recorrido muestra cómo funciona Productos en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Productos",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "news": {
@@ -1273,6 +1365,18 @@
       "content": {
         "title": "Editar una publicación",
         "description": "Haz clic en una fila para cambiar ese anuncio. Actualiza el título o el mensaje, luego guarda. La lista muestra la versión guardada, no el texto que todavía está en el formulario. Quien lee las noticias ve la publicación después del guardado, no mientras todavía la estás editando."
+      },
+      "welcome": {
+        "title": "Bienvenida a Noticias",
+        "description": "Este recorrido muestra cómo funciona Noticias en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Noticias",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "sales-tips": {
@@ -1287,6 +1391,18 @@
       "content": {
         "title": "Editar un consejo",
         "description": "Haz clic en una fila para actualizar ese consejo. Cambia el título o el texto, luego guarda. Inicio usa la redacción guardada la próxima vez que elige este consejo. El texto que todavía no has guardado se queda solo en el formulario."
+      },
+      "welcome": {
+        "title": "Bienvenida a Consejos de ventas",
+        "description": "Este recorrido muestra cómo funciona Consejos de ventas en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Consejos de ventas",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "resellers": {
@@ -1301,6 +1417,18 @@
       "content": {
         "title": "Abrir un distribuidor",
         "description": "Haz clic en una fila para editar ese distribuidor, archivarlo o restaurarlo. Guardar escribe los detalles que cambiaste. Archivar lo oculta del uso activo y deja el registro antiguo en su sitio. Restaurar devuelve un distribuidor archivado a la lista activa."
+      },
+      "welcome": {
+        "title": "Bienvenida a Distribuidores",
+        "description": "Este recorrido muestra cómo funciona Distribuidores en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Distribuidores",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "rewards": {
@@ -1311,6 +1439,22 @@
       "content": {
         "title": "Leer el ranking",
         "description": "El gráfico es lo alto del ranking, para que los líderes sean fáciles de comparar. La lista de debajo es el XP de cada persona, incluidas las que no están en el gráfico. Úsalo para ver la posición, no para editar una puntuación. Las cifras siguen el XP que ya está registrado."
+      },
+      "welcome": {
+        "title": "Bienvenida a Recompensas",
+        "description": "Este recorrido muestra cómo funciona Recompensas en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Recompensas",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
+      },
+      "chart": {
+        "title": "Gráfico de líderes de XP",
+        "description": "El gráfico compara el XP entre las personas con más puntos. Los valores vienen de la actividad ya registrada en LORO. Aquí no se puede otorgar ni editar XP; solo se leen clasificaciones."
       }
     },
     "loyalty": {
@@ -1321,6 +1465,30 @@
       "content": {
         "title": "Añadir y canjear recompensas",
         "description": "Escribe el nombre de una recompensa y haz clic en Añadir recompensa para ponerla en el catálogo. Canjear usa una de esas recompensas del catálogo y la registra para la persona. La línea bajo la lista es el historial de transacciones y difusión, para que veas lo que ya se entregó. Un canje se guarda cuando lo confirmas, no cuando solo escribes el nombre."
+      },
+      "welcome": {
+        "title": "Bienvenida a Fidelización",
+        "description": "Este recorrido muestra cómo funciona Fidelización en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Fidelización",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
+      },
+      "add": {
+        "title": "Añadir recompensa al catálogo",
+        "description": "Escribe un nombre y pulsa Añadir recompensa para incluirla en el catálogo. No se puede canjear hasta que ese guardado termine. Cerrar sin añadir deja el catálogo igual."
+      },
+      "catalogue": {
+        "title": "Catálogo de recompensas",
+        "description": "Cada fila es una recompensa con su coste en puntos. Canjear (si tu rol lo permite) registra un canje. La lista refleja lo ya guardado."
+      },
+      "history": {
+        "title": "Transacciones y envíos",
+        "description": "Los recuentos bajo la lista muestran transacciones y envíos ya guardados. Úsalos para comprobar canjes. Se actualizan tras un canje o envío correcto, no solo al escribir un nombre."
       }
     },
     "claims": {
@@ -1339,6 +1507,18 @@
       "list": {
         "title": "Abrir un gasto",
         "description": "Los gastos están agrupados, así que los envíos relacionados quedan juntos. Haz clic en uno para seguir el recibo, la decisión y el pago. La etapa que filtraste en la barra es el conjunto de filas que ves aquí. El estado de pago se actualiza después de procesar el gasto, no cuando solo lo abres."
+      },
+      "welcome": {
+        "title": "Bienvenida a Gastos",
+        "description": "Este recorrido muestra cómo funciona Gastos en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Gastos",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "iot": {
@@ -1357,6 +1537,18 @@
       "grid": {
         "title": "Abrir un dispositivo",
         "description": "Cada tarjeta es un dispositivo en una sucursal. Haz clic en una tarjeta para inspeccionarlo o editar el registro. Los cambios se aplican después de guardarlos en el dispositivo. Los filtros de arriba siguen limitando qué tarjetas hay en pantalla."
+      },
+      "welcome": {
+        "title": "Bienvenida a Dispositivos IoT",
+        "description": "Este recorrido muestra cómo funciona Dispositivos IoT en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Dispositivos IoT",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "approvals": {
@@ -1371,6 +1563,18 @@
       "list": {
         "title": "Abrir una tarjeta",
         "description": "Abre una tarjeta para aprobar o rechazar esa solicitud. Los formularios de incorporación se abren desde la misma tarjeta cuando la solicitud usa uno. Aprobar guarda la decisión y puede disparar webhooks salientes. Rechazar registra la decisión sin tratar la solicitud como aprobada."
+      },
+      "welcome": {
+        "title": "Bienvenida a Aprobaciones",
+        "description": "Este recorrido muestra cómo funciona Aprobaciones en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Aprobaciones",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "payslips": {
@@ -1385,6 +1589,18 @@
       "table": {
         "title": "Ver o descargar",
         "description": "Cada fila es una nómina. Ver la abre en pantalla. Descargar guarda el archivo en tu dispositivo. El tamaño de página bajo la tabla define cuántas filas se cargan a la vez. El archivo es la nómina guardada, no un cálculo nuevo hecho en esta página."
+      },
+      "welcome": {
+        "title": "Bienvenida a Nóminas",
+        "description": "Este recorrido muestra cómo funciona Nóminas en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Nóminas",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "competitors": {
@@ -1403,6 +1619,18 @@
       "grid": {
         "title": "Abrir un competidor",
         "description": "Haz clic en una tarjeta para la amenaza, la ubicación y el resto del registro. Cuando gestionas la lista puedes editarlo o eliminarlo desde ahí. Eliminar quita a ese rival del registro. El mapa usa la ubicación guardada en la tarjeta."
+      },
+      "welcome": {
+        "title": "Bienvenida a Competidores",
+        "description": "Este recorrido muestra cómo funciona Competidores en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Competidores",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "takeoff": {
@@ -1417,6 +1645,18 @@
       "list": {
         "title": "Abrir una medición",
         "description": "Haz clic en una referencia para seguir midiendo y, cuando esté lista, emitir la cotización. El estado y el total se quedan en esta fila para que veas el avance sin abrirla. La cotización usa las cantidades que calculó el servidor. Emitirla no ocurre solo desde la fila."
+      },
+      "welcome": {
+        "title": "Bienvenida a Medición del sistema",
+        "description": "Este recorrido muestra cómo funciona Medición del sistema en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Medición del sistema",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "deliveries": {
@@ -1435,6 +1675,18 @@
       "list": {
         "title": "Abrir una entrega",
         "description": "Haz clic en una fila para la ruta y la prueba de entrega firmada (POD). Úsala para ver si la parada sigue abierta o ya está completada. El POD es el registro firmado de esa entrega. Editar la ruta no cambia el pedido de venta ERP original."
+      },
+      "welcome": {
+        "title": "Bienvenida a Entregas",
+        "description": "Este recorrido muestra cómo funciona Entregas en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Entregas",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "store-operations": {
@@ -1457,6 +1709,18 @@
       "stores": {
         "title": "Estado de la tienda",
         "description": "Cada fila es la apertura y la lista de comprobación de una sucursal ahora mismo. Ábrela para la sesión de esa tienda, incluido lo que se completó y lo que sigue abierto. La fila sigue el total en el que hiciste clic arriba. Los conteos de stock y las respuestas de la lista viven en la sesión, no en la tarjeta de resumen."
+      },
+      "welcome": {
+        "title": "Bienvenida a Operaciones de tienda",
+        "description": "Este recorrido muestra cómo funciona Operaciones de tienda en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Operaciones de tienda",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "store": {
@@ -1471,6 +1735,18 @@
       "catalogue": {
         "title": "Añadir un producto",
         "description": "Haz clic en un producto para añadirlo al carrito. Cargar más trae la página siguiente del catálogo cuando la lista es más larga que una página. El carrito se actualiza a medida que añades líneas. Esas líneas se convierten en cotización solo después de que envías el carrito."
+      },
+      "welcome": {
+        "title": "Bienvenida a Tienda",
+        "description": "Este recorrido muestra cómo funciona Tienda en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Tienda",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "orders": {
@@ -1485,6 +1761,18 @@
       "board": {
         "title": "Abrir un pedido",
         "description": "Las columnas son los estados de cotización y de pedido, para que veas qué está en espera y qué ya avanzó. Haz clic en una tarjeta para el detalle, incluidas las líneas y el estado actual. Avanzar el trabajo actualiza la columna después de guardar el estado. Una tarjeta se queda en su columna hasta que eso ocurre."
+      },
+      "welcome": {
+        "title": "Bienvenida a Pedidos",
+        "description": "Este recorrido muestra cómo funciona Pedidos en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Pedidos",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "projects": {
@@ -1503,6 +1791,18 @@
       "grid": {
         "title": "Abrir un proyecto",
         "description": "Haz clic en una tarjeta para el avance y el detalle del proyecto. Actualiza el proyecto desde esa pantalla y vuelve aquí para ver la tarjeta. El estado de la tarjeta sigue lo que se guardó. Las ediciones sin guardar dentro del proyecto se quedan ahí hasta que las guardes."
+      },
+      "welcome": {
+        "title": "Bienvenida a Proyectos",
+        "description": "Este recorrido muestra cómo funciona Proyectos en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Proyectos",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "account": {
@@ -1521,6 +1821,18 @@
       "details": {
         "title": "Datos de la empresa",
         "description": "Estos son los campos de empresa, contacto y comerciales. Editar perfil convierte esto en el formulario para que puedas cambiarlos. Guardar en ese formulario escribe la cuenta. Hasta que guardes, el resumen sigue mostrando los datos anteriores."
+      },
+      "welcome": {
+        "title": "Bienvenida a Cuenta",
+        "description": "Este recorrido muestra cómo funciona Cuenta en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Cuenta",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "visits": {
@@ -1539,6 +1851,18 @@
       "history-content": {
         "title": "Lista o mapa",
         "description": "La lista es una fila por visita. Haz clic en una fila para actualizar esa visita, incluidas las notas y el resultado. Cambia al mapa para ver dónde ocurrieron las visitas con el mismo filtro. El mapa usa las visitas que tienen ubicación. Una visita sin coordenadas sigue en la lista."
+      },
+      "welcome": {
+        "title": "Bienvenida a Visitas",
+        "description": "Este recorrido muestra cómo funciona Visitas en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Visitas",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "clients": {
@@ -1553,6 +1877,18 @@
       "grid": {
         "title": "Tarjetas de cliente",
         "description": "Cada tarjeta es un cliente. Haz clic en una tarjeta para el registro completo, donde puedes leer y actualizar los datos guardados. Haz clic en Cargar más para traer la página siguiente cuando el registro es más largo que lo que hay en pantalla. La tarjeta muestra el cliente guardado. Las ediciones se aplican después de guardarlas en el registro."
+      },
+      "welcome": {
+        "title": "Bienvenida a Clientes",
+        "description": "Este recorrido muestra cómo funciona Clientes en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Clientes",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "settings": {
@@ -1575,6 +1911,18 @@
       "language": {
         "title": "Tu idioma",
         "description": "Este menú define el idioma de toda la app. Auto sigue el idioma o el país de tu dispositivo. Puedes elegir inglés, portugués, francés, español o italiano en su lugar. El mismo menú del encabezado usa este ajuste, así que las páginas, los tours y los botones cambian juntos."
+      },
+      "welcome": {
+        "title": "Bienvenida a Ajustes",
+        "description": "Este recorrido muestra cómo funciona Ajustes en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Ajustes",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "leads": {
@@ -1609,6 +1957,18 @@
       "detail": {
         "title": "Detalle del lead",
         "description": "Desde el lead puedes iniciar o terminar una llamada, escribirle por WhatsApp, correo o SMS, y leer la puntuación de la llamada. Usa las acciones de contacto del canal que de verdad quieres. Cierra el diálogo para volver a la lista. Una llamada que inicias aquí se puntúa con las demás llamadas. El registro de la visita se queda en Visitas."
+      },
+      "welcome": {
+        "title": "Bienvenida a Leads",
+        "description": "Este recorrido muestra cómo funciona Leads en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Leads",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "staff": {
@@ -1631,6 +1991,18 @@
       "travel": {
         "title": "Informe de desplazamientos",
         "description": "Descarga el libro Excel de esa persona o un PDF día a día para las fechas que elijas. El archivo cubre el intervalo que eliges, no automáticamente todo el tiempo. Úsalo cuando necesites un registro de desplazamientos de esa persona. La descarga empieza después de que confirmes las fechas."
+      },
+      "welcome": {
+        "title": "Bienvenida a Personal",
+        "description": "Este recorrido muestra cómo funciona Personal en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Personal",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "planning": {
@@ -1665,6 +2037,18 @@
       "routes": {
         "title": "Rutas",
         "description": "Elige el día en que se planificaron las visitas. Haz clic en Recalcular para reconstruir las rutas de ese día cuando las paradas hay que planificarlas otra vez. Abre Resumen de competidores para el mapa del mismo mundo, incluidas sucursales y competidores. Un día vacío suele significar que elegiste una fecha sin paradas planificadas, o que la sucursal no tiene coordenadas."
+      },
+      "welcome": {
+        "title": "Bienvenida a Planificación",
+        "description": "Este recorrido muestra cómo funciona Planificación en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Planificación",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "pipeline": {
@@ -1687,6 +2071,18 @@
       "visits": {
         "title": "Visitas",
         "description": "Estos son los totales de check-out de este intervalo: visitas, ventas, cotizaciones y valores. Resumen las visitas que ya tuvieron check-out, no las visitas que siguen abiertas. Usa la página Visitas para actualizar una sola visita o verla en el mapa. Los totales siguen el periodo y el acceso de esta vista."
+      },
+      "welcome": {
+        "title": "Bienvenida a Pipeline",
+        "description": "Este recorrido muestra cómo funciona Pipeline en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Pipeline",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "dashboard-attendance": {
@@ -1713,6 +2109,18 @@
       "list": {
         "title": "Este mes",
         "description": "Cada día del mes seleccionado está marcado como asistido, faltado o aún por venir. Asistido significa que se registró un turno. Faltado significa que el día pasó sin uno. Los días aún por venir no han ocurrido, así que no son ausencias. Abre Ver registros cuando necesites las horas detrás de una marca."
+      },
+      "welcome": {
+        "title": "Bienvenida a dashboard-attendance",
+        "description": "Este recorrido muestra cómo funciona dashboard-attendance en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Bienvenida a dashboard-attendance",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "calls": {
@@ -1727,6 +2135,18 @@
       "list": {
         "title": "Abrir una grabación",
         "description": "Haz clic en una fila para la transcripción, la puntuación y el audio. Reproduce el audio desde el detalle cuando necesites oír la llamada. La puntuación es el resultado guardado de esa grabación. Cerrar el detalle te devuelve a la lista filtrada."
+      },
+      "welcome": {
+        "title": "Bienvenida a Grabaciones de llamadas",
+        "description": "Este recorrido muestra cómo funciona Grabaciones de llamadas en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Grabaciones de llamadas",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "reports": {
@@ -1761,6 +2181,18 @@
       "leadsActivity": {
         "title": "Actividad de leads",
         "description": "Los leads importados se agrupan por estado para cada persona en este intervalo. Úsalo para ver quién mueve leads y qué estados están atascados. Abre la página Leads para crear, importar o trabajar un solo lead. Esta pestaña es el resumen, no la lista de trabajo."
+      },
+      "welcome": {
+        "title": "Bienvenida a Informes",
+        "description": "Este recorrido muestra cómo funciona Informes en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Informes",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "merchandise": {
@@ -1779,6 +2211,18 @@
       "list": {
         "title": "Abrir un registro",
         "description": "Haz clic en una fila para la foto completa y las acciones de revisión. Desde ahí puedes leer las notas y avanzar la revisión, incluido publicar cuando te esté permitido. El estado de la fila se actualiza después de guardar esa acción. La foto es la que está adjunta al registro."
+      },
+      "welcome": {
+        "title": "Bienvenida a Merchandising",
+        "description": "Este recorrido muestra cómo funciona Merchandising en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Merchandising",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "assets": {
@@ -1797,6 +2241,18 @@
       "list": {
         "title": "Abrir un activo",
         "description": "Haz clic en una tarjeta para los detalles de compra y de seguro. Cuando gestionas el elemento puedes editarlo o eliminarlo desde ahí. Eliminar lo quita del inventario. Los campos de seguro y de compra son lo que se guardó en el activo, no una consulta en vivo de la póliza."
+      },
+      "welcome": {
+        "title": "Bienvenida a Activos",
+        "description": "Este recorrido muestra cómo funciona Activos en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Activos",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "performance": {
@@ -1819,6 +2275,18 @@
       "charts": {
         "title": "Gráficos",
         "description": "Los gráficos desglosan la misma selección en categoría, sucursal, mezcla de pagos, productos, vendedores y ventas por hora. Úsalos para ver dónde están los ingresos, no para editar una transacción. Siguen los filtros y la última actualización. Estado consolidado sustituye esta vista mientras está activo."
+      },
+      "welcome": {
+        "title": "Bienvenida a Rendimiento",
+        "description": "Este recorrido muestra cómo funciona Rendimiento en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Rendimiento",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "wellbeing": {
@@ -1853,6 +2321,18 @@
       "admin": {
         "title": "Seguimiento",
         "description": "Admin lista a las personas que pidieron apoyo o que están marcadas como de mayor riesgo. Abre a una persona para registrar cómo hiciste el seguimiento. La nota se queda en esta página para el día seleccionado. Úsala después de haber hablado con esa persona. No sustituye un apercibimiento formal ni una solicitud de ausencia."
+      },
+      "welcome": {
+        "title": "Bienvenida a Bienestar",
+        "description": "Este recorrido muestra cómo funciona Bienestar en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Bienestar",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "visualiser": {
@@ -1867,6 +2347,18 @@
       "map": {
         "title": "El mapa",
         "description": "Los pines son sucursales, sede, competidores y clientes. Elige un pin para leer qué es. Un pin que falta suele significar que la dirección todavía no se geocodificó. Usa Geocodificar en las herramientas cuando las direcciones están vacías. Las rutas y las simulaciones se dibujan encima de estos pines. No mueven la dirección guardada de un cliente."
+      },
+      "welcome": {
+        "title": "Bienvenida a Resumen de competidores",
+        "description": "Este recorrido muestra cómo funciona Resumen de competidores en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Resumen de competidores",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "knowledge": {
@@ -1897,12 +2389,24 @@
       "list": {
         "title": "Abrir y confirmar",
         "description": "Haz clic en un documento para abrir sus detalles. Usa Ver PDF para leer la versión actual, marca la casilla de confirmación y haz clic en Confirmar. La casilla queda desactivada hasta que abras el PDF. Tu nombre, la fecha y la versión quedan registrados en el informe de cumplimiento. El historial de versiones muestra qué cambió en cada publicación."
+      },
+      "welcome": {
+        "title": "Bienvenida a Centro de conocimiento",
+        "description": "Este recorrido muestra cómo funciona Centro de conocimiento en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Centro de conocimiento",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     },
     "navigation": {
       "welcome": {
-        "title": "Your menu is the map of the app",
-        "description": "This walkthrough goes through every item in the left menu that you can see for your role. It is long, so you can close it and continue later from the same step. Use Next to move forward and Previous to go back. When you finish, shorter tours on individual pages can start. Those page tours stay open until you finish them."
+        "title": "Bienvenida a Your menu is the map of the app",
+        "description": "Este recorrido muestra cómo funciona Your menu is the map of the app en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
       },
       "how-menu-works": {
         "title": "How the menu works",
@@ -2159,6 +2663,66 @@
       "done": {
         "title": "You are ready to use the menu",
         "description": "You have walked every menu link available to you, plus theme and personal profile controls. Use the sidebar to open a page when you need it. Shorter tours on individual pages can appear after this one, and those stay open until you finish them."
+      },
+      "workflow": {
+        "title": "Cómo encaja Bienvenida a Your menu is the map of the app",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
+      }
+    },
+    "banners": {
+      "header": {
+        "title": "Banners",
+        "description": "Banners drive the mobile app carousel on Home and Sales. Create or generate banners, publish them, and choose which ones play and in what order. Position 1 plays first."
+      },
+      "actions": {
+        "title": "Create and refresh",
+        "description": "Use New banner for a manual draft, Generate with AI for suggestions that count toward the daily limit, or Refresh to reload the list from the server. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "filters": {
+        "title": "Filter the list",
+        "description": "Narrow by schedule status or category, switch list and grid view, and search by title or description. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "content": {
+        "title": "Carousel and table",
+        "description": "The strip at the top is the active carousel order. The table lists every banner so you can publish, preview, edit, delete, or add one to the carousel. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "welcome": {
+        "title": "Bienvenida a Banners",
+        "description": "Este recorrido muestra cómo funciona Banners en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Banners",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
+      }
+    },
+    "callQuality": {
+      "header": {
+        "title": "Call quality",
+        "description": "This page sets how AI scores outbound calls. Turn the scorecard on, set daily targets and review thresholds, and define the metrics and coaching prompt your managers see."
+      },
+      "content": {
+        "title": "Scorecard settings",
+        "description": "Edit the scorecard switches, metrics table, and coaching prompt, then save. Changes apply to new scored calls for your organisation. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "welcome": {
+        "title": "Bienvenida a Call quality",
+        "description": "Este recorrido muestra cómo funciona Call quality en LORO: por dónde empezar, qué controles importan y qué cambia al guardar o hacer clic. Puedes pulsar Cerrar o Esc en cualquier momento para pausar; el recorrido se reanuda en el mismo paso la próxima vez que abras esta página este mes."
+      },
+      "workflow": {
+        "title": "Cómo encaja Call quality",
+        "description": "Usa los controles de arriba para acotar lo que ves y trabaja en el área principal. Los cambios solo se guardan al confirmar; cerrar un diálogo sin guardar deja la lista como estaba. Revisa los filtros antes de actuar para no editar las filas equivocadas."
+      },
+      "tips": {
+        "title": "Pausa cuando quieras",
+        "description": "Cerrar o Esc pausa este recorrido y recuerda tu lugar durante el resto del mes. Termina con Listo en el último paso para que no se inicie solo hasta el mes siguiente. Nada en el recorrido cambia tus datos."
       }
     }
   },

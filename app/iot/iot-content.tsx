@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   useTokenReady,
   useSessionSync,
@@ -10,6 +11,7 @@ import {
 import type { IotDevice } from '@/api/types/iot';
 import type { DeviceStatus, DeviceType } from '@/api/types/iot';
 import { LoadingSpinner } from '@/components/loading-spinner';
+import { Button } from '@/components/ui/button';
 import { isStaffDashboardVisible } from '@/lib/access';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
@@ -59,6 +61,7 @@ export function IotContent() {
 
   const devicesQuery = useIotDevices(listParams, {
     enabled: mounted && isTokenReady,
+    refetchInterval: 30_000,
   });
 
   const filteredDevices = useMemo(() => {
@@ -74,7 +77,8 @@ export function IotContent() {
       (d) =>
         d.deviceID.toLowerCase().includes(q) ||
         d.deviceTag.toLowerCase().includes(q) ||
-        d.devicLocation.toLowerCase().includes(q)
+        d.devicLocation.toLowerCase().includes(q) ||
+        (d.displayName?.toLowerCase().includes(q) ?? false)
     );
   }, [devicesQuery.data, search, branchUidFilter]);
 
@@ -98,13 +102,18 @@ export function IotContent() {
   return (
     <div className="flex flex-col h-full min-h-0">
       <main className={cn(appPageMainClass, 'flex min-h-0 flex-1 flex-col')}>
-        <div className="shrink-0 mb-6" data-tour="iot-page-header">
-          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
-            {t('pages.iot.title')}
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-            {t('pages.iot.description')}
-          </p>
+        <div className="shrink-0 mb-6 flex flex-wrap items-start justify-between gap-3" data-tour="iot-page-header">
+          <div>
+            <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
+              {t('pages.iot.title')}
+            </h1>
+            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+              {t('pages.iot.description')}
+            </p>
+          </div>
+          <Button variant="outline" asChild>
+            <Link href="/iot/cameras">Cameras</Link>
+          </Button>
         </div>
 
         <div data-tour="iot-toolbar">

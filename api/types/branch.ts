@@ -33,6 +33,8 @@ export interface BranchListItem {
   openingDate?: string | null;
   /** Internal-sales user who owns outbound company-phone calls from this branch. */
   primaryInternalSalesUserUid?: number | null;
+  /** Mapped VieW (view-api) branch id when camera open/close is linked. */
+  viewBranchId?: string | null;
 }
 
 /** Response shape for GET /branch (findAll). */

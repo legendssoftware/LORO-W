@@ -10,7 +10,7 @@ export interface PlanningTourState {
   completedThisMonth: boolean;
 }
 
-const PLANNING_TOUR_KEY_PREFIX = 'loro_planning_tour_v5';
+const PLANNING_TOUR_KEY_PREFIX = 'loro_planning_tour_v6';
 
 function buildPlanningTourKey(userId: string): string {
   return `${PLANNING_TOUR_KEY_PREFIX}:${userId}`;
@@ -32,7 +32,7 @@ export function readPlanningTourState(userId: string): PlanningTourState | null 
     }
     return {
       period: parsed.period,
-        resumeIndex: 0,
+        resumeIndex: Math.max(0, Math.floor(parsed.resumeIndex)),
       completedThisMonth: parsed.completedThisMonth,
     };
   } catch {

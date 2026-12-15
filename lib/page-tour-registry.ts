@@ -65,6 +65,13 @@ function featureTour(
   const steps: PageTourStep[] = [
     {
       anchor: `${tourId}-page-header`,
+      titleKey: tourKey(tourId, 'welcome', 'title'),
+      descriptionKey: tourKey(tourId, 'welcome', 'description'),
+      side: 'bottom',
+      align: 'start',
+    },
+    {
+      anchor: `${tourId}-page-header`,
       titleKey: tourKey(tourId, 'header', 'title'),
       descriptionKey: tourKey(tourId, 'header', 'description'),
       side: 'bottom',
@@ -91,18 +98,36 @@ function featureTour(
       optional: true,
     });
   }
-  steps.push({
-    anchor: `${tourId}-content`,
-    titleKey: tourKey(tourId, 'content', 'title'),
-    descriptionKey: tourKey(tourId, 'content', 'description'),
-    side: 'top',
-    align: 'center',
-    optional: true,
-  });
+  steps.push(
+    {
+      anchor: `${tourId}-content`,
+      titleKey: tourKey(tourId, 'content', 'title'),
+      descriptionKey: tourKey(tourId, 'content', 'description'),
+      side: 'top',
+      align: 'center',
+      optional: true,
+    },
+    {
+      anchor: `${tourId}-content`,
+      titleKey: tourKey(tourId, 'workflow', 'title'),
+      descriptionKey: tourKey(tourId, 'workflow', 'description'),
+      side: 'top',
+      align: 'center',
+      optional: true,
+    },
+    {
+      anchor: `${tourId}-tips`,
+      titleKey: tourKey(tourId, 'tips', 'title'),
+      descriptionKey: tourKey(tourId, 'tips', 'description'),
+      side: 'top',
+      align: 'start',
+      optional: true,
+    },
+  );
 
-  return defineTour(path, `loro-page-tour-${tourId}-v2`, steps, {
+  return defineTour(path, `loro-page-tour-${tourId}-v3`, steps, {
     required: [`${tourId}-page-header`],
-    settled: [`${tourId}-content`, `${tourId}-settled`],
+    settled: [`${tourId}-content`, `${tourId}-settled`, `${tourId}-tips`],
   });
 }
 
@@ -112,8 +137,15 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
   '/documents': featureTour('/documents', 'documents', { actions: true, filters: true }),
   '/knowledge': defineTour(
     '/knowledge',
-    'loro-page-tour-knowledge-v1',
+    'loro-page-tour-knowledge-v3',
     [
+      {
+        anchor: 'knowledge-page-header',
+        titleKey: 'tours.knowledge.welcome.title',
+        descriptionKey: 'tours.knowledge.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'knowledge-page-header',
         titleKey: 'tours.knowledge.header.title',
@@ -167,6 +199,23 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         align: 'center',
         optional: true,
       },
+      {
+        anchor: 'knowledge-list',
+        titleKey: 'tours.knowledge.workflow.title',
+        descriptionKey: 'tours.knowledge.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'knowledge-list',
+        titleKey: 'tours.knowledge.tips.title',
+        descriptionKey: 'tours.knowledge.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     {
       required: ['knowledge-page-header', 'knowledge-tab-policy'],
@@ -175,19 +224,207 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
   ),
   '/feedback': featureTour('/feedback', 'feedback', { filters: true }),
   '/geofences': featureTour('/geofences', 'geofences', { actions: true }),
-  '/usage': featureTour('/usage', 'usage'),
+  '/usage': defineTour(
+    '/usage',
+    'loro-page-tour-usage-v3',
+    [
+      {
+        anchor: 'usage-page-header',
+        titleKey: 'tours.usage.welcome.title',
+        descriptionKey: 'tours.usage.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'usage-page-header',
+        titleKey: 'tours.usage.header.title',
+        descriptionKey: 'tours.usage.header.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'usage-chart',
+        titleKey: 'tours.usage.chart.title',
+        descriptionKey: 'tours.usage.chart.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'usage-licence',
+        titleKey: 'tours.usage.licence.title',
+        descriptionKey: 'tours.usage.licence.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+      {
+        anchor: 'usage-content',
+        titleKey: 'tours.usage.content.title',
+        descriptionKey: 'tours.usage.content.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'usage-content',
+        titleKey: 'tours.usage.workflow.title',
+        descriptionKey: 'tours.usage.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'usage-tips',
+        titleKey: 'tours.usage.tips.title',
+        descriptionKey: 'tours.usage.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+    ],
+    {
+      required: ['usage-page-header'],
+      settled: ['usage-content', 'usage-settled', 'usage-tips'],
+    },
+  ),
   '/products': featureTour('/products', 'products', { actions: true }),
   '/news': featureTour('/news', 'news', { actions: true }),
   '/banners': featureTour('/banners', 'banners', { actions: true, filters: true }),
   '/call-quality': featureTour('/call-quality', 'callQuality'),
   '/sales-tips': featureTour('/sales-tips', 'sales-tips', { actions: true }),
   '/resellers': featureTour('/resellers', 'resellers', { actions: true }),
-  '/rewards': featureTour('/rewards', 'rewards'),
-  '/loyalty': featureTour('/loyalty', 'loyalty'),
+  '/rewards': defineTour(
+    '/rewards',
+    'loro-page-tour-rewards-v3',
+    [
+      {
+        anchor: 'rewards-page-header',
+        titleKey: 'tours.rewards.welcome.title',
+        descriptionKey: 'tours.rewards.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'rewards-page-header',
+        titleKey: 'tours.rewards.header.title',
+        descriptionKey: 'tours.rewards.header.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'rewards-chart',
+        titleKey: 'tours.rewards.chart.title',
+        descriptionKey: 'tours.rewards.chart.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'rewards-content',
+        titleKey: 'tours.rewards.content.title',
+        descriptionKey: 'tours.rewards.content.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'rewards-content',
+        titleKey: 'tours.rewards.workflow.title',
+        descriptionKey: 'tours.rewards.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'rewards-tips',
+        titleKey: 'tours.rewards.tips.title',
+        descriptionKey: 'tours.rewards.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+    ],
+    {
+      required: ['rewards-page-header'],
+      settled: ['rewards-content', 'rewards-settled', 'rewards-tips'],
+    },
+  ),
+  '/loyalty': defineTour(
+    '/loyalty',
+    'loro-page-tour-loyalty-v3',
+    [
+      {
+        anchor: 'loyalty-page-header',
+        titleKey: 'tours.loyalty.welcome.title',
+        descriptionKey: 'tours.loyalty.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'loyalty-page-header',
+        titleKey: 'tours.loyalty.header.title',
+        descriptionKey: 'tours.loyalty.header.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'loyalty-add',
+        titleKey: 'tours.loyalty.add.title',
+        descriptionKey: 'tours.loyalty.add.description',
+        side: 'bottom',
+        align: 'start',
+        optional: true,
+      },
+      {
+        anchor: 'loyalty-catalogue',
+        titleKey: 'tours.loyalty.catalogue.title',
+        descriptionKey: 'tours.loyalty.catalogue.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'loyalty-history',
+        titleKey: 'tours.loyalty.history.title',
+        descriptionKey: 'tours.loyalty.history.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+      {
+        anchor: 'loyalty-content',
+        titleKey: 'tours.loyalty.content.title',
+        descriptionKey: 'tours.loyalty.content.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'loyalty-tips',
+        titleKey: 'tours.loyalty.tips.title',
+        descriptionKey: 'tours.loyalty.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+    ],
+    {
+      required: ['loyalty-page-header'],
+      settled: ['loyalty-content', 'loyalty-settled', 'loyalty-tips'],
+    },
+  ),
   '/claims': defineTour(
     '/claims',
-    'loro-page-tour-claims-v2',
+    'loro-page-tour-claims-v3',
     [
+      {
+        anchor: 'claims-page-header',
+        titleKey: 'tours.claims.welcome.title',
+        descriptionKey: 'tours.claims.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'claims-page-header',
         titleKey: 'tours.claims.header.title',
@@ -217,13 +454,37 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         side: 'top',
         align: 'center',
       },
+      {
+        anchor: 'claims-list',
+        titleKey: 'tours.claims.workflow.title',
+        descriptionKey: 'tours.claims.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'claims-list',
+        titleKey: 'tours.claims.tips.title',
+        descriptionKey: 'tours.claims.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     { required: ['claims-page-header', 'claims-toolbar', 'claims-list'] },
   ),
   '/iot': defineTour(
     '/iot',
-    'loro-page-tour-iot-v2',
+    'loro-page-tour-iot-v3',
     [
+      {
+        anchor: 'iot-page-header',
+        titleKey: 'tours.iot.welcome.title',
+        descriptionKey: 'tours.iot.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'iot-page-header',
         titleKey: 'tours.iot.header.title',
@@ -252,13 +513,37 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         side: 'top',
         align: 'center',
       },
+      {
+        anchor: 'iot-grid',
+        titleKey: 'tours.iot.workflow.title',
+        descriptionKey: 'tours.iot.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'iot-grid',
+        titleKey: 'tours.iot.tips.title',
+        descriptionKey: 'tours.iot.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     { required: ['iot-page-header', 'iot-toolbar', 'iot-add-device', 'iot-grid'] },
   ),
   '/approvals': defineTour(
     '/approvals',
-    'loro-page-tour-approvals-v2',
+    'loro-page-tour-approvals-v3',
     [
+      {
+        anchor: 'approvals-page-header',
+        titleKey: 'tours.approvals.welcome.title',
+        descriptionKey: 'tours.approvals.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'approvals-page-header',
         titleKey: 'tours.approvals.header.title',
@@ -280,6 +565,23 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         side: 'top',
         align: 'center',
       },
+      {
+        anchor: 'approvals-list',
+        titleKey: 'tours.approvals.workflow.title',
+        descriptionKey: 'tours.approvals.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'approvals-list',
+        titleKey: 'tours.approvals.tips.title',
+        descriptionKey: 'tours.approvals.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     {
       required: ['approvals-page-header', 'approvals-toolbar'],
@@ -288,8 +590,15 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
   ),
   '/payslips': defineTour(
     '/payslips',
-    'loro-page-tour-payslips-v2',
+    'loro-page-tour-payslips-v3',
     [
+      {
+        anchor: 'payslips-page-header',
+        titleKey: 'tours.payslips.welcome.title',
+        descriptionKey: 'tours.payslips.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'payslips-page-header',
         titleKey: 'tours.payslips.header.title',
@@ -311,13 +620,37 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         side: 'top',
         align: 'center',
       },
+      {
+        anchor: 'payslips-table',
+        titleKey: 'tours.payslips.workflow.title',
+        descriptionKey: 'tours.payslips.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'payslips-table',
+        titleKey: 'tours.payslips.tips.title',
+        descriptionKey: 'tours.payslips.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     { required: ['payslips-page-header', 'payslips-filters', 'payslips-table'] },
   ),
   '/competitors': defineTour(
     '/competitors',
-    'loro-page-tour-competitors-v2',
+    'loro-page-tour-competitors-v3',
     [
+      {
+        anchor: 'competitors-page-header',
+        titleKey: 'tours.competitors.welcome.title',
+        descriptionKey: 'tours.competitors.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'competitors-page-header',
         titleKey: 'tours.competitors.header.title',
@@ -347,13 +680,37 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         side: 'top',
         align: 'center',
       },
+      {
+        anchor: 'competitors-grid',
+        titleKey: 'tours.competitors.workflow.title',
+        descriptionKey: 'tours.competitors.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'competitors-grid',
+        titleKey: 'tours.competitors.tips.title',
+        descriptionKey: 'tours.competitors.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     { required: ['competitors-page-header', 'competitors-toolbar', 'competitors-grid'] },
   ),
   '/takeoff': defineTour(
     '/takeoff',
-    'loro-page-tour-takeoff-v2',
+    'loro-page-tour-takeoff-v3',
     [
+      {
+        anchor: 'takeoff-page-header',
+        titleKey: 'tours.takeoff.welcome.title',
+        descriptionKey: 'tours.takeoff.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'takeoff-page-header',
         titleKey: 'tours.takeoff.header.title',
@@ -375,13 +732,37 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         side: 'top',
         align: 'center',
       },
+      {
+        anchor: 'takeoff-list',
+        titleKey: 'tours.takeoff.workflow.title',
+        descriptionKey: 'tours.takeoff.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'takeoff-list',
+        titleKey: 'tours.takeoff.tips.title',
+        descriptionKey: 'tours.takeoff.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     { required: ['takeoff-page-header', 'takeoff-create', 'takeoff-list'] },
   ),
   '/deliveries': defineTour(
     '/deliveries',
-    'loro-page-tour-deliveries-v2',
+    'loro-page-tour-deliveries-v3',
     [
+      {
+        anchor: 'deliveries-page-header',
+        titleKey: 'tours.deliveries.welcome.title',
+        descriptionKey: 'tours.deliveries.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'deliveries-page-header',
         titleKey: 'tours.deliveries.header.title',
@@ -411,13 +792,37 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         side: 'top',
         align: 'center',
       },
+      {
+        anchor: 'deliveries-list',
+        titleKey: 'tours.deliveries.workflow.title',
+        descriptionKey: 'tours.deliveries.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'deliveries-list',
+        titleKey: 'tours.deliveries.tips.title',
+        descriptionKey: 'tours.deliveries.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     { required: ['deliveries-page-header', 'deliveries-toolbar', 'deliveries-list'] },
   ),
   '/store-operations': defineTour(
     '/store-operations',
-    'loro-page-tour-store-operations-v2',
+    'loro-page-tour-store-operations-v3',
     [
+      {
+        anchor: 'store-operations-page-header',
+        titleKey: 'tours.store-operations.welcome.title',
+        descriptionKey: 'tours.store-operations.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'store-operations-page-header',
         titleKey: 'tours.store-operations.header.title',
@@ -455,6 +860,23 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         align: 'center',
         optional: true,
       },
+      {
+        anchor: 'store-operations-stores',
+        titleKey: 'tours.store-operations.workflow.title',
+        descriptionKey: 'tours.store-operations.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'store-operations-stores',
+        titleKey: 'tours.store-operations.tips.title',
+        descriptionKey: 'tours.store-operations.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     {
       required: ['store-operations-page-header', 'store-operations-tabs', 'store-operations-filters'],
@@ -463,8 +885,15 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
   ),
   '/store': defineTour(
     '/store',
-    'loro-page-tour-store-v2',
+    'loro-page-tour-store-v3',
     [
+      {
+        anchor: 'store-page-header',
+        titleKey: 'tours.store.welcome.title',
+        descriptionKey: 'tours.store.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'store-page-header',
         titleKey: 'tours.store.header.title',
@@ -486,13 +915,37 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         side: 'top',
         align: 'center',
       },
+      {
+        anchor: 'store-catalogue',
+        titleKey: 'tours.store.workflow.title',
+        descriptionKey: 'tours.store.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'store-catalogue',
+        titleKey: 'tours.store.tips.title',
+        descriptionKey: 'tours.store.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     { required: ['store-page-header', 'store-toolbar', 'store-catalogue'] },
   ),
   '/orders': defineTour(
     '/orders',
-    'loro-page-tour-orders-v2',
+    'loro-page-tour-orders-v3',
     [
+      {
+        anchor: 'orders-page-header',
+        titleKey: 'tours.orders.welcome.title',
+        descriptionKey: 'tours.orders.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'orders-page-header',
         titleKey: 'tours.orders.header.title',
@@ -514,6 +967,23 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         side: 'top',
         align: 'center',
       },
+      {
+        anchor: 'orders-board',
+        titleKey: 'tours.orders.workflow.title',
+        descriptionKey: 'tours.orders.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'orders-board',
+        titleKey: 'tours.orders.tips.title',
+        descriptionKey: 'tours.orders.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     {
       required: ['orders-page-header', 'orders-new'],
@@ -522,8 +992,15 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
   ),
   '/projects': defineTour(
     '/projects',
-    'loro-page-tour-projects-v2',
+    'loro-page-tour-projects-v3',
     [
+      {
+        anchor: 'projects-page-header',
+        titleKey: 'tours.projects.welcome.title',
+        descriptionKey: 'tours.projects.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'projects-page-header',
         titleKey: 'tours.projects.header.title',
@@ -552,13 +1029,37 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         side: 'top',
         align: 'center',
       },
+      {
+        anchor: 'projects-grid',
+        titleKey: 'tours.projects.workflow.title',
+        descriptionKey: 'tours.projects.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'projects-grid',
+        titleKey: 'tours.projects.tips.title',
+        descriptionKey: 'tours.projects.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     { required: ['projects-page-header', 'projects-create', 'projects-filters', 'projects-grid'] },
   ),
   '/account': defineTour(
     '/account',
-    'loro-page-tour-account-v2',
+    'loro-page-tour-account-v3',
     [
+      {
+        anchor: 'account-page-header',
+        titleKey: 'tours.account.welcome.title',
+        descriptionKey: 'tours.account.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
       {
         anchor: 'account-page-header',
         titleKey: 'tours.account.header.title',
@@ -588,6 +1089,23 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
         align: 'center',
         optional: true,
       },
+      {
+        anchor: 'account-profile',
+        titleKey: 'tours.account.workflow.title',
+        descriptionKey: 'tours.account.workflow.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'account-profile',
+        titleKey: 'tours.account.tips.title',
+        descriptionKey: 'tours.account.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+
     ],
     {
       required: ['account-page-header', 'account-edit'],
