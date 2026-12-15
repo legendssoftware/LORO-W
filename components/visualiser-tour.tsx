@@ -23,6 +23,16 @@ const REQUIRED = [SEL_HEADER, SEL_ACTIONS, SEL_MAP] as const;
 function buildVisualiserSteps(t: TFunction): DriveStep[] {
   const steps: DriveStep[] = [
     {
+      element: '[data-tour="visualiser-page-header"]',
+      popover: {
+        title: t('tours.visualiser.welcome.title'),
+        description: t('tours.visualiser.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
+    {
       element: SEL_HEADER,
       popover: {
         title: t('tours.visualiser.header.title'),
@@ -47,6 +57,24 @@ function buildVisualiserSteps(t: TFunction): DriveStep[] {
         description: t('tours.visualiser.map.description'),
         side: 'top',
         align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="visualiser-map"]',
+      popover: {
+        title: t('tours.visualiser.workflow.title'),
+        description: t('tours.visualiser.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="visualiser-map"]',
+      popover: {
+        title: t('tours.visualiser.tips.title'),
+        description: t('tours.visualiser.tips.description'),
+        side: 'top',
+        align: 'start',
       },
     },
   ];

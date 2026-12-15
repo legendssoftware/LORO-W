@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { tourButtonLabels } from '@/lib/use-monthly-page-tour';
+import { pageTourDriverOptions } from '@/lib/page-tour-driver-options';
 import type { TFunction } from 'i18next';
 import { driver, type DriveStep, type Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
@@ -17,10 +17,19 @@ import { persistAfterDriverDestroyed } from '@/lib/tour-monthly-persist';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
 import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
-const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
 
 function buildTourSteps(t: TFunction): DriveStep[] {
   return [
+    {
+      element: '[data-tour="clients-page-header"]',
+      popover: {
+        title: t('tours.clients.welcome.title'),
+        description: t('tours.clients.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
     {
       element: '[data-tour="clients-page-header"]',
       popover: {
@@ -46,6 +55,24 @@ function buildTourSteps(t: TFunction): DriveStep[] {
         description: t('tours.clients.grid.description'),
         side: 'top',
         align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="clients-grid"]',
+      popover: {
+        title: t('tours.clients.workflow.title'),
+        description: t('tours.clients.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="clients-grid"]',
+      popover: {
+        title: t('tours.clients.tips.title'),
+        description: t('tours.clients.tips.description'),
+        side: 'top',
+        align: 'start',
       },
     },
   ];
@@ -133,13 +160,7 @@ export function ClientsTour() {
         });
 
         const driverObj = driver({
-          showProgress: true,
-          smoothScroll: true,
-          allowClose: false,
-          overlayClickBehavior: 'none',
-          showButtons: ['next', 'previous'],
-          popoverClass: DRIVER_TOUR_POPOVER_CLASS,
-          ...tourButtonLabels(tCommon),
+          ...pageTourDriverOptions(tCommon),
           steps,
           onNextClick: (_element, _step, { driver: activeDriver }) => {
             if (activeDriver.isLastStep()) {
@@ -151,6 +172,9 @@ export function ClientsTour() {
           },
           onPrevClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.movePrevious();
+          },
+          onCloseClick: (_element, _step, { driver: activeDriver }) => {
+            activeDriver.destroy();
           },
           onDestroyed: (_element, _step, { driver: activeDriver }) => {
             persistAfterDriverDestroyed({

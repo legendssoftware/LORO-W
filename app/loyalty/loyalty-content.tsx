@@ -42,11 +42,11 @@ export function LoyaltyContent() {
   if (ready && !canAccessLoyalty(backendUserData?.accessLevel) && !canClaim) return <FeatureDenied title={t('pages.loyalty.title')} />;
   return (
     <FeatureShell tourId="loyalty" title={t('pages.loyalty.title')} description={t('pages.loyalty.description')} isLoading={!ready || profiles.isLoading} isError={profiles.isError} error={profiles.error} onRetry={() => void profiles.refetch()} isEmpty={rows.length === 0 && (rewards.data?.length ?? 0) === 0} emptyMessage="No loyalty profiles yet.">
-      <div className="flex gap-2">
+      <div className="flex gap-2" data-tour="loyalty-add">
         <IconInput icon={Gift} value={name} onChange={(event) => setName(event.target.value)} placeholder="Reward name, e.g. Free delivery" />
         <Button type="button" onClick={() => void create.mutateAsync(name).then(() => { toast.success('Reward added'); setName(''); }, (error: unknown) => toast.error(getQueryErrorMessage(error, 'Could not add reward')))}><Plus className="size-4" aria-hidden />Add reward</Button>
       </div>
-      <ul className="text-sm">
+      <ul className="text-sm" data-tour="loyalty-catalogue">
         {(rewards.data ?? []).map((reward) => (
           <li key={reward.uid ?? reward.name} className="flex items-center justify-between gap-2 border-b py-2">
             <span className="flex items-center gap-2"><Gift className="size-4 text-muted-foreground" aria-hidden />{reward.name} · {reward.pointsRequired ?? 0} pts</span>
@@ -54,7 +54,7 @@ export function LoyaltyContent() {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted-foreground">{transactions.data?.length ?? 0} transactions · {broadcasts.data?.length ?? 0} broadcasts</p>
+      <p className="text-xs text-muted-foreground" data-tour="loyalty-history">{transactions.data?.length ?? 0} transactions · {broadcasts.data?.length ?? 0} broadcasts</p>
     </FeatureShell>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { format } from 'date-fns';
 import {
   AlertTriangle,
@@ -1175,6 +1176,16 @@ function ViewDayDetailBody({
           label="Cameras"
           value={detail?.cameras?.length ? detail.cameras.join(', ') : null}
         />
+        {detail?.viewBranchId ? (
+          <div className="sm:col-span-2">
+            <Link
+              href="/iot/cameras"
+              className="text-xs font-medium text-primary underline-offset-2 hover:underline"
+            >
+              Open cameras — live / HD / enrollment
+            </Link>
+          </div>
+        ) : null}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

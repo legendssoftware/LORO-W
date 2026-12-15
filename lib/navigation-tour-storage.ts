@@ -1,12 +1,12 @@
 'use client';
 
 /**
- * Once-until-version-bump storage for the mandatory sidebar navigation tour.
- * Bump `NAVIGATION_TOUR_STORAGE_PREFIX` when step copy or order changes so
- * completed users see the new walkthrough.
+ * Once-until-version-bump storage for the optional sidebar navigation tour.
+ * Close or Esc pauses and resumes later. Bump `NAVIGATION_TOUR_STORAGE_PREFIX`
+ * when step copy or order changes so completed users see the new walkthrough.
  */
 
-export const NAVIGATION_TOUR_STORAGE_PREFIX = 'loro_navigation_tour_v1';
+export const NAVIGATION_TOUR_STORAGE_PREFIX = 'loro_navigation_tour_v2';
 
 /** Fired by the sidebar close control to pause the home menu tour and resume later. */
 export const NAVIGATION_TOUR_PAUSE_EVENT = 'loro-nav-tour-pause';

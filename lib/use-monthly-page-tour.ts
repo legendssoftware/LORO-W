@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { driver, type DriveStep, type Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
 import { getCurrentYearMonth } from '@/lib/tour-period';
@@ -10,22 +9,13 @@ import {
   persistAfterDriverDestroyed,
   type TourMonthState,
 } from '@/lib/tour-monthly-persist';
+import {
+  pageTourDriverOptions,
+  tourButtonLabels,
+} from '@/lib/page-tour-driver-options';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
 
-const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
-
-/** Next, Previous, and Done from the common catalog. Pass the `common` translator. */
-export function tourButtonLabels(t: TFunction): {
-  nextBtnText: string;
-  prevBtnText: string;
-  doneBtnText: string;
-} {
-  return {
-    nextBtnText: t('next'),
-    prevBtnText: t('previous'),
-    doneBtnText: t('done'),
-  };
-}
+export { tourButtonLabels };
 
 export interface MonthlyPageTourOptions {
   enabled: boolean;
@@ -47,8 +37,8 @@ function activeStepElement(activeDriver: Driver): string {
 
 /**
  * Starts a monthly driver.js tour once `enabled` and the DOM anchors are ready.
- * Done on the last step marks the month complete. Page tours cannot be paused;
- * only the home menu tour keeps a step to resume later.
+ * Done on the last step marks the month complete. Close or Esc pauses and keeps
+ * `resumeIndex` so the tour continues later from that step.
  */
 export function useMonthlyPageTour({
   enabled,
@@ -120,22 +110,21 @@ export function useMonthlyPageTour({
       maxPollCount: maxPollCountRef.current,
       onReady: () => {
         const steps = getStepsRef.current();
-        const boundedStartIndex = 0;
+        if (steps.length === 0) return;
+
+        const boundedStartIndex = Math.min(
+          Math.max(0, currentState.resumeIndex),
+          Math.max(0, steps.length - 1),
+        );
 
         writeRef.current(userId, {
           period,
-          resumeIndex: 0,
+          resumeIndex: boundedStartIndex,
           completedThisMonth: false,
         });
 
         const driverObj = driver({
-          showProgress: true,
-          smoothScroll: true,
-          allowClose: false,
-          overlayClickBehavior: 'none',
-          showButtons: ['next', 'previous'],
-          popoverClass: DRIVER_TOUR_POPOVER_CLASS,
-          ...tourButtonLabels(tCommonRef.current),
+          ...pageTourDriverOptions(tCommonRef.current),
           steps,
           onHighlighted: (_element, _step, { driver: activeDriver }) => {
             const stepElement = activeStepElement(activeDriver);
@@ -149,9 +138,10 @@ export function useMonthlyPageTour({
                 });
               }
             }
+            const activeIndex = activeDriver.getActiveIndex() ?? boundedStartIndex;
             writeRef.current(userId, {
               period: getCurrentYearMonth(),
-              resumeIndex: 0,
+              resumeIndex: activeIndex,
               completedThisMonth: false,
             });
           },
@@ -165,6 +155,9 @@ export function useMonthlyPageTour({
           },
           onPrevClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.movePrevious();
+          },
+          onCloseClick: (_element, _step, { driver: activeDriver }) => {
+            activeDriver.destroy();
           },
           onDestroyed: (_element, _step, { driver: activeDriver }) => {
             persistAfterDriverDestroyed({

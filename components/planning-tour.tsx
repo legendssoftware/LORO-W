@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { tourButtonLabels } from '@/lib/use-monthly-page-tour';
+import { pageTourDriverOptions } from '@/lib/page-tour-driver-options';
 import type { TFunction } from 'i18next';
 import { driver, type DriveStep, type Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
@@ -17,7 +17,6 @@ import { persistAfterDriverDestroyed } from '@/lib/tour-monthly-persist';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
 import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
-const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
 
 const SEL_HEADER = '[data-tour="planning-page-header"]';
 const SEL_CREATE = '[data-tour="planning-create-button"]';
@@ -43,6 +42,16 @@ const ALL_TASKS_SELECTORS = new Set<string>([
 
 function buildTourSteps(t: TFunction): DriveStep[] {
   return [
+    {
+      element: SEL_HEADER,
+      popover: {
+        title: t('tours.planning.welcome.title'),
+        description: t('tours.planning.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
     {
       element: SEL_HEADER,
       popover: {
@@ -122,6 +131,24 @@ function buildTourSteps(t: TFunction): DriveStep[] {
         description: t('tours.planning.routes.description'),
         side: 'top',
         align: 'center',
+      },
+    },
+    {
+      element: SEL_TABLE,
+      popover: {
+        title: t('tours.planning.workflow.title'),
+        description: t('tours.planning.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: SEL_TABLE,
+      popover: {
+        title: t('tours.planning.tips.title'),
+        description: t('tours.planning.tips.description'),
+        side: 'top',
+        align: 'start',
       },
     },
   ];
@@ -225,13 +252,7 @@ export function PlanningTour() {
         });
 
         const driverObj = driver({
-          showProgress: true,
-          smoothScroll: true,
-          allowClose: false,
-          overlayClickBehavior: 'none',
-          showButtons: ['next', 'previous'],
-          popoverClass: DRIVER_TOUR_POPOVER_CLASS,
-          ...tourButtonLabels(tCommon),
+          ...pageTourDriverOptions(tCommon),
           steps,
           onHighlighted: (_element, _step, { driver: activeDriver }) => {
             const stepElement = activeStepElement(activeDriver);
@@ -252,6 +273,9 @@ export function PlanningTour() {
           },
           onPrevClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.movePrevious();
+          },
+          onCloseClick: (_element, _step, { driver: activeDriver }) => {
+            activeDriver.destroy();
           },
           onDestroyed: (_element, _step, { driver: activeDriver }) => {
             persistAfterDriverDestroyed({

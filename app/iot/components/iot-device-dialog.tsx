@@ -125,6 +125,7 @@ export function IotDeviceDialog({
   const [devicePort, setDevicePort] = React.useState('');
   const [devicLocation, setDevicLocation] = React.useState('');
   const [deviceTag, setDeviceTag] = React.useState('');
+  const [displayName, setDisplayName] = React.useState('');
   const [currentStatus, setCurrentStatus] = React.useState<DeviceStatus>('online');
 
   React.useEffect(() => {
@@ -141,6 +142,7 @@ export function IotDeviceDialog({
       setDevicePort(String(device.devicePort));
       setDevicLocation(device.devicLocation);
       setDeviceTag(device.deviceTag);
+      setDisplayName(device.displayName ?? '');
       setCurrentStatus(device.currentStatus);
     } else {
       setDeviceID('');
@@ -150,6 +152,7 @@ export function IotDeviceDialog({
       setDevicePort('');
       setDevicLocation('');
       setDeviceTag('');
+      setDisplayName('');
       setCurrentStatus('online');
     }
     setDeleteOpen(false);
@@ -169,6 +172,7 @@ export function IotDeviceDialog({
   }
 
   function isNetworkStepValid(): boolean {
+    if (device?.deviceID.startsWith('VIEW_') || deviceID.startsWith('VIEW_')) return true;
     const portNum = Number(devicePort);
     return Number.isFinite(portNum) && portNum >= 1 && portNum <= 65535;
   }
@@ -196,6 +200,7 @@ export function IotDeviceDialog({
         devicePort: portNum,
         devicLocation: devicLocation.trim(),
         deviceTag: deviceTag.trim(),
+        displayName: displayName.trim() || null,
         currentStatus,
       });
       handleClose(false);
@@ -211,6 +216,7 @@ export function IotDeviceDialog({
         devicePort: portNum,
         devicLocation: devicLocation.trim(),
         deviceTag: deviceTag.trim(),
+        displayName: displayName.trim() || null,
         deviceType,
         currentStatus,
         branchID: branchIdNum,
@@ -231,10 +237,13 @@ export function IotDeviceDialog({
   const viewCamera = Boolean(device?.deviceID.startsWith('VIEW_'));
   const HeaderIcon = DEVICE_TYPE_ICONS[device?.deviceType ?? deviceType] ?? Cpu;
   const dialogTitle = viewCamera
-    ? getBranchDisplayLabel(device?.branch ?? undefined) || device?.devicLocation || 'VieW camera'
+    ? displayName.trim() ||
+      getBranchDisplayLabel(device?.branch ?? undefined) ||
+      device?.devicLocation ||
+      'VieW camera'
     : isCreate
       ? 'Register device'
-      : (device?.deviceID ?? 'Device');
+      : (device?.displayName?.trim() || device?.deviceID || 'Device');
   const nav = useStepNavigation({
     steps: IOT_DEVICE_STEPS,
     mode: isCreate ? 'create' : 'edit',
@@ -343,6 +352,23 @@ export function IotDeviceDialog({
               {isCreate ? (
                 <p className="text-[11px] text-muted-foreground">
                   Uppercase letters, numbers, underscores, and hyphens only (3–50 chars).
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="iot-display-name">Display name</Label>
+              <Input
+                id="iot-display-name"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                disabled={busy}
+                placeholder={viewCamera ? 'e.g. BitDenver entrance' : 'Friendly label'}
+                autoComplete="off"
+              />
+              {viewCamera ? (
+                <p className="text-[11px] text-muted-foreground">
+                  Shown on Devices and Store Ops instead of technical VieW IDs.
                 </p>
               ) : null}
             </div>

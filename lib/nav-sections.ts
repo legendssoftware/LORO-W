@@ -38,6 +38,7 @@ const SECTION_PATHS: Record<NavSectionId, readonly string[]> = {
     "/planning",
     "/geofences",
     "/iot",
+    "/iot/cameras",
   ],
   sales: [
     "/leads",

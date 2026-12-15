@@ -11,6 +11,7 @@ export const APP_DISALLOW_PATHS = [
   '/staff',
   '/wellbeing',
   '/iot',
+  '/iot/cameras',
   '/claims',
   '/takeoff',
   '/deliveries',

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { tourButtonLabels } from '@/lib/use-monthly-page-tour';
+import { pageTourDriverOptions } from '@/lib/page-tour-driver-options';
 import type { TFunction } from 'i18next';
 import { driver, type DriveStep, type Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
@@ -13,7 +13,6 @@ import { persistAfterDriverDestroyed } from '@/lib/tour-monthly-persist';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
 import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
-const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
 
 const SEL_HEADER = '[data-tour="leads-page-header"]';
 const SEL_CREATE = '[data-tour="leads-create-button"]';
@@ -29,6 +28,16 @@ const DYNAMIC_STEP_SELECTORS = new Set<string>([SEL_FIRST_LEAD, SEL_LEAD_DIALOG]
 
 function buildEmptyTourSteps(t: TFunction): DriveStep[] {
   return [
+    {
+      element: SEL_HEADER,
+      popover: {
+        title: t('tours.leads.welcome.title'),
+        description: t('tours.leads.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
     {
       element: SEL_HEADER,
       popover: {
@@ -77,6 +86,29 @@ function buildEmptyTourSteps(t: TFunction): DriveStep[] {
   ];
 }
 
+function leadsClosingSteps(t: TFunction): DriveStep[] {
+  return [
+    {
+      element: SEL_TABLE,
+      popover: {
+        title: t('tours.leads.workflow.title'),
+        description: t('tours.leads.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: SEL_TABLE,
+      popover: {
+        title: t('tours.leads.tips.title'),
+        description: t('tours.leads.tips.description'),
+        side: 'top',
+        align: 'start',
+      },
+    },
+  ];
+}
+
 function buildDataTourSteps(t: TFunction): DriveStep[] {
   return [
     ...buildEmptyTourSteps(t),
@@ -107,6 +139,7 @@ function buildDataTourSteps(t: TFunction): DriveStep[] {
         align: 'start',
       },
     },
+    ...leadsClosingSteps(t),
   ];
 }
 function visibleImportButton(): Element | undefined {
@@ -201,12 +234,16 @@ export function LeadsTour() {
     const cancelSchedule = scheduleTourWhenReady({
       areTargetsReady: () => {
         const extended = hasNonEmptyLeadList();
-        const steps = extended ? buildDataTourSteps(t) : buildEmptyTourSteps(t);
+        const steps = extended
+          ? buildDataTourSteps(t)
+          : [...buildEmptyTourSteps(t), ...leadsClosingSteps(t)];
         return areBaseTargetsReady(steps);
       },
       onReady: () => {
         const extended = hasNonEmptyLeadList();
-        const steps = extended ? buildDataTourSteps(t) : buildEmptyTourSteps(t);
+        const steps = extended
+          ? buildDataTourSteps(t)
+          : [...buildEmptyTourSteps(t), ...leadsClosingSteps(t)];
 
         const boundedStartIndex = Math.min(
           Math.max(0, currentState.resumeIndex),
@@ -220,13 +257,7 @@ export function LeadsTour() {
         });
 
         const driverObj = driver({
-          showProgress: true,
-          smoothScroll: true,
-          allowClose: false,
-          overlayClickBehavior: 'none',
-          showButtons: ['next', 'previous'],
-          popoverClass: DRIVER_TOUR_POPOVER_CLASS,
-          ...tourButtonLabels(tCommon),
+          ...pageTourDriverOptions(tCommon),
           steps,
           onHighlighted: (element, _step, { driver: activeDriver }) => {
             const stepEl = getActiveStepElement(activeDriver);
@@ -287,6 +318,9 @@ export function LeadsTour() {
           },
           onPrevClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.movePrevious();
+          },
+          onCloseClick: (_element, _step, { driver: activeDriver }) => {
+            activeDriver.destroy();
           },
           onDestroyed: (_element, _step, { driver: activeDriver }) => {
             didAutoOpenFirstLeadRef.current = false;

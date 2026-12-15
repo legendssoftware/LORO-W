@@ -63,6 +63,7 @@ export interface IotDevice {
   devicePort: number;
   devicLocation: string;
   deviceTag: string;
+  displayName?: string | null;
   currentStatus: DeviceStatus;
   createdAt: string;
   updatedAt: string;
@@ -90,6 +91,7 @@ export interface CreateIotDevicePayload {
   devicePort: number;
   devicLocation: string;
   deviceTag: string;
+  displayName?: string | null;
   currentStatus?: DeviceStatus;
   analytics?: Partial<DeviceAnalytics>;
 }
@@ -99,6 +101,7 @@ export interface UpdateIotDevicePayload {
   devicePort?: number;
   devicLocation?: string;
   deviceTag?: string;
+  displayName?: string | null;
   deviceType?: DeviceType;
   currentStatus?: DeviceStatus;
   branchID?: number;

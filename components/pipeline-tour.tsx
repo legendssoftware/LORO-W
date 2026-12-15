@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { tourButtonLabels } from '@/lib/use-monthly-page-tour';
+import { pageTourDriverOptions } from '@/lib/page-tour-driver-options';
 import type { TFunction } from 'i18next';
 import { driver, type DriveStep, type Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
@@ -17,7 +17,6 @@ import { persistAfterDriverDestroyed } from '@/lib/tour-monthly-persist';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
 import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
-const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
 
 const SEL_HEADER = '[data-tour="pipeline-page-header"]';
 const SEL_TARGETS = '[data-tour="pipeline-targets-section"]';
@@ -34,11 +33,39 @@ function areRequiredDomTargetsReady(): boolean {
 function buildPipelineSteps(includeTargets: boolean, t: TFunction): DriveStep[] {
   const steps: DriveStep[] = [
     {
+      element: '[data-tour="pipeline-page-header"]',
+      popover: {
+        title: t('tours.pipeline.welcome.title'),
+        description: t('tours.pipeline.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
+    {
       element: SEL_HEADER,
       popover: {
         title: t('tours.pipeline.header.title'),
         description: t('tours.pipeline.header.description'),
         side: 'bottom',
+        align: 'start',
+      },
+    },
+    {
+      element: '[data-tour="pipeline-visits-section"]',
+      popover: {
+        title: t('tours.pipeline.workflow.title'),
+        description: t('tours.pipeline.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="pipeline-visits-section"]',
+      popover: {
+        title: t('tours.pipeline.tips.title'),
+        description: t('tours.pipeline.tips.description'),
+        side: 'top',
         align: 'start',
       },
     },
@@ -164,13 +191,7 @@ export function PipelineTour() {
         });
 
         const driverObj = driver({
-          showProgress: true,
-          smoothScroll: true,
-          allowClose: false,
-          overlayClickBehavior: 'none',
-          showButtons: ['next', 'previous'],
-          popoverClass: DRIVER_TOUR_POPOVER_CLASS,
-          ...tourButtonLabels(tCommon),
+          ...pageTourDriverOptions(tCommon),
           steps,
           onNextClick: (_element, _step, { driver: activeDriver }) => {
             if (activeDriver.isLastStep()) {
@@ -182,6 +203,9 @@ export function PipelineTour() {
           },
           onPrevClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.movePrevious();
+          },
+          onCloseClick: (_element, _step, { driver: activeDriver }) => {
+            activeDriver.destroy();
           },
           onDestroyed: (_element, _step, { driver: activeDriver }) => {
             persistAfterDriverDestroyed({

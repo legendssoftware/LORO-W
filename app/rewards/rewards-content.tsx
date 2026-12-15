@@ -29,24 +29,26 @@ export function RewardsContent() {
   if (ready && !canAccessRewards(backendUserData?.accessLevel)) return <FeatureDenied title={t('pages.rewards.title')} />;
   return (
     <FeatureShell tourId="rewards" title={t('pages.rewards.title')} description={t('pages.rewards.description')} isLoading={!ready || board.isLoading} isError={board.isError && rankings.isError} error={board.error} onRetry={() => void board.refetch()} isEmpty={rows.length === 0} emptyMessage="No rankings yet.">
-      <ChartContainer config={chartConfig} className="h-56 w-full">
-        <BarChart data={chartRows} margin={{ bottom: 28 }}>
-          <CartesianGrid vertical={false} />
-          <XAxis
-            dataKey="name"
-            tickLine={false}
-            axisLine={false}
-            interval={0}
-            angle={-25}
-            textAnchor="end"
-            height={56}
-            tick={{ fontSize: 11 }}
-          />
-          <YAxis width={36} />
-          <ChartTooltip content={<ChartTooltipContent />} />
-          <Bar dataKey="xp" fill="var(--color-xp)" radius={4} />
-        </BarChart>
-      </ChartContainer>
+      <div data-tour="rewards-chart">
+        <ChartContainer config={chartConfig} className="h-56 w-full">
+          <BarChart data={chartRows} margin={{ bottom: 28 }}>
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="name"
+              tickLine={false}
+              axisLine={false}
+              interval={0}
+              angle={-25}
+              textAnchor="end"
+              height={56}
+              tick={{ fontSize: 11 }}
+            />
+            <YAxis width={36} />
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <Bar dataKey="xp" fill="var(--color-xp)" radius={4} />
+          </BarChart>
+        </ChartContainer>
+      </div>
     </FeatureShell>
   );
 }

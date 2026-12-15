@@ -1171,6 +1171,18 @@
       "content": {
         "title": "Ouvrir une demande",
         "description": "Le graphique compte les demandes par statut, afin que vous voyiez la répartition avant d’ouvrir une ligne. Cliquez sur une ligne pour lire les dates et le motif. De là, vous pouvez approuver, refuser ou annuler, selon vos accès. Le statut de la ligne se met à jour une fois la décision enregistrée."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Congés",
+        "description": "Ce parcours montre comment Congés fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Congés s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "warnings": {
@@ -1189,6 +1201,18 @@
       "content": {
         "title": "Examiner un avertissement",
         "description": "Chaque ligne est un avertissement, avec la personne et le motif. Cliquez sur une ligne pour lire l’enregistrement complet. Vous pouvez le retirer de là lorsque vous y êtes autorisé. La ligne quitte la liste une fois qu’elle est retirée."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Avertissements",
+        "description": "Ce parcours montre comment Avertissements fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Avertissements s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "documents": {
@@ -1207,6 +1231,18 @@
       "content": {
         "title": "Télécharger un fichier",
         "description": "Chaque ligne est un document lié à une personne. Télécharger enregistre ce fichier sur votre appareil. Ouvrez la ligne si vous devez voir à qui il appartient. Le téléchargement utilise le fichier qui a été téléversé, pas une nouvelle copie générée ici."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Documents",
+        "description": "Ce parcours montre comment Documents fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Documents s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "feedback": {
@@ -1221,6 +1257,18 @@
       "content": {
         "title": "Résoudre un retour",
         "description": "Le graphique compte chaque statut, afin que vous voyiez la charge avant d’ouvrir une ligne. Cliquez sur Résoudre sur une ligne pour marquer cet élément comme résolu. Le compte passe du statut précédent à Résolu une fois la mise à jour enregistrée. Fermé est un statut distinct si vous devez le terminer plus tard."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Retours",
+        "description": "Ce parcours montre comment Retours fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Retours s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "geofences": {
@@ -1235,6 +1283,18 @@
       "content": {
         "title": "Ouvrir une zone",
         "description": "Cliquez sur une ligne pour modifier le nom, le centre ou le rayon. La même boîte de dialogue indique combien d’événements d’entrée cette zone a enregistrés. L’enregistrement écrit la nouvelle limite. Les événements déjà enregistrés restent attachés à cette zone."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Géorepérages",
+        "description": "Ce parcours montre comment Géorepérages fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Géorepérages s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "usage": {
@@ -1245,6 +1305,26 @@
       "content": {
         "title": "Consulter les 30 derniers jours",
         "description": "Le graphique est le volume de requêtes sur les 30 derniers jours. En dessous, la ligne de licence indique les erreurs et la part du quota utilisée. La liste ventile les requêtes par endpoint, afin que vous voyiez quelles parties de l’application sont les plus appelées. Les chiffres se rafraîchissent depuis le serveur. Ils ne se modifient pas sur cette page."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Utilisation",
+        "description": "Ce parcours montre comment Utilisation fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Utilisation s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
+      },
+      "chart": {
+        "title": "Graphique du volume de requêtes",
+        "description": "Les barres montrent le volume par endpoint sur 30 jours. Survolez une barre pour le total exact. C’est un rapport uniquement ; il ne change ni le trafic ni les quotas. Les chiffres se rafraîchissent au rechargement."
+      },
+      "licence": {
+        "title": "Licence et erreurs",
+        "description": "Cette ligne résume les requêtes, le taux d’erreur et la quota de licence consommée. Lecture seule. Servez-vous-en pour repérer les pics ou les limites proches. L’ajustement de licence se fait ailleurs."
       }
     },
     "products": {
@@ -1259,6 +1339,18 @@
       "content": {
         "title": "Modifier un produit",
         "description": "Cliquez sur une ligne pour changer le nom ou le prix, ou pour l’archiver puis le restaurer. Enregistrer les prix actuels écrit les prix que vous voyez à l’écran pour les lignes affichées. Un changement de prix s’applique aux nouveaux devis. Il ne réécrit pas les devis déjà émis."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Produits",
+        "description": "Ce parcours montre comment Produits fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Produits s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "news": {
@@ -1273,6 +1365,18 @@
       "content": {
         "title": "Modifier un article",
         "description": "Cliquez sur une ligne pour modifier cette annonce. Mettez à jour le titre ou le message, puis enregistrez. La liste affiche la version enregistrée, pas le texte encore présent dans le formulaire. Les personnes qui lisent les actualités voient l’article après l’enregistrement, pas pendant que vous modifiez encore."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Actualités",
+        "description": "Ce parcours montre comment Actualités fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Actualités s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "sales-tips": {
@@ -1287,6 +1391,18 @@
       "content": {
         "title": "Modifier un conseil",
         "description": "Cliquez sur une ligne pour mettre à jour ce conseil. Changez le titre ou le texte, puis enregistrez. Accueil utilise la formulation enregistrée la prochaine fois qu’il choisit ce conseil. Le texte que vous n’avez pas encore enregistré reste uniquement dans le formulaire."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Conseils de vente",
+        "description": "Ce parcours montre comment Conseils de vente fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Conseils de vente s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "resellers": {
@@ -1301,6 +1417,18 @@
       "content": {
         "title": "Ouvrir un revendeur",
         "description": "Cliquez sur une ligne pour modifier ce revendeur, l’archiver ou le restaurer. Enregistrer écrit les détails que vous avez changés. Archiver le masque de l’usage actif et laisse l’ancienne fiche en place. Restaurer ramène un revendeur archivé dans la liste active."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Revendeurs",
+        "description": "Ce parcours montre comment Revendeurs fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Revendeurs s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "rewards": {
@@ -1311,6 +1439,22 @@
       "content": {
         "title": "Lire le classement",
         "description": "Le graphique est le haut du classement, afin que les premiers soient faciles à comparer. La liste en dessous est l’XP de chaque personne, y compris celles qui ne figurent pas dans le graphique. Utilisez-la pour voir le classement, pas pour modifier un score. Les chiffres suivent l’XP déjà enregistré."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Récompenses",
+        "description": "Ce parcours montre comment Récompenses fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Récompenses s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
+      },
+      "chart": {
+        "title": "Graphique des leaders XP",
+        "description": "Le graphique compare l’XP des personnes en tête. Les valeurs viennent de l’activité déjà enregistrée dans LORO. Vous ne pouvez pas attribuer d’XP ici ; le tableau lit seulement le classement."
       }
     },
     "loyalty": {
@@ -1321,6 +1465,30 @@
       "content": {
         "title": "Ajouter et réclamer des récompenses",
         "description": "Saisissez un nom de récompense et cliquez sur Ajouter une récompense pour la placer dans le catalogue. Réclamer utilise l’une de ces récompenses du catalogue et l’enregistre pour la personne. La ligne sous la liste est l’historique des transactions et des diffusions, afin que vous voyiez ce qui a déjà été donné. Une réclamation est enregistrée lorsque vous la confirmez, pas lorsque vous ne faites que saisir le nom."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Fidélité",
+        "description": "Ce parcours montre comment Fidélité fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Fidélité s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
+      },
+      "add": {
+        "title": "Ajouter une récompense",
+        "description": "Saisissez un nom et cliquez sur Ajouter pour l’inscrire au catalogue. Elle n’est pas réclamable tant que l’enregistrement n’est pas terminé. Fermer sans ajouter laisse le catalogue inchangé."
+      },
+      "catalogue": {
+        "title": "Catalogue des récompenses",
+        "description": "Chaque ligne est une récompense avec son coût en points. Réclamer (selon le rôle) enregistre un échange. La liste reflète ce qui est déjà enregistré."
+      },
+      "history": {
+        "title": "Transactions et diffusions",
+        "description": "Les totaux sous la liste montrent transactions et diffusions déjà stockées. Ils se mettent à jour après une réclamation réussie, pas pendant la saisie d’un nom."
       }
     },
     "claims": {
@@ -1339,6 +1507,18 @@
       "list": {
         "title": "Ouvrir une note",
         "description": "Les notes sont regroupées, de sorte que les soumissions liées se trouvent ensemble. Cliquez sur l’une d’elles pour suivre le reçu, la décision et le paiement. L’étape que vous avez filtrée dans la barre d’outils est l’ensemble des lignes que vous voyez ici. Le statut de paiement se met à jour une fois la note traitée, pas lorsque vous ne faites que l’ouvrir."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Notes de frais",
+        "description": "Ce parcours montre comment Notes de frais fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Notes de frais s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "iot": {
@@ -1357,6 +1537,18 @@
       "grid": {
         "title": "Ouvrir un appareil",
         "description": "Chaque carte est un appareil d’une agence. Cliquez sur une carte pour l’inspecter ou modifier la fiche. Les modifications s’appliquent après que vous les avez enregistrées sur l’appareil. Les filtres ci-dessus limitent toujours les cartes affichées."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Appareils IoT",
+        "description": "Ce parcours montre comment Appareils IoT fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Appareils IoT s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "approvals": {
@@ -1371,6 +1563,18 @@
       "list": {
         "title": "Ouvrir une carte",
         "description": "Ouvrez une carte pour approuver ou refuser cette demande. Les formulaires d’entrée s’ouvrent depuis la même carte lorsque la demande en utilise un. Approuver enregistre la décision et peut déclencher des webhooks sortants. Refuser enregistre la décision sans traiter la demande comme approuvée."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Approbations",
+        "description": "Ce parcours montre comment Approbations fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Approbations s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "payslips": {
@@ -1385,6 +1589,18 @@
       "table": {
         "title": "Voir ou télécharger",
         "description": "Chaque ligne est un bulletin de paie. Voir l’ouvre à l’écran. Télécharger enregistre le fichier sur votre appareil. La taille de page sous le tableau définit combien de lignes se chargent à la fois. Le fichier est le bulletin stocké, pas un nouveau calcul fait sur cette page."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Bulletins de paie",
+        "description": "Ce parcours montre comment Bulletins de paie fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Bulletins de paie s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "competitors": {
@@ -1403,6 +1619,18 @@
       "grid": {
         "title": "Ouvrir un concurrent",
         "description": "Cliquez sur une carte pour la menace, l’emplacement et le reste de la fiche. Lorsque vous gérez la liste, vous pouvez la modifier ou la supprimer de là. Supprimer retire ce rival du registre. La carte géographique utilise l’emplacement enregistré sur la fiche."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Concurrents",
+        "description": "Ce parcours montre comment Concurrents fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Concurrents s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "takeoff": {
@@ -1417,6 +1645,18 @@
       "list": {
         "title": "Ouvrir un métré",
         "description": "Cliquez sur une référence pour continuer à mesurer et, lorsqu’il est prêt, émettre le devis. Le statut et le total restent sur cette ligne afin que vous voyiez l’avancement sans l’ouvrir. Le devis utilise les quantités calculées par le serveur. L’émission ne se fait pas depuis la ligne seule."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Métré système",
+        "description": "Ce parcours montre comment Métré système fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Métré système s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "deliveries": {
@@ -1435,6 +1675,18 @@
       "list": {
         "title": "Ouvrir une livraison",
         "description": "Cliquez sur une ligne pour l’itinéraire et la preuve de livraison signée (POD). Utilisez-la pour voir si l’arrêt est encore ouvert ou déjà terminé. Le POD est l’enregistrement signé de cette livraison. Modifier l’itinéraire ne change pas la commande de vente ERP d’origine."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Livraisons",
+        "description": "Ce parcours montre comment Livraisons fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Livraisons s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "store-operations": {
@@ -1457,6 +1709,18 @@
       "stores": {
         "title": "Statut du magasin",
         "description": "Chaque ligne est l’ouverture et la liste de contrôle d’une agence en ce moment. Ouvrez-la pour la session de ce magasin, y compris ce qui a été terminé et ce qui est encore ouvert. La ligne suit le total sur lequel vous avez cliqué au-dessus. Les comptages de stock et les réponses de liste de contrôle se trouvent dans la session, pas sur la carte de synthèse."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Opérations magasin",
+        "description": "Ce parcours montre comment Opérations magasin fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Opérations magasin s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "store": {
@@ -1471,6 +1735,18 @@
       "catalogue": {
         "title": "Ajouter un produit",
         "description": "Cliquez sur un produit pour l’ajouter au panier. Charger plus affiche la page suivante du catalogue lorsque la liste dépasse une page. Le panier se met à jour au fur et à mesure que vous ajoutez des lignes. Ces lignes ne deviennent un devis qu’après la soumission du panier."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Boutique",
+        "description": "Ce parcours montre comment Boutique fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Boutique s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "orders": {
@@ -1485,6 +1761,18 @@
       "board": {
         "title": "Ouvrir une commande",
         "description": "Les colonnes sont les statuts de devis et de commande, afin que vous voyiez ce qui attend et ce qui a avancé. Cliquez sur une carte pour le détail, y compris les lignes et le statut actuel. Faire avancer le travail met à jour la colonne une fois le statut enregistré. Une carte reste dans sa colonne tant que cela n’a pas lieu."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Commandes",
+        "description": "Ce parcours montre comment Commandes fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Commandes s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "projects": {
@@ -1503,6 +1791,18 @@
       "grid": {
         "title": "Ouvrir un projet",
         "description": "Cliquez sur une carte pour l’avancement et le détail du projet. Mettez à jour le projet depuis cet écran, puis revenez ici pour voir la carte. Le statut sur la carte suit ce qui a été enregistré. Les modifications non enregistrées dans le projet y restent tant que vous ne les enregistrez pas."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Projets",
+        "description": "Ce parcours montre comment Projets fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Projets s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "account": {
@@ -1521,6 +1821,18 @@
       "details": {
         "title": "Détails de l’entreprise",
         "description": "Voici les champs entreprise, contact et commercial. Modifier le profil transforme ceci en formulaire afin que vous puissiez les changer. Enregistrer sur ce formulaire écrit le compte. Tant que vous n’enregistrez pas, l’aperçu affiche encore les détails précédents."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Compte",
+        "description": "Ce parcours montre comment Compte fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Compte s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "visits": {
@@ -1539,6 +1851,18 @@
       "history-content": {
         "title": "Liste ou carte",
         "description": "La liste compte une ligne par visite. Cliquez sur une ligne pour mettre à jour cette visite, y compris les notes et le résultat. Passez à la carte pour voir où les visites ont eu lieu pour le même filtre. La carte utilise les visites qui ont un emplacement. Une visite sans coordonnées reste dans la liste."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Visites",
+        "description": "Ce parcours montre comment Visites fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Visites s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "clients": {
@@ -1553,6 +1877,18 @@
       "grid": {
         "title": "Cartes clients",
         "description": "Chaque carte est un client. Cliquez sur une carte pour la fiche complète, où vous pouvez lire et mettre à jour les détails enregistrés. Cliquez sur Charger plus pour récupérer la page suivante lorsque le registre est plus long que ce qui est à l’écran. La carte affiche le client enregistré. Les modifications s’appliquent après que vous les avez enregistrées sur la fiche."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Clients",
+        "description": "Ce parcours montre comment Clients fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Clients s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "settings": {
@@ -1575,6 +1911,18 @@
       "language": {
         "title": "Votre langue",
         "description": "Ce menu définit la langue de toute l’application. Auto suit la langue ou le pays de votre appareil. Vous pouvez choisir Anglais, Portugais, Français, Espagnol ou Italien à la place. Le même menu dans l’en-tête utilise ce réglage, donc les pages, les parcours et les boutons changent ensemble."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Paramètres",
+        "description": "Ce parcours montre comment Paramètres fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Paramètres s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "leads": {
@@ -1609,6 +1957,18 @@
       "detail": {
         "title": "Détail du prospect",
         "description": "Depuis le prospect, vous pouvez commencer ou terminer un appel, lui écrire sur WhatsApp, par e-mail ou par SMS, et lire le score de l’appel. Utilisez les actions de contact pour le canal que vous voulez vraiment. Fermez la boîte de dialogue pour revenir à la liste. Un appel que vous commencez ici est noté avec les autres appels. Le journal des visites reste sur Visites."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Prospects",
+        "description": "Ce parcours montre comment Prospects fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Prospects s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "staff": {
@@ -1631,6 +1991,18 @@
       "travel": {
         "title": "Rapport de déplacements",
         "description": "Téléchargez le classeur Excel de cette personne ou un PDF jour par jour pour les dates que vous choisissez. Le fichier couvre la plage que vous choisissez, pas automatiquement toute la période. Utilisez-le lorsque vous avez besoin d’un relevé des déplacements de cette personne. Le téléchargement commence après que vous avez confirmé les dates."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Équipe",
+        "description": "Ce parcours montre comment Équipe fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Équipe s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "planning": {
@@ -1665,6 +2037,18 @@
       "routes": {
         "title": "Tournées",
         "description": "Choisissez le jour où les visites ont été planifiées. Cliquez sur Recalculer les tournées pour reconstruire les tournées de ce jour lorsque les arrêts doivent être planifiés de nouveau. Ouvrez Vue de la concurrence pour la carte du même monde, y compris les agences et les concurrents. Une journée vide signifie en général que vous avez choisi une date sans arrêts planifiés, ou que l’agence n’a pas de coordonnées."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Planification",
+        "description": "Ce parcours montre comment Planification fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Planification s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "pipeline": {
@@ -1687,6 +2071,18 @@
       "visits": {
         "title": "Visites",
         "description": "Voici les totaux de pointage de sortie pour cette plage : visites, ventes, devis et valeurs. Ils résument les visites qui ont été clôturées, pas les visites encore ouvertes. Utilisez la page Visites pour mettre à jour une seule visite ou la voir sur la carte. Les totaux suivent la période et les accès de cette vue."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Pipeline",
+        "description": "Ce parcours montre comment Pipeline fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Pipeline s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "dashboard-attendance": {
@@ -1713,6 +2109,18 @@
       "list": {
         "title": "Ce mois-ci",
         "description": "Chaque jour du mois sélectionné est marqué présent, manqué ou encore à venir. Présent signifie qu’un service a été enregistré. Manqué signifie que le jour est passé sans service. Les jours encore à venir n’ont pas eu lieu, ce ne sont donc pas des absences. Ouvrez Voir les journaux lorsque vous avez besoin des heures derrière une marque."
+      },
+      "welcome": {
+        "title": "Bienvenue dans dashboard-attendance",
+        "description": "Ce parcours montre comment dashboard-attendance fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Bienvenue dans dashboard-attendance s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "calls": {
@@ -1727,6 +2135,18 @@
       "list": {
         "title": "Ouvrir un enregistrement",
         "description": "Cliquez sur une ligne pour la transcription, le score et l’audio. Lisez l’audio depuis le détail lorsque vous devez entendre l’appel. Le score est le résultat enregistré pour cet enregistrement. Fermer le détail vous ramène à la liste filtrée."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Enregistrements d’appels",
+        "description": "Ce parcours montre comment Enregistrements d’appels fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Enregistrements d’appels s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "reports": {
@@ -1761,6 +2181,18 @@
       "leadsActivity": {
         "title": "Activité des prospects",
         "description": "Les prospects importés sont regroupés par statut pour chaque personne de cette plage. Utilisez-le pour voir qui fait avancer les prospects et quels statuts sont bloqués. Ouvrez la page Prospects pour créer, importer ou traiter un seul prospect. Cet onglet est la synthèse, pas la liste de travail."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Rapports",
+        "description": "Ce parcours montre comment Rapports fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Rapports s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "merchandise": {
@@ -1779,6 +2211,18 @@
       "list": {
         "title": "Ouvrir un journal",
         "description": "Cliquez sur une ligne pour la photo complète et les actions de révision. De là, vous pouvez lire les notes et faire avancer la révision, y compris publier lorsque vous y êtes autorisé. Le statut de la ligne se met à jour une fois cette action enregistrée. La photo est celle qui est jointe à l’entrée."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Merchandising",
+        "description": "Ce parcours montre comment Merchandising fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Merchandising s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "assets": {
@@ -1797,6 +2241,18 @@
       "list": {
         "title": "Ouvrir un actif",
         "description": "Cliquez sur une carte pour les détails d’achat et d’assurance. Lorsque vous gérez l’élément, vous pouvez le modifier ou le supprimer de là. Supprimer le retire de l’inventaire. Les champs d’assurance et d’achat sont ce qui a été enregistré sur l’actif, pas une consultation de police en direct."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Actifs",
+        "description": "Ce parcours montre comment Actifs fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Actifs s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "performance": {
@@ -1819,6 +2275,18 @@
       "charts": {
         "title": "Graphiques",
         "description": "Les graphiques répartissent la même sélection en catégorie, agence, modes de paiement, produits, commerciaux et ventes horaires. Utilisez-les pour voir où se situe le chiffre d’affaires, pas pour modifier une transaction. Ils suivent les filtres et la dernière actualisation. État consolidé remplace cette vue tant qu’il est activé."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Performance",
+        "description": "Ce parcours montre comment Performance fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Performance s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "wellbeing": {
@@ -1853,6 +2321,18 @@
       "admin": {
         "title": "Suivi",
         "description": "Admin liste les personnes qui ont demandé du soutien ou qui sont signalées comme présentant un risque plus élevé. Ouvrez une personne pour enregistrer comment vous avez fait le suivi. La note reste sur cette page pour le jour sélectionné. Utilisez-la après leur avoir parlé. Elle ne remplace pas un avertissement formel ni une demande de congé."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Bien-être",
+        "description": "Ce parcours montre comment Bien-être fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Bien-être s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "visualiser": {
@@ -1867,6 +2347,18 @@
       "map": {
         "title": "La carte",
         "description": "Les épingles sont les agences, le siège, les concurrents et les clients. Sélectionnez une épingle pour lire ce qu’elle est. Une épingle manquante signifie en général que l’adresse n’a pas encore été géocodée. Utilisez Géocoder dans les outils lorsque les adresses sont vides. Les itinéraires et les simulations se dessinent par-dessus ces épingles. Ils ne déplacent pas l’adresse enregistrée d’un client."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Vue de la concurrence",
+        "description": "Ce parcours montre comment Vue de la concurrence fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Vue de la concurrence s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "knowledge": {
@@ -1897,12 +2389,24 @@
       "list": {
         "title": "Ouvrir et confirmer",
         "description": "Cliquez sur un document pour ouvrir ses détails. Utilisez Voir le PDF pour lire la version actuelle, cochez la case de confirmation puis cliquez sur Confirmer. La case reste désactivée tant que vous n'avez pas ouvert le PDF. Votre nom, la date et la version sont enregistrés pour le rapport de conformité. L'historique des versions indique ce qui a changé à chaque publication."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Centre de connaissances",
+        "description": "Ce parcours montre comment Centre de connaissances fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Centre de connaissances s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     },
     "navigation": {
       "welcome": {
-        "title": "Your menu is the map of the app",
-        "description": "This walkthrough goes through every item in the left menu that you can see for your role. It is long, so you can close it and continue later from the same step. Use Next to move forward and Previous to go back. When you finish, shorter tours on individual pages can start. Those page tours stay open until you finish them."
+        "title": "Bienvenue dans Your menu is the map of the app",
+        "description": "Ce parcours montre comment Your menu is the map of the app fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci. Ce parcours est facultatif : Fermer ou Échap le met en pause et vous pouvez continuer ; il reprend plus tard au même étape."
       },
       "how-menu-works": {
         "title": "How the menu works",
@@ -2159,6 +2663,66 @@
       "done": {
         "title": "You are ready to use the menu",
         "description": "You have walked every menu link available to you, plus theme and personal profile controls. Use the sidebar to open a page when you need it. Shorter tours on individual pages can appear after this one, and those stay open until you finish them."
+      },
+      "workflow": {
+        "title": "Comment Bienvenue dans Your menu is the map of the app s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
+      }
+    },
+    "banners": {
+      "header": {
+        "title": "Banners",
+        "description": "Banners drive the mobile app carousel on Home and Sales. Create or generate banners, publish them, and choose which ones play and in what order. Position 1 plays first."
+      },
+      "actions": {
+        "title": "Create and refresh",
+        "description": "Use New banner for a manual draft, Generate with AI for suggestions that count toward the daily limit, or Refresh to reload the list from the server. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "filters": {
+        "title": "Filter the list",
+        "description": "Narrow by schedule status or category, switch list and grid view, and search by title or description. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "content": {
+        "title": "Carousel and table",
+        "description": "The strip at the top is the active carousel order. The table lists every banner so you can publish, preview, edit, delete, or add one to the carousel. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Banners",
+        "description": "Ce parcours montre comment Banners fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Banners s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
+      }
+    },
+    "callQuality": {
+      "header": {
+        "title": "Call quality",
+        "description": "This page sets how AI scores outbound calls. Turn the scorecard on, set daily targets and review thresholds, and define the metrics and coaching prompt your managers see."
+      },
+      "content": {
+        "title": "Scorecard settings",
+        "description": "Edit the scorecard switches, metrics table, and coaching prompt, then save. Changes apply to new scored calls for your organisation. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "welcome": {
+        "title": "Bienvenue dans Call quality",
+        "description": "Ce parcours montre comment Call quality fonctionne dans LORO : par où commencer, quels contrôles comptent et ce que l’enregistrement ou un clic modifie vraiment. Fermer ou Échap met en pause à tout moment ; le parcours reprend au même étape la prochaine fois que vous ouvrez cette page ce mois-ci."
+      },
+      "workflow": {
+        "title": "Comment Call quality s’articule",
+        "description": "Utilisez les contrôles du haut pour affiner ce que vous voyez, puis travaillez dans la zone principale. Les changements ne restent qu’après enregistrement ou confirmation ; fermer un dialogue sans enregistrer laisse la liste telle quelle. Vérifiez les filtres avant d’agir pour ne pas modifier les mauvaises lignes."
+      },
+      "tips": {
+        "title": "Mettre en pause à tout moment",
+        "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
       }
     }
   },

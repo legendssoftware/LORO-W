@@ -1201,6 +1201,18 @@
       "content": {
         "title": "Open a request",
         "description": "The chart counts requests by status so you can see the mix before you open a row. Click a row to read the dates and the reason. From there you can approve, reject, or cancel, depending on your access. The status on the row updates after the decision is saved."
+      },
+      "welcome": {
+        "title": "Welcome to Leave",
+        "description": "This short walkthrough shows how Leave works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Leave fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "warnings": {
@@ -1219,6 +1231,18 @@
       "content": {
         "title": "Review a warning",
         "description": "Each row is one warning, with the person and the reason. Click a row to read the full record. You can remove it from there when you are allowed to. The row leaves the list after it is removed."
+      },
+      "welcome": {
+        "title": "Welcome to Warnings",
+        "description": "This short walkthrough shows how Warnings works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Warnings fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "documents": {
@@ -1237,6 +1261,18 @@
       "content": {
         "title": "Download a file",
         "description": "Each row is one document linked to a person. Download saves that file to your device. Open the row if you need to see who it belongs to. The download uses the file that was uploaded, not a new copy generated here."
+      },
+      "welcome": {
+        "title": "Welcome to Documents",
+        "description": "This short walkthrough shows how Documents works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Documents fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "feedback": {
@@ -1251,6 +1287,18 @@
       "content": {
         "title": "Resolve feedback",
         "description": "The chart counts each status so you can see the workload before you open a row. Click Resolve on a row to mark that item resolved. The count moves from the previous status to Resolved after the update is saved. Closed is a separate status if you need to finish it later."
+      },
+      "welcome": {
+        "title": "Welcome to Feedback",
+        "description": "This short walkthrough shows how Feedback works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Feedback fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "geofences": {
@@ -1265,6 +1313,18 @@
       "content": {
         "title": "Open an area",
         "description": "Click a row to edit the name, the centre, or the radius. The same dialog shows how many entry events that area has recorded. Saving writes the new boundary. Events already recorded stay attached to this area."
+      },
+      "welcome": {
+        "title": "Welcome to Geofences",
+        "description": "This short walkthrough shows how Geofences works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Geofences fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "usage": {
@@ -1275,6 +1335,26 @@
       "content": {
         "title": "Read the last 30 days",
         "description": "The chart is request volume over the last 30 days. Under it, the licence line shows errors and how much of the quota is used. The list breaks requests down by endpoint, so you can see which parts of the app are called most. Figures refresh from the server. They are not edited on this page."
+      },
+      "welcome": {
+        "title": "Welcome to Usage",
+        "description": "This short walkthrough shows how Usage works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Usage fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
+      },
+      "chart": {
+        "title": "Request volume chart",
+        "description": "Bars show request volume by endpoint over the last 30 days. Hover a bar to read the exact count. The chart is a report only; it does not change traffic or quotas. Figures refresh when the page reloads from the server."
+      },
+      "licence": {
+        "title": "Licence and errors",
+        "description": "This line summarises total requests, error rate, and how much of the licence quota is consumed. It is read-only. Use it to spot spikes or approaching limits before they block work. Adjusting the licence happens outside this page."
       }
     },
     "products": {
@@ -1289,6 +1369,18 @@
       "content": {
         "title": "Edit a product",
         "description": "Click a row to change the name or the price, or to archive and later restore it. Save current prices writes the prices you see on screen for the rows in view. A price change applies to new quotations. It does not rewrite quotations that were already issued."
+      },
+      "welcome": {
+        "title": "Welcome to Products",
+        "description": "This short walkthrough shows how Products works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Products fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "news": {
@@ -1303,6 +1395,18 @@
       "content": {
         "title": "Edit a post",
         "description": "Click a row to change that announcement. Update the title or the message, then save. The list shows the saved version, not the text still sitting in the form. People reading the news see the post after the save, not while you are still editing."
+      },
+      "welcome": {
+        "title": "Welcome to News",
+        "description": "This short walkthrough shows how News works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How News fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "banners": {
@@ -1312,15 +1416,27 @@
       },
       "actions": {
         "title": "Create and refresh",
-        "description": "Use New banner for a manual draft, Generate with AI for suggestions that count toward the daily limit, or Refresh to reload the list from the server."
+        "description": "Use New banner for a manual draft, Generate with AI for suggestions that count toward the daily limit, or Refresh to reload the list from the server. Take a moment on this step; Close pauses the tour if you need to act first."
       },
       "filters": {
         "title": "Filter the list",
-        "description": "Narrow by schedule status or category, switch list and grid view, and search by title or description."
+        "description": "Narrow by schedule status or category, switch list and grid view, and search by title or description. Take a moment on this step; Close pauses the tour if you need to act first."
       },
       "content": {
         "title": "Carousel and table",
-        "description": "The strip at the top is the active carousel order. The table lists every banner so you can publish, preview, edit, delete, or add one to the carousel."
+        "description": "The strip at the top is the active carousel order. The table lists every banner so you can publish, preview, edit, delete, or add one to the carousel. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "welcome": {
+        "title": "Welcome to Banners",
+        "description": "This short walkthrough shows how Banners works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Banners fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "callQuality": {
@@ -1330,7 +1446,19 @@
       },
       "content": {
         "title": "Scorecard settings",
-        "description": "Edit the scorecard switches, metrics table, and coaching prompt, then save. Changes apply to new scored calls for your organisation."
+        "description": "Edit the scorecard switches, metrics table, and coaching prompt, then save. Changes apply to new scored calls for your organisation. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "welcome": {
+        "title": "Welcome to Call quality",
+        "description": "This short walkthrough shows how Call quality works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Call quality fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "sales-tips": {
@@ -1345,6 +1473,18 @@
       "content": {
         "title": "Edit a tip",
         "description": "Click a row to update that tip. Change the title or the text, then save. Home uses the saved wording the next time it picks this tip. Text you have not saved yet stays only in the form."
+      },
+      "welcome": {
+        "title": "Welcome to Sales tips",
+        "description": "This short walkthrough shows how Sales tips works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Sales tips fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "resellers": {
@@ -1359,6 +1499,18 @@
       "content": {
         "title": "Open a reseller",
         "description": "Click a row to edit that reseller, archive it, or restore it. Save writes the details you changed. Archive hides it from active use and leaves the old record in place. Restore brings an archived reseller back onto the active list."
+      },
+      "welcome": {
+        "title": "Welcome to Resellers",
+        "description": "This short walkthrough shows how Resellers works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Resellers fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "rewards": {
@@ -1369,6 +1521,22 @@
       "content": {
         "title": "Read the board",
         "description": "The chart is the top of the board, so the leaders are easy to compare. The list under it is each person's XP, including people who are not in the chart. Use it to see standing, not to edit a score. The figures follow the XP already recorded."
+      },
+      "welcome": {
+        "title": "Welcome to Rewards",
+        "description": "This short walkthrough shows how Rewards works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Rewards fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
+      },
+      "chart": {
+        "title": "XP leaders chart",
+        "description": "The chart compares XP among the top people so leaders are easy to see. Values come from activity already recorded in LORO. You cannot grant or edit XP here; this board only reads rankings."
       }
     },
     "loyalty": {
@@ -1379,6 +1547,30 @@
       "content": {
         "title": "Add and claim rewards",
         "description": "Type a reward name and click Add reward to put it in the catalogue. Claim uses one of those catalogue rewards and records it for the person. The line under the list is the transaction and broadcast history, so you can see what was already given. A claim is saved when you confirm it, not when you only type the name."
+      },
+      "welcome": {
+        "title": "Welcome to Loyalty",
+        "description": "This short walkthrough shows how Loyalty works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Loyalty fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
+      },
+      "add": {
+        "title": "Add a catalogue reward",
+        "description": "Type a reward name and click Add reward to put it in the catalogue. It is not claimable until that save finishes. Closing without adding leaves the catalogue unchanged."
+      },
+      "catalogue": {
+        "title": "Reward catalogue",
+        "description": "Each row is a catalogue reward with its points cost. Claim (when your role allows) records a redemption against that reward. Editing names happens by adding a new reward; this list reflects what is already saved."
+      },
+      "history": {
+        "title": "Transactions and broadcasts",
+        "description": "The counts under the list show loyalty transactions and broadcasts already stored. Use them to verify claims went through. They update after a successful claim or broadcast, not while you are only typing a name."
       }
     },
     "claims": {
@@ -1397,6 +1589,18 @@
       "list": {
         "title": "Open a claim",
         "description": "Claims are grouped, so related submissions sit together. Click one to follow the receipt, the decision, and the payment. The stage you filtered in the toolbar is the set of rows you see here. Payment status updates after the claim is processed, not when you only open it."
+      },
+      "welcome": {
+        "title": "Welcome to Claims",
+        "description": "This short walkthrough shows how Claims works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Claims fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "iot": {
@@ -1415,6 +1619,18 @@
       "grid": {
         "title": "Open a device",
         "description": "Each card is one device at a branch. Click a card to inspect it or edit the record. Changes apply after you save them on the device. The filters above still limit which cards are on screen."
+      },
+      "welcome": {
+        "title": "Welcome to IoT devices",
+        "description": "This short walkthrough shows how IoT devices works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How IoT devices fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "approvals": {
@@ -1429,6 +1645,18 @@
       "list": {
         "title": "Open a card",
         "description": "Open a card to approve or reject that request. Intake forms open from the same card when the request uses one. Approving saves the decision and can fire outbound webhooks. Rejecting records the decision without treating the request as approved."
+      },
+      "welcome": {
+        "title": "Welcome to Approvals",
+        "description": "This short walkthrough shows how Approvals works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Approvals fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "payslips": {
@@ -1443,6 +1671,18 @@
       "table": {
         "title": "View or download",
         "description": "Each row is one payslip. View opens it on screen. Download saves the file to your device. Page size under the table sets how many rows load at once. The file is the stored payslip, not a new calculation made on this page."
+      },
+      "welcome": {
+        "title": "Welcome to Payslips",
+        "description": "This short walkthrough shows how Payslips works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Payslips fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "competitors": {
@@ -1461,6 +1701,18 @@
       "grid": {
         "title": "Open a competitor",
         "description": "Click a card for the threat, the location, and the rest of the record. When you manage the list you can edit or delete it from there. Delete removes that rival from the register. The map uses the location saved on the card."
+      },
+      "welcome": {
+        "title": "Welcome to Competitors",
+        "description": "This short walkthrough shows how Competitors works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Competitors fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "takeoff": {
@@ -1475,6 +1727,18 @@
       "list": {
         "title": "Open a takeoff",
         "description": "Click a reference to continue measuring and, when it is ready, issue the quotation. Status and total stay on this row so you can see progress without opening it. The quotation uses the quantities the server calculated. Issuing it does not happen from the row alone."
+      },
+      "welcome": {
+        "title": "Welcome to System takeoff",
+        "description": "This short walkthrough shows how System takeoff works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How System takeoff fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "deliveries": {
@@ -1493,6 +1757,18 @@
       "list": {
         "title": "Open a delivery",
         "description": "Click a row for the route and the signed proof of delivery (POD). Use it to see whether the stop is still open or already completed. The POD is the signed record for that delivery. Editing the route does not change the original ERP sales order."
+      },
+      "welcome": {
+        "title": "Welcome to Deliveries",
+        "description": "This short walkthrough shows how Deliveries works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Deliveries fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "store-operations": {
@@ -1515,6 +1791,18 @@
       "stores": {
         "title": "Store status",
         "description": "Each row is a branch's opening and checklist right now. Open it for that store's session, including what was completed and what is still open. The row follows the total you clicked above. Stock counts and checklist answers live in the session, not on the summary card."
+      },
+      "welcome": {
+        "title": "Welcome to Store operations",
+        "description": "This short walkthrough shows how Store operations works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Store operations fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "store": {
@@ -1529,6 +1817,18 @@
       "catalogue": {
         "title": "Add a product",
         "description": "Click a product to add it to the cart. Load more brings the next page of the catalogue when the list is longer than one page. The cart updates as you add lines. Those lines become a quotation only after you submit the cart."
+      },
+      "welcome": {
+        "title": "Welcome to Store",
+        "description": "This short walkthrough shows how Store works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Store fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "orders": {
@@ -1543,6 +1843,18 @@
       "board": {
         "title": "Open an order",
         "description": "Columns are the quotation and order statuses, so you can see what is waiting and what has moved on. Click a card for the detail, including the lines and the current status. Moving work along updates the column after the status is saved. A card stays in its column until that happens."
+      },
+      "welcome": {
+        "title": "Welcome to Orders",
+        "description": "This short walkthrough shows how Orders works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Orders fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "projects": {
@@ -1561,6 +1873,18 @@
       "grid": {
         "title": "Open a project",
         "description": "Click a card for progress and the project detail. Update the project from that screen, then return here to see the card. The status on the card follows what was saved. Unsaved edits inside the project stay there until you save them."
+      },
+      "welcome": {
+        "title": "Welcome to Projects",
+        "description": "This short walkthrough shows how Projects works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Projects fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "account": {
@@ -1579,6 +1903,18 @@
       "details": {
         "title": "Company details",
         "description": "These are the company, contact, and commercial fields. Edit profile turns this into the form so you can change them. Save on that form writes the account. Until you save, the snapshot still shows the previous details."
+      },
+      "welcome": {
+        "title": "Welcome to Account",
+        "description": "This short walkthrough shows how Account works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Account fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "visits": {
@@ -1597,6 +1933,18 @@
       "history-content": {
         "title": "List or map",
         "description": "The list is one row per visit. Click a row to update that visit, including notes and the outcome. Switch to the map to see where visits happened for the same filter. The map uses visits that have a location. A visit without coordinates still stays in the list."
+      },
+      "welcome": {
+        "title": "Welcome to Visits",
+        "description": "This short walkthrough shows how Visits works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Visits fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "clients": {
@@ -1611,6 +1959,18 @@
       "grid": {
         "title": "Client cards",
         "description": "Each card is one client. Click a card for the full record, where you can read and update the saved details. Click Load more to fetch the next page when the register is longer than what is on screen. The card shows the saved client. Edits apply after you save them on the record."
+      },
+      "welcome": {
+        "title": "Welcome to Clients",
+        "description": "This short walkthrough shows how Clients works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Clients fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "settings": {
@@ -1633,6 +1993,18 @@
       "language": {
         "title": "Your language",
         "description": "This menu sets the language for the whole app. Auto follows your device language or country. You can choose English, Portuguese, French, Spanish, or Italian instead. The same menu in the header uses this setting, so pages, tours, and buttons switch together."
+      },
+      "welcome": {
+        "title": "Welcome to Settings",
+        "description": "This short walkthrough shows how Settings works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Settings fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "leads": {
@@ -1667,6 +2039,18 @@
       "detail": {
         "title": "Lead detail",
         "description": "From the lead you can start or end a call, message them on WhatsApp, email, or SMS, and read the call score. Use the contact actions for the channel you actually want. Close the dialog to return to the list. A call you start here is scored with the other calls. The visit log stays on Visits."
+      },
+      "welcome": {
+        "title": "Welcome to Leads",
+        "description": "This short walkthrough shows how Leads works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Leads fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "staff": {
@@ -1689,6 +2073,18 @@
       "travel": {
         "title": "Travel report",
         "description": "Download that person's Excel workbook or a day-by-day PDF for the dates you pick. The file covers the range you choose, not automatically all time. Use it when you need a record of travel for that person. The download starts after you confirm the dates."
+      },
+      "welcome": {
+        "title": "Welcome to Staff",
+        "description": "This short walkthrough shows how Staff works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Staff fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "planning": {
@@ -1723,6 +2119,18 @@
       "routes": {
         "title": "Routes",
         "description": "Pick the day the visits were planned. Click Recalculate to rebuild that day's routes when the stops need to be planned again. Open Competitor Overview for the map of the same world, including branches and competitors. An empty day usually means you picked a date with no planned stops, or the branch has no coordinates."
+      },
+      "welcome": {
+        "title": "Welcome to Planning",
+        "description": "This short walkthrough shows how Planning works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Planning fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "pipeline": {
@@ -1745,6 +2153,18 @@
       "visits": {
         "title": "Visits",
         "description": "These are the check-out totals for this range: visits, sales, quotes, and values. They summarise visits that were checked out, not visits that are still open. Use the Visits page to update a single visit or to see it on the map. The totals follow the period and the access of this view."
+      },
+      "welcome": {
+        "title": "Welcome to Pipeline",
+        "description": "This short walkthrough shows how Pipeline works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Pipeline fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "dashboard-attendance": {
@@ -1771,6 +2191,18 @@
       "list": {
         "title": "This month",
         "description": "Each day in the selected month is marked attended, missed, or still ahead. Attended means a shift was recorded. Missed means the day passed without one. Days still ahead have not happened yet, so they are not absences. Open View logs when you need the times behind a mark."
+      },
+      "welcome": {
+        "title": "Welcome to Clock in and out",
+        "description": "This short walkthrough shows how Clock in and out works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Clock in and out fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "calls": {
@@ -1785,6 +2217,18 @@
       "list": {
         "title": "Open a recording",
         "description": "Click a row for the transcript, the score, and the audio. Play the audio from the detail when you need to hear the call. The score is the saved result for that recording. Closing the detail returns you to the filtered list."
+      },
+      "welcome": {
+        "title": "Welcome to Call recordings",
+        "description": "This short walkthrough shows how Call recordings works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Call recordings fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "reports": {
@@ -1819,6 +2263,18 @@
       "leadsActivity": {
         "title": "Leads activity",
         "description": "Imported leads are grouped by status for each person in this range. Use it to see who is moving leads and which statuses are stuck. Open the Leads page to create, import, or work a single lead. This tab is the summary, not the working list."
+      },
+      "welcome": {
+        "title": "Welcome to Reports",
+        "description": "This short walkthrough shows how Reports works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Reports fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "merchandise": {
@@ -1837,6 +2293,18 @@
       "list": {
         "title": "Open a log",
         "description": "Click a row for the full photo and the review actions. From there you can read the notes and move the review on, including publish when you are allowed. The status on the row updates after that action is saved. The photo is the one attached to the log."
+      },
+      "welcome": {
+        "title": "Welcome to Merchandise",
+        "description": "This short walkthrough shows how Merchandise works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Merchandise fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "assets": {
@@ -1855,6 +2323,18 @@
       "list": {
         "title": "Open an asset",
         "description": "Click a card for purchase and insurance details. When you manage the item you can edit or delete it from there. Delete removes it from the inventory. Insurance and purchase fields are what was saved on the asset, not a live policy lookup."
+      },
+      "welcome": {
+        "title": "Welcome to Assets",
+        "description": "This short walkthrough shows how Assets works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Assets fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "performance": {
@@ -1877,6 +2357,18 @@
       "charts": {
         "title": "Charts",
         "description": "The charts break the same selection into category, branch, payment mix, products, salespeople, and hourly sales. Use them to see where the revenue sits, not to edit a transaction. They follow the filters and the last refresh. Consolidated statement replaces this view while it is on."
+      },
+      "welcome": {
+        "title": "Welcome to Performance",
+        "description": "This short walkthrough shows how Performance works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Performance fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "wellbeing": {
@@ -1911,6 +2403,18 @@
       "admin": {
         "title": "Follow-up",
         "description": "Admin lists people who asked for support or who are flagged as higher risk. Open a person to record how you followed up. The note stays on this page for the selected day. Use it after you have spoken with them. It does not replace a formal warning or a leave request."
+      },
+      "welcome": {
+        "title": "Welcome to Wellbeing",
+        "description": "This short walkthrough shows how Wellbeing works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Wellbeing fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "visualiser": {
@@ -1925,6 +2429,18 @@
       "map": {
         "title": "The map",
         "description": "Pins are branches, headquarters, competitors, and clients. Select a pin to read what it is. A missing pin usually means the address was not geocoded yet. Use Geocode in the tools when addresses are empty. Routes and simulations draw on top of these pins. They do not move a client's saved address."
+      },
+      "welcome": {
+        "title": "Welcome to Competitor Overview",
+        "description": "This short walkthrough shows how Competitor Overview works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Competitor Overview fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "knowledge": {
@@ -1955,16 +2471,28 @@
       "list": {
         "title": "Open and acknowledge",
         "description": "Click a document to open its details. Use View PDF to read the current version, then tick the confirmation box and click Acknowledge. The checkbox stays disabled until you have opened the PDF. Your name, the date and the version are recorded for the compliance report. Version history shows what changed in each release."
+      },
+      "welcome": {
+        "title": "Welcome to Knowledge Centre",
+        "description": "This short walkthrough shows how Knowledge Centre works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "workflow": {
+        "title": "How Knowledge Centre fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     },
     "navigation": {
       "welcome": {
         "title": "Your menu is the map of the app",
-        "description": "This walkthrough goes through every item in the left menu that you can see for your role. It is long, so you can close it and continue later from the same step. Use Next to move forward and Previous to go back. When you finish, shorter tours on individual pages can start. Those page tours stay open until you finish them."
+        "description": "This walkthrough goes through every item in the left menu that you can see for your role. It is long, so you can close it and continue later from the same step. Use Next to move forward and Previous to go back. When you finish, shorter tours on individual pages can start. Those page tours stay open until you finish them. This tour is optional: Close or Esc pauses it and you can keep working; it will resume from the same step later. Page tours are not blocked while it is paused."
       },
       "how-menu-works": {
         "title": "How the menu works",
-        "description": "The sidebar is how you move between areas of the product. Links are grouped under section labels such as People, Operations, Sales, Finance, Insights, and Account. Only the links allowed for your access level appear here. Opening a link changes the main page; it does not change your theme or your personal login details. Those controls are covered later in this tour."
+        "description": "The sidebar is how you move between areas of the product. Links are grouped under section labels such as People, Operations, Sales, Finance, Insights, and Account. Only the links allowed for your access level appear here. Opening a link changes the main page; it does not change your theme or your personal login details. Those controls are covered later in this tour Use Close anytime to pause; your place is saved."
       },
       "sections": {
         "overview": {
@@ -2172,21 +2700,21 @@
       },
       "theme": {
         "intro": {
-      "title": "Change the theme here",
-      "description": "This control in the sidebar footer switches how the whole app looks on your device. Click the sun and moon button to open a short menu with Light, Dark, and System. It does not change organisation branding in Settings, and it does not change your password or email. The next three steps explain each choice so you know what to pick after the tour."
-    },
-    "light": {
-      "title": "Light theme",
-      "description": "After you click this theme button, choose Light for a bright interface. The choice is saved for your browser on this device. Pick Light when you work in a bright room or prefer a white background. It does not affect other users."
-    },
-    "dark": {
-      "title": "Dark theme",
-      "description": "After you click this theme button, choose Dark for a darker interface that is easier on the eyes in low light. Like Light, it only applies to you on this browser. Organisation logos and colours in Settings are separate from this personal theme toggle."
-    },
-    "system": {
-      "title": "System theme",
-      "description": "After you click this theme button, choose System to follow your device setting. When the operating system switches between light and dark, the app follows. Use System if you want the app to match the rest of your computer or phone automatically."
-    }
+          "title": "Change the theme here",
+          "description": "This control in the sidebar footer switches how the whole app looks on your device. Click the sun and moon button to open a short menu with Light, Dark, and System. It does not change organisation branding in Settings, and it does not change your password or email. The next three steps explain each choice so you know what to pick after the tour."
+        },
+        "light": {
+          "title": "Light theme",
+          "description": "After you click this theme button, choose Light for a bright interface. The choice is saved for your browser on this device. Pick Light when you work in a bright room or prefer a white background. It does not affect other users."
+        },
+        "dark": {
+          "title": "Dark theme",
+          "description": "After you click this theme button, choose Dark for a darker interface that is easier on the eyes in low light. Like Light, it only applies to you on this browser. Organisation logos and colours in Settings are separate from this personal theme toggle."
+        },
+        "system": {
+          "title": "System theme",
+          "description": "After you click this theme button, choose System to follow your device setting. When the operating system switches between light and dark, the app follows. Use System if you want the app to match the rest of your computer or phone automatically."
+        }
       },
       "faq": {
         "title": "FAQ",
@@ -2216,7 +2744,15 @@
       },
       "done": {
         "title": "You are ready to use the menu",
-        "description": "You have walked every menu link available to you, plus theme and personal profile controls. Use the sidebar to open a page when you need it. Shorter tours on individual pages can appear after this one, and those stay open until you finish them."
+        "description": "You have walked every menu link available to you, plus theme and personal profile controls. Use the sidebar to open a page when you need it. Shorter tours on individual pages can appear after this one, and those stay open until you finish them Done marks the menu tour complete so it will not auto-start again until the walkthrough version changes. You can still reopen pages and use their own tours."
+      },
+      "workflow": {
+        "title": "How Your menu is the map of the app fits together",
+        "description": "Use the controls above to narrow what you see, then work in the main area. Changes stick only after you save or confirm; closing a dialog without saving leaves the list as it was. Prefer reviewing filters before you act so you do not edit the wrong rows."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
       }
     }
   },

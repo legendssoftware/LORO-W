@@ -10,7 +10,7 @@ export interface SettingsTourState {
   completedThisMonth: boolean;
 }
 
-const SETTINGS_TOUR_KEY_PREFIX = 'loro_settings_tour_v4';
+const SETTINGS_TOUR_KEY_PREFIX = 'loro_settings_tour_v5';
 
 function buildSettingsTourKey(userId: string): string {
   return `${SETTINGS_TOUR_KEY_PREFIX}:${userId}`;
@@ -32,7 +32,7 @@ export function readSettingsTourState(userId: string): SettingsTourState | null 
     }
     return {
       period: parsed.period,
-        resumeIndex: 0,
+        resumeIndex: Math.max(0, Math.floor(parsed.resumeIndex)),
       completedThisMonth: parsed.completedThisMonth,
     };
   } catch {

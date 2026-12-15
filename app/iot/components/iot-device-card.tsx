@@ -146,9 +146,14 @@ export function IotDeviceCard({
   const viewCamera = isViewCamera(device);
   const TypeIcon = DEVICE_TYPE_ICONS[device.deviceType] ?? Cpu;
   const title = viewCamera
-    ? branchLabel || device.devicLocation || 'VieW camera'
-    : device.deviceID;
-  const subtitle = viewCamera ? 'VieW camera' : device.deviceTag;
+    ? device.displayName?.trim() ||
+      branchLabel ||
+      device.devicLocation ||
+      'VieW camera'
+    : device.displayName?.trim() || device.deviceID;
+  const subtitle = viewCamera
+    ? device.deviceTag || 'VieW camera'
+    : device.deviceTag;
   const today = johannesburgToday();
   const hasToday = device.analytics?.todayDay === today;
   const todayOpen = hasToday ? formatJohannesburg(device.analytics?.todayOpenAt) : null;

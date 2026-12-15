@@ -10,7 +10,7 @@ export interface LeadsTourState {
   completedThisMonth: boolean;
 }
 
-const LEADS_TOUR_KEY_PREFIX = 'loro_leads_tour_v5';
+const LEADS_TOUR_KEY_PREFIX = 'loro_leads_tour_v6';
 
 function buildLeadsTourKey(userId: string): string {
   return `${LEADS_TOUR_KEY_PREFIX}:${userId}`;
@@ -32,7 +32,7 @@ export function readLeadsTourState(userId: string): LeadsTourState | null {
     }
     return {
       period: parsed.period,
-        resumeIndex: 0,
+        resumeIndex: Math.max(0, Math.floor(parsed.resumeIndex)),
       completedThisMonth: parsed.completedThisMonth,
     };
   } catch {

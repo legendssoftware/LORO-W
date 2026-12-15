@@ -20,11 +20,39 @@ const REQUIRED = [SEL_HEADER, SEL_TOOLBAR, SEL_GRID] as const;
 function buildAssetsSteps(t: TFunction): DriveStep[] {
   const steps: DriveStep[] = [
     {
+      element: '[data-tour="assets-page-header"]',
+      popover: {
+        title: t('tours.assets.welcome.title'),
+        description: t('tours.assets.welcome.description'),
+        side: 'bottom',
+        align: 'start',
+      },
+    },
+
+    {
       element: SEL_HEADER,
       popover: {
         title: t('tours.assets.header.title'),
         description: t('tours.assets.header.description'),
         side: 'bottom',
+        align: 'start',
+      },
+    },
+    {
+      element: '[data-tour="assets-grid"]',
+      popover: {
+        title: t('tours.assets.workflow.title'),
+        description: t('tours.assets.workflow.description'),
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="assets-grid"]',
+      popover: {
+        title: t('tours.assets.tips.title'),
+        description: t('tours.assets.tips.description'),
+        side: 'top',
         align: 'start',
       },
     },

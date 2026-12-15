@@ -172,7 +172,7 @@ function Sidebar({
     if (isMobile || !isExpanded) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      // Keep the menu open while an unskippable driver.js tour is highlighting it.
+      // Keep the menu open while a driver.js tour is highlighting it.
       if (document.body.classList.contains("driver-active")) return;
       closeSidebar();
     };

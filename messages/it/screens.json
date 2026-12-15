@@ -1171,6 +1171,18 @@
       "content": {
         "title": "Apri una richiesta",
         "description": "Il grafico conta le richieste per stato, così vedi il mix prima di aprire una riga. Clicca una riga per leggere le date e il motivo. Da lì puoi approvare, rifiutare o annullare, in base al tuo accesso. Lo stato sulla riga si aggiorna dopo il salvataggio della decisione."
+      },
+      "welcome": {
+        "title": "Benvenuto in Ferie",
+        "description": "Questo percorso mostra come funziona Ferie in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Ferie",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "warnings": {
@@ -1189,6 +1201,18 @@
       "content": {
         "title": "Rivedi un'ammonizione",
         "description": "Ogni riga è un'ammonizione, con la persona e il motivo. Clicca una riga per leggere il record completo. Puoi rimuoverla da lì quando ti è consentito. La riga esce dall'elenco dopo la rimozione."
+      },
+      "welcome": {
+        "title": "Benvenuto in Ammonizioni",
+        "description": "Questo percorso mostra come funziona Ammonizioni in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Ammonizioni",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "documents": {
@@ -1207,6 +1231,18 @@
       "content": {
         "title": "Scarica un file",
         "description": "Ogni riga è un documento collegato a una persona. Scarica salva quel file sul tuo dispositivo. Apri la riga se devi vedere a chi appartiene. Il download usa il file che è stato caricato, non una nuova copia generata qui."
+      },
+      "welcome": {
+        "title": "Benvenuto in Documenti",
+        "description": "Questo percorso mostra come funziona Documenti in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Documenti",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "feedback": {
@@ -1221,6 +1257,18 @@
       "content": {
         "title": "Risolvi feedback",
         "description": "Il grafico conta ogni stato, così vedi il carico di lavoro prima di aprire una riga. Clicca Risolvi su una riga per segnare quell'elemento come risolto. Il conteggio passa dallo stato precedente a Risolto dopo il salvataggio dell'aggiornamento. Chiuso è uno stato separato se devi chiuderlo più tardi."
+      },
+      "welcome": {
+        "title": "Benvenuto in Feedback",
+        "description": "Questo percorso mostra come funziona Feedback in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Feedback",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "geofences": {
@@ -1235,6 +1283,18 @@
       "content": {
         "title": "Apri un'area",
         "description": "Clicca una riga per modificare il nome, il centro o il raggio. La stessa finestra mostra quanti eventi di ingresso ha registrato quell'area. Il salvataggio scrive il nuovo confine. Gli eventi già registrati restano collegati a questa area."
+      },
+      "welcome": {
+        "title": "Benvenuto in Geofence",
+        "description": "Questo percorso mostra come funziona Geofence in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Geofence",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "usage": {
@@ -1245,6 +1305,26 @@
       "content": {
         "title": "Leggi gli ultimi 30 giorni",
         "description": "Il grafico è il volume delle richieste negli ultimi 30 giorni. Sotto, la riga della licenza mostra gli errori e quanta quota è usata. L'elenco suddivide le richieste per endpoint, così vedi quali parti dell'app vengono chiamate di più. Le cifre si aggiornano dal server. Non si modificano in questa pagina."
+      },
+      "welcome": {
+        "title": "Benvenuto in Utilizzo",
+        "description": "Questo percorso mostra come funziona Utilizzo in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Utilizzo",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
+      },
+      "chart": {
+        "title": "Grafico del volume richieste",
+        "description": "Le barre mostrano il volume per endpoint negli ultimi 30 giorni. Passa il mouse per il conteggio esatto. È solo un report; non cambia traffico o quote. I dati si aggiornano al ricaricamento dal server."
+      },
+      "licence": {
+        "title": "Licenza ed errori",
+        "description": "Questa riga riepiloga richieste totali, tasso di errore e quota licenza consumata. Sola lettura. Usala per individuare picchi o limiti vicini. La licenza si regola altrove."
       }
     },
     "products": {
@@ -1259,6 +1339,18 @@
       "content": {
         "title": "Modifica un prodotto",
         "description": "Clicca una riga per cambiare il nome o il prezzo, oppure per archiviarlo e poi ripristinarlo. Salva prezzi attuali scrive i prezzi che vedi sullo schermo per le righe in vista. Una modifica di prezzo vale per i nuovi preventivi. Non riscrive i preventivi già emessi."
+      },
+      "welcome": {
+        "title": "Benvenuto in Prodotti",
+        "description": "Questo percorso mostra come funziona Prodotti in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Prodotti",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "news": {
@@ -1273,6 +1365,18 @@
       "content": {
         "title": "Modifica un articolo",
         "description": "Clicca una riga per cambiare quell'annuncio. Aggiorna il titolo o il messaggio, poi salva. L'elenco mostra la versione salvata, non il testo ancora nel modulo. Chi legge le notizie vede l'articolo dopo il salvataggio, non mentre lo stai ancora modificando."
+      },
+      "welcome": {
+        "title": "Benvenuto in Notizie",
+        "description": "Questo percorso mostra come funziona Notizie in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Notizie",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "sales-tips": {
@@ -1287,6 +1391,18 @@
       "content": {
         "title": "Modifica un consiglio",
         "description": "Clicca una riga per aggiornare quel consiglio. Cambia il titolo o il testo, poi salva. La Home usa il testo salvato la prossima volta che sceglie questo consiglio. Il testo che non hai ancora salvato resta solo nel modulo."
+      },
+      "welcome": {
+        "title": "Benvenuto in Consigli di vendita",
+        "description": "Questo percorso mostra come funziona Consigli di vendita in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Consigli di vendita",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "resellers": {
@@ -1301,6 +1417,18 @@
       "content": {
         "title": "Apri un rivenditore",
         "description": "Clicca una riga per modificare quel rivenditore, archiviarlo o ripristinarlo. Salva scrive i dettagli che hai cambiato. Archivia lo nasconde dall'uso attivo e lascia il vecchio record al suo posto. Ripristina riporta un rivenditore archiviato nell'elenco attivo."
+      },
+      "welcome": {
+        "title": "Benvenuto in Rivenditori",
+        "description": "Questo percorso mostra come funziona Rivenditori in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Rivenditori",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "rewards": {
@@ -1311,6 +1439,22 @@
       "content": {
         "title": "Leggi la classifica",
         "description": "Il grafico è la parte alta della classifica, così i primi sono facili da confrontare. L'elenco sotto è l'XP di ogni persona, incluse quelle che non sono nel grafico. Usalo per vedere la posizione, non per modificare un punteggio. Le cifre seguono l'XP già registrato."
+      },
+      "welcome": {
+        "title": "Benvenuto in Premi",
+        "description": "Questo percorso mostra come funziona Premi in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Premi",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
+      },
+      "chart": {
+        "title": "Grafico leader XP",
+        "description": "Il grafico confronta gli XP tra le persone in cima. I valori arrivano dall’attività già registrata in LORO. Qui non si assegnano XP; la classifica è solo in lettura."
       }
     },
     "loyalty": {
@@ -1321,6 +1465,30 @@
       "content": {
         "title": "Aggiungi e riscatta premi",
         "description": "Digita il nome di un premio e clicca Aggiungi premio per metterlo nel catalogo. Riscatta usa uno di quei premi del catalogo e lo registra per la persona. La riga sotto l'elenco è la cronologia delle transazioni e delle comunicazioni, così vedi cosa è già stato dato. Un riscatto viene salvato quando lo confermi, non quando digiti soltanto il nome."
+      },
+      "welcome": {
+        "title": "Benvenuto in Fidelizzazione",
+        "description": "Questo percorso mostra come funziona Fidelizzazione in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Fidelizzazione",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
+      },
+      "add": {
+        "title": "Aggiungi ricompensa al catalogo",
+        "description": "Digita un nome e fai clic su Aggiungi ricompensa. Non è riscattabile finché il salvataggio non finisce. Chiudere senza aggiungere lascia il catalogo invariato."
+      },
+      "catalogue": {
+        "title": "Catalogo ricompense",
+        "description": "Ogni riga è una ricompensa con il costo in punti. Riscatta (se il ruolo lo consente) registra un riscatto. L’elenco riflette ciò che è già salvato."
+      },
+      "history": {
+        "title": "Transazioni e broadcast",
+        "description": "I conteggi sotto l’elenco mostrano transazioni e broadcast già salvati. Si aggiornano dopo un riscatto riuscito, non mentre digiti solo un nome."
       }
     },
     "claims": {
@@ -1339,6 +1507,18 @@
       "list": {
         "title": "Apri un rimborso",
         "description": "I rimborsi sono raggruppati, quindi le presentazioni collegate stanno insieme. Clicca uno per seguire la ricevuta, la decisione e il pagamento. La fase che hai filtrato nella barra è l'insieme di righe che vedi qui. Lo stato del pagamento si aggiorna dopo l'elaborazione del rimborso, non quando lo apri soltanto."
+      },
+      "welcome": {
+        "title": "Benvenuto in Rimborsi",
+        "description": "Questo percorso mostra come funziona Rimborsi in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Rimborsi",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "iot": {
@@ -1357,6 +1537,18 @@
       "grid": {
         "title": "Apri un dispositivo",
         "description": "Ogni scheda è un dispositivo in una filiale. Clicca una scheda per ispezionarlo o modificare il record. Le modifiche valgono dopo che le salvi sul dispositivo. I filtri sopra limitano ancora quali schede sono sullo schermo."
+      },
+      "welcome": {
+        "title": "Benvenuto in Dispositivi IoT",
+        "description": "Questo percorso mostra come funziona Dispositivi IoT in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Dispositivi IoT",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "approvals": {
@@ -1371,6 +1563,18 @@
       "list": {
         "title": "Apri una scheda",
         "description": "Apri una scheda per approvare o rifiutare quella richiesta. I moduli di assunzione si aprono dalla stessa scheda quando la richiesta ne usa uno. Approvare salva la decisione e può far partire i webhook in uscita. Rifiutare registra la decisione senza trattare la richiesta come approvata."
+      },
+      "welcome": {
+        "title": "Benvenuto in Approvazioni",
+        "description": "Questo percorso mostra come funziona Approvazioni in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Approvazioni",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "payslips": {
@@ -1385,6 +1589,18 @@
       "table": {
         "title": "Visualizza o scarica",
         "description": "Ogni riga è una busta paga. Visualizza la apre sullo schermo. Scarica salva il file sul tuo dispositivo. La dimensione pagina sotto la tabella imposta quante righe vengono caricate insieme. Il file è la busta paga archiviata, non un nuovo calcolo fatto in questa pagina."
+      },
+      "welcome": {
+        "title": "Benvenuto in Buste paga",
+        "description": "Questo percorso mostra come funziona Buste paga in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Buste paga",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "competitors": {
@@ -1403,6 +1619,18 @@
       "grid": {
         "title": "Apri un concorrente",
         "description": "Clicca una scheda per la minaccia, la posizione e il resto del record. Quando gestisci l'elenco puoi modificarlo o eliminarlo da lì. Elimina toglie quel rivale dal registro. La mappa usa la posizione salvata sulla scheda."
+      },
+      "welcome": {
+        "title": "Benvenuto in Concorrenti",
+        "description": "Questo percorso mostra come funziona Concorrenti in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Concorrenti",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "takeoff": {
@@ -1417,6 +1645,18 @@
       "list": {
         "title": "Apri una preventivazione",
         "description": "Clicca un riferimento per continuare a misurare e, quando è pronta, emettere il preventivo. Stato e totale restano su questa riga, così vedi l'avanzamento senza aprirla. Il preventivo usa le quantità calcolate dal server. L'emissione non avviene dalla sola riga."
+      },
+      "welcome": {
+        "title": "Benvenuto in Preventivazione sistema",
+        "description": "Questo percorso mostra come funziona Preventivazione sistema in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Preventivazione sistema",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "deliveries": {
@@ -1435,6 +1675,18 @@
       "list": {
         "title": "Apri una consegna",
         "description": "Clicca una riga per il percorso e la prova di consegna firmata (POD). Usala per vedere se la fermata è ancora aperta o già completata. Il POD è il record firmato di quella consegna. Modificare il percorso non cambia l'ordine di vendita ERP originale."
+      },
+      "welcome": {
+        "title": "Benvenuto in Consegne",
+        "description": "Questo percorso mostra come funziona Consegne in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Consegne",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "store-operations": {
@@ -1457,6 +1709,18 @@
       "stores": {
         "title": "Stato negozio",
         "description": "Ogni riga è l'apertura e la checklist di una filiale in questo momento. Aprila per la sessione di quel negozio, incluso ciò che è stato completato e ciò che è ancora aperto. La riga segue il totale che hai cliccato sopra. I conteggi scorte e le risposte della checklist stanno nella sessione, non sulla scheda di riepilogo."
+      },
+      "welcome": {
+        "title": "Benvenuto in Operazioni negozio",
+        "description": "Questo percorso mostra come funziona Operazioni negozio in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Operazioni negozio",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "store": {
@@ -1471,6 +1735,18 @@
       "catalogue": {
         "title": "Aggiungi un prodotto",
         "description": "Clicca un prodotto per aggiungerlo al carrello. Carica altri porta la pagina successiva del catalogo quando l'elenco è più lungo di una pagina. Il carrello si aggiorna mentre aggiungi righe. Quelle righe diventano un preventivo solo dopo che invii il carrello."
+      },
+      "welcome": {
+        "title": "Benvenuto in Negozio",
+        "description": "Questo percorso mostra come funziona Negozio in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Negozio",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "orders": {
@@ -1485,6 +1761,18 @@
       "board": {
         "title": "Apri un ordine",
         "description": "Le colonne sono gli stati dei preventivi e degli ordini, così vedi cosa è in attesa e cosa è andato avanti. Clicca una scheda per il dettaglio, incluse le righe e lo stato corrente. Far avanzare il lavoro aggiorna la colonna dopo il salvataggio dello stato. Una scheda resta nella sua colonna finché non succede."
+      },
+      "welcome": {
+        "title": "Benvenuto in Ordini",
+        "description": "Questo percorso mostra come funziona Ordini in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Ordini",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "projects": {
@@ -1503,6 +1791,18 @@
       "grid": {
         "title": "Apri un progetto",
         "description": "Clicca una scheda per l'avanzamento e il dettaglio del progetto. Aggiorna il progetto da quella schermata, poi torna qui per vedere la scheda. Lo stato sulla scheda segue ciò che è stato salvato. Le modifiche non salvate dentro il progetto restano lì finché non le salvi."
+      },
+      "welcome": {
+        "title": "Benvenuto in Progetti",
+        "description": "Questo percorso mostra come funziona Progetti in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Progetti",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "account": {
@@ -1521,6 +1821,18 @@
       "details": {
         "title": "Dettagli aziendali",
         "description": "Questi sono i campi aziendali, di contatto e commerciali. Modifica profilo li trasforma nel modulo così puoi cambiarli. Salva su quel modulo scrive l'account. Finché non salvi, lo snapshot mostra ancora i dettagli precedenti."
+      },
+      "welcome": {
+        "title": "Benvenuto in Account",
+        "description": "Questo percorso mostra come funziona Account in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Account",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "visits": {
@@ -1539,6 +1851,18 @@
       "history-content": {
         "title": "Lista o mappa",
         "description": "L'elenco è una riga per visita. Clicca una riga per aggiornare quella visita, incluse le note e il risultato. Passa alla mappa per vedere dove sono avvenute le visite per lo stesso filtro. La mappa usa le visite che hanno una posizione. Una visita senza coordinate resta comunque nell'elenco."
+      },
+      "welcome": {
+        "title": "Benvenuto in Visite",
+        "description": "Questo percorso mostra come funziona Visite in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Visite",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "clients": {
@@ -1553,6 +1877,18 @@
       "grid": {
         "title": "Schede clienti",
         "description": "Ogni scheda è un cliente. Clicca una scheda per il record completo, dove puoi leggere e aggiornare i dettagli salvati. Clicca Carica altri per recuperare la pagina successiva quando il registro è più lungo di ciò che è sullo schermo. La scheda mostra il cliente salvato. Le modifiche valgono dopo che le salvi sul record."
+      },
+      "welcome": {
+        "title": "Benvenuto in Clienti",
+        "description": "Questo percorso mostra come funziona Clienti in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Clienti",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "settings": {
@@ -1575,6 +1911,18 @@
       "language": {
         "title": "La tua lingua",
         "description": "Questo menu imposta la lingua per tutta l'app. Auto segue la lingua o il paese del dispositivo. Puoi scegliere inglese, portoghese, francese, spagnolo o italiano. Lo stesso menu nell'header usa questa impostazione, quindi pagine, guide e pulsanti cambiano insieme."
+      },
+      "welcome": {
+        "title": "Benvenuto in Impostazioni",
+        "description": "Questo percorso mostra come funziona Impostazioni in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Impostazioni",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "leads": {
@@ -1609,6 +1957,18 @@
       "detail": {
         "title": "Dettaglio lead",
         "description": "Dal lead puoi avviare o terminare una chiamata, scrivergli su WhatsApp, email o SMS, e leggere il punteggio della chiamata. Usa le azioni di contatto per il canale che vuoi davvero. Chiudi la finestra per tornare all'elenco. Una chiamata che avvii qui viene valutata insieme alle altre chiamate. Il registro visite resta in Visite."
+      },
+      "welcome": {
+        "title": "Benvenuto in Lead",
+        "description": "Questo percorso mostra come funziona Lead in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Lead",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "staff": {
@@ -1631,6 +1991,18 @@
       "travel": {
         "title": "Report viaggi",
         "description": "Scarica il workbook Excel di quella persona o un PDF giorno per giorno per le date che scegli. Il file copre l'intervallo che scegli, non automaticamente tutto il periodo. Usalo quando ti serve un registro dei viaggi di quella persona. Il download parte dopo che confermi le date."
+      },
+      "welcome": {
+        "title": "Benvenuto in Personale",
+        "description": "Questo percorso mostra come funziona Personale in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Personale",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "planning": {
@@ -1665,6 +2037,18 @@
       "routes": {
         "title": "Percorsi",
         "description": "Scegli il giorno in cui le visite sono state pianificate. Clicca Ricalcola per ricostruire i percorsi di quel giorno quando le fermate vanno pianificate di nuovo. Apri Panoramica concorrenti per la mappa dello stesso mondo, incluse filiali e concorrenti. Un giorno vuoto di solito significa che hai scelto una data senza fermate pianificate, oppure che la filiale non ha coordinate."
+      },
+      "welcome": {
+        "title": "Benvenuto in Pianificazione",
+        "description": "Questo percorso mostra come funziona Pianificazione in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Pianificazione",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "pipeline": {
@@ -1687,6 +2071,18 @@
       "visits": {
         "title": "Visite",
         "description": "Sono i totali di check-out per questo intervallo: visite, vendite, preventivi e valori. Riepilogano le visite già chiuse in check-out, non le visite ancora aperte. Usa la pagina Visite per aggiornare una singola visita o vederla sulla mappa. I totali seguono il periodo e l'accesso di questa vista."
+      },
+      "welcome": {
+        "title": "Benvenuto in Pipeline",
+        "description": "Questo percorso mostra come funziona Pipeline in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Pipeline",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "dashboard-attendance": {
@@ -1713,6 +2109,18 @@
       "list": {
         "title": "Questo mese",
         "description": "Ogni giorno del mese selezionato è segnato presente, mancante o ancora da venire. Presente significa che un turno è stato registrato. Mancante significa che il giorno è passato senza un turno. I giorni ancora da venire non sono ancora arrivati, quindi non sono assenze. Apri Visualizza registri quando ti servono gli orari dietro un segno."
+      },
+      "welcome": {
+        "title": "Benvenuto in dashboard-attendance",
+        "description": "Questo percorso mostra come funziona dashboard-attendance in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Benvenuto in dashboard-attendance",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "calls": {
@@ -1727,6 +2135,18 @@
       "list": {
         "title": "Apri una registrazione",
         "description": "Clicca una riga per la trascrizione, il punteggio e l'audio. Riproduci l'audio dal dettaglio quando devi sentire la chiamata. Il punteggio è il risultato salvato per quella registrazione. Chiudere il dettaglio ti riporta all'elenco filtrato."
+      },
+      "welcome": {
+        "title": "Benvenuto in Registrazioni chiamate",
+        "description": "Questo percorso mostra come funziona Registrazioni chiamate in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Registrazioni chiamate",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "reports": {
@@ -1761,6 +2181,18 @@
       "leadsActivity": {
         "title": "Attività lead",
         "description": "I lead importati sono raggruppati per stato per ogni persona in questo intervallo. Usala per vedere chi fa avanzare i lead e quali stati sono bloccati. Apri la pagina Lead per creare, importare o lavorare un singolo lead. Questa scheda è il riepilogo, non l'elenco di lavoro."
+      },
+      "welcome": {
+        "title": "Benvenuto in Report",
+        "description": "Questo percorso mostra come funziona Report in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Report",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "merchandise": {
@@ -1779,6 +2211,18 @@
       "list": {
         "title": "Apri un registro",
         "description": "Clicca una riga per la foto completa e le azioni di revisione. Da lì puoi leggere le note e far avanzare la revisione, inclusa la pubblicazione quando ti è consentito. Lo stato sulla riga si aggiorna dopo il salvataggio di quell'azione. La foto è quella allegata al registro."
+      },
+      "welcome": {
+        "title": "Benvenuto in Merchandising",
+        "description": "Questo percorso mostra come funziona Merchandising in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Merchandising",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "assets": {
@@ -1797,6 +2241,18 @@
       "list": {
         "title": "Apri un bene",
         "description": "Clicca una scheda per i dettagli di acquisto e assicurazione. Quando gestisci l'articolo puoi modificarlo o eliminarlo da lì. Elimina lo toglie dall'inventario. I campi di assicurazione e acquisto sono ciò che è stato salvato sul bene, non una ricerca live della polizza."
+      },
+      "welcome": {
+        "title": "Benvenuto in Beni aziendali",
+        "description": "Questo percorso mostra come funziona Beni aziendali in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Beni aziendali",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "performance": {
@@ -1819,6 +2275,18 @@
       "charts": {
         "title": "Grafici",
         "description": "I grafici spezzano la stessa selezione in categoria, filiale, mix pagamenti, prodotti, agenti e vendite orarie. Usali per vedere dove sta il fatturato, non per modificare una transazione. Seguono i filtri e l'ultimo aggiornamento. Dichiarazione consolidata sostituisce questa vista mentre è attiva."
+      },
+      "welcome": {
+        "title": "Benvenuto in Performance",
+        "description": "Questo percorso mostra come funziona Performance in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Performance",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "wellbeing": {
@@ -1853,6 +2321,18 @@
       "admin": {
         "title": "Seguito",
         "description": "Admin elenca le persone che hanno chiesto supporto o che sono segnalate come rischio più alto. Apri una persona per registrare come hai fatto il follow-up. La nota resta in questa pagina per il giorno selezionato. Usala dopo che hai parlato con loro. Non sostituisce un'ammonizione formale o una richiesta di ferie."
+      },
+      "welcome": {
+        "title": "Benvenuto in Benessere",
+        "description": "Questo percorso mostra come funziona Benessere in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Benessere",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "visualiser": {
@@ -1867,6 +2347,18 @@
       "map": {
         "title": "La mappa",
         "description": "I pin sono filiali, sede centrale, concorrenti e clienti. Seleziona un pin per leggere che cos'è. Un pin mancante di solito significa che l'indirizzo non è ancora stato geocodificato. Usa Geocodifica negli strumenti quando gli indirizzi sono vuoti. Percorsi e simulazioni si disegnano sopra questi pin. Non spostano l'indirizzo salvato di un cliente."
+      },
+      "welcome": {
+        "title": "Benvenuto in Panoramica concorrenti",
+        "description": "Questo percorso mostra come funziona Panoramica concorrenti in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Panoramica concorrenti",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "knowledge": {
@@ -1897,12 +2389,24 @@
       "list": {
         "title": "Apri e conferma",
         "description": "Fai clic su un documento per aprirne i dettagli. Usa Visualizza PDF per leggere la versione attuale, spunta la casella di conferma e fai clic su Conferma. La casella resta disattivata finché non apri il PDF. Il tuo nome, la data e la versione vengono registrati nel report di conformità. La cronologia versioni mostra cosa è cambiato in ogni pubblicazione."
+      },
+      "welcome": {
+        "title": "Benvenuto in Centro conoscenze",
+        "description": "Questo percorso mostra come funziona Centro conoscenze in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Centro conoscenze",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     },
     "navigation": {
       "welcome": {
-        "title": "Your menu is the map of the app",
-        "description": "This walkthrough goes through every item in the left menu that you can see for your role. It is long, so you can close it and continue later from the same step. Use Next to move forward and Previous to go back. When you finish, shorter tours on individual pages can start. Those page tours stay open until you finish them."
+        "title": "Benvenuto in Your menu is the map of the app",
+        "description": "Questo percorso mostra come funziona Your menu is the map of the app in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese. Questo percorso è facoltativo: Chiudi o Esc lo mette in pausa e puoi continuare a lavorare; riprende dallo stesso passaggio più tardi."
       },
       "how-menu-works": {
         "title": "How the menu works",
@@ -2159,6 +2663,66 @@
       "done": {
         "title": "You are ready to use the menu",
         "description": "You have walked every menu link available to you, plus theme and personal profile controls. Use the sidebar to open a page when you need it. Shorter tours on individual pages can appear after this one, and those stay open until you finish them."
+      },
+      "workflow": {
+        "title": "Come si collega Benvenuto in Your menu is the map of the app",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
+      }
+    },
+    "banners": {
+      "header": {
+        "title": "Banners",
+        "description": "Banners drive the mobile app carousel on Home and Sales. Create or generate banners, publish them, and choose which ones play and in what order. Position 1 plays first."
+      },
+      "actions": {
+        "title": "Create and refresh",
+        "description": "Use New banner for a manual draft, Generate with AI for suggestions that count toward the daily limit, or Refresh to reload the list from the server. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "filters": {
+        "title": "Filter the list",
+        "description": "Narrow by schedule status or category, switch list and grid view, and search by title or description. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "content": {
+        "title": "Carousel and table",
+        "description": "The strip at the top is the active carousel order. The table lists every banner so you can publish, preview, edit, delete, or add one to the carousel. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "welcome": {
+        "title": "Benvenuto in Banners",
+        "description": "Questo percorso mostra come funziona Banners in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Banners",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
+      }
+    },
+    "callQuality": {
+      "header": {
+        "title": "Call quality",
+        "description": "This page sets how AI scores outbound calls. Turn the scorecard on, set daily targets and review thresholds, and define the metrics and coaching prompt your managers see."
+      },
+      "content": {
+        "title": "Scorecard settings",
+        "description": "Edit the scorecard switches, metrics table, and coaching prompt, then save. Changes apply to new scored calls for your organisation. Take a moment on this step; Close pauses the tour if you need to act first."
+      },
+      "welcome": {
+        "title": "Benvenuto in Call quality",
+        "description": "Questo percorso mostra come funziona Call quality in LORO: da dove iniziare, quali controlli contano e cosa cambia davvero quando salvi o fai clic. Puoi chiudere o premere Esc in qualsiasi momento per mettere in pausa; il percorso riprende dallo stesso passaggio la prossima volta che apri questa pagina in questo mese."
+      },
+      "workflow": {
+        "title": "Come si collega Call quality",
+        "description": "Usa i controlli in alto per restringere ciò che vedi, poi lavora nell’area principale. Le modifiche restano solo dopo salvataggio o conferma; chiudere un dialogo senza salvare lascia l’elenco com’era. Controlla i filtri prima di agire per non modificare le righe sbagliate."
+      },
+      "tips": {
+        "title": "Metti in pausa quando vuoi",
+        "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
       }
     }
   },

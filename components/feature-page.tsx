@@ -107,6 +107,11 @@ export function FeatureShell({
           {children}
         </div>
       ) : null}
+      {tourId && !isLoading ? (
+        <span className="sr-only" {...tourAttr(tourId, 'tips')} aria-hidden>
+          Tour tips
+        </span>
+      ) : null}
     </main>
   );
 }
