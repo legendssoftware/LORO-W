@@ -11,7 +11,6 @@ import {
   Clock3,
   Package,
   RotateCcw,
-  Search,
 } from 'lucide-react';
 import { useStockTakeManagement } from '@/api/hooks';
 import type {
@@ -36,6 +35,9 @@ import { Input } from '@/components/ui/input';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
 import { cn } from '@/lib/utils';
 
+/** Matches the backend category created from yesterday's tax-invoice lines. */
+const SOLD_YESTERDAY_KEY = 'sold-yesterday';
+
 const STATUS_LABEL: Record<StockTakeBranchStatus | StockTakeLineStatus, string> = {
   empty: 'No products',
   not_started: 'Not started',
@@ -56,11 +58,20 @@ interface StockTakeTabProps {
   country: string;
   region: string;
   enabled: boolean;
+  search: string;
+  cycle: 1 | 2 | 3 | undefined;
+  onActiveCycleChange: (cycle: 1 | 2 | 3) => void;
 }
 
-export function StockTakeTab({ date, country, region, enabled }: StockTakeTabProps) {
-  const [cycle, setCycle] = useState<1 | 2 | 3 | undefined>(undefined);
-  const [search, setSearch] = useState('');
+export function StockTakeTab({
+  date,
+  country,
+  region,
+  enabled,
+  search,
+  cycle,
+  onActiveCycleChange,
+}: StockTakeTabProps) {
   const [branchFilter, setBranchFilter] = useState<BranchFilter>('all');
   const [branch, setBranch] = useState<StockTakeBranch | null>(null);
   const query = useStockTakeManagement({ date, cycle }, enabled);
@@ -76,6 +87,12 @@ export function StockTakeTab({ date, country, region, enabled }: StockTakeTabPro
     });
   }, [data?.branches, country, region, branchFilter, search]);
 
+  const resolvedCycle = data ? (cycle ?? data.cycleIndex) : undefined;
+  useEffect(() => {
+    if (resolvedCycle == null) return;
+    onActiveCycleChange(resolvedCycle);
+  }, [resolvedCycle, onActiveCycleChange]);
+
   if (query.isLoading) return <LoadingSpinner wrapperClassName="py-16" />;
   if (query.isError) {
     return (
@@ -88,7 +105,6 @@ export function StockTakeTab({ date, country, region, enabled }: StockTakeTabPro
   if (!data) return null;
 
   const summary = data.summary;
-  const activeCycle = cycle ?? data.cycleIndex;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -100,32 +116,6 @@ export function StockTakeTab({ date, country, region, enabled }: StockTakeTabPro
         <MetricCard label="Recounts" value={String(summary.recounts + summary.needsApproval + summary.escalated)} icon={RotateCcw} active={branchFilter === 'recounts'} onClick={() => setBranchFilter('recounts')} />
         <MetricCard label="In progress" value={String(data.branches.filter((item) => item.status === 'in_progress').length)} icon={Clock3} active={branchFilter === 'in_progress'} onClick={() => setBranchFilter('in_progress')} />
       </section>
-
-      <div className="mb-4 flex shrink-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search branch name or code"
-            className="h-9 pl-9"
-            aria-label="Search branches"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          {([1, 2, 3] as const).map((value) => (
-            <Button
-              key={value}
-              type="button"
-              variant={activeCycle === value ? 'default' : 'outline'}
-              className="h-9"
-              onClick={() => setCycle(value)}
-            >
-              Cycle {value}
-            </Button>
-          ))}
-        </div>
-      </div>
 
       <p className="mb-4 shrink-0 text-xs text-muted-foreground">
         Shortage {summary.shortageUnits} · Surplus {summary.surplusUnits}. Completion counts a product only when the physical count matches the system quantity.
@@ -300,6 +290,7 @@ function BranchDialog({
                             <td className="py-2 pr-3">
                               <p className="font-medium">{line.name}</p>
                               <p className="text-xs text-muted-foreground">{line.sku}{line.unit ? ` · ${line.unit}` : ''}</p>
+                              {line.soldYesterday ? <Badge variant="outline" className="mt-1">Sold yesterday</Badge> : null}
                             </td>
                             <td className="py-2 pr-3">{line.systemQuantity}</td>
                             <td className="py-2 pr-3 text-xs">{countSummary(line)}</td>
@@ -324,6 +315,9 @@ function BranchDialog({
                     className={cn('rounded-lg border bg-card px-3 py-2 text-left hover:opacity-90', item.escalated > 0 || item.needsApproval > 0 ? 'border-red-500' : item.discrepancies > 0 ? 'border-amber-500' : item.completionPercent === 100 ? 'border-green-500' : 'border-border')}
                   >
                     <p className="text-sm font-medium">{item.label}</p>
+                    {item.key === SOLD_YESTERDAY_KEY ? (
+                      <Badge variant="outline" className="mt-2">Count first · sold yesterday</Badge>
+                    ) : null}
                     <p className="mt-1 text-xs text-muted-foreground">
                       {item.counted}/{item.productCount} counted · {item.outstanding} outstanding · {item.discrepancies} discrepancies · {formatPercent(item.completionPercent)}
                     </p>
@@ -351,6 +345,7 @@ function ProductAudit({ line, onBack }: { line: StockTakeLine; onBack: () => voi
       <div>
         <h3 className="text-sm font-medium">{line.name}</h3>
         <p className="text-xs text-muted-foreground">{line.sku}{line.description ? ` · ${line.description}` : ''}</p>
+        {line.soldYesterday ? <Badge variant="outline" className="mt-2 w-fit">Sold yesterday · count first</Badge> : null}
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
