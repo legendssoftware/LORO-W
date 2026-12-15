@@ -26,6 +26,7 @@
     "@radix-ui/react-tabs": "^1.1.13",
     "@sentry/nextjs": "^11.17.0",
     "@shadcn/react": "^0.2.0",
+    "@tabler/icons-react": "^3.57.0",
     "@tanstack/react-query": "^5.90.21",
     "@vapi-ai/web": "^2.5.2",
     "ai": "^6.0.193",
