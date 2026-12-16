@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, RefreshCw, UserPlus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,8 +16,10 @@ import { cn } from '@/lib/utils';
 import { CameraDetailPanel } from '../components/camera-detail-panel';
 import { EnrolledPeoplePanel } from '../components/enrolled-people-panel';
 import { EnrollPeopleModal } from '../components/enroll-people-modal';
+import { SceneBaselinesPanel } from '../components/scene-baselines-panel';
 
 export function CameraDetailContent({ viewCameraId }: { viewCameraId: string }) {
+  const { t } = useTranslation('screens');
   const cameraQuery = useViewCameraQuery(viewCameraId);
   const syncMutation = useSyncViewCamerasMutation();
   const [useHd, setUseHd] = React.useState(false);
@@ -42,7 +45,7 @@ export function CameraDetailContent({ viewCameraId }: { viewCameraId: string }) 
           <Button variant="ghost" size="sm" className="-ml-2 h-8 px-2" asChild>
             <Link href="/iot/cameras">
               <ArrowLeft className="size-4" />
-              Cameras
+              {t('pages.cameras.page.title')}
             </Link>
           </Button>
           {cameraQuery.isLoading ? (
@@ -62,7 +65,9 @@ export function CameraDetailContent({ viewCameraId }: { viewCameraId: string }) 
                       : 'border-red-500 text-red-700 dark:text-red-400'
                   )}
                 >
-                  {cam.online ? 'Online' : 'Offline'}
+                  {cam.online
+                    ? t('pages.cameras.filters.online')
+                    : t('pages.cameras.filters.offline')}
                 </Badge>
               ) : null}
             </div>
@@ -74,7 +79,7 @@ export function CameraDetailContent({ viewCameraId }: { viewCameraId: string }) 
 
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
-            <Link href="/iot">Devices</Link>
+            <Link href="/iot">{t('pages.cameras.actions.devices')}</Link>
           </Button>
           <Button
             variant="outline"
@@ -82,7 +87,7 @@ export function CameraDetailContent({ viewCameraId }: { viewCameraId: string }) 
             onClick={() => syncMutation.mutate()}
           >
             <RefreshCw className="size-4" />
-            Sync from VieW
+            {t('pages.cameras.actions.syncFromView')}
           </Button>
           <Button
             className={cn(
@@ -93,7 +98,7 @@ export function CameraDetailContent({ viewCameraId }: { viewCameraId: string }) 
             disabled={!cam}
           >
             <UserPlus className="size-4" />
-            Enroll People
+            {t('pages.cameras.actions.enrollPeople')}
           </Button>
         </div>
       </div>
@@ -105,7 +110,7 @@ export function CameraDetailContent({ viewCameraId }: { viewCameraId: string }) 
         </div>
       ) : !cam ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
-          Camera not found. Sync from VieW or return to the camera list.
+          {t('pages.cameras.detailPage.notFound')}
         </p>
       ) : (
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
@@ -114,7 +119,10 @@ export function CameraDetailContent({ viewCameraId }: { viewCameraId: string }) 
             useHd={useHd}
             onUseHdChange={setUseHd}
           />
-          <EnrolledPeoplePanel viewBranchId={cam.viewBranchId} />
+          <div className="flex min-w-0 flex-col gap-4">
+            <EnrolledPeoplePanel viewBranchId={cam.viewBranchId} />
+            <SceneBaselinesPanel viewCameraId={cam.viewCameraId} />
+          </div>
         </div>
       )}
 

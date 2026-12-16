@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Building2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,6 +18,11 @@ import {
   DETAIL_DIALOG_CONTENT_CLASS,
 } from '@/components/detail-dialog/detail-dialog-primitives';
 import {
+  SearchableBranchPicker,
+  SearchableOptionListPicker,
+  type SearchableOptionRow,
+} from '@/components/filters/searchable-filter-comboboxes';
+import {
   useBindViewBranchMutation,
   useCreateViewBranchMutation,
   useMapLoroBranchMutation,
@@ -24,6 +30,10 @@ import {
 } from '@/api/hooks/use-view-cameras';
 import { useBranches } from '@/api/hooks/use-branches';
 import { getBranchDisplayLabel } from '@/api/types/branch';
+import {
+  getCountryFlag,
+  normalizeBranchCountryCodeForGrouping,
+} from '@/lib/utils/country-flags';
 
 export function BranchAdminPanel({
   open,
@@ -32,6 +42,7 @@ export function BranchAdminPanel({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation('screens');
   const viewBranches = useViewBranchesQuery(open);
   const loroBranches = useBranches({ enabled: open });
   const createBranch = useCreateViewBranchMutation();
@@ -43,6 +54,33 @@ export function BranchAdminPanel({
   const [bindToken, setBindToken] = React.useState<string | null>(null);
 
   const loroList = loroBranches.data ?? [];
+
+  const viewBranchOptions = React.useMemo<SearchableOptionRow[]>(() => {
+    const byViewId = new Map(
+      loroList
+        .filter((b) => b.viewBranchId)
+        .map((b) => [b.viewBranchId!, b] as const)
+    );
+    return (viewBranches.data ?? []).map((vb) => {
+      const loro = byViewId.get(vb.id);
+      const flag = loro
+        ? getCountryFlag(normalizeBranchCountryCodeForGrouping(loro)).flag
+        : '🌍';
+      const mappedLabel = loro ? getBranchDisplayLabel(loro) : null;
+      return {
+        value: vb.id,
+        label: mappedLabel
+          ? `${vb.name} → ${mappedLabel}`
+          : `${vb.name} (${vb.id})`,
+        icon: (
+          <span className="shrink-0 text-base leading-none" aria-hidden>
+            {flag}
+          </span>
+        ),
+        searchExtra: vb.id,
+      };
+    });
+  }, [viewBranches.data, loroList]);
 
   function handleOpenChange(next: boolean) {
     if (!next) {
@@ -64,21 +102,21 @@ export function BranchAdminPanel({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Building2 className="size-5 shrink-0" aria-hidden />
-            Branch map &amp; agent bind
+            {t('pages.cameras.branchAdmin.title')}
           </DialogTitle>
           <DialogDescription>
-            Create VieW branches, map them to LORO, and bind an edge agent token.
+            {t('pages.cameras.branchAdmin.description')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Create VieW branch</Label>
+            <Label>{t('pages.cameras.branchAdmin.createLabel')}</Label>
             <div className="flex gap-2">
               <Input
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="denver"
+                placeholder={t('pages.cameras.branchAdmin.createPlaceholder')}
               />
               <Button
                 disabled={createBranch.isPending || !newName.trim()}
@@ -89,38 +127,38 @@ export function BranchAdminPanel({
                   )
                 }
               >
-                Create
+                {t('pages.cameras.branchAdmin.create')}
               </Button>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Map LORO branch → VieW</Label>
-            <select
-              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
-              value={loroUid}
-              onChange={(e) => setLoroUid(e.target.value)}
-            >
-              <option value="">Select LORO branch</option>
-              {loroList.map((b) => (
-                <option key={b.uid} value={String(b.uid)}>
-                  {getBranchDisplayLabel(b)}
-                  {b.viewBranchId ? ` (→ ${b.viewBranchId})` : ''}
-                </option>
-              ))}
-            </select>
-            <select
-              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
-              value={viewId}
-              onChange={(e) => setViewId(e.target.value)}
-            >
-              <option value="">Select VieW branch (or clear)</option>
-              {(viewBranches.data ?? []).map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name} ({b.id})
-                </option>
-              ))}
-            </select>
+            <Label>{t('pages.cameras.branchAdmin.mapLabel')}</Label>
+            <SearchableBranchPicker
+              branches={loroList}
+              selectedBranchId={loroUid}
+              onBranchChange={setLoroUid}
+              withAllOption={false}
+              emptySelectionLabel={t('pages.cameras.branchAdmin.selectLoro')}
+              searchPlaceholder={t('pages.cameras.branchAdmin.searchLoro')}
+              triggerClassName="w-full sm:w-full"
+            />
+            <SearchableOptionListPicker
+              selectedValue={viewId || '__clear__'}
+              onValueChange={(value) =>
+                setViewId(value === '__clear__' ? '' : value)
+              }
+              options={viewBranchOptions}
+              includeAllOption
+              allOptionValue="__clear__"
+              placeholderLabelWhenAll={t('pages.cameras.branchAdmin.selectView')}
+              searchPlaceholder={t('pages.cameras.branchAdmin.searchView')}
+              emptyMessage={t('pages.cameras.branchAdmin.noView')}
+              triggerIcon={
+                <Building2 className="size-4 shrink-0 text-muted-foreground" />
+              }
+              triggerClassName="w-full sm:w-full"
+            />
             <div className="flex flex-wrap gap-2">
               <Button
                 disabled={map.isPending || !loroUid}
@@ -131,7 +169,7 @@ export function BranchAdminPanel({
                   })
                 }
               >
-                Save map
+                {t('pages.cameras.branchAdmin.saveMap')}
               </Button>
               <Button
                 variant="outline"
@@ -142,12 +180,12 @@ export function BranchAdminPanel({
                   })
                 }
               >
-                Bind agent token
+                {t('pages.cameras.branchAdmin.bindToken')}
               </Button>
             </div>
             {bindToken ? (
               <p className="break-all rounded-md bg-muted p-2 font-mono text-[11px]">
-                Agent token (copy once): {bindToken}
+                {t('pages.cameras.branchAdmin.tokenNotice', { token: bindToken })}
               </p>
             ) : null}
           </div>

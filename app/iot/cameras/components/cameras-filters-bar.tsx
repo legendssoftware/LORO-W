@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Building2, Filter, Radio } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   SearchableOptionListPicker,
   reportsFilterSelectTriggerClass,
@@ -20,19 +21,6 @@ import { XIcon } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 export type CameraOnlineFilter = 'all' | 'online' | 'offline';
-
-const ONLINE_OPTIONS: SearchableOptionRow[] = [
-  {
-    value: 'online',
-    label: 'Online',
-    icon: <Radio className="size-4 shrink-0 text-green-600 dark:text-green-400" />,
-  },
-  {
-    value: 'offline',
-    label: 'Offline',
-    icon: <Radio className="size-4 shrink-0 text-red-600 dark:text-red-400" />,
-  },
-];
 
 function FilterClearButton({
   visible,
@@ -72,17 +60,38 @@ export function CamerasFiltersBar({
   onOnlineFilterChange: (value: CameraOnlineFilter) => void;
   branchFilter: string;
   onBranchFilterChange: (value: string) => void;
-  branchOptions: { value: string; label: string }[];
+  branchOptions: { value: string; label: string; flag?: string }[];
   actions?: React.ReactNode;
 }) {
+  const { t } = useTranslation('screens');
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+
+  const onlineOptions = React.useMemo<SearchableOptionRow[]>(
+    () => [
+      {
+        value: 'online',
+        label: t('pages.cameras.filters.online'),
+        icon: <Radio className="size-4 shrink-0 text-green-600 dark:text-green-400" />,
+      },
+      {
+        value: 'offline',
+        label: t('pages.cameras.filters.offline'),
+        icon: <Radio className="size-4 shrink-0 text-red-600 dark:text-red-400" />,
+      },
+    ],
+    [t]
+  );
 
   const branchPickerOptions = React.useMemo<SearchableOptionRow[]>(
     () =>
       branchOptions.map((b) => ({
         value: b.value,
         label: b.label,
-        icon: <Building2 className="size-4 shrink-0 text-muted-foreground" />,
+        icon: (
+          <span className="shrink-0 text-base leading-none" aria-hidden>
+            {b.flag ?? '🌍'}
+          </span>
+        ),
       })),
     [branchOptions]
   );
@@ -93,11 +102,11 @@ export function CamerasFiltersBar({
         <SearchableOptionListPicker
           selectedValue={onlineFilter}
           onValueChange={(v) => onOnlineFilterChange(v as CameraOnlineFilter)}
-          options={ONLINE_OPTIONS}
+          options={onlineOptions}
           allOptionValue="all"
-          placeholderLabelWhenAll="All status"
-          searchPlaceholder="Search status…"
-          emptyMessage="No status found"
+          placeholderLabelWhenAll={t('pages.cameras.filters.allStatus')}
+          searchPlaceholder={t('pages.cameras.filters.searchStatus')}
+          emptyMessage={t('pages.cameras.filters.noStatus')}
           triggerIcon={<Radio className="size-4 shrink-0" />}
           triggerClassName={cn(
             reportsFilterSelectTriggerClass,
@@ -107,7 +116,7 @@ export function CamerasFiltersBar({
         <FilterClearButton
           visible={onlineFilter !== 'all'}
           onClear={() => onOnlineFilterChange('all')}
-          label="Clear status filter"
+          label={t('pages.cameras.filters.clearStatus')}
         />
       </div>
       <div className="flex min-w-0 items-center gap-1">
@@ -116,9 +125,9 @@ export function CamerasFiltersBar({
           onValueChange={onBranchFilterChange}
           options={branchPickerOptions}
           allOptionValue="all"
-          placeholderLabelWhenAll="All branches"
-          searchPlaceholder="Search branches…"
-          emptyMessage="No branch found"
+          placeholderLabelWhenAll={t('pages.cameras.filters.allBranches')}
+          searchPlaceholder={t('pages.cameras.filters.searchBranches')}
+          emptyMessage={t('pages.cameras.filters.noBranch')}
           triggerIcon={<Building2 className="size-4 shrink-0" />}
           triggerClassName={cn(
             reportsFilterSelectTriggerClass,
@@ -128,7 +137,7 @@ export function CamerasFiltersBar({
         <FilterClearButton
           visible={branchFilter !== 'all'}
           onClear={() => onBranchFilterChange('all')}
-          label="Clear branch filter"
+          label={t('pages.cameras.filters.clearBranch')}
         />
       </div>
     </>
@@ -139,7 +148,7 @@ export function CamerasFiltersBar({
       <Input
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
-        placeholder="Search by name, MAC, or IP"
+        placeholder={t('pages.cameras.filters.searchPlaceholder')}
         className={cn(filterToolbarSearchInputClassName, search && 'pr-8')}
       />
       {search ? (
@@ -147,7 +156,7 @@ export function CamerasFiltersBar({
           type="button"
           className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           onClick={() => onSearchChange('')}
-          aria-label="Clear search"
+          aria-label={t('pages.cameras.filters.clearSearch')}
         >
           <XIcon className="size-4" />
         </button>
@@ -177,7 +186,7 @@ export function CamerasFiltersBar({
             onClick={() => setMobileFiltersOpen(true)}
           >
             <Filter className="size-4" />
-            Filter
+            {t('pages.cameras.filters.filter')}
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -189,9 +198,9 @@ export function CamerasFiltersBar({
       <Dialog open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Filters</DialogTitle>
+            <DialogTitle>{t('pages.cameras.filters.title')}</DialogTitle>
             <DialogDescription>
-              Filter cameras by status and branch.
+              {t('pages.cameras.filters.description')}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">{filters}</div>

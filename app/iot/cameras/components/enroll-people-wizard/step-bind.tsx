@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import type { Control, UseFormSetValue, UseFormWatch } from 'react-hook-form';
-import { Building2, Camera } from 'lucide-react';
+import { Camera } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   FormControl,
   FormField,
@@ -25,8 +26,9 @@ export function StepBind({
   setValue: UseFormSetValue<EnrollPeopleWizardValues>;
   watch: UseFormWatch<EnrollPeopleWizardValues>;
   cameras: ViewCameraRow[];
-  branchOptions: { value: string; label: string }[];
+  branchOptions: { value: string; label: string; flag?: string }[];
 }) {
+  const { t } = useTranslation('screens');
   const selectedBranchId = watch('viewBranchId');
 
   const branchPickerOptions = React.useMemo(
@@ -34,7 +36,11 @@ export function StepBind({
       branchOptions.map((b) => ({
         value: b.value,
         label: b.label,
-        icon: formOptionIcon(Building2),
+        icon: (
+          <span className="shrink-0 text-base leading-none" aria-hidden>
+            {b.flag ?? '🌍'}
+          </span>
+        ),
       })),
     [branchOptions]
   );
@@ -57,15 +63,14 @@ export function StepBind({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Bind enrollment to a VieW branch and associated camera. The edge agent
-        for that branch will apply the face to local CompreFace.
+        {t('pages.cameras.enroll.bind.intro')}
       </p>
       <FormField
         control={control}
         name="viewBranchId"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Select branch</FormLabel>
+            <FormLabel>{t('pages.cameras.enroll.bind.branchLabel')}</FormLabel>
             <FormControl>
               <FormOptionPicker
                 value={field.value}
@@ -78,9 +83,9 @@ export function StepBind({
                   }
                 }}
                 options={branchPickerOptions}
-                placeholder="Select branch"
-                searchPlaceholder="Search branches…"
-                emptyMessage="No branches found"
+                placeholder={t('pages.cameras.enroll.bind.branchPlaceholder')}
+                searchPlaceholder={t('pages.cameras.enroll.bind.searchBranches')}
+                emptyMessage={t('pages.cameras.enroll.bind.noBranches')}
               />
             </FormControl>
             <FormMessage />
@@ -92,7 +97,7 @@ export function StepBind({
         name="viewCameraId"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Associated camera</FormLabel>
+            <FormLabel>{t('pages.cameras.enroll.bind.cameraLabel')}</FormLabel>
             <FormControl>
               <FormOptionPicker
                 value={field.value}
@@ -106,9 +111,9 @@ export function StepBind({
                   }
                 }}
                 options={cameraPickerOptions}
-                placeholder="Select camera"
-                searchPlaceholder="Search cameras…"
-                emptyMessage="No cameras for this branch"
+                placeholder={t('pages.cameras.enroll.bind.cameraPlaceholder')}
+                searchPlaceholder={t('pages.cameras.enroll.bind.searchCameras')}
+                emptyMessage={t('pages.cameras.enroll.bind.noCameras')}
                 disabled={!selectedBranchId && cameras.length === 0}
               />
             </FormControl>

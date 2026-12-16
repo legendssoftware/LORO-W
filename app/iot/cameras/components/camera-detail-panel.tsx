@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Radio } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,6 +22,7 @@ export function CameraDetailPanel({
   useHd: boolean;
   onUseHdChange: (useHd: boolean) => void;
 }) {
+  const { t } = useTranslation('screens');
   const [name, setName] = React.useState(cam.displayName ?? '');
   const [hdPlayback, setHdPlayback] = React.useState<ViewPlaybackUrls | null>(
     cam.playback ?? null
@@ -41,13 +43,15 @@ export function CameraDetailPanel({
   return (
     <div className="space-y-4 rounded-lg border border-border p-4">
       <div className="space-y-2">
-        <Label htmlFor="cam-display-name">Display name</Label>
+        <Label htmlFor="cam-display-name">
+          {t('pages.cameras.detail.displayName')}
+        </Label>
         <div className="flex gap-2">
           <Input
             id="cam-display-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Front entrance"
+            placeholder={t('pages.cameras.detail.displayNamePlaceholder')}
           />
           <Button
             disabled={rename.isPending || !name.trim()}
@@ -58,16 +62,24 @@ export function CameraDetailPanel({
               })
             }
           >
-            Save
+            {t('pages.cameras.detail.save')}
           </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-        <p>RTSP: {cam.rtspHealthy ? 'healthy' : 'down'}</p>
-        <p>SRT: {cam.srtConnected ? 'connected' : 'off'}</p>
-        <p className="col-span-2 font-mono">IP: {cam.lastIp || '—'}</p>
-        <p className="col-span-2 font-mono">MAC: {cam.mac || '—'}</p>
+        <p>
+          {cam.rtspHealthy
+            ? t('pages.cameras.detail.rtspHealthy')
+            : t('pages.cameras.detail.rtspDown')}
+        </p>
+        <p>
+          {cam.srtConnected
+            ? t('pages.cameras.detail.srtConnected')
+            : t('pages.cameras.detail.srtOff')}
+        </p>
+        <p className="col-span-2 font-mono">{t('pages.cameras.detail.ip', { value: cam.lastIp || '—' })}</p>
+        <p className="col-span-2 font-mono">{t('pages.cameras.detail.mac', { value: cam.mac || '—' })}</p>
       </div>
 
       {streamUrl ? (
@@ -79,7 +91,7 @@ export function CameraDetailPanel({
               onClick={() => onUseHdChange(false)}
             >
               <Radio className="size-3.5" />
-              Live Feed
+              {t('pages.cameras.detail.liveFeed')}
             </Button>
             <Button
               size="sm"
@@ -94,7 +106,7 @@ export function CameraDetailPanel({
                 });
               }}
             >
-              Request HD
+              {t('pages.cameras.detail.requestHd')}
             </Button>
           </div>
           <HlsPlayer
@@ -106,7 +118,7 @@ export function CameraDetailPanel({
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">
-          No playback URLs yet — sync cameras while VieW MediaMTX is reachable.
+          {t('pages.cameras.detail.noPlayback')}
         </p>
       )}
     </div>

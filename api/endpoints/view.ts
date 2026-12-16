@@ -1,11 +1,13 @@
 import type { AxiosInstance } from 'axios';
 import type {
+  SceneBaselineKind,
   ViewBindResponse,
   ViewBranchRow,
   ViewCameraRow,
   ViewEnrollmentJob,
   ViewHdResponse,
   ViewPersonRow,
+  ViewSceneBaseline,
 } from '@/api/types/view';
 
 export async function listViewCameras(
@@ -124,4 +126,62 @@ export async function createEnrollmentJob(
     body
   );
   return data;
+}
+
+export async function cancelEnrollmentJob(
+  client: AxiosInstance,
+  viewBranchId: string,
+  jobId: string
+): Promise<ViewEnrollmentJob> {
+  const { data } = await client.post<ViewEnrollmentJob>(
+    `/view/branches/${encodeURIComponent(viewBranchId)}/enrollment-jobs/${encodeURIComponent(jobId)}/cancel`
+  );
+  return data;
+}
+
+export async function retryEnrollmentJob(
+  client: AxiosInstance,
+  viewBranchId: string,
+  jobId: string
+): Promise<ViewEnrollmentJob> {
+  const { data } = await client.post<ViewEnrollmentJob>(
+    `/view/branches/${encodeURIComponent(viewBranchId)}/enrollment-jobs/${encodeURIComponent(jobId)}/retry`
+  );
+  return data;
+}
+
+export async function createBaselineFromEvent(
+  client: AxiosInstance,
+  body: { eventId: string; kind: SceneBaselineKind }
+): Promise<ViewSceneBaseline> {
+  const { data } = await client.post<ViewSceneBaseline>(
+    '/view/baselines/from-event',
+    body
+  );
+  return data;
+}
+
+export async function uploadBaseline(
+  client: AxiosInstance,
+  body: {
+    cameraId: string;
+    kind: SceneBaselineKind;
+    imageBase64: string;
+  }
+): Promise<ViewSceneBaseline> {
+  const { data } = await client.post<ViewSceneBaseline>(
+    '/view/baselines/upload',
+    body
+  );
+  return data;
+}
+
+export async function listCameraBaselines(
+  client: AxiosInstance,
+  viewCameraId: string
+): Promise<ViewSceneBaseline[]> {
+  const { data } = await client.get<ViewSceneBaseline[]>(
+    `/view/cameras/${encodeURIComponent(viewCameraId)}/baselines`
+  );
+  return Array.isArray(data) ? data : [];
 }

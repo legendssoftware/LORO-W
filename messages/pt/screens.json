@@ -1152,6 +1152,368 @@
       "submitSuccess": "Perfil submetido com sucesso",
       "submitFailed": "Falha ao submeter o perfil",
       "fixErrors": "Corrija os campos destacados"
+    },
+    "cameras": {
+      "page": {
+        "title": "Câmaras",
+        "description": "Administração de hardware VieW — transmissões em direto, mapeamento de filiais e registo de pessoas.",
+        "summary": "{{total}} câmaras · {{online}} online · {{offline}} offline"
+      },
+      "actions": {
+        "devices": "Dispositivos",
+        "syncFromView": "Sincronizar do VieW",
+        "branchMap": "Mapa de filiais",
+        "enrollmentJobs": "Tarefas de registo",
+        "enrollPeople": "Registar pessoas"
+      },
+      "list": {
+        "emptyNone": "Ainda não há câmaras espelhadas. Sincronize do VieW depois de mapear as filiais.",
+        "emptyFiltered": "Nenhuma câmara corresponde aos filtros."
+      },
+      "filters": {
+        "online": "Online",
+        "offline": "Offline",
+        "allStatus": "Todos os estados",
+        "searchStatus": "Pesquisar estado…",
+        "noStatus": "Nenhum estado encontrado",
+        "allBranches": "Todas as filiais",
+        "searchBranches": "Pesquisar filiais…",
+        "noBranch": "Nenhuma filial encontrada",
+        "clearStatus": "Limpar filtro de estado",
+        "clearBranch": "Limpar filtro de filial",
+        "searchPlaceholder": "Pesquisar por nome, MAC ou IP",
+        "clearSearch": "Limpar pesquisa",
+        "filter": "Filtrar",
+        "title": "Filtros",
+        "description": "Filtre as câmaras por estado e filial."
+      },
+      "card": {
+        "ip": "IP: {{value}}",
+        "branch": "Filial: {{label}}",
+        "rtspOn": "RTSP ativo",
+        "rtspDown": "RTSP inativo",
+        "srtOn": "SRT ativo",
+        "srtOff": "SRT desligado"
+      },
+      "detail": {
+        "displayName": "Nome de apresentação",
+        "displayNamePlaceholder": "Entrada principal",
+        "save": "Guardar",
+        "rtspHealthy": "RTSP: saudável",
+        "rtspDown": "RTSP: inativo",
+        "srtConnected": "SRT: ligado",
+        "srtOff": "SRT: desligado",
+        "ip": "IP: {{value}}",
+        "mac": "MAC: {{value}}",
+        "liveFeed": "Em direto",
+        "requestHd": "Pedir HD",
+        "noPlayback": "Ainda não há URLs de reprodução — sincronize as câmaras enquanto o VieW MediaMTX estiver acessível."
+      },
+      "branchAdmin": {
+        "title": "Mapa de filiais e ligação do agente",
+        "description": "Crie filiais VieW, associe-as ao LORO e ligue um token de agente edge.",
+        "createLabel": "Criar filial VieW",
+        "createPlaceholder": "denver",
+        "create": "Criar",
+        "mapLabel": "Mapear filial LORO → VieW",
+        "selectLoro": "Selecionar filial LORO",
+        "searchLoro": "Pesquisar filiais LORO…",
+        "selectView": "Selecionar filial VieW (ou limpar)",
+        "searchView": "Pesquisar filiais VieW…",
+        "noView": "Nenhuma filial VieW encontrada",
+        "saveMap": "Guardar mapeamento",
+        "bindToken": "Ligar token do agente",
+        "tokenNotice": "Token do agente (copie uma vez): {{token}}"
+      },
+      "detailPage": {
+        "notFound": "Câmara não encontrada. Sincronize do VieW ou volte à lista de câmaras."
+      },
+      "people": {
+        "title": "Pessoas registadas",
+        "noBranch": "Esta câmara ainda não tem filial VieW associada.",
+        "description": "Rostos aplicados pelo agente edge da filial no CompreFace local. Use Registar pessoas para colocar um novo sujeito em fila.",
+        "manageJobs": "Gerir tarefas",
+        "none": "Ainda não há pessoas registadas.",
+        "faces": "{{count}} rostos",
+        "remove": "Remover",
+        "recentJobs": "Tarefas recentes",
+        "viewAll": "Ver todas"
+      },
+      "jobs": {
+        "action": {
+          "enroll": "registo",
+          "delete": "remoção"
+        },
+        "status": {
+          "pending": "pendente",
+          "applied": "aplicada",
+          "failed": "falhou",
+          "cancelled": "cancelada"
+        }
+      },
+      "jobsModal": {
+        "title": "Tarefas de registo",
+        "description": "Reveja as tarefas de registo edge pendentes, aplicadas e falhadas. Cancele o trabalho pendente ou repita os registos falhados quando a imagem do rosto foi mantida.",
+        "branchLabel": "Filial VieW",
+        "selectBranch": "Selecionar filial",
+        "searchBranches": "Pesquisar filiais…",
+        "noBranches": "Nenhuma filial encontrada",
+        "refresh": "Atualizar",
+        "enrollPeople": "Registar pessoas",
+        "selectToLoad": "Selecione uma filial para carregar a fila de registo.",
+        "loading": "A carregar tarefas…",
+        "empty": "Ainda não há tarefas de registo para esta filial.",
+        "created": "Criada {{time}}",
+        "updated": "Atualizada {{time}}",
+        "cancel": "Cancelar",
+        "retry": "Repetir"
+      },
+      "baselines": {
+        "title": "Referências da cena",
+        "description": "Guarde uma imagem de referência da porta a fechar (ou a abrir). A IA compara cenas posteriores com estas referências para reconhecer melhor os estados aberto e fechado.",
+        "kindLabel": "Tipo de referência",
+        "kind": {
+          "door_closed": "Porta fechada",
+          "door_open": "Porta aberta"
+        },
+        "searchKinds": "Pesquisar tipos…",
+        "noKinds": "Sem tipos",
+        "upload": "Carregar imagem de referência",
+        "loading": "A carregar referências…",
+        "empty": "Ainda não há referências. Carregue aqui ou defina uma a partir de um evento de abertura/fecho das Operações da loja.",
+        "alt": "Referência: {{kind}}",
+        "storedAt": "Guardada em {{path}} (pré-visualização disponível para caminhos gs://)",
+        "readError": "Falha ao ler o ficheiro",
+        "setClose": "Definir como referência de fecho",
+        "setOpen": "Definir como referência de abertura"
+      },
+      "enroll": {
+        "title": "Registar pessoa",
+        "description": "Registe um sujeito para o reconhecimento edge local do CompreFace",
+        "submit": "Colocar registo em fila",
+        "queueFailed": "Falha ao colocar o registo em fila",
+        "steps": {
+          "subject": "Dados do sujeito",
+          "photo": "Carregar fotografia",
+          "bind": "Câmara e filial",
+          "review": "Rever e confirmar"
+        },
+        "errors": {
+          "subjectRequired": "O nome do sujeito é obrigatório",
+          "photoRequired": "É necessária uma fotografia do rosto",
+          "branchRequired": "Selecione uma filial",
+          "cameraRequired": "Selecione uma câmara",
+          "imageType": "Apenas são permitidas imagens JPG e PNG.",
+          "imageSize": "A fotografia deve ter no máximo 5 MB.",
+          "imageRead": "Não foi possível ler a imagem"
+        },
+        "subject": {
+          "intro": "Identifique o sujeito para o reconhecimento edge local do CompreFace.",
+          "nameLabel": "Nome do sujeito",
+          "namePlaceholder": "Maria Silva",
+          "codeLabel": "ID do sujeito / código de funcionário (opcional)",
+          "codePlaceholder": "p. ex. EMP-2024"
+        },
+        "photo": {
+          "intro": "Carregue uma fotografia nítida e de frente. JPG ou PNG até 5 MB.",
+          "label": "Fotografia do rosto",
+          "drop": "Arraste a fotografia para aqui ou clique para procurar.",
+          "hint": "JPG, PNG até 5 MB. Recomenda-se uma fotografia nítida e de frente.",
+          "remove": "Remover fotografia"
+        },
+        "bind": {
+          "intro": "Associe o registo a uma filial VieW e à câmara correspondente. O agente edge dessa filial aplicará o rosto no CompreFace local.",
+          "branchLabel": "Selecionar filial",
+          "branchPlaceholder": "Selecionar filial",
+          "searchBranches": "Pesquisar filiais…",
+          "noBranches": "Nenhuma filial encontrada",
+          "cameraLabel": "Câmara associada",
+          "cameraPlaceholder": "Selecionar câmara",
+          "searchCameras": "Pesquisar câmaras…",
+          "noCameras": "Sem câmaras nesta filial"
+        },
+        "review": {
+          "intro": "Confirme os detalhes. Colocar o registo em fila enviará esta tarefa ao agente edge da filial para o CompreFace local.",
+          "subject": "Sujeito",
+          "employeeCode": "Código de funcionário",
+          "branch": "Filial",
+          "camera": "Câmara",
+          "photo": "Fotografia",
+          "attached": "Anexada"
+        }
+      }
+    },
+    "cardBuilder": {
+      "toolbar": {
+        "undo": "Anular",
+        "redo": "Refazer",
+        "save": "Guardar",
+        "saving": "A guardar…",
+        "publish": "Publicar",
+        "unpublish": "Anular publicação",
+        "share": "Partilhar",
+        "all": "Todos",
+        "reset": "Repor",
+        "default": "Predefinição"
+      },
+      "tabs": {
+        "preview": "Pré-visualização",
+        "edit": "Editar dados",
+        "templates": "Modelos"
+      },
+      "preview": {
+        "aria": "Pré-visualização do cartão em direto",
+        "crumbRoot": "OS MEUS CARTÕES",
+        "crumbCurrent": "O MEU CARTÃO DIGITAL",
+        "title": "Pré-visualização em direto",
+        "live": "AO VIVO",
+        "subtitle": "O seu cartão, tal como o mundo o vai ver.",
+        "mobileAria": "Pré-visualização móvel",
+        "desktopAria": "Pré-visualização em computador",
+        "mobileView": "Vista móvel",
+        "desktopView": "Vista de computador",
+        "realTime": "As alterações aparecem em tempo real"
+      },
+      "panels": {
+        "collapseEditor": "Recolher painel do editor",
+        "expandEditor": "Expandir painel do editor",
+        "collapseTemplates": "Recolher painel de modelos",
+        "expandTemplates": "Expandir painel de modelos"
+      },
+      "messages": {
+        "loadFailed": "Não foi possível carregar este cartão.",
+        "loading": "A carregar o seu cartão…",
+        "autoSaved": "Cartão guardado automaticamente",
+        "autoSaveFailed": "Falha no guardar automático",
+        "saved": "Cartão guardado",
+        "published": "Cartão publicado",
+        "unpublished": "Publicação do cartão anulada",
+        "publishFirst": "Publique o cartão antes de o partilhar",
+        "linkCopied": "Ligação copiada",
+        "imageSaved": "Imagem guardada",
+        "styleApplied": "Estilo da organização aplicado"
+      },
+      "editor": {
+        "eyebrow": "O SEU CARTÃO",
+        "title": "Dados do cartão",
+        "subtitle": "Torne-o seu, até ao último detalhe.",
+        "sections": {
+          "personal": "Informações pessoais",
+          "social": "Redes sociais",
+          "design": "Design e aparência",
+          "images": "Perfil e fundo",
+          "actions": "Botões de contacto",
+          "extra": "Informações adicionais"
+        },
+        "fields": {
+          "full_name": "Nome completo",
+          "job_title": "Cargo",
+          "company": "Empresa",
+          "phone": "Telefone",
+          "email": "Email",
+          "address": "Morada",
+          "bio": "Biografia"
+        },
+        "cardName": "Nome do cartão",
+        "profilePhoto": "Fotografia de perfil",
+        "companyLogo": "Logótipo da empresa",
+        "backgroundImage": "Imagem de fundo",
+        "socialIntro": "Adicione os locais onde as pessoas o podem encontrar.",
+        "socialPlatform": "Plataforma social",
+        "platformUrl": "URL de {{platform}}",
+        "moveSocialUp": "Mover ligação social para cima",
+        "moveSocialDown": "Mover ligação social para baixo",
+        "removeSocial": "Remover ligação social",
+        "addSocial": "Adicionar ligação social",
+        "designIntro": "Defina o tom do modelo selecionado.",
+        "usePrimary": "Usar {{color}} como cor principal",
+        "colors": {
+          "primaryColor": "Cor principal",
+          "secondaryColor": "Cor secundária",
+          "backgroundColor": "Cor de fundo",
+          "textColor": "Cor do texto",
+          "accentColor": "Cor de destaque"
+        },
+        "typography": "Tipografia",
+        "fontUrbanist": "Urbanist (tipo de letra da app)",
+        "fontSize": "Tamanho do texto",
+        "borderRadius": "Raio do contorno",
+        "shadow": "Intensidade da sombra",
+        "resetConfirm": "Repor este modelo para o design original?",
+        "resetDesign": "Repor design",
+        "pattern": "Padrão de fundo",
+        "patterns": {
+          "none": "Nenhum",
+          "lines": "Linhas",
+          "dots": "Pontos"
+        },
+        "imagePosition": "Posição da imagem",
+        "actionsIntro": "Escolha o que as pessoas podem fazer a partir do seu cartão.",
+        "actions": {
+          "save": "Guardar contacto",
+          "call": "Ligar",
+          "email": "Email",
+          "whatsapp": "WhatsApp",
+          "website": "Website",
+          "share": "Partilhar"
+        },
+        "moveActionUp": "Mover {{label}} para cima",
+        "moveActionDown": "Mover {{label}} para baixo",
+        "businessHours": "Horário de funcionamento",
+        "companyWebsite": "Website da empresa",
+        "setInOrgSettings": "Definido nas definições da organização",
+        "companyDescription": "Descrição da empresa",
+        "services": "Serviços",
+        "additionalLink": "Ligação adicional",
+        "fileTypes": "PNG, JPG ou WEBP",
+        "upload": "Carregar"
+      },
+      "templates": {
+        "eyebrow": "TORNE-O SEU",
+        "title": "Modelos",
+        "subtitle": "Um pouco de inspiração para começar.",
+        "explore": "EXPLORAR MODELOS",
+        "tipBold": "Torne-o seu.",
+        "tipBody": "Cada modelo é totalmente personalizável. Escolha um e depois ajuste os detalhes à esquerda.",
+        "standard": {
+          "name": "Padrão",
+          "description": "Retrato, cargo e contactos"
+        }
+      },
+      "list": {
+        "title": "Cartões digitais",
+        "subtitle": "Os cartões publicados aparecem como os visitantes os vão ver.",
+        "myCard": "O meu cartão",
+        "newCardName": "Nome do novo cartão",
+        "create": "Criar cartão",
+        "loading": "A carregar cartões…",
+        "loadFailed": "Não foi possível carregar os cartões.",
+        "empty": "Ainda não há cartões.",
+        "published": "Publicados",
+        "drafts": "Rascunhos",
+        "kindPublished": "{{kind}} · Publicado",
+        "kindDraft": "{{kind}} · Rascunho",
+        "kindPersonal": "Pessoal",
+        "kindCustom": "Personalizado",
+        "open": "Abrir",
+        "share": "Partilhar",
+        "duplicate": "Duplicar",
+        "delete": "Eliminar"
+      },
+      "style": {
+        "title": "Estilo de cartão da organização",
+        "description": "Os novos cartões pessoais e personalizados começam com este estilo. Os cartões existentes mantêm-se até alguém os repor.",
+        "ownersOnly": "Apenas proprietários e administradores podem alterar o estilo da organização.",
+        "loading": "A carregar o estilo da organização…",
+        "loadFailed": "Não foi possível carregar o estilo da organização.",
+        "primary": "Principal",
+        "secondary": "Secundária",
+        "accent": "Destaque",
+        "background": "Fundo",
+        "text": "Texto",
+        "save": "Guardar estilo",
+        "saved": "Estilo da organização guardado"
+      }
     }
   },
   "tours": {
@@ -1549,6 +1911,54 @@
       "tips": {
         "title": "Pause quando quiser",
         "description": "Fechar ou Esc pausa este percurso e memoriza o seu lugar durante o resto do mês. Termine com Concluído no último passo para não recomeçar sozinho até ao mês seguinte. Nada no percurso altera os seus dados."
+      }
+    },
+    "card-builder": {
+      "welcome": {
+        "title": "Bem-vindo aos Cartões",
+        "description": "Este guia rápido mostra como funciona o construtor de cartões digitais no LORO: a barra de ferramentas, o editor, a pré-visualização em direto e os modelos. Pode Fechar ou premir Esc a qualquer momento para pausar; o guia retoma no mesmo passo na próxima vez que abrir esta página este mês."
+      },
+      "toolbar": {
+        "title": "Guardar, publicar e partilhar",
+        "description": "Anular e Refazer percorrem as suas edições. Guardar grava o cartão, e as alterações também são guardadas automaticamente a cada 30 segundos. Publicar torna o cartão visível na sua ligação pública, e Partilhar copia ou envia essa ligação depois de o cartão estar publicado. Todos abre a lista dos seus cartões. Repor volta a aplicar o estilo da organização a este cartão."
+      },
+      "editor": {
+        "title": "Edite os seus dados",
+        "description": "Use o painel do editor para alterar o nome, os contactos, as ligações, as imagens e as opções de design. Escolha uma secção para a editar. Nada chega aos visitantes até guardar e publicar o cartão."
+      },
+      "preview": {
+        "title": "Pré-visualização em direto",
+        "description": "A pré-visualização mostra o cartão tal como os visitantes o vão ver e atualiza enquanto escreve. Alterne entre a vista móvel e a de computador por cima do cartão para verificar ambos os formatos."
+      },
+      "templates": {
+        "title": "Escolha um modelo",
+        "description": "Os modelos mudam o esquema e o estilo do cartão com um clique. Os seus dados mantêm-se. Pode anular uma mudança de modelo na barra de ferramentas."
+      },
+      "tips": {
+        "title": "Pause quando quiser",
+        "description": "Fechar ou Esc pausa este guia e guarda o seu lugar até ao fim do mês. Termine com Concluir no último passo para que não volte a iniciar automaticamente até ao próximo mês. O guia em si não altera o seu cartão."
+      }
+    },
+    "cards-list": {
+      "welcome": {
+        "title": "Bem-vindo aos Cartões digitais",
+        "description": "Este guia rápido mostra como funciona a lista de cartões no LORO: onde criar um cartão e como abrir, partilhar ou duplicar os que já tem. Pode Fechar ou premir Esc a qualquer momento para pausar; o guia retoma no mesmo passo na próxima vez que abrir esta página este mês."
+      },
+      "header": {
+        "title": "Cartões digitais",
+        "description": "Esta página lista o seu cartão pessoal e quaisquer cartões adicionais da organização. Os cartões publicados aparecem como os visitantes os vão ver. O Meu cartão volta ao editor do seu cartão pessoal."
+      },
+      "create": {
+        "title": "Criar um cartão",
+        "description": "Escreva um nome e escolha Criar cartão para adicionar outro cartão. Começa como rascunho com o estilo da organização. Ninguém o vê até o publicar no editor."
+      },
+      "content": {
+        "title": "Abrir, partilhar ou duplicar",
+        "description": "Os cartões publicados aparecem com uma pré-visualização. Os rascunhos ficam listados por baixo. Abrir edita um cartão, Partilhar copia ou envia a ligação pública de um cartão publicado, e Duplicar cria uma cópia de um rascunho. Os cartões personalizados também podem ser eliminados."
+      },
+      "tips": {
+        "title": "Pause quando quiser",
+        "description": "Fechar ou Esc pausa este guia e guarda o seu lugar até ao fim do mês. Termine com Concluir no último passo para que não volte a iniciar automaticamente até ao próximo mês. O guia em si não altera os seus cartões."
       }
     },
     "approvals": {
@@ -2518,6 +2928,14 @@
         "iot": {
           "title": "IoT",
           "description": "IoT is the connected-device and telemetry area for roles that can see it. Use it for device status and related monitoring. Ordinary asset records stay under Assets."
+        },
+        "iot-cameras": {
+          "title": "Cameras",
+          "description": "Cameras is the VieW camera admin: live and HD streams, branch mapping, people enrollment, enrollment jobs, and open or close reference images. Use IoT for general devices; use Cameras when you work with VieW camera feeds or edge enrollment."
+        },
+        "card-builder": {
+          "title": "Cards",
+          "description": "Cards is where you build and share your digital business card. Edit and style your personal card, publish it, and open Digital cards to manage additional cards for the organisation. Cards are shared by link and are separate from Leads and Clients records."
         },
         "leads": {
           "title": "Leads",
