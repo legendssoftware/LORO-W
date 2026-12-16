@@ -32,8 +32,19 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import {
+  SearchableOptionListPicker,
+  type SearchableOptionRow,
+} from '@/components/filters/searchable-filter-comboboxes';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
 import { cn } from '@/lib/utils';
+
+const LINE_FILTER_OPTIONS: SearchableOptionRow[] = [
+  { value: 'outstanding', label: 'Outstanding' },
+  { value: 'matched', label: 'Matched' },
+  { value: 'discrepancies', label: 'Discrepancies' },
+  { value: 'recounts', label: 'Recounts' },
+];
 
 /** Matches the backend category created from yesterday's tax-invoice lines. */
 const SOLD_YESTERDAY_KEY = 'sold-yesterday';
@@ -257,18 +268,18 @@ function BranchDialog({
                 <h3 className="text-sm font-medium">{category.label}</h3>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <Input value={lineSearch} onChange={(event) => setLineSearch(event.target.value)} placeholder="Search product or SKU" aria-label="Search products" className="h-9" />
-                  <select
-                    value={lineFilter}
-                    onChange={(event) => setLineFilter(event.target.value as LineFilter)}
-                    className="h-9 rounded-md border border-border bg-background px-2 text-sm"
-                    aria-label="Filter products"
-                  >
-                    <option value="all">All products</option>
-                    <option value="outstanding">Outstanding</option>
-                    <option value="matched">Matched</option>
-                    <option value="discrepancies">Discrepancies</option>
-                    <option value="recounts">Recounts</option>
-                  </select>
+                  <SearchableOptionListPicker
+                    selectedValue={lineFilter}
+                    onValueChange={(value) => setLineFilter(value as LineFilter)}
+                    options={LINE_FILTER_OPTIONS}
+                    includeAllOption
+                    allOptionValue="all"
+                    placeholderLabelWhenAll="All products"
+                    searchPlaceholder="Search filters…"
+                    emptyMessage="No filters found"
+                    triggerIcon={<Package className="size-4 shrink-0" />}
+                    triggerClassName="w-full sm:w-[11rem]"
+                  />
                 </div>
                 {lines.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">No products match.</p> : (
                   <div className="overflow-x-auto">

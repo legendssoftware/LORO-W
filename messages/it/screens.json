@@ -1152,6 +1152,368 @@
       "submitSuccess": "Profilo inviato correttamente",
       "submitFailed": "Invio del profilo non riuscito",
       "fixErrors": "Correggi i campi evidenziati"
+    },
+    "cameras": {
+      "page": {
+        "title": "Telecamere",
+        "description": "Amministrazione hardware VieW — streaming dal vivo, mappatura delle filiali e registrazione delle persone.",
+        "summary": "{{total}} telecamere · {{online}} online · {{offline}} offline"
+      },
+      "actions": {
+        "devices": "Dispositivi",
+        "syncFromView": "Sincronizza da VieW",
+        "branchMap": "Mappa filiali",
+        "enrollmentJobs": "Job di registrazione",
+        "enrollPeople": "Registra persone"
+      },
+      "list": {
+        "emptyNone": "Nessuna telecamera ancora replicata. Sincronizza da VieW dopo aver mappato le filiali.",
+        "emptyFiltered": "Nessuna telecamera corrisponde ai filtri."
+      },
+      "filters": {
+        "online": "Online",
+        "offline": "Offline",
+        "allStatus": "Tutti gli stati",
+        "searchStatus": "Cerca stato…",
+        "noStatus": "Nessuno stato trovato",
+        "allBranches": "Tutte le filiali",
+        "searchBranches": "Cerca filiali…",
+        "noBranch": "Nessuna filiale trovata",
+        "clearStatus": "Cancella filtro stato",
+        "clearBranch": "Cancella filtro filiale",
+        "searchPlaceholder": "Cerca per nome, MAC o IP",
+        "clearSearch": "Cancella ricerca",
+        "filter": "Filtra",
+        "title": "Filtri",
+        "description": "Filtra le telecamere per stato e filiale."
+      },
+      "card": {
+        "ip": "IP: {{value}}",
+        "branch": "Filiale: {{label}}",
+        "rtspOn": "RTSP attivo",
+        "rtspDown": "RTSP non attivo",
+        "srtOn": "SRT attivo",
+        "srtOff": "SRT spento"
+      },
+      "detail": {
+        "displayName": "Nome visualizzato",
+        "displayNamePlaceholder": "Ingresso principale",
+        "save": "Salva",
+        "rtspHealthy": "RTSP: funzionante",
+        "rtspDown": "RTSP: non attivo",
+        "srtConnected": "SRT: connesso",
+        "srtOff": "SRT: spento",
+        "ip": "IP: {{value}}",
+        "mac": "MAC: {{value}}",
+        "liveFeed": "Diretta",
+        "requestHd": "Richiedi HD",
+        "noPlayback": "Nessun URL di riproduzione — sincronizza le telecamere mentre VieW MediaMTX è raggiungibile."
+      },
+      "branchAdmin": {
+        "title": "Mappa filiali e associazione agente",
+        "description": "Crea filiali VieW, associale a LORO e collega un token agente edge.",
+        "createLabel": "Crea filiale VieW",
+        "createPlaceholder": "denver",
+        "create": "Crea",
+        "mapLabel": "Mappa filiale LORO → VieW",
+        "selectLoro": "Seleziona filiale LORO",
+        "searchLoro": "Cerca filiali LORO…",
+        "selectView": "Seleziona filiale VieW (o cancella)",
+        "searchView": "Cerca filiali VieW…",
+        "noView": "Nessuna filiale VieW trovata",
+        "saveMap": "Salva mappatura",
+        "bindToken": "Collega token agente",
+        "tokenNotice": "Token agente (copia una sola volta): {{token}}"
+      },
+      "detailPage": {
+        "notFound": "Telecamera non trovata. Sincronizza da VieW o torna all'elenco delle telecamere."
+      },
+      "people": {
+        "title": "Persone registrate",
+        "noBranch": "Questa telecamera non ha ancora una filiale VieW associata.",
+        "description": "Volti applicati dall'agente edge della filiale su CompreFace locale. Usa Registra persone per mettere in coda un nuovo soggetto.",
+        "manageJobs": "Gestisci job",
+        "none": "Nessuna persona registrata.",
+        "faces": "{{count}} volti",
+        "remove": "Rimuovi",
+        "recentJobs": "Job recenti",
+        "viewAll": "Vedi tutti"
+      },
+      "jobs": {
+        "action": {
+          "enroll": "registrazione",
+          "delete": "eliminazione"
+        },
+        "status": {
+          "pending": "in attesa",
+          "applied": "applicato",
+          "failed": "non riuscito",
+          "cancelled": "annullato"
+        }
+      },
+      "jobsModal": {
+        "title": "Job di registrazione",
+        "description": "Controlla i job di registrazione edge in attesa, applicati e non riusciti. Annulla il lavoro in sospeso o riprova le registrazioni fallite quando l'immagine del volto è stata conservata.",
+        "branchLabel": "Filiale VieW",
+        "selectBranch": "Seleziona filiale",
+        "searchBranches": "Cerca filiali…",
+        "noBranches": "Nessuna filiale trovata",
+        "refresh": "Aggiorna",
+        "enrollPeople": "Registra persone",
+        "selectToLoad": "Seleziona una filiale per caricare la coda di registrazione.",
+        "loading": "Caricamento job…",
+        "empty": "Nessun job di registrazione per questa filiale.",
+        "created": "Creato {{time}}",
+        "updated": "Aggiornato {{time}}",
+        "cancel": "Annulla",
+        "retry": "Riprova"
+      },
+      "baselines": {
+        "title": "Riferimenti della scena",
+        "description": "Salva un'immagine di riferimento della porta in chiusura (o apertura). L'IA confronta le scene successive con questi riferimenti per riconoscere meglio gli stati aperto e chiuso.",
+        "kindLabel": "Tipo di riferimento",
+        "kind": {
+          "door_closed": "Porta chiusa",
+          "door_open": "Porta aperta"
+        },
+        "searchKinds": "Cerca tipi…",
+        "noKinds": "Nessun tipo",
+        "upload": "Carica immagine di riferimento",
+        "loading": "Caricamento riferimenti…",
+        "empty": "Nessun riferimento. Carica qui o impostane uno da un evento di apertura/chiusura di Store Ops.",
+        "alt": "Riferimento: {{kind}}",
+        "storedAt": "Salvata in {{path}} (anteprima disponibile per percorsi gs://)",
+        "readError": "Impossibile leggere il file",
+        "setClose": "Imposta come riferimento di chiusura",
+        "setOpen": "Imposta come riferimento di apertura"
+      },
+      "enroll": {
+        "title": "Registra persona",
+        "description": "Registra un soggetto per il riconoscimento edge locale di CompreFace",
+        "submit": "Metti in coda la registrazione",
+        "queueFailed": "Impossibile mettere in coda la registrazione",
+        "steps": {
+          "subject": "Dettagli del soggetto",
+          "photo": "Caricamento foto",
+          "bind": "Telecamera e filiale",
+          "review": "Rivedi e conferma"
+        },
+        "errors": {
+          "subjectRequired": "Il nome del soggetto è obbligatorio",
+          "photoRequired": "È necessaria una foto del volto",
+          "branchRequired": "Seleziona una filiale",
+          "cameraRequired": "Seleziona una telecamera",
+          "imageType": "Sono consentite solo immagini JPG e PNG.",
+          "imageSize": "La foto deve essere di 5 MB o meno.",
+          "imageRead": "Impossibile leggere l'immagine"
+        },
+        "subject": {
+          "intro": "Identifica il soggetto per il riconoscimento edge locale di CompreFace.",
+          "nameLabel": "Nome del soggetto",
+          "namePlaceholder": "Mario Rossi",
+          "codeLabel": "ID soggetto / codice dipendente (facoltativo)",
+          "codePlaceholder": "es. EMP-2024"
+        },
+        "photo": {
+          "intro": "Carica una foto chiara e frontale. JPG o PNG fino a 5 MB.",
+          "label": "Foto del volto",
+          "drop": "Trascina qui la foto o fai clic per sfogliare.",
+          "hint": "JPG, PNG fino a 5 MB. Consigliata una foto chiara e frontale.",
+          "remove": "Rimuovi foto"
+        },
+        "bind": {
+          "intro": "Associa la registrazione a una filiale VieW e alla telecamera corrispondente. L'agente edge di quella filiale applicherà il volto a CompreFace locale.",
+          "branchLabel": "Seleziona filiale",
+          "branchPlaceholder": "Seleziona filiale",
+          "searchBranches": "Cerca filiali…",
+          "noBranches": "Nessuna filiale trovata",
+          "cameraLabel": "Telecamera associata",
+          "cameraPlaceholder": "Seleziona telecamera",
+          "searchCameras": "Cerca telecamere…",
+          "noCameras": "Nessuna telecamera per questa filiale"
+        },
+        "review": {
+          "intro": "Conferma i dettagli. Mettere in coda la registrazione invierà questo job all'agente edge della filiale per CompreFace locale.",
+          "subject": "Soggetto",
+          "employeeCode": "Codice dipendente",
+          "branch": "Filiale",
+          "camera": "Telecamera",
+          "photo": "Foto",
+          "attached": "Allegata"
+        }
+      }
+    },
+    "cardBuilder": {
+      "toolbar": {
+        "undo": "Annulla",
+        "redo": "Ripeti",
+        "save": "Salva",
+        "saving": "Salvataggio…",
+        "publish": "Pubblica",
+        "unpublish": "Annulla pubblicazione",
+        "share": "Condividi",
+        "all": "Tutti",
+        "reset": "Ripristina",
+        "default": "Predefinito"
+      },
+      "tabs": {
+        "preview": "Anteprima",
+        "edit": "Modifica dettagli",
+        "templates": "Modelli"
+      },
+      "preview": {
+        "aria": "Anteprima dal vivo del biglietto",
+        "crumbRoot": "I MIEI BIGLIETTI",
+        "crumbCurrent": "IL MIO BIGLIETTO DIGITALE",
+        "title": "Anteprima dal vivo",
+        "live": "LIVE",
+        "subtitle": "Il tuo biglietto, proprio come lo vedrà il mondo.",
+        "mobileAria": "Anteprima mobile",
+        "desktopAria": "Anteprima desktop",
+        "mobileView": "Vista mobile",
+        "desktopView": "Vista desktop",
+        "realTime": "Le modifiche appaiono in tempo reale"
+      },
+      "panels": {
+        "collapseEditor": "Comprimi pannello editor",
+        "expandEditor": "Espandi pannello editor",
+        "collapseTemplates": "Comprimi pannello modelli",
+        "expandTemplates": "Espandi pannello modelli"
+      },
+      "messages": {
+        "loadFailed": "Impossibile caricare questo biglietto.",
+        "loading": "Caricamento del tuo biglietto…",
+        "autoSaved": "Biglietto salvato automaticamente",
+        "autoSaveFailed": "Salvataggio automatico non riuscito",
+        "saved": "Biglietto salvato",
+        "published": "Biglietto pubblicato",
+        "unpublished": "Biglietto non più pubblicato",
+        "publishFirst": "Pubblica il biglietto prima di condividerlo",
+        "linkCopied": "Link copiato",
+        "imageSaved": "Immagine salvata",
+        "styleApplied": "Stile dell'organizzazione applicato"
+      },
+      "editor": {
+        "eyebrow": "IL TUO BIGLIETTO",
+        "title": "Dettagli del biglietto",
+        "subtitle": "Rendilo tuo, fin nei dettagli.",
+        "sections": {
+          "personal": "Informazioni personali",
+          "social": "Social media",
+          "design": "Design e aspetto",
+          "images": "Profilo e sfondo",
+          "actions": "Pulsanti di contatto",
+          "extra": "Informazioni aggiuntive"
+        },
+        "fields": {
+          "full_name": "Nome completo",
+          "job_title": "Qualifica",
+          "company": "Azienda",
+          "phone": "Telefono",
+          "email": "Email",
+          "address": "Indirizzo",
+          "bio": "Bio"
+        },
+        "cardName": "Nome del biglietto",
+        "profilePhoto": "Foto profilo",
+        "companyLogo": "Logo aziendale",
+        "backgroundImage": "Immagine di sfondo",
+        "socialIntro": "Aggiungi i luoghi in cui le persone possono trovarti.",
+        "socialPlatform": "Piattaforma social",
+        "platformUrl": "URL di {{platform}}",
+        "moveSocialUp": "Sposta link social su",
+        "moveSocialDown": "Sposta link social giù",
+        "removeSocial": "Rimuovi link social",
+        "addSocial": "Aggiungi link social",
+        "designIntro": "Imposta il tono del modello selezionato.",
+        "usePrimary": "Usa {{color}} come colore principale",
+        "colors": {
+          "primaryColor": "Colore primario",
+          "secondaryColor": "Colore secondario",
+          "backgroundColor": "Colore di sfondo",
+          "textColor": "Colore del testo",
+          "accentColor": "Colore di accento"
+        },
+        "typography": "Tipografia",
+        "fontUrbanist": "Urbanist (font dell'app)",
+        "fontSize": "Dimensione del testo",
+        "borderRadius": "Raggio del bordo",
+        "shadow": "Intensità dell'ombra",
+        "resetConfirm": "Ripristinare questo modello al design originale?",
+        "resetDesign": "Ripristina design",
+        "pattern": "Motivo di sfondo",
+        "patterns": {
+          "none": "Nessuno",
+          "lines": "Linee",
+          "dots": "Punti"
+        },
+        "imagePosition": "Posizione dell'immagine",
+        "actionsIntro": "Scegli cosa possono fare le persone dal tuo biglietto.",
+        "actions": {
+          "save": "Salva contatto",
+          "call": "Chiama",
+          "email": "Email",
+          "whatsapp": "WhatsApp",
+          "website": "Sito web",
+          "share": "Condividi"
+        },
+        "moveActionUp": "Sposta {{label}} su",
+        "moveActionDown": "Sposta {{label}} giù",
+        "businessHours": "Orari di apertura",
+        "companyWebsite": "Sito web aziendale",
+        "setInOrgSettings": "Impostato nelle impostazioni dell'organizzazione",
+        "companyDescription": "Descrizione aziendale",
+        "services": "Servizi",
+        "additionalLink": "Link aggiuntivo",
+        "fileTypes": "PNG, JPG o WEBP",
+        "upload": "Carica"
+      },
+      "templates": {
+        "eyebrow": "RENDILO TUO",
+        "title": "Modelli",
+        "subtitle": "Un po' di ispirazione per iniziare.",
+        "explore": "ESPLORA I MODELLI",
+        "tipBold": "Rendilo tuo.",
+        "tipBody": "Ogni modello è completamente personalizzabile. Scegline uno, poi regola i dettagli a sinistra.",
+        "standard": {
+          "name": "Standard",
+          "description": "Ritratto, ruolo e contatti"
+        }
+      },
+      "list": {
+        "title": "Biglietti digitali",
+        "subtitle": "I biglietti pubblicati appaiono come li vedranno i visitatori.",
+        "myCard": "Il mio biglietto",
+        "newCardName": "Nome del nuovo biglietto",
+        "create": "Crea biglietto",
+        "loading": "Caricamento biglietti…",
+        "loadFailed": "Impossibile caricare i biglietti.",
+        "empty": "Nessun biglietto.",
+        "published": "Pubblicati",
+        "drafts": "Bozze",
+        "kindPublished": "{{kind}} · Pubblicato",
+        "kindDraft": "{{kind}} · Bozza",
+        "kindPersonal": "Personale",
+        "kindCustom": "Personalizzato",
+        "open": "Apri",
+        "share": "Condividi",
+        "duplicate": "Duplica",
+        "delete": "Elimina"
+      },
+      "style": {
+        "title": "Stile biglietti dell'organizzazione",
+        "description": "I nuovi biglietti personali e personalizzati partono da questo stile. I biglietti esistenti restano invariati finché qualcuno non li ripristina.",
+        "ownersOnly": "Solo proprietari e amministratori possono modificare lo stile dell'organizzazione.",
+        "loading": "Caricamento stile dell'organizzazione…",
+        "loadFailed": "Impossibile caricare lo stile dell'organizzazione.",
+        "primary": "Primario",
+        "secondary": "Secondario",
+        "accent": "Accento",
+        "background": "Sfondo",
+        "text": "Testo",
+        "save": "Salva stile",
+        "saved": "Stile dell'organizzazione salvato"
+      }
     }
   },
   "tours": {
@@ -1549,6 +1911,54 @@
       "tips": {
         "title": "Metti in pausa quando vuoi",
         "description": "Chiudi o Esc mette in pausa questo percorso e ricorda il punto per il resto del mese. Termina con Fine sull’ultimo passaggio così non riparte da solo fino al mese successivo. Nulla nel percorso modifica i tuoi dati."
+      }
+    },
+    "card-builder": {
+      "welcome": {
+        "title": "Benvenuto in Biglietti",
+        "description": "Questa breve guida mostra come funziona il costruttore di biglietti da visita digitali in LORO: la barra degli strumenti, l'editor, l'anteprima dal vivo e i modelli. Puoi Chiudere o premere Esc in qualsiasi momento per mettere in pausa; la guida riprende dallo stesso passo la prossima volta che apri questa pagina nel mese."
+      },
+      "toolbar": {
+        "title": "Salva, pubblica e condividi",
+        "description": "Annulla e Ripeti scorrono le tue modifiche. Salva memorizza il biglietto e le modifiche vengono anche salvate automaticamente ogni 30 secondi. Pubblica rende il biglietto attivo sul suo link pubblico e Condividi copia o invia quel link dopo la pubblicazione. Tutti apre l'elenco dei biglietti. Ripristina riapplica lo stile dell'organizzazione a questo biglietto."
+      },
+      "editor": {
+        "title": "Modifica i tuoi dati",
+        "description": "Usa il pannello dell'editor per cambiare nome, contatti, link, immagini e opzioni di design. Scegli una sezione per modificarla. Nulla arriva ai visitatori finché non salvi e pubblichi il biglietto."
+      },
+      "preview": {
+        "title": "Anteprima dal vivo",
+        "description": "L'anteprima mostra il biglietto come lo vedranno i visitatori e si aggiorna mentre scrivi. Passa dalla vista mobile a quella desktop sopra il biglietto per controllare entrambi i layout."
+      },
+      "templates": {
+        "title": "Scegli un modello",
+        "description": "I modelli cambiano layout e stile del biglietto con un clic. I tuoi dati restano invariati. Puoi annullare un cambio di modello dalla barra degli strumenti."
+      },
+      "tips": {
+        "title": "Pausa in qualsiasi momento",
+        "description": "Chiudi o Esc mette in pausa la guida e ricorda il punto fino a fine mese. Termina con Fine all'ultimo passo, così non riparte da sola fino al mese successivo. La guida non modifica il tuo biglietto."
+      }
+    },
+    "cards-list": {
+      "welcome": {
+        "title": "Benvenuto nei Biglietti digitali",
+        "description": "Questa breve guida mostra come funziona l'elenco dei biglietti in LORO: dove creare un biglietto e come aprire, condividere o duplicare quelli esistenti. Puoi Chiudere o premere Esc in qualsiasi momento per mettere in pausa; la guida riprende dallo stesso passo la prossima volta che apri questa pagina nel mese."
+      },
+      "header": {
+        "title": "Biglietti digitali",
+        "description": "Questa pagina elenca il tuo biglietto personale e gli eventuali biglietti aggiuntivi dell'organizzazione. I biglietti pubblicati appaiono come li vedranno i visitatori. Il mio biglietto torna all'editor del tuo biglietto personale."
+      },
+      "create": {
+        "title": "Crea un biglietto",
+        "description": "Scrivi un nome e scegli Crea biglietto per aggiungerne un altro. Parte come bozza con lo stile dell'organizzazione. Nessuno lo vede finché non lo pubblichi dall'editor."
+      },
+      "content": {
+        "title": "Apri, condividi o duplica",
+        "description": "I biglietti pubblicati sono mostrati con un'anteprima. Le bozze sono elencate sotto. Apri modifica un biglietto, Condividi copia o invia il link pubblico di un biglietto pubblicato e Duplica crea una copia di una bozza. I biglietti personalizzati possono anche essere eliminati."
+      },
+      "tips": {
+        "title": "Pausa in qualsiasi momento",
+        "description": "Chiudi o Esc mette in pausa la guida e ricorda il punto fino a fine mese. Termina con Fine all'ultimo passo, così non riparte da sola fino al mese successivo. La guida non modifica i tuoi biglietti."
       }
     },
     "approvals": {
@@ -2518,6 +2928,14 @@
         "iot": {
           "title": "IoT",
           "description": "IoT is the connected-device and telemetry area for roles that can see it. Use it for device status and related monitoring. Ordinary asset records stay under Assets."
+        },
+        "iot-cameras": {
+          "title": "Cameras",
+          "description": "Cameras is the VieW camera admin: live and HD streams, branch mapping, people enrollment, enrollment jobs, and open or close reference images. Use IoT for general devices; use Cameras when you work with VieW camera feeds or edge enrollment."
+        },
+        "card-builder": {
+          "title": "Cards",
+          "description": "Cards is where you build and share your digital business card. Edit and style your personal card, publish it, and open Digital cards to manage additional cards for the organisation. Cards are shared by link and are separate from Leads and Clients records."
         },
         "leads": {
           "title": "Leads",

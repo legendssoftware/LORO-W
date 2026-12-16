@@ -1,6 +1,7 @@
 'use client';
 
 import { Check, LayoutGrid } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { CARD_TEMPLATES, TEMPLATE_DESIGNS } from '@/components/card-builder/card-templates';
 import { cn } from '@/lib/utils';
 
@@ -11,16 +12,17 @@ interface TemplatePanelProps {
 
 /** Right-hand gallery. Choosing a template applies that template's original design. */
 export function TemplatePanel({ selected, onSelect }: TemplatePanelProps) {
+  const { t } = useTranslation('screens');
   return (
     <aside className="flex h-full min-h-0 w-full flex-col border-border bg-card lg:w-72 lg:border-l">
       <div className="border-b border-border px-5 py-6">
-        <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground">MAKE IT YOURS</p>
-        <h2 className="mt-2 text-xl font-semibold tracking-tight">Templates</h2>
-        <p className="mt-1 text-xs text-muted-foreground">A little inspiration to get you started.</p>
+        <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground">{t('pages.cardBuilder.templates.eyebrow')}</p>
+        <h2 className="mt-2 text-xl font-semibold tracking-tight">{t('pages.cardBuilder.templates.title')}</h2>
+        <p className="mt-1 text-xs text-muted-foreground">{t('pages.cardBuilder.templates.subtitle')}</p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
         <div className="mb-4 flex items-center justify-between text-[10px] font-semibold tracking-[0.12em] text-muted-foreground">
-          <span>EXPLORE TEMPLATES</span>
+          <span>{t('pages.cardBuilder.templates.explore')}</span>
           <LayoutGrid size={15} aria-hidden />
         </div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-5">
@@ -57,14 +59,17 @@ export function TemplatePanel({ selected, onSelect }: TemplatePanelProps) {
                     </span>
                   ) : null}
                 </span>
-                <strong className="mt-2 block text-[11px]">{template.name}</strong>
-                <small className="mt-0.5 block truncate text-[10px] text-muted-foreground">{template.description}</small>
+                <strong className="mt-2 block text-[11px]">
+                  {t(`pages.cardBuilder.templates.${template.id}.name`, { defaultValue: template.name })}
+                </strong>
+                <small className="mt-0.5 block truncate text-[10px] text-muted-foreground">{t(`pages.cardBuilder.templates.${template.id}.description`, { defaultValue: template.description })}
+                </small>
               </button>
             );
           })}
         </div>
         <p className="mt-6 rounded-lg border border-border bg-muted px-3 py-3 text-[11px] leading-relaxed text-muted-foreground">
-          <strong className="text-foreground">Make it your own.</strong> Every template is fully customisable. Pick one, then adjust the details on the left.
+          <strong className="text-foreground">{t('pages.cardBuilder.templates.tipBold')}</strong> {t('pages.cardBuilder.templates.tipBody')}
         </p>
       </div>
     </aside>

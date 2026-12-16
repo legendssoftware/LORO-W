@@ -1152,6 +1152,368 @@
       "submitSuccess": "Profil envoyé avec succès",
       "submitFailed": "Échec de l’envoi du profil",
       "fixErrors": "Veuillez corriger les champs surlignés"
+    },
+    "cameras": {
+      "page": {
+        "title": "Caméras",
+        "description": "Administration matérielle VieW — flux en direct, association des succursales et enrôlement des personnes.",
+        "summary": "{{total}} caméras · {{online}} en ligne · {{offline}} hors ligne"
+      },
+      "actions": {
+        "devices": "Appareils",
+        "syncFromView": "Synchroniser depuis VieW",
+        "branchMap": "Carte des succursales",
+        "enrollmentJobs": "Tâches d'enrôlement",
+        "enrollPeople": "Enrôler des personnes"
+      },
+      "list": {
+        "emptyNone": "Aucune caméra synchronisée pour l'instant. Synchronisez depuis VieW après avoir associé les succursales.",
+        "emptyFiltered": "Aucune caméra ne correspond à vos filtres."
+      },
+      "filters": {
+        "online": "En ligne",
+        "offline": "Hors ligne",
+        "allStatus": "Tous les statuts",
+        "searchStatus": "Rechercher un statut…",
+        "noStatus": "Aucun statut trouvé",
+        "allBranches": "Toutes les succursales",
+        "searchBranches": "Rechercher des succursales…",
+        "noBranch": "Aucune succursale trouvée",
+        "clearStatus": "Effacer le filtre de statut",
+        "clearBranch": "Effacer le filtre de succursale",
+        "searchPlaceholder": "Rechercher par nom, MAC ou IP",
+        "clearSearch": "Effacer la recherche",
+        "filter": "Filtrer",
+        "title": "Filtres",
+        "description": "Filtrez les caméras par statut et succursale."
+      },
+      "card": {
+        "ip": "IP : {{value}}",
+        "branch": "Succursale : {{label}}",
+        "rtspOn": "RTSP actif",
+        "rtspDown": "RTSP hors service",
+        "srtOn": "SRT actif",
+        "srtOff": "SRT désactivé"
+      },
+      "detail": {
+        "displayName": "Nom d'affichage",
+        "displayNamePlaceholder": "Entrée principale",
+        "save": "Enregistrer",
+        "rtspHealthy": "RTSP : en bonne santé",
+        "rtspDown": "RTSP : hors service",
+        "srtConnected": "SRT : connecté",
+        "srtOff": "SRT : désactivé",
+        "ip": "IP : {{value}}",
+        "mac": "MAC : {{value}}",
+        "liveFeed": "Flux en direct",
+        "requestHd": "Demander la HD",
+        "noPlayback": "Aucune URL de lecture pour l'instant — synchronisez les caméras lorsque VieW MediaMTX est accessible."
+      },
+      "branchAdmin": {
+        "title": "Carte des succursales et liaison de l'agent",
+        "description": "Créez des succursales VieW, associez-les à LORO et liez un jeton d'agent edge.",
+        "createLabel": "Créer une succursale VieW",
+        "createPlaceholder": "denver",
+        "create": "Créer",
+        "mapLabel": "Associer une succursale LORO → VieW",
+        "selectLoro": "Sélectionner une succursale LORO",
+        "searchLoro": "Rechercher des succursales LORO…",
+        "selectView": "Sélectionner une succursale VieW (ou effacer)",
+        "searchView": "Rechercher des succursales VieW…",
+        "noView": "Aucune succursale VieW trouvée",
+        "saveMap": "Enregistrer l'association",
+        "bindToken": "Lier le jeton d'agent",
+        "tokenNotice": "Jeton d'agent (à copier une seule fois) : {{token}}"
+      },
+      "detailPage": {
+        "notFound": "Caméra introuvable. Synchronisez depuis VieW ou revenez à la liste des caméras."
+      },
+      "people": {
+        "title": "Personnes enrôlées",
+        "noBranch": "Cette caméra n'a pas encore de succursale VieW associée.",
+        "description": "Visages appliqués par l'agent edge de la succursale sur CompreFace local. Utilisez Enrôler des personnes pour mettre un nouveau sujet en file d'attente.",
+        "manageJobs": "Gérer les tâches",
+        "none": "Aucune personne enrôlée pour l'instant.",
+        "faces": "{{count}} visages",
+        "remove": "Supprimer",
+        "recentJobs": "Tâches récentes",
+        "viewAll": "Tout afficher"
+      },
+      "jobs": {
+        "action": {
+          "enroll": "enrôlement",
+          "delete": "suppression"
+        },
+        "status": {
+          "pending": "en attente",
+          "applied": "appliqué",
+          "failed": "échoué",
+          "cancelled": "annulé"
+        }
+      },
+      "jobsModal": {
+        "title": "Tâches d'enrôlement",
+        "description": "Consultez les tâches d'enrôlement edge en attente, appliquées et échouées. Annulez le travail en attente ou relancez les enrôlements échoués lorsque l'image du visage a été conservée.",
+        "branchLabel": "Succursale VieW",
+        "selectBranch": "Sélectionner une succursale",
+        "searchBranches": "Rechercher des succursales…",
+        "noBranches": "Aucune succursale trouvée",
+        "refresh": "Actualiser",
+        "enrollPeople": "Enrôler des personnes",
+        "selectToLoad": "Sélectionnez une succursale pour charger sa file d'enrôlement.",
+        "loading": "Chargement des tâches…",
+        "empty": "Aucune tâche d'enrôlement pour cette succursale.",
+        "created": "Créée {{time}}",
+        "updated": "Mise à jour {{time}}",
+        "cancel": "Annuler",
+        "retry": "Réessayer"
+      },
+      "baselines": {
+        "title": "Références de scène",
+        "description": "Enregistrez une image de référence de la porte à la fermeture (ou à l'ouverture). L'IA compare les scènes ultérieures à ces références pour mieux reconnaître les états ouvert et fermé.",
+        "kindLabel": "Type de référence",
+        "kind": {
+          "door_closed": "Porte fermée",
+          "door_open": "Porte ouverte"
+        },
+        "searchKinds": "Rechercher des types…",
+        "noKinds": "Aucun type",
+        "upload": "Téléverser une image de référence",
+        "loading": "Chargement des références…",
+        "empty": "Aucune référence pour l'instant. Téléversez ici ou définissez-en une depuis un événement d'ouverture/fermeture des Opérations magasin.",
+        "alt": "Référence : {{kind}}",
+        "storedAt": "Stockée à {{path}} (aperçu disponible pour les chemins gs://)",
+        "readError": "Échec de lecture du fichier",
+        "setClose": "Définir comme référence de fermeture",
+        "setOpen": "Définir comme référence d'ouverture"
+      },
+      "enroll": {
+        "title": "Enrôler une personne",
+        "description": "Enrôlez un sujet pour la reconnaissance edge locale CompreFace",
+        "submit": "Mettre l'enrôlement en file",
+        "queueFailed": "Échec de la mise en file de l'enrôlement",
+        "steps": {
+          "subject": "Détails du sujet",
+          "photo": "Téléversement de la photo",
+          "bind": "Caméra et succursale",
+          "review": "Vérifier et confirmer"
+        },
+        "errors": {
+          "subjectRequired": "Le nom du sujet est obligatoire",
+          "photoRequired": "Une photo du visage est requise",
+          "branchRequired": "Sélectionnez une succursale",
+          "cameraRequired": "Sélectionnez une caméra",
+          "imageType": "Seules les images JPG et PNG sont autorisées.",
+          "imageSize": "La photo doit faire 5 Mo maximum.",
+          "imageRead": "Impossible de lire l'image"
+        },
+        "subject": {
+          "intro": "Identifiez le sujet pour la reconnaissance edge locale CompreFace.",
+          "nameLabel": "Nom du sujet",
+          "namePlaceholder": "Jeanne Dupont",
+          "codeLabel": "ID du sujet / code employé (facultatif)",
+          "codePlaceholder": "p. ex. EMP-2024"
+        },
+        "photo": {
+          "intro": "Téléversez un portrait net et de face. JPG ou PNG jusqu'à 5 Mo.",
+          "label": "Photo du visage",
+          "drop": "Glissez-déposez la photo ici ou cliquez pour parcourir.",
+          "hint": "JPG, PNG jusqu'à 5 Mo. Portrait net et de face recommandé.",
+          "remove": "Supprimer la photo"
+        },
+        "bind": {
+          "intro": "Associez l'enrôlement à une succursale VieW et à sa caméra. L'agent edge de cette succursale appliquera le visage dans CompreFace local.",
+          "branchLabel": "Sélectionner une succursale",
+          "branchPlaceholder": "Sélectionner une succursale",
+          "searchBranches": "Rechercher des succursales…",
+          "noBranches": "Aucune succursale trouvée",
+          "cameraLabel": "Caméra associée",
+          "cameraPlaceholder": "Sélectionner une caméra",
+          "searchCameras": "Rechercher des caméras…",
+          "noCameras": "Aucune caméra pour cette succursale"
+        },
+        "review": {
+          "intro": "Confirmez les détails. La mise en file enverra cette tâche à l'agent edge de la succursale pour CompreFace local.",
+          "subject": "Sujet",
+          "employeeCode": "Code employé",
+          "branch": "Succursale",
+          "camera": "Caméra",
+          "photo": "Photo",
+          "attached": "Jointe"
+        }
+      }
+    },
+    "cardBuilder": {
+      "toolbar": {
+        "undo": "Annuler",
+        "redo": "Rétablir",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "publish": "Publier",
+        "unpublish": "Dépublier",
+        "share": "Partager",
+        "all": "Toutes",
+        "reset": "Réinitialiser",
+        "default": "Par défaut"
+      },
+      "tabs": {
+        "preview": "Aperçu",
+        "edit": "Modifier les détails",
+        "templates": "Modèles"
+      },
+      "preview": {
+        "aria": "Aperçu en direct de la carte",
+        "crumbRoot": "MES CARTES",
+        "crumbCurrent": "MA CARTE NUMÉRIQUE",
+        "title": "Aperçu en direct",
+        "live": "EN DIRECT",
+        "subtitle": "Votre carte, telle que le monde la verra.",
+        "mobileAria": "Aperçu mobile",
+        "desktopAria": "Aperçu ordinateur",
+        "mobileView": "Vue mobile",
+        "desktopView": "Vue ordinateur",
+        "realTime": "Les modifications apparaissent en temps réel"
+      },
+      "panels": {
+        "collapseEditor": "Réduire le panneau de l'éditeur",
+        "expandEditor": "Développer le panneau de l'éditeur",
+        "collapseTemplates": "Réduire le panneau des modèles",
+        "expandTemplates": "Développer le panneau des modèles"
+      },
+      "messages": {
+        "loadFailed": "Impossible de charger cette carte.",
+        "loading": "Chargement de votre carte…",
+        "autoSaved": "Carte enregistrée automatiquement",
+        "autoSaveFailed": "Échec de l'enregistrement automatique",
+        "saved": "Carte enregistrée",
+        "published": "Carte publiée",
+        "unpublished": "Carte dépubliée",
+        "publishFirst": "Publiez la carte avant de la partager",
+        "linkCopied": "Lien copié",
+        "imageSaved": "Image enregistrée",
+        "styleApplied": "Style de l'organisation appliqué"
+      },
+      "editor": {
+        "eyebrow": "VOTRE CARTE",
+        "title": "Détails de la carte",
+        "subtitle": "Personnalisez-la jusque dans les détails.",
+        "sections": {
+          "personal": "Informations personnelles",
+          "social": "Réseaux sociaux",
+          "design": "Design et apparence",
+          "images": "Profil et arrière-plan",
+          "actions": "Boutons de contact",
+          "extra": "Informations complémentaires"
+        },
+        "fields": {
+          "full_name": "Nom complet",
+          "job_title": "Poste",
+          "company": "Entreprise",
+          "phone": "Téléphone",
+          "email": "E-mail",
+          "address": "Adresse",
+          "bio": "Bio"
+        },
+        "cardName": "Nom de la carte",
+        "profilePhoto": "Photo de profil",
+        "companyLogo": "Logo de l'entreprise",
+        "backgroundImage": "Image d'arrière-plan",
+        "socialIntro": "Ajoutez les endroits où l'on peut vous trouver.",
+        "socialPlatform": "Plateforme sociale",
+        "platformUrl": "URL {{platform}}",
+        "moveSocialUp": "Monter le lien social",
+        "moveSocialDown": "Descendre le lien social",
+        "removeSocial": "Supprimer le lien social",
+        "addSocial": "Ajouter un lien social",
+        "designIntro": "Donnez le ton au modèle sélectionné.",
+        "usePrimary": "Utiliser {{color}} comme couleur principale",
+        "colors": {
+          "primaryColor": "Couleur principale",
+          "secondaryColor": "Couleur secondaire",
+          "backgroundColor": "Couleur d'arrière-plan",
+          "textColor": "Couleur du texte",
+          "accentColor": "Couleur d'accentuation"
+        },
+        "typography": "Typographie",
+        "fontUrbanist": "Urbanist (police de l'application)",
+        "fontSize": "Taille du texte",
+        "borderRadius": "Rayon des bordures",
+        "shadow": "Intensité de l'ombre",
+        "resetConfirm": "Réinitialiser ce modèle à son design d'origine ?",
+        "resetDesign": "Réinitialiser le design",
+        "pattern": "Motif d'arrière-plan",
+        "patterns": {
+          "none": "Aucun",
+          "lines": "Lignes",
+          "dots": "Points"
+        },
+        "imagePosition": "Position de l'image",
+        "actionsIntro": "Choisissez ce que les gens peuvent faire depuis votre carte.",
+        "actions": {
+          "save": "Enregistrer le contact",
+          "call": "Appeler",
+          "email": "E-mail",
+          "whatsapp": "WhatsApp",
+          "website": "Site web",
+          "share": "Partager"
+        },
+        "moveActionUp": "Monter {{label}}",
+        "moveActionDown": "Descendre {{label}}",
+        "businessHours": "Horaires d'ouverture",
+        "companyWebsite": "Site web de l'entreprise",
+        "setInOrgSettings": "Défini dans les paramètres de l'organisation",
+        "companyDescription": "Description de l'entreprise",
+        "services": "Services",
+        "additionalLink": "Lien supplémentaire",
+        "fileTypes": "PNG, JPG ou WEBP",
+        "upload": "Téléverser"
+      },
+      "templates": {
+        "eyebrow": "FAITES-EN LA VÔTRE",
+        "title": "Modèles",
+        "subtitle": "Un peu d'inspiration pour commencer.",
+        "explore": "EXPLORER LES MODÈLES",
+        "tipBold": "Faites-en la vôtre.",
+        "tipBody": "Chaque modèle est entièrement personnalisable. Choisissez-en un, puis ajustez les détails à gauche.",
+        "standard": {
+          "name": "Standard",
+          "description": "Portrait, poste et contacts"
+        }
+      },
+      "list": {
+        "title": "Cartes numériques",
+        "subtitle": "Les cartes publiées apparaissent comme les visiteurs les verront.",
+        "myCard": "Ma carte",
+        "newCardName": "Nom de la nouvelle carte",
+        "create": "Créer une carte",
+        "loading": "Chargement des cartes…",
+        "loadFailed": "Impossible de charger les cartes.",
+        "empty": "Aucune carte pour l'instant.",
+        "published": "Publiées",
+        "drafts": "Brouillons",
+        "kindPublished": "{{kind}} · Publiée",
+        "kindDraft": "{{kind}} · Brouillon",
+        "kindPersonal": "Personnelle",
+        "kindCustom": "Personnalisée",
+        "open": "Ouvrir",
+        "share": "Partager",
+        "duplicate": "Dupliquer",
+        "delete": "Supprimer"
+      },
+      "style": {
+        "title": "Style de carte de l'organisation",
+        "description": "Les nouvelles cartes personnelles et personnalisées partent de ce style. Les cartes existantes restent inchangées tant que quelqu'un ne les réinitialise pas.",
+        "ownersOnly": "Seuls les propriétaires et les administrateurs peuvent modifier le style de l'organisation.",
+        "loading": "Chargement du style de l'organisation…",
+        "loadFailed": "Impossible de charger le style de l'organisation.",
+        "primary": "Principale",
+        "secondary": "Secondaire",
+        "accent": "Accentuation",
+        "background": "Arrière-plan",
+        "text": "Texte",
+        "save": "Enregistrer le style",
+        "saved": "Style de l'organisation enregistré"
+      }
     }
   },
   "tours": {
@@ -1549,6 +1911,54 @@
       "tips": {
         "title": "Mettre en pause à tout moment",
         "description": "Fermer ou Échap met ce parcours en pause et mémorise votre place pour le reste du mois. Terminez par Terminé à la dernière étape pour qu’il ne redémarre pas tout seul avant le mois prochain. Rien dans le parcours ne modifie vos données."
+      }
+    },
+    "card-builder": {
+      "welcome": {
+        "title": "Bienvenue dans Cartes",
+        "description": "Cette courte visite présente le créateur de cartes de visite numériques de LORO : la barre d'outils, l'éditeur, l'aperçu en direct et les modèles. Vous pouvez Fermer ou appuyer sur Échap à tout moment pour mettre en pause ; la visite reprend à la même étape à la prochaine ouverture de cette page ce mois-ci."
+      },
+      "toolbar": {
+        "title": "Enregistrer, publier et partager",
+        "description": "Annuler et Rétablir parcourent vos modifications. Enregistrer sauvegarde la carte, et les changements sont aussi enregistrés automatiquement toutes les 30 secondes. Publier rend la carte accessible via son lien public, et Partager copie ou envoie ce lien une fois la carte publiée. Toutes ouvre la liste de vos cartes. Réinitialiser réapplique le style de l'organisation à cette carte."
+      },
+      "editor": {
+        "title": "Modifiez vos informations",
+        "description": "Utilisez le panneau de l'éditeur pour changer votre nom, vos coordonnées, vos liens, vos images et les options de design. Choisissez une section pour la modifier. Rien n'est visible des visiteurs tant que vous n'avez pas enregistré et publié la carte."
+      },
+      "preview": {
+        "title": "Aperçu en direct",
+        "description": "L'aperçu montre la carte telle que les visiteurs la verront et se met à jour pendant que vous saisissez. Basculez entre la vue mobile et la vue ordinateur au-dessus de la carte pour vérifier les deux mises en page."
+      },
+      "templates": {
+        "title": "Choisissez un modèle",
+        "description": "Les modèles changent la mise en page et le style de la carte en un clic. Vos informations restent inchangées. Vous pouvez annuler un changement de modèle depuis la barre d'outils."
+      },
+      "tips": {
+        "title": "Pause à tout moment",
+        "description": "Fermer ou Échap met la visite en pause et mémorise votre position jusqu'à la fin du mois. Terminez avec Terminé à la dernière étape pour qu'elle ne redémarre pas avant le mois prochain. La visite elle-même ne modifie pas votre carte."
+      }
+    },
+    "cards-list": {
+      "welcome": {
+        "title": "Bienvenue dans Cartes numériques",
+        "description": "Cette courte visite présente la liste des cartes dans LORO : où créer une carte et comment ouvrir, partager ou dupliquer celles que vous avez. Vous pouvez Fermer ou appuyer sur Échap à tout moment pour mettre en pause ; la visite reprend à la même étape à la prochaine ouverture de cette page ce mois-ci."
+      },
+      "header": {
+        "title": "Cartes numériques",
+        "description": "Cette page liste votre carte personnelle et les éventuelles cartes supplémentaires de l'organisation. Les cartes publiées apparaissent comme les visiteurs les verront. Ma carte vous ramène à l'éditeur de votre carte personnelle."
+      },
+      "create": {
+        "title": "Créer une carte",
+        "description": "Saisissez un nom et choisissez Créer une carte pour en ajouter une autre. Elle démarre en brouillon avec le style de l'organisation. Personne ne la voit tant que vous ne la publiez pas depuis l'éditeur."
+      },
+      "content": {
+        "title": "Ouvrir, partager ou dupliquer",
+        "description": "Les cartes publiées s'affichent avec un aperçu. Les brouillons sont listés en dessous. Ouvrir modifie une carte, Partager copie ou envoie le lien public d'une carte publiée, et Dupliquer crée une copie d'un brouillon. Les cartes personnalisées peuvent aussi être supprimées."
+      },
+      "tips": {
+        "title": "Pause à tout moment",
+        "description": "Fermer ou Échap met la visite en pause et mémorise votre position jusqu'à la fin du mois. Terminez avec Terminé à la dernière étape pour qu'elle ne redémarre pas avant le mois prochain. La visite elle-même ne modifie pas vos cartes."
       }
     },
     "approvals": {
@@ -2518,6 +2928,14 @@
         "iot": {
           "title": "IoT",
           "description": "IoT is the connected-device and telemetry area for roles that can see it. Use it for device status and related monitoring. Ordinary asset records stay under Assets."
+        },
+        "iot-cameras": {
+          "title": "Cameras",
+          "description": "Cameras is the VieW camera admin: live and HD streams, branch mapping, people enrollment, enrollment jobs, and open or close reference images. Use IoT for general devices; use Cameras when you work with VieW camera feeds or edge enrollment."
+        },
+        "card-builder": {
+          "title": "Cards",
+          "description": "Cards is where you build and share your digital business card. Edit and style your personal card, publish it, and open Digital cards to manage additional cards for the organisation. Cards are shared by link and are separate from Leads and Clients records."
         },
         "leads": {
           "title": "Leads",

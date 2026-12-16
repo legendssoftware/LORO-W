@@ -4,21 +4,24 @@ import { useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UserPlus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { Form } from '@/components/ui/form';
 import { StepFormDialog, useStepForm } from '@/components/step-form';
+import { useBranches } from '@/api/hooks/use-branches';
 import {
   useCreateEnrollmentJobMutation,
   useViewBranchesQuery,
   useViewCamerasQuery,
 } from '@/api/hooks/use-view-cameras';
 import {
-  ENROLL_PEOPLE_WIZARD_STEPS,
+  buildEnrollPeopleWizardSteps,
   buildEnrollmentSubject,
-  enrollPeopleWizardSchema,
+  createEnrollPeopleWizardSchema,
   getDefaultEnrollPeopleWizardValues,
   type EnrollPeopleWizardValues,
 } from '@/lib/view-enrollment/schemas';
+import { resolveViewBranchDisplay } from '@/lib/view-branch-display';
 import { StepSubject } from './enroll-people-wizard/step-subject';
 import { StepPhoto } from './enroll-people-wizard/step-photo';
 import { StepBind } from './enroll-people-wizard/step-bind';
@@ -38,8 +41,10 @@ export function EnrollPeopleModal({
   defaultViewCameraId,
   defaultViewBranchId,
 }: EnrollPeopleModalProps) {
+  const { t } = useTranslation('screens');
   const camerasQuery = useViewCamerasQuery({ sync: false, enabled: open });
   const branchesQuery = useViewBranchesQuery(open);
+  const loroBranchesQuery = useBranches({ enabled: open });
   const enroll = useCreateEnrollmentJobMutation();
 
   const cameras = useMemo(
@@ -50,9 +55,34 @@ export function EnrollPeopleModal({
     () => branchesQuery.data ?? [],
     [branchesQuery.data]
   );
+  const loroBranches = useMemo(
+    () => loroBranchesQuery.data ?? [],
+    [loroBranchesQuery.data]
+  );
+
+  const schema = useMemo(
+    () =>
+      createEnrollPeopleWizardSchema({
+        subjectRequired: t('pages.cameras.enroll.errors.subjectRequired'),
+        photoRequired: t('pages.cameras.enroll.errors.photoRequired'),
+        branchRequired: t('pages.cameras.enroll.errors.branchRequired'),
+        cameraRequired: t('pages.cameras.enroll.errors.cameraRequired'),
+      }),
+    [t]
+  );
+  const steps = useMemo(
+    () =>
+      buildEnrollPeopleWizardSteps({
+        subject: t('pages.cameras.enroll.steps.subject'),
+        photo: t('pages.cameras.enroll.steps.photo'),
+        bind: t('pages.cameras.enroll.steps.bind'),
+        review: t('pages.cameras.enroll.steps.review'),
+      }),
+    [t]
+  );
 
   const form = useForm<EnrollPeopleWizardValues>({
-    resolver: zodResolver(enrollPeopleWizardSchema),
+    resolver: zodResolver(schema),
     defaultValues: getDefaultEnrollPeopleWizardValues({
       viewBranchId: defaultViewBranchId ?? '',
       viewCameraId: defaultViewCameraId ?? '',
@@ -61,7 +91,7 @@ export function EnrollPeopleModal({
   });
   const nav = useStepForm({
     form,
-    steps: ENROLL_PEOPLE_WIZARD_STEPS,
+    steps,
     mode: 'create',
   });
 
@@ -84,32 +114,31 @@ export function EnrollPeopleModal({
   }, [open, defaultViewBranchId, defaultViewCameraId, form]);
 
   const branchOptions = useMemo(() => {
-    const fromApi = viewBranches.map((b) => ({
-      value: b.id,
-      label: b.name?.trim() || b.id,
-    }));
-    const fromCams = new Map<string, string>();
+    const ids = new Set<string>();
+    for (const b of viewBranches) ids.add(b.id);
     for (const cam of cameras) {
-      if (!cam.viewBranchId) continue;
-      if (!fromCams.has(cam.viewBranchId)) {
-        fromCams.set(cam.viewBranchId, cam.viewBranchId);
-      }
+      if (cam.viewBranchId) ids.add(cam.viewBranchId);
     }
-    for (const [id, label] of fromCams) {
-      if (!fromApi.some((b) => b.value === id)) {
-        fromApi.push({ value: id, label });
-      }
-    }
-    return fromApi;
-  }, [viewBranches, cameras]);
+    return Array.from(ids).map((id) => {
+      const display = resolveViewBranchDisplay(id, loroBranches, viewBranches);
+      return {
+        value: id,
+        label: display.label,
+        flag: display.flag,
+      };
+    });
+  }, [viewBranches, cameras, loroBranches]);
 
   const watched = useWatch({ control: form.control });
   const values: EnrollPeopleWizardValues = {
     ...getDefaultEnrollPeopleWizardValues(),
     ...watched,
   };
-  const branchLabel =
-    branchOptions.find((b) => b.value === values.viewBranchId)?.label ?? '';
+  const selectedBranchOption = branchOptions.find(
+    (b) => b.value === values.viewBranchId
+  );
+  const branchLabel = selectedBranchOption?.label ?? '';
+  const branchFlag = selectedBranchOption?.flag;
   const cameraLabel = (() => {
     const cam = cameras.find((c) => c.viewCameraId === values.viewCameraId);
     if (!cam) return '';
@@ -132,7 +161,9 @@ export function EnrollPeopleModal({
       onOpenChange(false);
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Failed to queue enrollment';
+        err instanceof Error
+          ? err.message
+          : t('pages.cameras.enroll.queueFailed');
       toast.error(message);
     }
   }
@@ -145,12 +176,12 @@ export function EnrollPeopleModal({
         open={open}
         onOpenChange={onOpenChange}
         icon={UserPlus}
-        title="Enroll Person"
-        description="Enroll a subject for local CompreFace edge recognition"
+        title={t('pages.cameras.enroll.title')}
+        description={t('pages.cameras.enroll.description')}
         nav={nav}
         onSubmit={form.handleSubmit(handleSubmit, nav.handleInvalid)}
         isPending={isPending}
-        submitLabel="Queue enroll"
+        submitLabel={t('pages.cameras.enroll.submit')}
         bodyClassName="min-h-[320px]"
       >
         {nav.step === 0 && <StepSubject control={form.control} />}
@@ -176,6 +207,7 @@ export function EnrollPeopleModal({
           <StepReview
             values={values}
             branchLabel={branchLabel}
+            branchFlag={branchFlag}
             cameraLabel={cameraLabel}
           />
         )}

@@ -60,6 +60,22 @@ export interface ViewEnrollmentJob {
   appliedAt?: string | null;
 }
 
+export type SceneBaselineKind = 'door_closed' | 'door_open';
+
+export interface ViewSceneBaseline {
+  id: string;
+  branchId: string;
+  cameraId: string;
+  kind: SceneBaselineKind | string;
+  filePath: string;
+  sourceEventId?: string | null;
+  width?: number | null;
+  height?: number | null;
+  createdAt: string;
+  updatedAt: string;
+  imageUrl?: string | null;
+}
+
 export interface ViewBindResponse {
   token: string;
   branchId: string;

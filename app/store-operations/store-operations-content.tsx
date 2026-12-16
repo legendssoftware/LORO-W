@@ -19,6 +19,7 @@ import {
   Search,
 } from 'lucide-react';
 import { useSessionSync, useStoreOperationsDashboard, useStoreViewDayDetail, useTokenReady } from '@/api/hooks';
+import { useCreateBaselineFromEventMutation } from '@/api/hooks/use-view-cameras';
 import { getBranchDisplayLabel } from '@/api/types/branch';
 import type { StoreOperationsStore, StoreViewDayDetail, ViewDayEvent } from '@/api/types/store-operations';
 import {
@@ -1336,12 +1337,18 @@ function ViewEventCard({
   compact?: boolean;
   accent?: 'open' | 'close' | 'default';
 }) {
+  const { t } = useTranslation('screens');
+  const setBaseline = useCreateBaselineFromEventMutation();
   const borderClass =
     accent === 'open'
       ? 'border-emerald-500'
       : accent === 'close'
         ? 'border-red-500'
         : 'border-border';
+  const baselineKind =
+    accent === 'close' ? 'door_closed' : accent === 'open' ? 'door_open' : null;
+  const canSetBaseline =
+    Boolean(event?.id && event.snapshot) && baselineKind != null && !compact;
 
   return (
     <div className={cn('overflow-hidden rounded-xl border bg-card', borderClass)}>
@@ -1395,6 +1402,22 @@ function ViewEventCard({
             <span className="text-muted-foreground">Event id: </span>
             {event.id}
           </p>
+        ) : null}
+        {canSetBaseline && event && baselineKind ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="mt-2 h-8 w-full"
+            disabled={setBaseline.isPending}
+            onClick={() =>
+              setBaseline.mutate({ eventId: event.id, kind: baselineKind })
+            }
+          >
+            {baselineKind === 'door_closed'
+              ? t('pages.cameras.baselines.setClose')
+              : t('pages.cameras.baselines.setOpen')}
+          </Button>
         ) : null}
       </div>
     </div>
