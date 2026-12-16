@@ -2,17 +2,31 @@ import { z } from 'zod';
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
-export const enrollPeopleWizardSchema = z.object({
-  subject: z.string().trim().min(1, 'Subject name is required'),
-  employeeCode: z.string().trim().optional().nullable(),
-  imageBase64: z.string().min(1, 'A facial photo is required'),
-  imageFileName: z.string().optional().nullable(),
-  imageSizeLabel: z.string().optional().nullable(),
-  viewBranchId: z.string().min(1, 'Select a branch'),
-  viewCameraId: z.string().min(1, 'Select a camera'),
-});
+/** Localized validation messages injected by the caller (keeps this module free of i18n). */
+export interface EnrollPeopleValidationMessages {
+  subjectRequired: string;
+  photoRequired: string;
+  branchRequired: string;
+  cameraRequired: string;
+}
 
-export type EnrollPeopleWizardValues = z.infer<typeof enrollPeopleWizardSchema>;
+export function createEnrollPeopleWizardSchema(
+  messages: EnrollPeopleValidationMessages
+) {
+  return z.object({
+    subject: z.string().trim().min(1, messages.subjectRequired),
+    employeeCode: z.string().trim().optional().nullable(),
+    imageBase64: z.string().min(1, messages.photoRequired),
+    imageFileName: z.string().optional().nullable(),
+    imageSizeLabel: z.string().optional().nullable(),
+    viewBranchId: z.string().min(1, messages.branchRequired),
+    viewCameraId: z.string().min(1, messages.cameraRequired),
+  });
+}
+
+export type EnrollPeopleWizardValues = z.infer<
+  ReturnType<typeof createEnrollPeopleWizardSchema>
+>;
 
 export const ENROLL_PEOPLE_STEP_FIELDS: (keyof EnrollPeopleWizardValues)[][] = [
   ['subject', 'employeeCode'],
@@ -21,20 +35,20 @@ export const ENROLL_PEOPLE_STEP_FIELDS: (keyof EnrollPeopleWizardValues)[][] = [
   [],
 ];
 
-export const ENROLL_PEOPLE_STEP_LABELS = [
-  'Subject Details',
-  'Photo Upload',
-  'Camera & Branch Bind',
-  'Review & Confirm',
-] as const;
+export const ENROLL_PEOPLE_STEP_IDS = ['subject', 'photo', 'bind', 'review'] as const;
 
-export const ENROLL_PEOPLE_WIZARD_STEPS = ENROLL_PEOPLE_STEP_LABELS.map(
-  (label, index) => ({
-    id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-    label,
+export type EnrollPeopleStepId = (typeof ENROLL_PEOPLE_STEP_IDS)[number];
+
+/** Builds wizard steps with caller-supplied (localized) labels. */
+export function buildEnrollPeopleWizardSteps(
+  labels: Record<EnrollPeopleStepId, string>
+) {
+  return ENROLL_PEOPLE_STEP_IDS.map((id, index) => ({
+    id,
+    label: labels[id],
     fields: ENROLL_PEOPLE_STEP_FIELDS[index] ?? [],
-  })
-);
+  }));
+}
 
 export function getDefaultEnrollPeopleWizardValues(
   defaults?: Partial<EnrollPeopleWizardValues>
@@ -64,13 +78,16 @@ export function formatImageSizeLabel(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function isAllowedEnrollmentImage(file: File): string | null {
+export type EnrollmentImageError = 'type' | 'size';
+
+/** Returns an error code (mapped to localized copy by the caller) or null when the file is acceptable. */
+export function isAllowedEnrollmentImage(file: File): EnrollmentImageError | null {
   const type = file.type.toLowerCase();
   if (type !== 'image/jpeg' && type !== 'image/jpg' && type !== 'image/png') {
-    return 'Only JPG and PNG images are allowed.';
+    return 'type';
   }
   if (file.size > MAX_PHOTO_BYTES) {
-    return 'Photo must be 5MB or smaller.';
+    return 'size';
   }
   return null;
 }

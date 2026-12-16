@@ -1049,6 +1049,102 @@ const PAGE_TOURS: Record<string, PageTourConfig> = {
     ],
     { required: ['projects-page-header', 'projects-create', 'projects-filters', 'projects-grid'] },
   ),
+  '/card-builder': defineTour(
+    '/card-builder',
+    'loro-page-tour-card-builder-v3',
+    [
+      {
+        anchor: 'card-builder-toolbar',
+        titleKey: 'tours.card-builder.welcome.title',
+        descriptionKey: 'tours.card-builder.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'card-builder-toolbar',
+        titleKey: 'tours.card-builder.toolbar.title',
+        descriptionKey: 'tours.card-builder.toolbar.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'card-builder-editor',
+        titleKey: 'tours.card-builder.editor.title',
+        descriptionKey: 'tours.card-builder.editor.description',
+        side: 'right',
+        align: 'start',
+        optional: true,
+      },
+      {
+        anchor: 'card-builder-preview',
+        titleKey: 'tours.card-builder.preview.title',
+        descriptionKey: 'tours.card-builder.preview.description',
+        side: 'bottom',
+        align: 'center',
+      },
+      {
+        anchor: 'card-builder-templates',
+        titleKey: 'tours.card-builder.templates.title',
+        descriptionKey: 'tours.card-builder.templates.description',
+        side: 'left',
+        align: 'start',
+        optional: true,
+      },
+      {
+        anchor: 'card-builder-preview',
+        titleKey: 'tours.card-builder.tips.title',
+        descriptionKey: 'tours.card-builder.tips.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+    ],
+    { required: ['card-builder-toolbar', 'card-builder-preview'] },
+  ),
+  '/card-builder/cards': defineTour(
+    '/card-builder/cards',
+    'loro-page-tour-cards-list-v3',
+    [
+      {
+        anchor: 'cards-list-page-header',
+        titleKey: 'tours.cards-list.welcome.title',
+        descriptionKey: 'tours.cards-list.welcome.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'cards-list-page-header',
+        titleKey: 'tours.cards-list.header.title',
+        descriptionKey: 'tours.cards-list.header.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'cards-list-create',
+        titleKey: 'tours.cards-list.create.title',
+        descriptionKey: 'tours.cards-list.create.description',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        anchor: 'cards-list-content',
+        titleKey: 'tours.cards-list.content.title',
+        descriptionKey: 'tours.cards-list.content.description',
+        side: 'top',
+        align: 'center',
+        optional: true,
+      },
+      {
+        anchor: 'cards-list-content',
+        titleKey: 'tours.cards-list.tips.title',
+        descriptionKey: 'tours.cards-list.tips.description',
+        side: 'top',
+        align: 'start',
+        optional: true,
+      },
+    ],
+    { required: ['cards-list-page-header', 'cards-list-create'] },
+  ),
   '/account': defineTour(
     '/account',
     'loro-page-tour-account-v3',
@@ -1129,9 +1225,15 @@ export function arePageTourTargetsReady(config: PageTourConfig): boolean {
   return config.settled.some((selector) => document.querySelector(selector) !== null);
 }
 
+/** An anchor that exists but has no layout box (for example `display: none` below a breakpoint) cannot be highlighted. */
+function isAnchorVisible(selector: string): boolean {
+  const node = document.querySelector(selector);
+  return node !== null && node.getClientRects().length > 0;
+}
+
 export function buildPageTourSteps(config: PageTourConfig, t: TFunction): DriveStep[] {
   return config.steps
-    .filter((step) => !step.optional || document.querySelector(anchor(step.anchor)) !== null)
+    .filter((step) => !step.optional || isAnchorVisible(anchor(step.anchor)))
     .map((step) => ({
       element: anchor(step.anchor),
       popover: {

@@ -1182,6 +1182,368 @@
       "submitSuccess": "Profile submitted successfully",
       "submitFailed": "Failed to submit profile",
       "fixErrors": "Please fix the highlighted fields"
+    },
+    "cameras": {
+      "page": {
+        "title": "Cameras",
+        "description": "VieW hardware admin — live streams, branch mapping, and people enrollment.",
+        "summary": "{{total}} cameras · {{online}} online · {{offline}} offline"
+      },
+      "actions": {
+        "devices": "Devices",
+        "syncFromView": "Sync from VieW",
+        "branchMap": "Branch map",
+        "enrollmentJobs": "Enrollment jobs",
+        "enrollPeople": "Enroll People"
+      },
+      "list": {
+        "emptyNone": "No cameras mirrored yet. Sync from VieW after branches are mapped.",
+        "emptyFiltered": "No cameras match your filters."
+      },
+      "filters": {
+        "online": "Online",
+        "offline": "Offline",
+        "allStatus": "All status",
+        "searchStatus": "Search status…",
+        "noStatus": "No status found",
+        "allBranches": "All branches",
+        "searchBranches": "Search branches…",
+        "noBranch": "No branch found",
+        "clearStatus": "Clear status filter",
+        "clearBranch": "Clear branch filter",
+        "searchPlaceholder": "Search by name, MAC, or IP",
+        "clearSearch": "Clear search",
+        "filter": "Filter",
+        "title": "Filters",
+        "description": "Filter cameras by status and branch."
+      },
+      "card": {
+        "ip": "IP: {{value}}",
+        "branch": "Branch: {{label}}",
+        "rtspOn": "RTSP on",
+        "rtspDown": "RTSP down",
+        "srtOn": "SRT on",
+        "srtOff": "SRT off"
+      },
+      "detail": {
+        "displayName": "Display name",
+        "displayNamePlaceholder": "Front entrance",
+        "save": "Save",
+        "rtspHealthy": "RTSP: healthy",
+        "rtspDown": "RTSP: down",
+        "srtConnected": "SRT: connected",
+        "srtOff": "SRT: off",
+        "ip": "IP: {{value}}",
+        "mac": "MAC: {{value}}",
+        "liveFeed": "Live Feed",
+        "requestHd": "Request HD",
+        "noPlayback": "No playback URLs yet — sync cameras while VieW MediaMTX is reachable."
+      },
+      "branchAdmin": {
+        "title": "Branch map & agent bind",
+        "description": "Create VieW branches, map them to LORO, and bind an edge agent token.",
+        "createLabel": "Create VieW branch",
+        "createPlaceholder": "denver",
+        "create": "Create",
+        "mapLabel": "Map LORO branch → VieW",
+        "selectLoro": "Select LORO branch",
+        "searchLoro": "Search LORO branches…",
+        "selectView": "Select VieW branch (or clear)",
+        "searchView": "Search VieW branches…",
+        "noView": "No VieW branches found",
+        "saveMap": "Save map",
+        "bindToken": "Bind agent token",
+        "tokenNotice": "Agent token (copy once): {{token}}"
+      },
+      "detailPage": {
+        "notFound": "Camera not found. Sync from VieW or return to the camera list."
+      },
+      "people": {
+        "title": "Enrolled people",
+        "noBranch": "This camera has no VieW branch mapped yet.",
+        "description": "Faces applied by the branch edge agent on local CompreFace. Use Enroll People to queue a new subject.",
+        "manageJobs": "Manage jobs",
+        "none": "No enrolled people yet.",
+        "faces": "{{count}} faces",
+        "remove": "Remove",
+        "recentJobs": "Recent jobs",
+        "viewAll": "View all"
+      },
+      "jobs": {
+        "action": {
+          "enroll": "enroll",
+          "delete": "delete"
+        },
+        "status": {
+          "pending": "pending",
+          "applied": "applied",
+          "failed": "failed",
+          "cancelled": "cancelled"
+        }
+      },
+      "jobsModal": {
+        "title": "Enrollment jobs",
+        "description": "Review pending, applied, and failed edge enrollment jobs. Cancel pending work or retry failed enrolls when the face image was kept.",
+        "branchLabel": "VieW branch",
+        "selectBranch": "Select branch",
+        "searchBranches": "Search branches…",
+        "noBranches": "No branches found",
+        "refresh": "Refresh",
+        "enrollPeople": "Enroll People",
+        "selectToLoad": "Select a branch to load its enrollment queue.",
+        "loading": "Loading jobs…",
+        "empty": "No enrollment jobs for this branch yet.",
+        "created": "Created {{time}}",
+        "updated": "Updated {{time}}",
+        "cancel": "Cancel",
+        "retry": "Retry"
+      },
+      "baselines": {
+        "title": "Scene baselines",
+        "description": "Store a closing (or opening) door reference image. The AI compares later scenes against these references to recognise open and closed states more reliably.",
+        "kindLabel": "Baseline kind",
+        "kind": {
+          "door_closed": "Door closed",
+          "door_open": "Door open"
+        },
+        "searchKinds": "Search kinds…",
+        "noKinds": "No kinds",
+        "upload": "Upload reference image",
+        "loading": "Loading baselines…",
+        "empty": "No baselines yet. Upload here or set one from a Store Ops open/close event.",
+        "alt": "{{kind}} baseline",
+        "storedAt": "Stored at {{path}} (preview available for gs:// paths)",
+        "readError": "Failed to read file",
+        "setClose": "Set as close baseline",
+        "setOpen": "Set as open baseline"
+      },
+      "enroll": {
+        "title": "Enroll Person",
+        "description": "Enroll a subject for local CompreFace edge recognition",
+        "submit": "Queue enroll",
+        "queueFailed": "Failed to queue enrollment",
+        "steps": {
+          "subject": "Subject Details",
+          "photo": "Photo Upload",
+          "bind": "Camera & Branch Bind",
+          "review": "Review & Confirm"
+        },
+        "errors": {
+          "subjectRequired": "Subject name is required",
+          "photoRequired": "A facial photo is required",
+          "branchRequired": "Select a branch",
+          "cameraRequired": "Select a camera",
+          "imageType": "Only JPG and PNG images are allowed.",
+          "imageSize": "Photo must be 5MB or smaller.",
+          "imageRead": "Could not read image"
+        },
+        "subject": {
+          "intro": "Identify the subject for local CompreFace edge recognition.",
+          "nameLabel": "Subject name",
+          "namePlaceholder": "Jane Doe",
+          "codeLabel": "Subject ID / Employee code (optional)",
+          "codePlaceholder": "e.g. EMP-2024"
+        },
+        "photo": {
+          "intro": "Upload a clear, front-facing headshot. JPG or PNG up to 5MB.",
+          "label": "Facial photo",
+          "drop": "Drag & drop photo here or click to browse.",
+          "hint": "JPG, PNG up to 5MB. Clear, front-facing headshot recommended.",
+          "remove": "Remove photo"
+        },
+        "bind": {
+          "intro": "Bind enrollment to a VieW branch and associated camera. The edge agent for that branch will apply the face to local CompreFace.",
+          "branchLabel": "Select branch",
+          "branchPlaceholder": "Select branch",
+          "searchBranches": "Search branches…",
+          "noBranches": "No branches found",
+          "cameraLabel": "Associated camera",
+          "cameraPlaceholder": "Select camera",
+          "searchCameras": "Search cameras…",
+          "noCameras": "No cameras for this branch"
+        },
+        "review": {
+          "intro": "Confirm details. Queuing enroll will send this job to the branch edge agent for local CompreFace.",
+          "subject": "Subject",
+          "employeeCode": "Employee code",
+          "branch": "Branch",
+          "camera": "Camera",
+          "photo": "Photo",
+          "attached": "Attached"
+        }
+      }
+    },
+    "cardBuilder": {
+      "toolbar": {
+        "undo": "Undo",
+        "redo": "Redo",
+        "save": "Save",
+        "saving": "Saving…",
+        "publish": "Publish",
+        "unpublish": "Unpublish",
+        "share": "Share",
+        "all": "All",
+        "reset": "Reset",
+        "default": "Default"
+      },
+      "tabs": {
+        "preview": "Preview",
+        "edit": "Edit details",
+        "templates": "Templates"
+      },
+      "preview": {
+        "aria": "Live card preview",
+        "crumbRoot": "MY CARDS",
+        "crumbCurrent": "MY DIGITAL CARD",
+        "title": "Live preview",
+        "live": "LIVE",
+        "subtitle": "Your card, just as the world will see it.",
+        "mobileAria": "Mobile preview",
+        "desktopAria": "Desktop preview",
+        "mobileView": "Mobile view",
+        "desktopView": "Desktop view",
+        "realTime": "Changes appear in real time"
+      },
+      "panels": {
+        "collapseEditor": "Collapse editor panel",
+        "expandEditor": "Expand editor panel",
+        "collapseTemplates": "Collapse templates panel",
+        "expandTemplates": "Expand templates panel"
+      },
+      "messages": {
+        "loadFailed": "Could not load this card.",
+        "loading": "Loading your card…",
+        "autoSaved": "Card auto-saved",
+        "autoSaveFailed": "Auto-save failed",
+        "saved": "Card saved",
+        "published": "Card published",
+        "unpublished": "Card unpublished",
+        "publishFirst": "Publish the card before sharing it",
+        "linkCopied": "Link copied",
+        "imageSaved": "Image saved",
+        "styleApplied": "Organisation style applied"
+      },
+      "editor": {
+        "eyebrow": "YOUR CARD",
+        "title": "Card details",
+        "subtitle": "Make it yours, down to the details.",
+        "sections": {
+          "personal": "Personal information",
+          "social": "Social media",
+          "design": "Design & appearance",
+          "images": "Profile & background",
+          "actions": "Contact buttons",
+          "extra": "Additional information"
+        },
+        "fields": {
+          "full_name": "Full name",
+          "job_title": "Job title",
+          "company": "Company",
+          "phone": "Phone",
+          "email": "Email",
+          "address": "Address",
+          "bio": "Bio"
+        },
+        "cardName": "Card name",
+        "profilePhoto": "Profile photo",
+        "companyLogo": "Company logo",
+        "backgroundImage": "Background image",
+        "socialIntro": "Add the places people can find you.",
+        "socialPlatform": "Social platform",
+        "platformUrl": "{{platform}} URL",
+        "moveSocialUp": "Move social link up",
+        "moveSocialDown": "Move social link down",
+        "removeSocial": "Remove social link",
+        "addSocial": "Add social link",
+        "designIntro": "Set the tone for the selected template.",
+        "usePrimary": "Use {{color}} as the primary colour",
+        "colors": {
+          "primaryColor": "Primary colour",
+          "secondaryColor": "Secondary colour",
+          "backgroundColor": "Background colour",
+          "textColor": "Text colour",
+          "accentColor": "Accent colour"
+        },
+        "typography": "Typography",
+        "fontUrbanist": "Urbanist (app font)",
+        "fontSize": "Font size",
+        "borderRadius": "Border radius",
+        "shadow": "Shadow intensity",
+        "resetConfirm": "Reset this template to its original design?",
+        "resetDesign": "Reset design",
+        "pattern": "Background pattern",
+        "patterns": {
+          "none": "None",
+          "lines": "Lines",
+          "dots": "Dots"
+        },
+        "imagePosition": "Image position",
+        "actionsIntro": "Choose what people can do from your card.",
+        "actions": {
+          "save": "Save contact",
+          "call": "Call",
+          "email": "Email",
+          "whatsapp": "WhatsApp",
+          "website": "Website",
+          "share": "Share"
+        },
+        "moveActionUp": "Move {{label}} up",
+        "moveActionDown": "Move {{label}} down",
+        "businessHours": "Business hours",
+        "companyWebsite": "Company website",
+        "setInOrgSettings": "Set in organisation settings",
+        "companyDescription": "Company description",
+        "services": "Services",
+        "additionalLink": "Additional link",
+        "fileTypes": "PNG, JPG or WEBP",
+        "upload": "Upload"
+      },
+      "templates": {
+        "eyebrow": "MAKE IT YOURS",
+        "title": "Templates",
+        "subtitle": "A little inspiration to get you started.",
+        "explore": "EXPLORE TEMPLATES",
+        "tipBold": "Make it your own.",
+        "tipBody": "Every template is fully customisable. Pick one, then adjust the details on the left.",
+        "standard": {
+          "name": "Standard",
+          "description": "Portrait, role & contacts"
+        }
+      },
+      "list": {
+        "title": "Digital cards",
+        "subtitle": "Published cards appear as visitors will see them.",
+        "myCard": "My card",
+        "newCardName": "New card name",
+        "create": "Create card",
+        "loading": "Loading cards…",
+        "loadFailed": "Could not load cards.",
+        "empty": "No cards yet.",
+        "published": "Published",
+        "drafts": "Drafts",
+        "kindPublished": "{{kind}} · Published",
+        "kindDraft": "{{kind}} · Draft",
+        "kindPersonal": "Personal",
+        "kindCustom": "Custom",
+        "open": "Open",
+        "share": "Share",
+        "duplicate": "Duplicate",
+        "delete": "Delete"
+      },
+      "style": {
+        "title": "Organisation card style",
+        "description": "New personal and custom cards start from this style. Existing cards stay as they are until someone resets them.",
+        "ownersOnly": "Only owners and admins can change the organisation style.",
+        "loading": "Loading organisation style…",
+        "loadFailed": "Could not load the organisation style.",
+        "primary": "Primary",
+        "secondary": "Secondary",
+        "accent": "Accent",
+        "background": "Background",
+        "text": "Text",
+        "save": "Save style",
+        "saved": "Organisation style saved"
+      }
     }
   },
   "tours": {
@@ -1631,6 +1993,54 @@
       "tips": {
         "title": "Pause anytime",
         "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your data."
+      }
+    },
+    "card-builder": {
+      "welcome": {
+        "title": "Welcome to Cards",
+        "description": "This short walkthrough shows how the digital card builder works in LORO: the toolbar, the editor, the live preview, and templates. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "toolbar": {
+        "title": "Save, publish, and share",
+        "description": "Undo and Redo step through your edits. Save stores the card, and changes are also auto-saved every 30 seconds. Publish makes the card live at its public link, and Share copies or sends that link once the card is published. All opens your list of cards. Reset reapplies the organisation style to this card."
+      },
+      "editor": {
+        "title": "Edit your details",
+        "description": "Use the editor panel to change your name, contact fields, links, images, and design options. Pick a section to edit it. Nothing reaches visitors until you save and publish the card."
+      },
+      "preview": {
+        "title": "Live preview",
+        "description": "The preview shows your card as visitors will see it and updates as you type. Switch between mobile and desktop view above the card to check both layouts."
+      },
+      "templates": {
+        "title": "Choose a template",
+        "description": "Templates change the layout and styling of the card in one click. Your details stay as they are. You can undo a template change from the toolbar."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your card."
+      }
+    },
+    "cards-list": {
+      "welcome": {
+        "title": "Welcome to Digital cards",
+        "description": "This short walkthrough shows how the cards list works in LORO: where to create a card, and how to open, share, or duplicate the ones you have. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+      },
+      "header": {
+        "title": "Digital cards",
+        "description": "This page lists your personal card and any additional cards for the organisation. Published cards appear as visitors will see them. My card jumps back to the editor for your personal card."
+      },
+      "create": {
+        "title": "Create a card",
+        "description": "Type a name and choose Create card to add another card. It starts from the organisation style as a draft. It is not visible to anyone until you publish it from the editor."
+      },
+      "content": {
+        "title": "Open, share, or duplicate",
+        "description": "Published cards are shown with a preview. Drafts are listed below them. Open edits a card, Share copies or sends the public link for a published card, and Duplicate makes a copy of a draft. Custom cards can also be deleted."
+      },
+      "tips": {
+        "title": "Pause anytime",
+        "description": "Close or Esc pauses this tour and remembers your place for the rest of the month. Finish with Done on the last step so it will not auto-start again until next month. Nothing in the tour itself changes your cards."
       }
     },
     "approvals": {
@@ -2600,6 +3010,14 @@
         "iot": {
           "title": "IoT",
           "description": "IoT is the connected-device and telemetry area for roles that can see it. Use it for device status and related monitoring. Ordinary asset records stay under Assets."
+        },
+        "iot-cameras": {
+          "title": "Cameras",
+          "description": "Cameras is the VieW camera admin: live and HD streams, branch mapping, people enrollment, enrollment jobs, and open or close reference images. Use IoT for general devices; use Cameras when you work with VieW camera feeds or edge enrollment."
+        },
+        "card-builder": {
+          "title": "Cards",
+          "description": "Cards is where you build and share your digital business card. Edit and style your personal card, publish it, and open Digital cards to manage additional cards for the organisation. Cards are shared by link and are separate from Leads and Clients records."
         },
         "leads": {
           "title": "Leads",

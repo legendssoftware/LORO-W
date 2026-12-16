@@ -1,6 +1,7 @@
 'use client';
 
 import type { Control } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import {
   FormControl,
   FormField,
@@ -16,19 +17,20 @@ export function StepSubject({
 }: {
   control: Control<EnrollPeopleWizardValues>;
 }) {
+  const { t } = useTranslation('screens');
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Identify the subject for local CompreFace edge recognition.
+        {t('pages.cameras.enroll.subject.intro')}
       </p>
       <FormField
         control={control}
         name="subject"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Subject name</FormLabel>
+            <FormLabel>{t('pages.cameras.enroll.subject.nameLabel')}</FormLabel>
             <FormControl>
-              <Input {...field} placeholder="Jane Doe" autoComplete="name" />
+              <Input {...field} placeholder={t('pages.cameras.enroll.subject.namePlaceholder')} autoComplete="name" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -39,13 +41,13 @@ export function StepSubject({
         name="employeeCode"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Subject ID / Employee code (optional)</FormLabel>
+            <FormLabel>{t('pages.cameras.enroll.subject.codeLabel')}</FormLabel>
             <FormControl>
               <Input
                 {...field}
                 value={field.value ?? ''}
                 onChange={(e) => field.onChange(e.target.value || null)}
-                placeholder="e.g. EMP-2024"
+                placeholder={t('pages.cameras.enroll.subject.codePlaceholder')}
               />
             </FormControl>
             <FormMessage />

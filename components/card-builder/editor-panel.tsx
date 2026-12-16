@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, ChevronDown, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,23 +11,12 @@ import { CARD_FONTS, CARD_PATTERNS, LINK_PLATFORMS, type DigitalCardView } from 
 import { designForTemplate } from '@/components/card-builder/card-templates';
 import { cn } from '@/lib/utils';
 
-const SECTIONS = [
-  'Personal information',
-  'Social media',
-  'Design & appearance',
-  'Profile & background',
-  'Contact buttons',
-  'Additional information',
-] as const;
+/** Section ids double as translation keys (`pages.cardBuilder.editor.sections.<id>`). */
+const SECTIONS = ['personal', 'social', 'design', 'images', 'actions', 'extra'] as const;
 
-const PERSONAL_FIELDS = [
-  ['full_name', 'Full name'],
-  ['job_title', 'Job title'],
-  ['company', 'Company'],
-  ['phone', 'Phone'],
-  ['email', 'Email'],
-  ['address', 'Address'],
-] as const;
+const PERSONAL_FIELDS = ['full_name', 'job_title', 'company', 'phone', 'email', 'address'] as const;
+
+const COLOR_KEYS = ['primaryColor', 'secondaryColor', 'backgroundColor', 'textColor', 'accentColor'] as const;
 
 const PALETTE = ['#05d96a', '#293f38', '#283c5c', '#654a46', '#202020', '#8B5CF6'] as const;
 
@@ -68,12 +58,13 @@ function move<T>(items: T[], index: number, direction: number): void {
 
 /** Left-hand editor. Sections match the CardCraft builder; controls write the LORO card draft. */
 export function EditorPanel({ card, section, setSection, update, onUpload }: EditorPanelProps) {
+  const { t } = useTranslation('screens');
   return (
     <aside className="flex h-full min-h-0 w-full flex-col border-border bg-card lg:w-80 lg:border-r">
       <div className="px-5 py-6">
-        <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground">YOUR CARD</p>
-        <h1 className="mt-2 text-xl font-semibold tracking-tight">Card details</h1>
-        <p className="mt-1 text-xs text-muted-foreground">Make it yours, down to the details.</p>
+        <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground">{t('pages.cardBuilder.editor.eyebrow')}</p>
+        <h1 className="mt-2 text-xl font-semibold tracking-tight">{t('pages.cardBuilder.editor.title')}</h1>
+        <p className="mt-1 text-xs text-muted-foreground">{t('pages.cardBuilder.editor.subtitle')}</p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto border-t border-border">
         {SECTIONS.map((name, index) => {
@@ -88,7 +79,7 @@ export function EditorPanel({ card, section, setSection, update, onUpload }: Edi
               >
                 <span className="flex items-center gap-3">
                   <span className="text-[10px] text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
-                  {name}
+                  {t(`pages.cardBuilder.editor.sections.${name}`)}
                 </span>
                 <ChevronDown size={16} className={cn('text-muted-foreground transition-transform', open && 'rotate-180')} />
               </button>
@@ -111,21 +102,22 @@ export function EditorPanel({ card, section, setSection, update, onUpload }: Edi
 }
 
 function PersonalSection({ card, update, onUpload }: Pick<EditorPanelProps, 'card' | 'update' | 'onUpload'>) {
+  const { t } = useTranslation('screens');
   return (
     <>
-      <UploadField label="Profile photo" src={card.assets.profile} onFile={(file) => onUpload('profile', file)} />
+      <UploadField label={t('pages.cardBuilder.editor.profilePhoto')} src={card.assets.profile} onFile={(file) => onUpload('profile', file)} />
       <div className="space-y-1.5">
-        <Label htmlFor="card-name">Card name</Label>
+        <Label htmlFor="card-name">{t('pages.cardBuilder.editor.cardName')}</Label>
         <Input id="card-name" value={card.name} onChange={(event) => update((draft) => { draft.name = event.target.value; })} />
       </div>
-      {PERSONAL_FIELDS.map(([type, label]) => (
+      {PERSONAL_FIELDS.map((type) => (
         <div key={type} className="space-y-1.5">
-          <Label htmlFor={type}>{label}</Label>
+          <Label htmlFor={type}>{t(`pages.cardBuilder.editor.fields.${type}`)}</Label>
           <Input id={type} value={fieldValue(card, type)} onChange={(event) => update((draft) => setField(draft, type, event.target.value))} />
         </div>
       ))}
       <div className="space-y-1.5">
-        <Label htmlFor="bio">Bio</Label>
+        <Label htmlFor="bio">{t('pages.cardBuilder.editor.fields.bio')}</Label>
         <Textarea id="bio" value={fieldValue(card, 'bio')} onChange={(event) => update((draft) => setField(draft, 'bio', event.target.value))} />
       </div>
     </>
@@ -133,15 +125,16 @@ function PersonalSection({ card, update, onUpload }: Pick<EditorPanelProps, 'car
 }
 
 function SocialSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update'>) {
+  const { t } = useTranslation('screens');
   return (
     <>
-      <p className="text-xs text-muted-foreground">Add the places people can find you.</p>
+      <p className="text-xs text-muted-foreground">{t('pages.cardBuilder.editor.socialIntro')}</p>
       {card.links.map((link, index) => (
         <div key={`${link.uid}-${index}`} className="space-y-2 rounded-md border border-border p-2">
           <div className="flex gap-1">
             <select
               className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm"
-              aria-label="Social platform"
+              aria-label={t('pages.cardBuilder.editor.socialPlatform')}
               value={link.platform}
               onChange={(event) => update((draft) => { draft.links[index].platform = event.target.value; })}
             >
@@ -149,12 +142,12 @@ function SocialSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update
                 <option key={platform} value={platform}>{platform}</option>
               ))}
             </select>
-            <IconButton label="Move social link up" onClick={() => update((draft) => move(draft.links, index, -1))}><ArrowUp size={14} /></IconButton>
-            <IconButton label="Move social link down" onClick={() => update((draft) => move(draft.links, index, 1))}><ArrowDown size={14} /></IconButton>
-            <IconButton label="Remove social link" onClick={() => update((draft) => { draft.links.splice(index, 1); })}><Trash2 size={14} /></IconButton>
+            <IconButton label={t('pages.cardBuilder.editor.moveSocialUp')} onClick={() => update((draft) => move(draft.links, index, -1))}><ArrowUp size={14} /></IconButton>
+            <IconButton label={t('pages.cardBuilder.editor.moveSocialDown')} onClick={() => update((draft) => move(draft.links, index, 1))}><ArrowDown size={14} /></IconButton>
+            <IconButton label={t('pages.cardBuilder.editor.removeSocial')} onClick={() => update((draft) => { draft.links.splice(index, 1); })}><Trash2 size={14} /></IconButton>
           </div>
           <Input
-            aria-label={`${link.platform} URL`}
+            aria-label={t('pages.cardBuilder.editor.platformUrl', { platform: link.platform })}
             value={link.url}
             onChange={(event) => update((draft) => { draft.links[index].url = event.target.value; })}
           />
@@ -167,13 +160,14 @@ function SocialSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update
           draft.links.push({ uid: 0, platform: 'linkedin', label: 'LinkedIn', url: 'https://', sortOrder: draft.links.length });
         })}
       >
-        <Plus size={15} /> Add social link
+        <Plus size={15} /> {t('pages.cardBuilder.editor.addSocial')}
       </Button>
     </>
   );
 }
 
 function DesignSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update'>) {
+  const { t } = useTranslation('screens');
   const design = card.design;
   const fontValue = CARD_FONTS.includes(design.fontFamily as (typeof CARD_FONTS)[number])
     ? design.fontFamily
@@ -181,7 +175,7 @@ function DesignSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update
 
   return (
     <>
-      <p className="text-xs text-muted-foreground">Set the tone for the selected template.</p>
+      <p className="text-xs text-muted-foreground">{t('pages.cardBuilder.editor.designIntro')}</p>
       <div className="flex flex-wrap gap-2.5">
         {PALETTE.map((color) => {
           const selected = design.primaryColor.toLowerCase() === color.toLowerCase();
@@ -189,7 +183,7 @@ function DesignSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update
             <button
               key={color}
               type="button"
-              aria-label={`Use ${color} as the primary colour`}
+              aria-label={t('pages.cardBuilder.editor.usePrimary', { color })}
               aria-pressed={selected}
               className={cn(
                 'size-9 rounded-full shadow-sm transition-transform',
@@ -202,21 +196,13 @@ function DesignSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update
         })}
       </div>
       <div className="flex flex-col gap-2">
-        {(
-          [
-            ['primaryColor', 'Primary'],
-            ['secondaryColor', 'Secondary'],
-            ['backgroundColor', 'Background'],
-            ['textColor', 'Text'],
-            ['accentColor', 'Accent'],
-          ] as const
-        ).map(([key, label]) => (
+        {COLOR_KEYS.map((key) => (
           <label
             key={key}
             className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-3 py-2.5"
             htmlFor={`design-${key}`}
           >
-            <span className="text-xs font-medium text-muted-foreground">{label} colour</span>
+            <span className="text-xs font-medium text-muted-foreground">{t(`pages.cardBuilder.editor.colors.${key}`)}</span>
             <span className="flex items-center gap-2.5">
               <span className="relative size-9 overflow-hidden rounded-md shadow-sm ring-1 ring-border">
                 <span className="absolute inset-0" style={{ background: design[key] }} aria-hidden />
@@ -236,7 +222,7 @@ function DesignSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update
         ))}
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="font">Typography</Label>
+        <Label htmlFor="font">{t('pages.cardBuilder.editor.typography')}</Label>
         <select
           id="font"
           className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
@@ -245,48 +231,51 @@ function DesignSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update
         >
           {CARD_FONTS.map((font) => (
             <option key={font} value={font}>
-              {font === 'Urbanist' ? 'Urbanist (app font)' : font}
+              {font === 'Urbanist' ? t('pages.cardBuilder.editor.fontUrbanist') : font}
             </option>
           ))}
         </select>
       </div>
-      <RangeField label="Font size" value={Math.min(18, Math.max(12, design.fontSize))} min={12} max={18} onChange={(value) => update((draft) => { draft.design.fontSize = value; })} />
-      <RangeField label="Border radius" value={design.radius} min={0} max={32} onChange={(value) => update((draft) => { draft.design.radius = value; })} />
-      <RangeField label="Shadow intensity" value={design.shadow} min={0} max={30} onChange={(value) => update((draft) => { draft.design.shadow = value; })} />
+      <RangeField label={t('pages.cardBuilder.editor.fontSize')} value={Math.min(18, Math.max(12, design.fontSize))} min={12} max={18} onChange={(value) => update((draft) => { draft.design.fontSize = value; })} />
+      <RangeField label={t('pages.cardBuilder.editor.borderRadius')} value={design.radius} min={0} max={32} onChange={(value) => update((draft) => { draft.design.radius = value; })} />
+      <RangeField label={t('pages.cardBuilder.editor.shadow')} value={design.shadow} min={0} max={30} onChange={(value) => update((draft) => { draft.design.shadow = value; })} />
       <Button
         type="button"
         variant="outline"
         onClick={() => {
-          if (window.confirm('Reset this template to its original design?')) {
+          if (window.confirm(t('pages.cardBuilder.editor.resetConfirm'))) {
             update((draft) => { draft.design = designForTemplate(draft.design.layout, draft.design); });
           }
         }}
       >
-        <RotateCcw size={14} /> Reset design
+        <RotateCcw size={14} /> {t('pages.cardBuilder.editor.resetDesign')}
       </Button>
     </>
   );
 }
 
 function ImageSection({ card, update, onUpload }: Pick<EditorPanelProps, 'card' | 'update' | 'onUpload'>) {
+  const { t } = useTranslation('screens');
   return (
     <>
-      <UploadField label="Profile photo" src={card.assets.profile} onFile={(file) => onUpload('profile', file)} />
-      <UploadField label="Company logo" src={card.assets.companyLogo} onFile={(file) => onUpload('company_logo', file)} />
-      <UploadField label="Background image" src={card.assets.background} onFile={(file) => onUpload('background', file)} />
+      <UploadField label={t('pages.cardBuilder.editor.profilePhoto')} src={card.assets.profile} onFile={(file) => onUpload('profile', file)} />
+      <UploadField label={t('pages.cardBuilder.editor.companyLogo')} src={card.assets.companyLogo} onFile={(file) => onUpload('company_logo', file)} />
+      <UploadField label={t('pages.cardBuilder.editor.backgroundImage')} src={card.assets.background} onFile={(file) => onUpload('background', file)} />
       <div className="space-y-1.5">
-        <Label htmlFor="pattern">Background pattern</Label>
+        <Label htmlFor="pattern">{t('pages.cardBuilder.editor.pattern')}</Label>
         <select
           id="pattern"
           className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
           value={card.design.pattern}
           onChange={(event) => update((draft) => { draft.design.pattern = event.target.value; })}
         >
-          {CARD_PATTERNS.map((pattern) => <option key={pattern} value={pattern}>{pattern}</option>)}
+          {CARD_PATTERNS.map((pattern) => <option key={pattern} value={pattern}>
+              {t(`pages.cardBuilder.editor.patterns.${pattern.toLowerCase()}`, { defaultValue: pattern })}
+            </option>)}
         </select>
       </div>
       <RangeField
-        label="Image position"
+        label={t('pages.cardBuilder.editor.imagePosition')}
         value={card.design.backgroundPosition}
         min={0}
         max={100}
@@ -297,10 +286,13 @@ function ImageSection({ card, update, onUpload }: Pick<EditorPanelProps, 'card' 
 }
 
 function ActionSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update'>) {
+  const { t } = useTranslation('screens');
   return (
     <>
-      <p className="text-xs text-muted-foreground">Choose what people can do from your card.</p>
-      {card.design.actions.map((action, index) => (
+      <p className="text-xs text-muted-foreground">{t('pages.cardBuilder.editor.actionsIntro')}</p>
+      {card.design.actions.map((action, index) => {
+        const actionLabel = t(`pages.cardBuilder.editor.actions.${action.id}`, { defaultValue: action.label });
+        return (
         <div key={action.id} className="flex items-center justify-between gap-2">
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -311,40 +303,42 @@ function ActionSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update
                 if (action.id === 'save') draft.design.showSaveContact = event.target.checked;
               })}
             />
-            {action.label}
+            {actionLabel}
           </label>
           <div className="flex">
-            <IconButton label={`Move ${action.label} up`} onClick={() => update((draft) => move(draft.design.actions, index, -1))}><ArrowUp size={14} /></IconButton>
-            <IconButton label={`Move ${action.label} down`} onClick={() => update((draft) => move(draft.design.actions, index, 1))}><ArrowDown size={14} /></IconButton>
+            <IconButton label={t('pages.cardBuilder.editor.moveActionUp', { label: actionLabel })} onClick={() => update((draft) => move(draft.design.actions, index, -1))}><ArrowUp size={14} /></IconButton>
+            <IconButton label={t('pages.cardBuilder.editor.moveActionDown', { label: actionLabel })} onClick={() => update((draft) => move(draft.design.actions, index, 1))}><ArrowDown size={14} /></IconButton>
           </div>
         </div>
-      ))}
+        );
+      })}
     </>
   );
 }
 
 function ExtraSection({ card, update }: Pick<EditorPanelProps, 'card' | 'update'>) {
+  const { t } = useTranslation('screens');
   const companyWebsite = fieldValue(card, 'website');
   return (
     <>
       <div className="space-y-1.5">
-        <Label>Business hours</Label>
-        <p className="text-sm text-foreground">{card.extras.hours.trim() || 'Set in organisation settings'}</p>
+        <Label>{t('pages.cardBuilder.editor.businessHours')}</Label>
+        <p className="text-sm text-foreground">{card.extras.hours.trim() || t('pages.cardBuilder.editor.setInOrgSettings')}</p>
       </div>
       <div className="space-y-1.5">
-        <Label>Company website</Label>
-        <p className="text-sm text-foreground">{companyWebsite || 'Set in organisation settings'}</p>
+        <Label>{t('pages.cardBuilder.editor.companyWebsite')}</Label>
+        <p className="text-sm text-foreground">{companyWebsite || t('pages.cardBuilder.editor.setInOrgSettings')}</p>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="company-description">Company description</Label>
+        <Label htmlFor="company-description">{t('pages.cardBuilder.editor.companyDescription')}</Label>
         <Textarea id="company-description" value={card.extras.companyDescription} onChange={(event) => update((draft) => { draft.extras.companyDescription = event.target.value; })} />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="services">Services</Label>
+        <Label htmlFor="services">{t('pages.cardBuilder.editor.services')}</Label>
         <Textarea id="services" value={card.extras.services} onChange={(event) => update((draft) => { draft.extras.services = event.target.value; })} />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="extra-link">Additional link</Label>
+        <Label htmlFor="extra-link">{t('pages.cardBuilder.editor.additionalLink')}</Label>
         <Input id="extra-link" value={card.extras.extraLink} onChange={(event) => update((draft) => { draft.extras.extraLink = event.target.value; })} />
       </div>
     </>
@@ -369,6 +363,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
 }
 
 function UploadField({ label, src, onFile }: { label: string; src: string | null; onFile: (file: File) => void }) {
+  const { t } = useTranslation('screens');
   return (
     <div className="flex items-center justify-between gap-2 rounded-md border border-dashed border-border p-2">
       <div className="flex min-w-0 items-center gap-2">
@@ -380,11 +375,11 @@ function UploadField({ label, src, onFile }: { label: string; src: string | null
         )}
         <span className="min-w-0">
           <strong className="block truncate text-xs">{label}</strong>
-          <small className="text-[10px] text-muted-foreground">PNG, JPG or WEBP</small>
+          <small className="text-[10px] text-muted-foreground">{t('pages.cardBuilder.editor.fileTypes')}</small>
         </span>
       </div>
       <Label className="cursor-pointer rounded-md border border-border px-2 py-1 text-[11px] font-medium">
-        Upload
+        {t('pages.cardBuilder.editor.upload')}
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp"

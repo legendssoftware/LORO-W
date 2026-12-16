@@ -7,6 +7,8 @@ import { NAV_SECTION_ORDER, type NavSectionId } from '@/lib/nav-sections';
 /** All sidebar route paths the tour may highlight (staff + client). */
 export const NAVIGATION_TOUR_LINK_PATHS = [
   '/dashboard',
+  // Cards sits directly under Home in the sidebar (no section of its own).
+  '/card-builder',
   '/staff',
   '/wellbeing',
   '/leave',
@@ -24,6 +26,7 @@ export const NAVIGATION_TOUR_LINK_PATHS = [
   '/planning',
   '/geofences',
   '/iot',
+  '/iot/cameras',
   '/leads',
   '/pipeline',
   '/clients',
@@ -67,8 +70,9 @@ export function navLinkSelector(path: string): string {
   return `[data-tour="nav-link-${path}"]`;
 }
 
+/** `/iot/cameras` becomes `iot-cameras` so nested paths stay valid i18n keys. */
 function pathToLinkKey(path: string): string {
-  return path.replace(/^\//, '');
+  return path.replace(/^\//, '').replace(/\//g, '-');
 }
 
 function isPresent(selector: string): boolean {

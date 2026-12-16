@@ -3,6 +3,7 @@
 import * as React from 'react';
 import type { Control, UseFormSetValue } from 'react-hook-form';
 import { Camera, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   FormControl,
   FormField,
@@ -32,6 +33,7 @@ export function StepPhoto({
   imageFileName: string | null | undefined;
   imageSizeLabel: string | null | undefined;
 }) {
+  const { t } = useTranslation('screens');
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = React.useState(false);
 
@@ -45,7 +47,11 @@ export function StepPhoto({
   function readFile(file: File) {
     const error = isAllowedEnrollmentImage(file);
     if (error) {
-      toast.error(error);
+      toast.error(
+        error === 'type'
+          ? t('pages.cameras.enroll.errors.imageType')
+          : t('pages.cameras.enroll.errors.imageSize')
+      );
       return;
     }
     const reader = new FileReader();
@@ -53,7 +59,7 @@ export function StepPhoto({
       const result = String(reader.result || '');
       const b64 = result.includes(',') ? result.split(',')[1] : result;
       if (!b64) {
-        toast.error('Could not read image');
+        toast.error(t('pages.cameras.enroll.errors.imageRead'));
         return;
       }
       setValue('imageBase64', b64, { shouldValidate: true });
@@ -75,14 +81,14 @@ export function StepPhoto({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Upload a clear, front-facing headshot. JPG or PNG up to 5MB.
+        {t('pages.cameras.enroll.photo.intro')}
       </p>
       <FormField
         control={control}
         name="imageBase64"
         render={() => (
           <FormItem>
-            <FormLabel>Facial photo</FormLabel>
+            <FormLabel>{t('pages.cameras.enroll.photo.label')}</FormLabel>
             <FormControl>
               <div
                 role="button"
@@ -115,10 +121,10 @@ export function StepPhoto({
               >
                 <Camera className="size-8 text-muted-foreground" aria-hidden />
                 <p className="text-sm text-muted-foreground">
-                  Drag &amp; drop photo here or click to browse.
+                  {t('pages.cameras.enroll.photo.drop')}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  JPG, PNG up to 5MB. Clear, front-facing headshot recommended.
+                  {t('pages.cameras.enroll.photo.hint')}
                 </p>
                 <input
                   ref={inputRef}
@@ -154,7 +160,7 @@ export function StepPhoto({
             size="icon"
             className="shrink-0"
             onClick={clearPhoto}
-            aria-label="Remove photo"
+            aria-label={t('pages.cameras.enroll.photo.remove')}
           >
             <X className="size-4" />
           </Button>

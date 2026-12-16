@@ -2,13 +2,17 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Building2, RefreshCw, UserPlus } from 'lucide-react';
+import { Building2, ListTodo, RefreshCw, UserPlus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { useBranches } from '@/api/hooks/use-branches';
 import {
   useSyncViewCamerasMutation,
+  useViewBranchesQuery,
   useViewCamerasQuery,
 } from '@/api/hooks/use-view-cameras';
 import { appPageMainClass } from '@/lib/page-shell';
+import { buildViewBranchDisplayMap } from '@/lib/view-branch-display';
 import { cn } from '@/lib/utils';
 import { CameraCard, CameraCardSkeleton } from './components/camera-card';
 import {
@@ -17,13 +21,25 @@ import {
 } from './components/cameras-filters-bar';
 import { BranchAdminPanel } from './components/branch-admin-panel';
 import { EnrollPeopleModal } from './components/enroll-people-modal';
+import { EnrollmentJobsModal } from './components/enrollment-jobs-modal';
 
 export function CamerasContent() {
+  const { t } = useTranslation('screens');
   const camerasQuery = useViewCamerasQuery({ sync: false });
   const syncMutation = useSyncViewCamerasMutation();
+  const loroBranchesQuery = useBranches();
+  const viewBranchesQuery = useViewBranchesQuery(true);
   const cameras = React.useMemo(
     () => camerasQuery.data ?? [],
     [camerasQuery.data]
+  );
+  const loroBranches = React.useMemo(
+    () => loroBranchesQuery.data ?? [],
+    [loroBranchesQuery.data]
+  );
+  const viewBranches = React.useMemo(
+    () => viewBranchesQuery.data ?? [],
+    [viewBranchesQuery.data]
   );
 
   const [search, setSearch] = React.useState('');
@@ -32,20 +48,33 @@ export function CamerasContent() {
   const [branchFilter, setBranchFilter] = React.useState('all');
   const [enrollOpen, setEnrollOpen] = React.useState(false);
   const [branchAdminOpen, setBranchAdminOpen] = React.useState(false);
+  const [jobsOpen, setJobsOpen] = React.useState(false);
+  const [jobsBranchId, setJobsBranchId] = React.useState<string | null>(null);
+
+  const branchDisplayByViewId = React.useMemo(() => {
+    const ids = cameras
+      .map((c) => c.viewBranchId)
+      .filter((id): id is string => Boolean(id));
+    for (const vb of viewBranches) ids.push(vb.id);
+    return buildViewBranchDisplayMap(ids, loroBranches, viewBranches);
+  }, [cameras, loroBranches, viewBranches]);
 
   const branchOptions = React.useMemo(() => {
-    const map = new Map<string, string>();
+    const seen = new Set<string>();
+    const options: { value: string; label: string; flag?: string }[] = [];
     for (const cam of cameras) {
-      if (!cam.viewBranchId) continue;
-      if (!map.has(cam.viewBranchId)) {
-        map.set(cam.viewBranchId, cam.viewBranchId);
-      }
+      if (!cam.viewBranchId || seen.has(cam.viewBranchId)) continue;
+      seen.add(cam.viewBranchId);
+      const display = branchDisplayByViewId.get(cam.viewBranchId);
+      options.push({
+        value: cam.viewBranchId,
+        label: display?.label ?? cam.viewBranchId,
+        flag: display?.flag,
+      });
     }
-    return Array.from(map.entries()).map(([value, label]) => ({
-      value,
-      label,
-    }));
-  }, [cameras]);
+    options.sort((a, b) => a.label.localeCompare(b.label));
+    return options;
+  }, [cameras, branchDisplayByViewId]);
 
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -56,6 +85,10 @@ export function CamerasContent() {
         return false;
       }
       if (!q) return true;
+      const branchLabel =
+        (cam.viewBranchId &&
+          branchDisplayByViewId.get(cam.viewBranchId)?.label) ||
+        '';
       const hay = [
         cam.displayName,
         cam.viewName,
@@ -63,30 +96,38 @@ export function CamerasContent() {
         cam.lastIp,
         cam.viewCameraId,
         cam.viewBranchId,
+        branchLabel,
       ]
         .filter(Boolean)
         .join(' ')
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [cameras, search, onlineFilter, branchFilter]);
+  }, [cameras, search, onlineFilter, branchFilter, branchDisplayByViewId]);
 
   const onlineCount = cameras.filter((c) => c.online).length;
+
+  function openJobsModal(viewBranchId?: string | null) {
+    setJobsBranchId(viewBranchId ?? null);
+    setJobsOpen(true);
+  }
 
   return (
     <div className={cn(appPageMainClass, 'flex min-h-0 flex-col gap-4')}>
       <div className="shrink-0 space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-          Cameras
+          {t('pages.cameras.page.title')}
         </h1>
         <p className="text-sm text-muted-foreground">
-          VieW hardware admin — live streams, branch mapping, and people
-          enrollment.
+          {t('pages.cameras.page.description')}
         </p>
         {cameras.length > 0 ? (
           <p className="text-xs text-muted-foreground">
-            {cameras.length} cameras · {onlineCount} online ·{' '}
-            {cameras.length - onlineCount} offline
+            {t('pages.cameras.page.summary', {
+              total: cameras.length,
+              online: onlineCount,
+              offline: cameras.length - onlineCount,
+            })}
           </p>
         ) : null}
       </div>
@@ -103,7 +144,7 @@ export function CamerasContent() {
           actions={
             <>
               <Button variant="outline" asChild>
-                <Link href="/iot">Devices</Link>
+                <Link href="/iot">{t('pages.cameras.actions.devices')}</Link>
               </Button>
               <Button
                 variant="outline"
@@ -111,14 +152,18 @@ export function CamerasContent() {
                 onClick={() => syncMutation.mutate()}
               >
                 <RefreshCw className="size-4" />
-                Sync from VieW
+                {t('pages.cameras.actions.syncFromView')}
               </Button>
               <Button
                 variant="outline"
                 onClick={() => setBranchAdminOpen(true)}
               >
                 <Building2 className="size-4" />
-                Branch map
+                {t('pages.cameras.actions.branchMap')}
+              </Button>
+              <Button variant="outline" onClick={() => openJobsModal()}>
+                <ListTodo className="size-4" />
+                {t('pages.cameras.actions.enrollmentJobs')}
               </Button>
               <Button
                 className={cn(
@@ -128,7 +173,7 @@ export function CamerasContent() {
                 onClick={() => setEnrollOpen(true)}
               >
                 <UserPlus className="size-4" />
-                Enroll People
+                {t('pages.cameras.actions.enrollPeople')}
               </Button>
             </>
           }
@@ -145,13 +190,21 @@ export function CamerasContent() {
         ) : filtered.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
             {cameras.length === 0
-              ? 'No cameras mirrored yet. Sync from VieW after branches are mapped.'
-              : 'No cameras match your filters.'}
+              ? t('pages.cameras.list.emptyNone')
+              : t('pages.cameras.list.emptyFiltered')}
           </p>
         ) : (
           <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {filtered.map((cam) => (
-              <CameraCard key={cam.viewCameraId} cam={cam} />
+              <CameraCard
+                key={cam.viewCameraId}
+                cam={cam}
+                branchDisplay={
+                  cam.viewBranchId
+                    ? branchDisplayByViewId.get(cam.viewBranchId)
+                    : null
+                }
+              />
             ))}
           </div>
         )}
@@ -161,6 +214,15 @@ export function CamerasContent() {
       <BranchAdminPanel
         open={branchAdminOpen}
         onOpenChange={setBranchAdminOpen}
+      />
+      <EnrollmentJobsModal
+        open={jobsOpen}
+        onOpenChange={setJobsOpen}
+        initialViewBranchId={jobsBranchId}
+        onEnrollPeople={() => {
+          setJobsOpen(false);
+          setEnrollOpen(true);
+        }}
       />
     </div>
   );

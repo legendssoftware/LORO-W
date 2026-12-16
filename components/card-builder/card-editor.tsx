@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-hot-toast';
 import {
   ChevronLeft,
@@ -124,6 +125,7 @@ type WorkspaceMode = 'edit' | 'preview' | 'templates';
  * Below the `lg` breakpoint the same three surfaces switch with tabs.
  */
 export function CardEditor({ uid = null }: CardEditorProps) {
+  const { t } = useTranslation('screens');
   const mine = useMyCard();
   const selected = useCard(uid);
   const source = uid == null ? mine : selected;
@@ -132,7 +134,7 @@ export function CardEditor({ uid = null }: CardEditorProps) {
   const [syncedKey, setSyncedKey] = useState<string | null>(null);
   const [history, setHistory] = useState<DigitalCardView[]>([]);
   const [future, setFuture] = useState<DigitalCardView[]>([]);
-  const [section, setSection] = useState('Personal information');
+  const [section, setSection] = useState('personal');
   const [device, setDevice] = useState<'mobile' | 'desktop'>('mobile');
   const [mode, setMode] = useState<WorkspaceMode>('preview');
   const [leftOpen, setLeftOpen] = useState(true);
@@ -177,10 +179,10 @@ export function CardEditor({ uid = null }: CardEditorProps) {
           setDraft(next);
           setLastSavedSig(nextSig);
           lastSavedSigRef.current = nextSig;
-          toast.success('Card auto-saved');
+          toast.success(t('pages.cardBuilder.messages.autoSaved'));
         })
         .catch(() => {
-          toast.error('Auto-save failed');
+          toast.error(t('pages.cardBuilder.messages.autoSaveFailed'));
         })
         .finally(() => {
           savingRef.current = false;
@@ -188,7 +190,7 @@ export function CardEditor({ uid = null }: CardEditorProps) {
     }, 30_000);
 
     return () => window.clearInterval(timer);
-  }, [draft?.uid, mutations.save]);
+  }, [draft?.uid, mutations.save, t]);
 
   const update = (recipe: (current: DigitalCardView) => void) => {
     if (!draft) return;
@@ -217,10 +219,10 @@ export function CardEditor({ uid = null }: CardEditorProps) {
   };
 
   if (source.isError && !draft) {
-    return <p className="p-6 text-sm text-destructive">Could not load this card.</p>;
+    return <p className="p-6 text-sm text-destructive">{t('pages.cardBuilder.messages.loadFailed')}</p>;
   }
   if (!draft) {
-    return <p className="p-6 text-sm text-muted-foreground">Loading your card…</p>;
+    return <p className="p-6 text-sm text-muted-foreground">{t('pages.cardBuilder.messages.loading')}</p>;
   }
 
   const isDirty = lastSavedSig != null && cardSaveSignature(draft) !== lastSavedSig;
@@ -239,7 +241,7 @@ export function CardEditor({ uid = null }: CardEditorProps) {
       setDraft(next);
       setLastSavedSig(nextSig);
       lastSavedSigRef.current = nextSig;
-      if (!quiet) toast.success('Card saved');
+      if (!quiet) toast.success(t('pages.cardBuilder.messages.saved'));
       return saved;
     } finally {
       savingRef.current = false;
@@ -252,12 +254,14 @@ export function CardEditor({ uid = null }: CardEditorProps) {
     const saved = await mutations.publish.mutateAsync({ uid: draft.uid, isPublished: nextPublished });
     setDraft(cloneCard(saved));
     setLastSavedSig(cardSaveSignature(saved));
-    toast.success(saved.isPublished ? 'Card published' : 'Card unpublished');
+    toast.success(
+      saved.isPublished ? t('pages.cardBuilder.messages.published') : t('pages.cardBuilder.messages.unpublished'),
+    );
   };
 
   const share = async () => {
     if (!draft.isPublished) {
-      toast.error('Publish the card before sharing it');
+      toast.error(t('pages.cardBuilder.messages.publishFirst'));
       return;
     }
     if (navigator.share) {
@@ -265,24 +269,27 @@ export function CardEditor({ uid = null }: CardEditorProps) {
       return;
     }
     await navigator.clipboard.writeText(draft.publicUrl);
-    toast.success('Link copied');
+    toast.success(t('pages.cardBuilder.messages.linkCopied'));
   };
 
   const upload = (kind: 'profile' | 'company_logo' | 'background', file: File) => {
     void mutations.upload.mutateAsync({ uid: draft.uid, kind, file }).then((saved) => {
       setDraft(cloneCard(saved));
       setLastSavedSig(cardSaveSignature(saved));
-      toast.success('Image saved');
+      toast.success(t('pages.cardBuilder.messages.imageSaved'));
     });
   };
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2">
-        <Button type="button" variant="outline" size="icon-sm" className={toolbarOutline} aria-label="Undo" onClick={undo} disabled={history.length === 0}>
+      <div
+        data-tour="card-builder-toolbar"
+        className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2"
+      >
+        <Button type="button" variant="outline" size="icon-sm" className={toolbarOutline} aria-label={t('pages.cardBuilder.toolbar.undo')} onClick={undo} disabled={history.length === 0}>
           <Undo2 size={16} />
         </Button>
-        <Button type="button" variant="outline" size="icon-sm" className={toolbarOutline} aria-label="Redo" onClick={redo} disabled={future.length === 0}>
+        <Button type="button" variant="outline" size="icon-sm" className={toolbarOutline} aria-label={t('pages.cardBuilder.toolbar.redo')} onClick={redo} disabled={future.length === 0}>
           <Redo2 size={16} />
         </Button>
         <Button
@@ -291,7 +298,7 @@ export function CardEditor({ uid = null }: CardEditorProps) {
           onClick={() => void persist()}
           disabled={!isDirty || isBusy}
         >
-          {mutations.save.isPending ? 'Saving…' : 'Save'}
+          {mutations.save.isPending ? t('pages.cardBuilder.toolbar.saving') : t('pages.cardBuilder.toolbar.save')}
         </Button>
         <Button
           type="button"
@@ -301,13 +308,13 @@ export function CardEditor({ uid = null }: CardEditorProps) {
           disabled={mutations.save.isPending || mutations.publish.isPending}
           onClick={() => void togglePublish()}
         >
-          {draft.isPublished ? 'Unpublish' : 'Publish'}
+          {draft.isPublished ? t('pages.cardBuilder.toolbar.unpublish') : t('pages.cardBuilder.toolbar.publish')}
         </Button>
         <Button type="button" size="sm" variant="outline" className={toolbarOutline} onClick={() => void share()}>
-          <Share2 size={15} /> Share
+          <Share2 size={15} /> {t('pages.cardBuilder.toolbar.share')}
         </Button>
         <Button type="button" size="sm" variant="outline" className={toolbarOutline} asChild>
-          <Link href="/card-builder/cards">All</Link>
+          <Link href="/card-builder/cards">{t('pages.cardBuilder.toolbar.all')}</Link>
         </Button>
         <Button
           type="button"
@@ -320,11 +327,11 @@ export function CardEditor({ uid = null }: CardEditorProps) {
               const next = cloneCard(saved);
               setDraft(next);
               setLastSavedSig(cardSaveSignature(next));
-              toast.success('Organisation style applied');
+              toast.success(t('pages.cardBuilder.messages.styleApplied'));
             })
           }
         >
-          Reset
+          {t('pages.cardBuilder.toolbar.reset')}
         </Button>
         <Button
           type="button"
@@ -334,9 +341,9 @@ export function CardEditor({ uid = null }: CardEditorProps) {
           asChild={isDirty && !isBusy}
         >
           {isDirty && !isBusy ? (
-            <Link href="/card-builder/style">Default</Link>
+            <Link href="/card-builder/style">{t('pages.cardBuilder.toolbar.default')}</Link>
           ) : (
-            'Default'
+            t('pages.cardBuilder.toolbar.default')
           )}
         </Button>
       </div>
@@ -344,9 +351,9 @@ export function CardEditor({ uid = null }: CardEditorProps) {
       <div className="flex shrink-0 border-b border-border lg:hidden">
         {(
           [
-            ['preview', 'Preview', Eye],
-            ['edit', 'Edit details', Settings2],
-            ['templates', 'Templates', LayoutTemplate],
+            ['preview', t('pages.cardBuilder.tabs.preview'), Eye],
+            ['edit', t('pages.cardBuilder.tabs.edit'), Settings2],
+            ['templates', t('pages.cardBuilder.tabs.templates'), LayoutTemplate],
           ] as const
         ).map(([value, label, Icon]) => (
           <button
@@ -365,12 +372,15 @@ export function CardEditor({ uid = null }: CardEditorProps) {
 
       <div className="flex min-h-0 flex-1">
         {leftOpen ? (
-          <div className={cn('relative min-h-0 min-w-0', mode === 'edit' ? 'flex flex-1' : 'hidden', 'lg:flex lg:flex-none')}>
+          <div
+            data-tour="card-builder-editor"
+            className={cn('relative min-h-0 min-w-0', mode === 'edit' ? 'flex flex-1' : 'hidden', 'lg:flex lg:flex-none')}
+          >
             <EditorPanel card={draft} section={section} setSection={setSection} update={update} onUpload={upload} />
             <button
               type="button"
               className="absolute top-1/2 right-0 z-10 hidden size-6 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full bg-background text-muted-foreground shadow-sm hover:text-foreground lg:inline-flex"
-              aria-label="Collapse editor panel"
+              aria-label={t('pages.cardBuilder.panels.collapseEditor')}
               onClick={() => setLeftOpen(false)}
             >
               <ChevronLeft size={14} />
@@ -381,7 +391,7 @@ export function CardEditor({ uid = null }: CardEditorProps) {
             <button
               type="button"
               className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-              aria-label="Expand editor panel"
+              aria-label={t('pages.cardBuilder.panels.expandEditor')}
               onClick={() => setLeftOpen(true)}
             >
               <ChevronRight size={14} />
@@ -390,24 +400,26 @@ export function CardEditor({ uid = null }: CardEditorProps) {
         )}
 
         <section
+          data-tour="card-builder-preview"
           className={cn(
             'relative min-h-0 min-w-0 flex-1 flex-col bg-muted',
             mode === 'preview' ? 'flex' : 'hidden lg:flex',
           )}
-          aria-label="Live card preview"
+          aria-label={t('pages.cardBuilder.preview.aria')}
         >
           <div className="flex items-start justify-between px-6 pt-6">
             <div>
               <p className="text-[10px] font-semibold tracking-[0.12em] text-muted-foreground">
-                MY CARDS <span className="px-1">/</span> <strong className="text-foreground/70">MY DIGITAL CARD</strong>
+                {t('pages.cardBuilder.preview.crumbRoot')} <span className="px-1">/</span>{' '}
+                <strong className="text-foreground/70">{t('pages.cardBuilder.preview.crumbCurrent')}</strong>
               </p>
               <h2 className="mt-3 flex items-center gap-2 text-xl font-semibold tracking-tight">
-                Live preview
+                {t('pages.cardBuilder.preview.title')}
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-primary">
-                  <span className="size-1.5 rounded-full bg-primary" /> LIVE
+                  <span className="size-1.5 rounded-full bg-primary" /> {t('pages.cardBuilder.preview.live')}
                 </span>
               </h2>
-              <p className="mt-1 text-xs text-muted-foreground">Your card, just as the world will see it.</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t('pages.cardBuilder.preview.subtitle')}</p>
             </div>
           </div>
           <div className="mt-4 flex items-center justify-center gap-2 text-[11px] font-medium text-muted-foreground">
@@ -415,7 +427,7 @@ export function CardEditor({ uid = null }: CardEditorProps) {
               <button
                 type="button"
                 className={cn('rounded p-1.5', device === 'mobile' ? 'bg-card text-foreground' : 'text-muted-foreground')}
-                aria-label="Mobile preview"
+                aria-label={t('pages.cardBuilder.preview.mobileAria')}
                 aria-pressed={device === 'mobile'}
                 onClick={() => setDevice('mobile')}
               >
@@ -424,7 +436,7 @@ export function CardEditor({ uid = null }: CardEditorProps) {
               <button
                 type="button"
                 className={cn('rounded p-1.5', device === 'desktop' ? 'bg-card text-foreground' : 'text-muted-foreground')}
-                aria-label="Desktop preview"
+                aria-label={t('pages.cardBuilder.preview.desktopAria')}
                 aria-pressed={device === 'desktop'}
                 onClick={() => setDevice('desktop')}
               >
@@ -432,7 +444,9 @@ export function CardEditor({ uid = null }: CardEditorProps) {
               </button>
             </div>
             <span className="h-4 w-px bg-border" />
-            <span>{device === 'mobile' ? 'Mobile view' : 'Desktop view'}</span>
+            <span>
+              {device === 'mobile' ? t('pages.cardBuilder.preview.mobileView') : t('pages.cardBuilder.preview.desktopView')}
+            </span>
           </div>
           <PreviewFit
             watchKey={`${draft.uid}:${device}:${draft.design.fontSize}:${draft.design.layout}:${draft.design.radius}:${draft.design.fontFamily}:${draft.fields.length}:${draft.links.length}:${draft.design.actions.map((a) => `${a.id}:${a.enabled}`).join(',')}:${draft.extras.hours}:${draft.extras.services}`}
@@ -441,17 +455,20 @@ export function CardEditor({ uid = null }: CardEditorProps) {
           </PreviewFit>
           <div className="flex h-12 shrink-0 items-center justify-between border-t border-border px-6 text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-primary" /> Changes appear in real time
+              <span className="size-1.5 rounded-full bg-primary" /> {t('pages.cardBuilder.preview.realTime')}
             </span>
           </div>
         </section>
 
         {rightOpen ? (
-          <div className={cn('relative min-h-0 min-w-0', mode === 'templates' ? 'flex flex-1' : 'hidden', 'lg:flex lg:flex-none')}>
+          <div
+            data-tour="card-builder-templates"
+            className={cn('relative min-h-0 min-w-0', mode === 'templates' ? 'flex flex-1' : 'hidden', 'lg:flex lg:flex-none')}
+          >
             <button
               type="button"
               className="absolute top-1/2 left-0 z-10 hidden size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background text-muted-foreground shadow-sm hover:text-foreground lg:inline-flex"
-              aria-label="Collapse templates panel"
+              aria-label={t('pages.cardBuilder.panels.collapseTemplates')}
               onClick={() => setRightOpen(false)}
             >
               <ChevronRight size={14} />
@@ -469,7 +486,7 @@ export function CardEditor({ uid = null }: CardEditorProps) {
             <button
               type="button"
               className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-              aria-label="Expand templates panel"
+              aria-label={t('pages.cardBuilder.panels.expandTemplates')}
               onClick={() => setRightOpen(true)}
             >
               <ChevronLeft size={14} />

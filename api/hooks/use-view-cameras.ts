@@ -5,18 +5,24 @@ import toast from 'react-hot-toast';
 import { useApiClient } from '@/api/hooks/use-api-client';
 import {
   bindViewBranch,
+  cancelEnrollmentJob,
+  createBaselineFromEvent,
   createEnrollmentJob,
   createViewBranch,
   getViewCamera,
+  listCameraBaselines,
   listEnrollmentJobs,
   listViewBranches,
   listViewCameras,
   listViewPeople,
   mapLoroBranchToView,
   requestViewCameraHd,
+  retryEnrollmentJob,
   syncViewCameras,
   updateViewCameraDisplayName,
+  uploadBaseline,
 } from '@/api/endpoints/view';
+import type { SceneBaselineKind } from '@/api/types/view';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
 
 export const VIEW_CAMERAS_KEY = ['view', 'cameras'] as const;
@@ -159,5 +165,85 @@ export function useCreateEnrollmentJobMutation(viewBranchId?: string | null) {
       void qc.invalidateQueries({ queryKey: ['view', 'people', branchId] });
     },
     onError: (err) => toast.error(getQueryErrorMessage(err, 'Enrollment failed')),
+  });
+}
+
+export function useCancelEnrollmentJobMutation(viewBranchId: string | null) {
+  const client = useApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (jobId: string) => {
+      if (!viewBranchId) throw new Error('VieW branch is required');
+      return cancelEnrollmentJob(client, viewBranchId, jobId);
+    },
+    onSuccess: () => {
+      toast.success('Enrollment job cancelled');
+      void qc.invalidateQueries({ queryKey: ['view', 'enrollment', viewBranchId] });
+    },
+    onError: (err) => toast.error(getQueryErrorMessage(err, 'Cancel failed')),
+  });
+}
+
+export function useRetryEnrollmentJobMutation(viewBranchId: string | null) {
+  const client = useApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (jobId: string) => {
+      if (!viewBranchId) throw new Error('VieW branch is required');
+      return retryEnrollmentJob(client, viewBranchId, jobId);
+    },
+    onSuccess: () => {
+      toast.success('Enrollment job re-queued');
+      void qc.invalidateQueries({ queryKey: ['view', 'enrollment', viewBranchId] });
+    },
+    onError: (err) => toast.error(getQueryErrorMessage(err, 'Retry failed')),
+  });
+}
+
+export function useCameraBaselinesQuery(viewCameraId: string | null) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: ['view', 'baselines', viewCameraId],
+    queryFn: () => listCameraBaselines(client, viewCameraId!),
+    enabled: Boolean(viewCameraId),
+  });
+}
+
+export function useCreateBaselineFromEventMutation() {
+  const client = useApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { eventId: string; kind: SceneBaselineKind }) =>
+      createBaselineFromEvent(client, body),
+    onSuccess: (data) => {
+      toast.success(
+        data.kind === 'door_closed'
+          ? 'Close-door baseline saved for AI comparison'
+          : 'Open-door baseline saved for AI comparison'
+      );
+      void qc.invalidateQueries({ queryKey: ['view', 'baselines'] });
+    },
+    onError: (err) =>
+      toast.error(getQueryErrorMessage(err, 'Failed to save scene baseline')),
+  });
+}
+
+export function useUploadBaselineMutation() {
+  const client = useApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {
+      cameraId: string;
+      kind: SceneBaselineKind;
+      imageBase64: string;
+    }) => uploadBaseline(client, body),
+    onSuccess: (data) => {
+      toast.success('Scene baseline uploaded');
+      void qc.invalidateQueries({
+        queryKey: ['view', 'baselines', data.cameraId],
+      });
+    },
+    onError: (err) =>
+      toast.error(getQueryErrorMessage(err, 'Failed to upload baseline')),
   });
 }
