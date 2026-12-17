@@ -15,6 +15,17 @@ import {
 } from './personnel-fields';
 import type { TargetFormValues, UserFormValues } from './schemas';
 
+describe('parseFormDateInput', () => {
+  it('keeps a real UTC midnight date and drops the epoch placeholder', () => {
+    expect(parseFormDateInput('1990-01-15T00:00:00.000Z')).toBe('1990-01-15');
+    expect(parseFormDateInput('1990-01-15')).toBe('1990-01-15');
+    expect(parseFormDateInput('1970-01-01T00:00:00.000Z')).toBeNull();
+    expect(parseFormDateInput('1969-12-31T00:00:00.000Z')).toBeNull();
+    expect(parseFormDateInput('1969-12-31T22:00:00.000Z')).toBeNull();
+    expect(parseFormDateInput(null)).toBeNull();
+  });
+});
+
 describe('buildPatchBody personnel fields', () => {
   const savedProfile = {
     uid: 7,

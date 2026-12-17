@@ -53,7 +53,14 @@ function invalidateOrgUserListCaches(queryClient: ReturnType<typeof useQueryClie
 
 export function useUser(
   ref: string | null,
-  options?: { enabled?: boolean; includeDeleted?: boolean; includeAssignedClients?: boolean }
+  options?: {
+    enabled?: boolean;
+    includeDeleted?: boolean;
+    includeAssignedClients?: boolean;
+    /** Profile screens must not reuse an earlier empty user payload. */
+    staleTime?: number;
+    refetchOnMount?: boolean | 'always';
+  }
 ) {
   const client = useApiClient();
   return useQuery({
@@ -67,7 +74,8 @@ export function useUser(
       return res.user;
     },
     enabled: (options?.enabled !== false && !!ref) ?? false,
-    staleTime: 60 * 1000,
+    staleTime: options?.staleTime ?? 60 * 1000,
+    refetchOnMount: options?.refetchOnMount ?? true,
     gcTime: 5 * 60 * 1000,
   });
 }
