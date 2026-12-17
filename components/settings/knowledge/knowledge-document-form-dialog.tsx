@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { FileDropZone } from '@/components/file-drop-zone';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -300,7 +301,11 @@ export function KnowledgeDocumentFormDialog({
             <Label htmlFor="kc-requires-ack">{t('knowledge.settings.fields.requiresAck')}</Label>
           </div>
 
-          <div className="space-y-2 rounded-lg border border-dashed border-border p-4 sm:col-span-2">
+          <FileDropZone
+            accept="application/pdf,.pdf"
+            onFiles={([dropped]) => setFile(dropped)}
+            className="space-y-2 rounded-lg border border-dashed border-border p-4 sm:col-span-2"
+          >
             <Label>{t('knowledge.settings.fields.file')}</Label>
             {document?.currentVersion ? (
               <p className="text-xs text-muted-foreground">
@@ -352,7 +357,7 @@ export function KnowledgeDocumentFormDialog({
                 </div>
               </div>
             ) : null}
-          </div>
+          </FileDropZone>
         </div>
 
         <DialogFooter className="gap-2">

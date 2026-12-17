@@ -196,12 +196,16 @@ export function EmployeeIntakeForm() {
     setStep((s) => Math.max(s - 1, 0));
   }
 
-  async function handleDocumentSelect(event: React.ChangeEvent<HTMLInputElement>) {
-    const files = event.target.files;
-    if (!files?.length || !token) return;
+  function handleDocumentSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
     event.target.value = '';
+    void uploadDocuments(files);
+  }
 
-    for (const file of Array.from(files)) {
+  async function uploadDocuments(files: File[]) {
+    if (!files.length || !token) return;
+
+    for (const file of files) {
       if (file.size > INTAKE_MAX_FILE_BYTES) {
         toast.error(t('pages.intake.fileTooLarge', { name: file.name }));
         continue;
@@ -487,6 +491,7 @@ export function EmployeeIntakeForm() {
               documents={documents}
               uploadingCount={uploadingCount}
               onDocumentSelect={handleDocumentSelect}
+              onDocumentFiles={uploadDocuments}
               onRemoveDocument={removeDocument}
             />
           )}

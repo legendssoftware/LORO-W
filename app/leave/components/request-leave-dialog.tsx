@@ -36,8 +36,13 @@ import {
   type StepDefinition,
 } from '@/components/step-form';
 import { Button } from '@/components/ui/button';
+import { FileDropZone } from '@/components/file-drop-zone';
 import { Input } from '@/components/ui/input';
 import { parseFlexibleDate } from '@/lib/user-form/date-input';
+
+const LEAVE_DOCUMENT_ACCEPT =
+  '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const LEAVE_ATTACHMENT_ACCEPT = `image/*,${LEAVE_DOCUMENT_ACCEPT}`;
 
 const LEAVE_TYPES = [
   { value: 'ANNUAL', icon: CalendarDays },
@@ -150,7 +155,7 @@ export function RequestLeaveDialog({
     }));
   }
 
-  function addFiles(list: FileList | null) {
+  function addFiles(list: FileList | readonly File[] | null) {
     if (!list?.length) return;
     setFiles((current) => [...current, ...Array.from(list)]);
   }
@@ -317,7 +322,12 @@ export function RequestLeaveDialog({
               </div>
             </IconField>
           ) : null}
-          <div className="flex min-w-0 flex-col gap-1.5 text-sm">
+          <FileDropZone
+            multiple
+            accept={LEAVE_ATTACHMENT_ACCEPT}
+            onFiles={addFiles}
+            className="flex min-w-0 flex-col gap-1.5 text-sm"
+          >
             <span className="font-medium text-foreground">{t('leave.attachments')}</span>
             <div className="flex flex-wrap gap-2">
               <input
@@ -334,7 +344,7 @@ export function RequestLeaveDialog({
               <input
                 ref={documentInputRef}
                 type="file"
-                accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                accept={LEAVE_DOCUMENT_ACCEPT}
                 className="sr-only"
                 aria-label={t('leave.addDocument')}
                 onChange={(event) => {
@@ -383,7 +393,7 @@ export function RequestLeaveDialog({
                 ))}
               </ul>
             ) : null}
-          </div>
+          </FileDropZone>
           <IconField icon={MessageSquare} label={t('leave.motivation')}>
             <IconTextarea
               icon={MessageSquare}

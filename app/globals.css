@@ -142,14 +142,58 @@ body {
   color: var(--muted-foreground);
 }
 
+/* Red round X, same look as DIALOG_CLOSE_BUTTON_CLASS (lib/modal-overlay.ts). */
 .loro-driver-tour .driver-popover-close-btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0;
+  border: 1px solid #fecaca;
+  border-radius: 9999px;
+  background-color: #fef2f2;
+  color: #dc2626;
   font-family: inherit;
-  color: var(--muted-foreground);
   text-shadow: none;
+  transition: background-color 150ms, color 150ms, border-color 150ms;
 }
 
-.loro-driver-tour .driver-popover-close-btn:hover,
-.loro-driver-tour .driver-popover-close-btn:focus {
+.loro-driver-tour .driver-popover-close-btn:hover {
+  border-color: #fca5a5;
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.loro-driver-tour .driver-popover-close-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px #fca5a5;
+}
+
+.loro-driver-tour .driver-popover-title {
+  padding-right: 2.5rem;
+}
+
+.loro-driver-tour-skip {
+  margin-top: 0.5rem;
+  text-align: right;
+}
+
+.loro-driver-tour-skip button {
+  all: unset;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  font-family: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.loro-driver-tour-skip button:hover,
+.loro-driver-tour-skip button:focus-visible {
   color: var(--foreground);
 }
 

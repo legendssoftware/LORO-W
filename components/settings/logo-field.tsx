@@ -5,6 +5,7 @@ import type { AxiosInstance } from 'axios';
 import { Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { FileDropZone } from '@/components/file-drop-zone';
 import { Label } from '@/components/ui/label';
 import { uploadDocFile } from '@/api/endpoints/docs';
 import { cn } from '@/lib/utils';
@@ -90,7 +91,12 @@ export function LogoField({ client, value, onChange, urlInputId, className }: Lo
 
   return (
     <div className={cn('space-y-3', className)}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+      <FileDropZone
+        accept="image/jpeg,image/png,image/gif,image/webp"
+        disabled={uploading}
+        onFiles={([dropped]) => void handleFile(dropped)}
+        className="flex flex-col gap-3 sm:flex-row sm:items-start"
+      >
         <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted/40">
           {showImage ? (
             <img
@@ -130,7 +136,7 @@ export function LogoField({ client, value, onChange, urlInputId, className }: Lo
             Or paste a URL below. Upload requires documents access on your plan.
           </p>
         </div>
-      </div>
+      </FileDropZone>
       <div className="space-y-2">
         <Label htmlFor={resolvedUrlId}>Image URL</Label>
         <Input

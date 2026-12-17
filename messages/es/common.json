@@ -17,6 +17,8 @@
   "next": "Siguiente",
   "previous": "Anterior",
   "done": "Hecho",
+  "skipAllTours": "Omitir todos los recorridos",
+  "restartTours": "Reiniciar recorridos",
   "confirm": "Confirmar",
   "retry": "Reintentar",
   "yes": "Sí",

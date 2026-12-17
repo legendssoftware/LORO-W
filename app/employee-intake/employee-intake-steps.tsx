@@ -30,6 +30,10 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { ChevronDownIcon, XIcon } from '@/lib/icons';
+import { FileDropZone } from '@/components/file-drop-zone';
+import { INTAKE_MAX_FILE_BYTES } from '@/lib/user-form/employee-intake-schema';
+
+const INTAKE_DOCUMENT_ACCEPT = '.jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt';
 import {
   COUNTRY_OPTIONS,
   GENDER_OPTIONS,
@@ -167,6 +171,7 @@ export function EmployeeIntakeSteps({
   documents,
   uploadingCount,
   onDocumentSelect,
+  onDocumentFiles,
   onRemoveDocument,
 }: {
   step: number;
@@ -175,6 +180,7 @@ export function EmployeeIntakeSteps({
   documents: IntakeDocumentValues[];
   uploadingCount: number;
   onDocumentSelect: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onDocumentFiles: (files: File[]) => void;
   onRemoveDocument: (index: number) => void;
 }) {
   const { t } = useTranslation('screens');
@@ -381,7 +387,14 @@ export function EmployeeIntakeSteps({
           )}
         />
 
-        <div className="space-y-3 rounded-md border p-4">
+        <FileDropZone
+          multiple
+          accept={INTAKE_DOCUMENT_ACCEPT}
+          maxBytes={INTAKE_MAX_FILE_BYTES}
+          disabled={uploadingCount > 0}
+          onFiles={onDocumentFiles}
+          className="space-y-3 rounded-md border p-4"
+        >
           <div>
             <p className="text-sm font-medium" id="intake-docs-label">
               {t('pages.intake.hrDocuments')}
@@ -393,7 +406,7 @@ export function EmployeeIntakeSteps({
           <Input
             type="file"
             multiple
-            accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+            accept={INTAKE_DOCUMENT_ACCEPT}
             onChange={onDocumentSelect}
             disabled={uploadingCount > 0}
             aria-labelledby="intake-docs-label"
@@ -426,7 +439,7 @@ export function EmployeeIntakeSteps({
               ))}
             </ul>
           )}
-        </div>
+        </FileDropZone>
 
         <Collapsible defaultOpen>
           <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium">
