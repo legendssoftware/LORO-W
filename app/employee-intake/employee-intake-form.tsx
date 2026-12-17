@@ -48,6 +48,11 @@ function isPrefillFilled(value: unknown): boolean {
   return false;
 }
 
+/** Copies one property. A union key on a mixed object is not assignable (`never`). */
+function copyLockedField<T extends object, K extends keyof T>(target: T, source: T, key: K): void {
+  target[key] = source[key];
+}
+
 /** Paths already stored for a profile-update link. Those inputs stay locked. */
 function lockedIntakePaths(metadata: EmployeeIntakeMetadata | null): Set<string> {
   if (metadata?.mode !== 'profile_update' || !metadata.prefill) return new Set();
@@ -81,12 +86,12 @@ function restoreLockedFields(
     }
     if (path.startsWith('profile.')) {
       const key = path.slice('profile.'.length) as keyof typeof profile;
-      profile[key] = defaults.profile[key];
+      copyLockedField(profile, defaults.profile, key);
       continue;
     }
     if (path.startsWith('employmentProfile.')) {
       const key = path.slice('employmentProfile.'.length) as keyof typeof employmentProfile;
-      employmentProfile[key] = defaults.employmentProfile[key];
+      copyLockedField(employmentProfile, defaults.employmentProfile, key);
     }
   }
   return next;
