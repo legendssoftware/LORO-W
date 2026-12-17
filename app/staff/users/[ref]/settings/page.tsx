@@ -319,6 +319,8 @@ export default function UserSettingsPage() {
   const { data: user, isLoading: userLoading, error: userError } = useUser(effectiveRef, {
     includeDeleted: true,
     includeAssignedClients: false, // Settings page loads clients via useClients
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
   const patchUser = usePatchUser(ref);
   const deleteUserMutation = useDeleteUser(ref);

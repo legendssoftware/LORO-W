@@ -110,7 +110,11 @@ function toDisplayName(user: UserResponse): string {
 export function StaffProfilePrintView({ userRef }: { userRef: string }) {
   const { t, i18n } = useTranslation('screens');
   const locale = i18n.resolvedLanguage ?? i18n.language ?? 'en';
-  const userQuery = useUser(userRef, { includeDeleted: true });
+  const userQuery = useUser(userRef, {
+    includeDeleted: true,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
   const user = userQuery.data ?? null;
   const docsQuery = useEmployeePersonalDocs(user ? String(user.uid) : null);
   const branchesQuery = useBranches({ enabled: Boolean(userRef) });
