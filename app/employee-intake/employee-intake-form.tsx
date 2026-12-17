@@ -15,6 +15,7 @@ import {
   buildCompleteIntakeBody,
   EMPLOYEE_INTAKE_STEP_FIELDS,
   EMPLOYEE_INTAKE_STEP_KEYS,
+  employeeIntakeProfileUpdateSchema,
   employeeIntakeSchema,
   employeeIntakeStepForFieldPath,
   getDefaultEmployeeIntakeValues,
@@ -38,6 +39,86 @@ import { useTranslation } from 'react-i18next';
 
 const TOTAL_STEPS = EMPLOYEE_INTAKE_STEP_KEYS.length;
 const DRAFT_SAVE_DEBOUNCE_MS = 400;
+
+function isPrefillFilled(value: unknown): boolean {
+  if (value == null) return false;
+  if (typeof value === 'string') return value.trim().length > 0;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value === 'boolean') return true;
+  return false;
+}
+
+/** Paths already stored for a profile-update link. Those inputs stay locked. */
+function lockedIntakePaths(metadata: EmployeeIntakeMetadata | null): Set<string> {
+  if (metadata?.mode !== 'profile_update' || !metadata.prefill) return new Set();
+  const locked = new Set<string>();
+  const { prefill } = metadata;
+  if (isPrefillFilled(prefill.name)) locked.add('name');
+  if (isPrefillFilled(prefill.surname)) locked.add('surname');
+  if (isPrefillFilled(prefill.phone)) locked.add('phone');
+  if (metadata.prefillEmail?.trim()) locked.add('email');
+  for (const [key, value] of Object.entries(prefill.profile ?? {})) {
+    if (isPrefillFilled(value)) locked.add(`profile.${key}`);
+  }
+  for (const [key, value] of Object.entries(prefill.employmentProfile ?? {})) {
+    if (isPrefillFilled(value)) locked.add(`employmentProfile.${key}`);
+  }
+  return locked;
+}
+
+function restoreLockedFields(
+  values: EmployeeIntakeFormValues,
+  defaults: EmployeeIntakeFormValues,
+  locked: ReadonlySet<string>,
+): EmployeeIntakeFormValues {
+  const profile = { ...values.profile };
+  const employmentProfile = { ...values.employmentProfile };
+  const next: EmployeeIntakeFormValues = { ...values, profile, employmentProfile };
+  for (const path of locked) {
+    if (path === 'name' || path === 'surname' || path === 'email' || path === 'phone') {
+      next[path] = defaults[path];
+      continue;
+    }
+    if (path.startsWith('profile.')) {
+      const key = path.slice('profile.'.length) as keyof typeof profile;
+      profile[key] = defaults.profile[key];
+      continue;
+    }
+    if (path.startsWith('employmentProfile.')) {
+      const key = path.slice('employmentProfile.'.length) as keyof typeof employmentProfile;
+      employmentProfile[key] = defaults.employmentProfile[key];
+    }
+  }
+  return next;
+}
+
+function applyIntakePrefill(
+  defaults: EmployeeIntakeFormValues,
+  metadata: EmployeeIntakeMetadata,
+): EmployeeIntakeFormValues {
+  const prefill = metadata.prefill;
+  if (!prefill) {
+    return { ...defaults, email: metadata.prefillEmail ?? defaults.email };
+  }
+  return {
+    ...defaults,
+    name: prefill.name || defaults.name,
+    surname: prefill.surname || defaults.surname,
+    email: metadata.prefillEmail || defaults.email,
+    phone: prefill.phone || defaults.phone,
+    photoURL: prefill.photoURL,
+    password: '',
+    confirmPassword: '',
+    profile: {
+      ...defaults.profile,
+      ...(prefill.profile as EmployeeIntakeFormValues['profile']),
+    },
+    employmentProfile: {
+      ...defaults.employmentProfile,
+      ...(prefill.employmentProfile as EmployeeIntakeFormValues['employmentProfile']),
+    },
+  };
+}
 
 function flattenErrorPaths(errors: FieldErrors, prefix = ''): string[] {
   return Object.entries(errors).flatMap(([key, value]) => {
@@ -80,14 +161,22 @@ export function EmployeeIntakeForm() {
   const [completed, setCompleted] = useState<{ signInUrl: string; email: string } | null>(null);
   const draftReadyRef = useRef(false);
   const stepRef = useRef(0);
+  const requirePasswordRef = useRef(true);
 
   const form = useForm<EmployeeIntakeFormValues>({
-    resolver: zodResolver(employeeIntakeSchema),
+    resolver: (values, context, options) => {
+      const schema = requirePasswordRef.current
+        ? employeeIntakeSchema
+        : employeeIntakeProfileUpdateSchema;
+      return zodResolver(schema)(values, context, options);
+    },
     defaultValues: getDefaultEmployeeIntakeValues(),
     mode: 'onChange',
   });
 
   const emailLocked = Boolean(metadata?.prefillEmail);
+  const lockedFields = lockedIntakePaths(metadata);
+  const isProfileUpdate = metadata?.mode === 'profile_update';
 
   useEffect(() => {
     stepRef.current = step;
@@ -107,21 +196,29 @@ export function EmployeeIntakeForm() {
         const data = await getIntakeByToken(token);
         if (cancelled) return;
         setMetadata(data);
-        const defaults = getDefaultEmployeeIntakeValues(data.prefillEmail);
+        requirePasswordRef.current = data.mode !== 'profile_update';
+        const defaults = applyIntakePrefill(getDefaultEmployeeIntakeValues(data.prefillEmail), data);
+        const locked = lockedIntakePaths(data);
         const draft = readEmployeeIntakeDraft(token);
         if (draft) {
-          form.reset({
-            ...defaults,
-            ...draft.values,
-            email: data.prefillEmail ?? draft.values.email,
-            password: '',
-            confirmPassword: '',
-            profile: { ...defaults.profile, ...draft.values.profile },
-            employmentProfile: {
-              ...defaults.employmentProfile,
-              ...draft.values.employmentProfile,
-            },
-          });
+          form.reset(
+            restoreLockedFields(
+              {
+                ...defaults,
+                ...draft.values,
+                email: data.prefillEmail ?? draft.values.email,
+                password: '',
+                confirmPassword: '',
+                profile: { ...defaults.profile, ...draft.values.profile },
+                employmentProfile: {
+                  ...defaults.employmentProfile,
+                  ...draft.values.employmentProfile,
+                },
+              },
+              defaults,
+              locked,
+            ),
+          );
           setStep(Math.min(draft.step, TOTAL_STEPS - 1));
         } else {
           form.reset(defaults);
@@ -248,7 +345,11 @@ export function EmployeeIntakeForm() {
       const result = await completeIntake(token, body);
       clearEmployeeIntakeDraft(token);
       setCompleted({ signInUrl: result.signInUrl, email: result.user.email });
-      toast.success(t('pages.intake.submitSuccess'));
+      toast.success(
+        metadata?.mode === 'profile_update'
+          ? t('pages.intake.submitUpdated')
+          : t('pages.intake.submitSuccess'),
+      );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('pages.intake.submitFailed'));
     } finally {
@@ -293,9 +394,15 @@ export function EmployeeIntakeForm() {
   if (completed) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center" role="status">
-        <h1 className="text-xl font-semibold text-foreground">{t('pages.intake.submitted')}</h1>
+        <h1 className="text-xl font-semibold text-foreground">
+          {metadata?.mode === 'profile_update'
+            ? t('pages.intake.updated')
+            : t('pages.intake.submitted')}
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {t('pages.intake.submittedBody', { email: completed.email })}
+          {metadata?.mode === 'profile_update'
+            ? t('pages.intake.updatedBody', { email: completed.email })
+            : t('pages.intake.submittedBody', { email: completed.email })}
         </p>
       </div>
     );
@@ -371,9 +478,16 @@ export function EmployeeIntakeForm() {
           }}
           className="space-y-6"
         >
+          {isProfileUpdate ? (
+            <p className="text-sm text-muted-foreground">{t('pages.intake.lockedHint')}</p>
+          ) : null}
           {step === 0 && (
             <div className="space-y-4 rounded-lg border bg-card p-4 sm:p-6">
-              <p className="text-sm text-muted-foreground">{t('pages.intake.accountIntro')}</p>
+              <p className="text-sm text-muted-foreground">
+                {isProfileUpdate
+                  ? t('pages.intake.accountIntroUpdate')
+                  : t('pages.intake.accountIntro')}
+              </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <FormField
                   control={form.control}
@@ -382,7 +496,13 @@ export function EmployeeIntakeForm() {
                     <FormItem>
                       <FormLabel>{t('pages.intake.firstName')} *</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder={formPlaceholder(tCommon, 'firstName')} autoComplete="given-name" />
+                        <Input
+                          {...field}
+                          readOnly={lockedFields.has('name')}
+                          className={lockedFields.has('name') ? 'bg-muted' : undefined}
+                          placeholder={formPlaceholder(tCommon, 'firstName')}
+                          autoComplete="given-name"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -395,7 +515,13 @@ export function EmployeeIntakeForm() {
                     <FormItem>
                       <FormLabel>{t('pages.intake.surname')} *</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder={formPlaceholder(tCommon, 'surname')} autoComplete="family-name" />
+                        <Input
+                          {...field}
+                          readOnly={lockedFields.has('surname')}
+                          className={lockedFields.has('surname') ? 'bg-muted' : undefined}
+                          placeholder={formPlaceholder(tCommon, 'surname')}
+                          autoComplete="family-name"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -435,12 +561,20 @@ export function EmployeeIntakeForm() {
                   <FormItem>
                     <FormLabel>{t('pages.intake.personalPhone')} *</FormLabel>
                     <FormControl>
-                      <Input {...field} type="tel" autoComplete="tel" placeholder={formPlaceholder(tCommon, 'phone')} />
+                      <Input
+                        {...field}
+                        type="tel"
+                        readOnly={lockedFields.has('phone')}
+                        className={lockedFields.has('phone') ? 'bg-muted' : undefined}
+                        autoComplete="tel"
+                        placeholder={formPlaceholder(tCommon, 'phone')}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+              {isProfileUpdate ? null : (
               <div className="grid gap-3 sm:grid-cols-2">
                 <FormField
                   control={form.control}
@@ -480,6 +614,7 @@ export function EmployeeIntakeForm() {
                   )}
                 />
               </div>
+              )}
             </div>
           )}
 
@@ -493,6 +628,7 @@ export function EmployeeIntakeForm() {
               onDocumentSelect={handleDocumentSelect}
               onDocumentFiles={uploadDocuments}
               onRemoveDocument={removeDocument}
+              lockedFields={lockedFields}
             />
           )}
 
