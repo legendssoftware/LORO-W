@@ -3,7 +3,15 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { UseFormReturn } from 'react-hook-form';
-import type { EmployeeIntakeFormValues, IntakeDocumentValues } from '@/lib/user-form/employee-intake-schema';
+import {
+  INTAKE_MAX_FILE_BYTES,
+  INTAKE_REQUIRED_BANKING_FIELDS,
+  INTAKE_REQUIRED_EDUCATION_FIELDS,
+  INTAKE_REQUIRED_EMERGENCY_FIELDS,
+  INTAKE_REQUIRED_IDENTITY_FIELDS,
+  type EmployeeIntakeFormValues,
+  type IntakeDocumentValues,
+} from '@/lib/user-form/employee-intake-schema';
 import {
   FormControl,
   FormDescription,
@@ -31,9 +39,6 @@ import {
 } from '@/components/ui/collapsible';
 import { ChevronDownIcon, XIcon } from '@/lib/icons';
 import { FileDropZone } from '@/components/file-drop-zone';
-import { INTAKE_MAX_FILE_BYTES } from '@/lib/user-form/employee-intake-schema';
-
-const INTAKE_DOCUMENT_ACCEPT = '.jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt';
 import {
   COUNTRY_OPTIONS,
   GENDER_OPTIONS,
@@ -53,6 +58,8 @@ import {
 import { PersonnelFieldGrid, PERSONNEL_SELECT_ICONS } from '@/components/personnel-field-grid';
 import { ageFromIsoDate, formatIsoToDisplay } from '@/lib/user-form/date-input';
 import { cn } from '@/lib/utils';
+
+const INTAKE_DOCUMENT_ACCEPT = '.jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt';
 
 type ReviewRow = { label: string; value: string };
 
@@ -164,6 +171,17 @@ function collectReviewSections(
   return sections;
 }
 
+const EMPTY_LOCKED_FIELDS: ReadonlySet<string> = new Set();
+
+function namesLockedUnder(lockedFields: ReadonlySet<string>, prefix: string): Set<string> {
+  const names = new Set<string>();
+  const head = `${prefix}.`;
+  for (const path of lockedFields) {
+    if (path.startsWith(head)) names.add(path.slice(head.length));
+  }
+  return names;
+}
+
 export function EmployeeIntakeSteps({
   step,
   form,
@@ -173,6 +191,7 @@ export function EmployeeIntakeSteps({
   onDocumentSelect,
   onDocumentFiles,
   onRemoveDocument,
+  lockedFields = EMPTY_LOCKED_FIELDS,
 }: {
   step: number;
   form: UseFormReturn<EmployeeIntakeFormValues>;
@@ -182,6 +201,8 @@ export function EmployeeIntakeSteps({
   onDocumentSelect: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onDocumentFiles: (files: File[]) => void;
   onRemoveDocument: (index: number) => void;
+  /** Saved paths such as `profile.city`. Those inputs cannot be changed. */
+  lockedFields?: ReadonlySet<string>;
 }) {
   const { t } = useTranslation('screens');
   const { t: tCommon } = useTranslation('common');
@@ -191,6 +212,13 @@ export function EmployeeIntakeSteps({
   const genderLabel = tCommon('personnel.labels.gender', { defaultValue: 'Gender' });
   const dobLabel = tCommon('personnel.labels.dateOfBirth', { defaultValue: 'Date of birth' });
   const countryLabel = tCommon('personnel.labels.country', { defaultValue: 'Country' });
+  const passportNo = form.watch('profile.passportNo');
+  const profileLocked = namesLockedUnder(lockedFields, 'profile');
+  const employmentLocked = namesLockedUnder(lockedFields, 'employmentProfile');
+  const lockInput = (path: string) => lockedFields.has(path);
+  const identityRequiredFields = passportNo?.trim()
+    ? [...INTAKE_REQUIRED_IDENTITY_FIELDS, 'visaExpiryDate']
+    : [...INTAKE_REQUIRED_IDENTITY_FIELDS];
 
   if (step === 1) {
     return (
@@ -203,7 +231,11 @@ export function EmployeeIntakeSteps({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>{genderLabel} *</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value || undefined}>
+                <Select
+                  disabled={lockInput('profile.gender')}
+                  onValueChange={field.onChange}
+                  value={field.value || undefined}
+                >
                   <FormControl>
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder={t('pages.intake.selectGender')} />
@@ -233,13 +265,17 @@ export function EmployeeIntakeSteps({
                 <FormControl>
                   <DatePickerField
                     value={field.value}
+                    disabled={lockInput('profile.dateOfBirth')}
                     onChange={(iso) => {
+                      if (lockInput('profile.dateOfBirth')) return;
                       field.onChange(iso);
-                      form.setValue(
-                        'profile.currentAge',
-                        iso ? ageFromIsoDate(iso) : null,
-                        { shouldDirty: true },
-                      );
+                      if (!lockInput('profile.currentAge')) {
+                        form.setValue(
+                          'profile.currentAge',
+                          iso ? ageFromIsoDate(iso) : null,
+                          { shouldDirty: true },
+                        );
+                      }
                     }}
                     aria-label={dobLabel}
                     preset="birthdate"
@@ -256,7 +292,11 @@ export function EmployeeIntakeSteps({
           render={({ field }) => (
             <FormItem>
               <FormLabel>{countryLabel} *</FormLabel>
-              <Select onValueChange={field.onChange} value={field.value || undefined}>
+              <Select
+                disabled={lockInput('profile.country')}
+                onValueChange={field.onChange}
+                value={field.value || undefined}
+              >
                 <FormControl>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder={t('pages.intake.selectCountry')} />
@@ -278,9 +318,27 @@ export function EmployeeIntakeSteps({
             </FormItem>
           )}
         />
-        <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_IDENTITY_FIELDS} />
-        <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_SIZE_FIELDS} />
-        <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_EDUCATION_FIELDS} />
+        <p className="text-sm text-muted-foreground">{t('pages.intake.identityRequired')}</p>
+        <PersonnelFieldGrid
+          control={form.control}
+          prefix="profile"
+          fields={PERSONNEL_IDENTITY_FIELDS}
+          requiredFields={identityRequiredFields}
+          lockedFields={profileLocked}
+        />
+        <PersonnelFieldGrid
+          control={form.control}
+          prefix="profile"
+          fields={PERSONNEL_SIZE_FIELDS}
+          lockedFields={profileLocked}
+        />
+        <PersonnelFieldGrid
+          control={form.control}
+          prefix="profile"
+          fields={PERSONNEL_EDUCATION_FIELDS}
+          requiredFields={INTAKE_REQUIRED_EDUCATION_FIELDS}
+          lockedFields={profileLocked}
+        />
       </div>
     );
   }
@@ -296,7 +354,13 @@ export function EmployeeIntakeSteps({
             <FormItem>
               <FormLabel>{t('pages.intake.streetAddress')} *</FormLabel>
               <FormControl>
-                <Input {...field} autoComplete="street-address" placeholder={formPlaceholder(tCommon, 'street')} />
+                <Input
+                  {...field}
+                  readOnly={lockInput('profile.address')}
+                  className={lockInput('profile.address') ? 'bg-muted' : undefined}
+                  autoComplete="street-address"
+                  placeholder={formPlaceholder(tCommon, 'street')}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -310,14 +374,25 @@ export function EmployeeIntakeSteps({
               <FormItem>
                 <FormLabel>{t('pages.intake.city')} *</FormLabel>
                 <FormControl>
-                  <Input {...field} autoComplete="address-level2" placeholder={formPlaceholder(tCommon, 'city')} />
+                  <Input
+                    {...field}
+                    readOnly={lockInput('profile.city')}
+                    className={lockInput('profile.city') ? 'bg-muted' : undefined}
+                    autoComplete="address-level2"
+                    placeholder={formPlaceholder(tCommon, 'city')}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
         </div>
-        <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_ADDRESS_OPTIONAL_FIELDS} />
+        <PersonnelFieldGrid
+          control={form.control}
+          prefix="profile"
+          fields={PERSONNEL_ADDRESS_OPTIONAL_FIELDS}
+          lockedFields={profileLocked}
+        />
       </div>
     );
   }
@@ -326,7 +401,12 @@ export function EmployeeIntakeSteps({
     return (
       <div className="space-y-4 rounded-lg border bg-card p-4 sm:p-6">
         <p className="text-sm text-muted-foreground">{t('pages.intake.healthIntro')}</p>
-        <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_HEALTH_FIELDS} />
+        <PersonnelFieldGrid
+          control={form.control}
+          prefix="profile"
+          fields={PERSONNEL_HEALTH_FIELDS}
+          lockedFields={profileLocked}
+        />
       </div>
     );
   }
@@ -339,31 +419,58 @@ export function EmployeeIntakeSteps({
           <h2 className="text-sm font-medium">
             {t('chrome.staff.settings.personnelGroups.emergencyContacts')}
           </h2>
-          <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_EMERGENCY_FIELDS} />
+          <PersonnelFieldGrid
+            control={form.control}
+            prefix="profile"
+            fields={PERSONNEL_EMERGENCY_FIELDS}
+            requiredFields={INTAKE_REQUIRED_EMERGENCY_FIELDS}
+            lockedFields={profileLocked}
+          />
         </section>
         <section className="space-y-3">
           <h2 className="text-sm font-medium">
             {t('chrome.staff.settings.personnelGroups.dependants')}
           </h2>
-          <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_DEPENDANT_FIELDS} />
+          <PersonnelFieldGrid
+            control={form.control}
+            prefix="profile"
+            fields={PERSONNEL_DEPENDANT_FIELDS}
+            lockedFields={profileLocked}
+          />
         </section>
         <section className="space-y-3">
           <h2 className="text-sm font-medium">
             {t('chrome.staff.settings.personnelGroups.banking')}
           </h2>
-          <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_BANKING_FIELDS} />
+          <PersonnelFieldGrid
+            control={form.control}
+            prefix="profile"
+            fields={PERSONNEL_BANKING_FIELDS}
+            requiredFields={INTAKE_REQUIRED_BANKING_FIELDS}
+            lockedFields={profileLocked}
+          />
         </section>
         <section className="space-y-3">
           <h2 className="text-sm font-medium">
             {t('chrome.staff.settings.personnelGroups.tax')}
           </h2>
-          <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_TAX_FIELDS} />
+          <PersonnelFieldGrid
+            control={form.control}
+            prefix="profile"
+            fields={PERSONNEL_TAX_FIELDS}
+            lockedFields={profileLocked}
+          />
         </section>
         <section className="space-y-3">
           <h2 className="text-sm font-medium">
             {t('chrome.staff.settings.personnelGroups.insurance')}
           </h2>
-          <PersonnelFieldGrid control={form.control} prefix="profile" fields={PERSONNEL_INSURANCE_FIELDS} />
+          <PersonnelFieldGrid
+            control={form.control}
+            prefix="profile"
+            fields={PERSONNEL_INSURANCE_FIELDS}
+            lockedFields={profileLocked}
+          />
         </section>
       </div>
     );
@@ -380,7 +487,13 @@ export function EmployeeIntakeSteps({
             <FormItem>
               <FormLabel>{t('pages.intake.workContact')} *</FormLabel>
               <FormControl>
-                <Input {...field} type="tel" placeholder={formPlaceholder(tCommon, 'phone')} />
+                <Input
+                  {...field}
+                  type="tel"
+                  readOnly={lockInput('employmentProfile.contactNumber')}
+                  className={lockInput('employmentProfile.contactNumber') ? 'bg-muted' : undefined}
+                  placeholder={formPlaceholder(tCommon, 'phone')}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -464,8 +577,13 @@ export function EmployeeIntakeSteps({
                     <FormControl>
                       <Input
                         {...field}
+                        readOnly={employmentLocked.has(name.split('.')[1] ?? '')}
+                        className={employmentLocked.has(name.split('.')[1] ?? '') ? 'bg-muted' : undefined}
                         value={(field.value as string | null) ?? ''}
-                        onChange={(e) => field.onChange(e.target.value || null)}
+                        onChange={(e) => {
+                          if (employmentLocked.has(name.split('.')[1] ?? '')) return;
+                          field.onChange(e.target.value || null);
+                        }}
                         placeholder={placeholder}
                       />
                     </FormControl>
@@ -483,6 +601,7 @@ export function EmployeeIntakeSteps({
                   <FormControl>
                     <DatePickerField
                       value={field.value ?? undefined}
+                      disabled={lockInput('employmentProfile.startDate')}
                       onChange={(v) => field.onChange(v || null)}
                       aria-label={t('pages.intake.employmentStartDate')}
                     />
@@ -500,6 +619,7 @@ export function EmployeeIntakeSteps({
                   <FormControl>
                     <DatePickerField
                       value={field.value ?? undefined}
+                      disabled={lockInput('employmentProfile.endDate')}
                       onChange={(v) => field.onChange(v || null)}
                       aria-label={t('pages.intake.employmentEndDate')}
                     />
