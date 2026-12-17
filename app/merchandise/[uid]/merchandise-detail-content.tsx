@@ -212,7 +212,7 @@ export function MerchandiseDetailContent() {
                 <Building2 className="mt-0.5 size-4 text-muted-foreground" />
                 <div>
                   <p className="text-xs text-muted-foreground">Branch</p>
-                  <p className="font-medium">{journal.branch.name || 'Branch'}</p>
+                  <p className="font-medium">{journal.branch.alias?.trim() || journal.branch.name || 'Branch'}</p>
                   {journal.branch.contactPerson ? (
                     <p className="text-xs text-muted-foreground">
                       Contact: {journal.branch.contactPerson}

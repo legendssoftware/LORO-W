@@ -646,3 +646,23 @@ export const PERSONNEL_DETAILS_GROUPS: { title: string; fields: PersonnelFieldSp
   { title: 'Tax', fields: PERSONNEL_TAX_FIELDS },
   { title: 'Insurance', fields: PERSONNEL_INSURANCE_FIELDS },
 ];
+
+/**
+ * Saved profile columns that the intake form does not ask for. Shown on the staff
+ * settings page and the print summary so every stored value is visible and editable.
+ */
+export const PERSONNEL_ADDITIONAL_FIELDS: PersonnelFieldSpec[] = [
+  { name: 'hairColor', label: 'Hair colour', kind: 'text' },
+  { name: 'eyeColor', label: 'Eye colour', kind: 'text' },
+  { name: 'bodyType', label: 'Body type', kind: 'text' },
+  { name: 'drinkingHabits', label: 'Drinking habits', kind: 'text' },
+  { name: 'dressSize', label: 'Dress size', kind: 'text' },
+  { name: 'coatSize', label: 'Coat size', kind: 'text' },
+  { name: 'socialMedia', label: 'Social media', kind: 'text' },
+  { name: 'aboutMe', label: 'About', kind: 'text' },
+];
+
+export const PERSONNEL_ADDITIONAL_GROUP: { title: string; fields: PersonnelFieldSpec[] } = {
+  title: 'Additional details',
+  fields: PERSONNEL_ADDITIONAL_FIELDS,
+};

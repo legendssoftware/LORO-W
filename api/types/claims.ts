@@ -38,6 +38,7 @@ export interface ClaimBranchAddress {
 export interface ClaimBranch {
   uid?: number;
   name?: string;
+  alias?: string | null;
   contactPerson?: string;
   address?: ClaimBranchAddress | null;
 }

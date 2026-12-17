@@ -1,9 +1,8 @@
 /**
- * Use the saved field value as the input placeholder when one exists.
- * Empty fields keep the example hint.
+ * Placeholder for a form field. Saved values are shown as real field values
+ * (the form is prepopulated), never echoed here, so the placeholder is always
+ * the example hint for an empty field.
  */
-export function savedFieldPlaceholder(value: unknown, fallback: string): string {
-  if (value == null || typeof value === 'boolean') return fallback;
-  const text = String(value).trim();
-  return text.length > 0 ? text : fallback;
+export function savedFieldPlaceholder(_value: unknown, fallback: string): string {
+  return fallback;
 }
