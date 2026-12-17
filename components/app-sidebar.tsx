@@ -12,7 +12,6 @@ import {
   canAccessCompetitors,
   canAccessPerformanceTracker,
   canAccessReports,
-  canAccessOrgSettings,
   canAccessUserSettings,
   canAccessWellbeingDashboard,
   canAccessDocuments,
@@ -33,9 +32,9 @@ import {
   canManageSalesTips,
   getAllowedRoutes,
   getClientSidebarRoutes,
+  getOrgAccountRoutes,
   isClientPortalUser,
   isStaffDashboardVisible,
-  STAFF_ORG_SETTINGS_ROUTES,
   STAFF_SETTINGS_ROUTE,
   STAFF_SIDEBAR_ROUTES,
   type PerformanceAccessUser,
@@ -204,7 +203,7 @@ function getSidebarRoutes(profile: PerformanceAccessUser | null | undefined, app
     });
     const accountRoutes = [
       ...(canAccessUserSettings(accessLevel) ? [STAFF_SETTINGS_ROUTE] : []),
-      ...(canAccessOrgSettings(accessLevel) ? [...STAFF_ORG_SETTINGS_ROUTES] : []),
+      ...getOrgAccountRoutes(accessLevel),
     ];
     return [...staffRoutes, ...accountRoutes];
   }
