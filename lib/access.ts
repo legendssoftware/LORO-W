@@ -269,6 +269,24 @@ export function canAccessOrgSettings(accessLevel: string | undefined): boolean {
     return ORG_SETTINGS_ACCESS_LEVELS.has(level);
 }
 
+/** Roles that can view and edit organisation app banners (matches server OrganisationBannersController). */
+const BANNER_MANAGE_ACCESS_LEVELS = new Set<string>([
+    "admin",
+    "owner",
+    "manager",
+    "design",
+]);
+
+/**
+ * Whether the user may open /banners and create / edit / delete organisation banners.
+ * Org-settings roles plus the design team.
+ */
+export function canManageBanners(accessLevel: string | undefined): boolean {
+    const level = normalize(accessLevel);
+    if (!level) return false;
+    return BANNER_MANAGE_ACCESS_LEVELS.has(level);
+}
+
 /**
  * Whether the user may open /settings (calendar tab for all staff; org tabs for admins).
  */
@@ -599,10 +617,12 @@ function isSettingsPath(pathNormalized: string): boolean {
     );
 }
 
+function isBannersPagePath(pathNormalized: string): boolean {
+    return pathNormalized === "/banners" || pathNormalized.startsWith("/banners/");
+}
+
 function isOrgSettingsPagePath(pathNormalized: string): boolean {
     return (
-        pathNormalized === "/banners" ||
-        pathNormalized.startsWith("/banners/") ||
         pathNormalized === "/call-quality" ||
         pathNormalized.startsWith("/call-quality/")
     );
@@ -650,6 +670,10 @@ export function canAccess(
 
     if (isSettingsPath(pathNormalized)) {
         return canAccessUserSettings(accessLevel);
+    }
+
+    if (isBannersPagePath(pathNormalized)) {
+        return canManageBanners(accessLevel);
     }
 
     if (isOrgSettingsPagePath(pathNormalized)) {
@@ -844,6 +868,15 @@ export const STAFF_ORG_SETTINGS_ROUTES = [
   { path: "/call-quality", label: "Call quality" },
 ] as const;
 
+/** Account-section routes for org tooling, filtered per role (banners also open to design). */
+export function getOrgAccountRoutes(accessLevel: string | undefined): AllowedRoute[] {
+  return STAFF_ORG_SETTINGS_ROUTES.filter((route) =>
+    route.path === "/banners"
+      ? canManageBanners(accessLevel)
+      : canAccessOrgSettings(accessLevel)
+  );
+}
+
 /**
  * Whether the user may assign, cancel, and otherwise run ePOD dispatch.
  * Admin, manager, and owner qualify. Workforce type management qualifies on its own.
@@ -1015,9 +1048,7 @@ export function getAllowedRoutes(
         const accountRoutes: AllowedRoute[] = canAccessUserSettings(accessLevel)
             ? [STAFF_SETTINGS_ROUTE]
             : [];
-        if (canAccessOrgSettings(accessLevel)) {
-            accountRoutes.push(...STAFF_ORG_SETTINGS_ROUTES);
-        }
+        accountRoutes.push(...getOrgAccountRoutes(accessLevel));
         return [...fullNav, ...accountRoutes];
     }
 
@@ -1105,11 +1136,11 @@ export function getAllowedRoutes(
     }
 
     if (canAccessUserSettings(accessLevel)) {
-        const accountRoutes: AllowedRoute[] = [STAFF_SETTINGS_ROUTE];
-        if (canAccessOrgSettings(accessLevel)) {
-            accountRoutes.push(...STAFF_ORG_SETTINGS_ROUTES);
-        }
-        return [...restrictedNav, ...accountRoutes];
+        return [
+            ...restrictedNav,
+            STAFF_SETTINGS_ROUTE,
+            ...getOrgAccountRoutes(accessLevel),
+        ];
     }
 
     return restrictedNav;

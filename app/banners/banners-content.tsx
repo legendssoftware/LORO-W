@@ -101,7 +101,7 @@ import {
   type BannerScheduleFilter,
   type BannerScheduleStatus,
 } from '@/lib/banner-schedule';
-import { canAccessOrgSettings } from '@/lib/access';
+import { canManageBanners } from '@/lib/access';
 
 const PAGE_SIZE_KEY = 'loro:banners-page-size';
 const DAILY_AI_LIMIT = 5;
@@ -193,7 +193,7 @@ export function BannersContent() {
   const { isSyncing: isLoading, backendUserData } = useSessionSync();
   const ready = isTokenReady && !isLoading;
   const orgRef = backendUserData?.organisationRef ?? '';
-  const canManage = canAccessOrgSettings(backendUserData?.accessLevel);
+  const canManage = canManageBanners(backendUserData?.accessLevel);
   const enabled = Boolean(orgRef) && ready && canManage;
 
   const [editingUid, setEditingUid] = useState<number | 'new' | null>(null);
