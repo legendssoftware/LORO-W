@@ -52,7 +52,9 @@ export function useLatestRepLocations(
     enabled,
     staleTime: 15_000,
     gcTime: 5 * 60 * 1000,
-    refetchInterval: enabled && !streamConnected ? 30_000 : false,
+    // Stream down: poll every 30 s. Stream up: a slow poll still repairs anything an event missed
+    // (address decode, a rep that came online, liveness ageing).
+    refetchInterval: enabled ? (streamConnected ? 120_000 : 30_000) : false,
     refetchOnWindowFocus: false,
   });
 }
