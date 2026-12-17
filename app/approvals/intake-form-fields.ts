@@ -169,11 +169,16 @@ function translateKnownPayloadValue(name: string, value: string, t?: TFunction):
 }
 
 /**
- * Builds labeled sections from an intake snapshot. Empty groups are omitted.
+ * Builds labeled sections from an intake snapshot. Empty fields and groups are omitted
+ * unless `options.emptyLabel` is set (used by the print view to list every field).
  * Any filled keys that are not mapped to a group land in "Other details".
  */
 export function collectIntakeFormSections(
   intakeForm: IntakeFormSnapshot,
+  options?: {
+    /** Print mode: list every field of every group, using this text for blank ones. */
+    emptyLabel?: string;
+  },
 ): IntakeFormSection[] {
   const usedKeys: Record<IntakeFormFieldGroup['source'], Set<string>> = {
     account: new Set(),
@@ -187,7 +192,7 @@ export function collectIntakeFormSections(
     const rows: IntakeFormRow[] = [];
     for (const field of group.fields) {
       if (usedKeys[group.source].has(field.name)) continue;
-      const value = formatIntakeFieldValue(source[field.name]);
+      const value = formatIntakeFieldValue(source[field.name]) ?? options?.emptyLabel;
       if (!value) continue;
       usedKeys[group.source].add(field.name);
       rows.push({ name: field.name, label: field.label, value });

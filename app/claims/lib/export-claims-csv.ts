@@ -65,7 +65,7 @@ export function exportClaimsPerUserCsv(
       amountZar,
       created,
       folder,
-      claim.branch?.name ?? '',
+      claim.branch?.alias?.trim() || claim.branch?.name || '',
     ];
   });
 

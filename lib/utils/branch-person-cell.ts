@@ -38,7 +38,7 @@ export function claimBranchFlagAndLabel(
   claimBranch: ClaimBranch | null | undefined,
   branchByUid: Map<number, BranchListItem>
 ): { flag: string; label: string } | null {
-  if (!claimBranch?.uid && !claimBranch?.name) return null;
+  if (!claimBranch?.uid && !claimBranch?.name && !claimBranch?.alias) return null;
 
   const uid = claimBranch.uid;
   if (typeof uid === 'number' && uid > 0) {
@@ -56,7 +56,7 @@ export function claimBranchFlagAndLabel(
     claimBranch.address?.country ??
     'SA';
   const label =
-    claimBranch.name ??
+    (claimBranch.alias?.trim() || claimBranch.name) ??
     (typeof uid === 'number' && uid > 0 ? `Branch #${uid}` : 'Unassigned');
 
   return {

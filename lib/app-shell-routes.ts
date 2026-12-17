@@ -20,6 +20,8 @@ export const FULL_DOCUMENT_ROUTES = [
 
 export function isFullDocumentRoute(pathname: string): boolean {
   if (/^\/approvals\/[^/]+\/print\/?$/.test(pathname)) return true;
+  // Print pages need normal document flow so every page prints, not just the visible viewport.
+  if (/^\/staff\/users\/[^/]+\/print\/?$/.test(pathname)) return true;
   return FULL_DOCUMENT_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );

@@ -1,14 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2Icon, Printer } from 'lucide-react';
-import { useUser } from '@/api/hooks/use-user';
+import { getBranchDisplayLabel, useAllUsers, useBranches, useUser } from '@/api/hooks';
 import { useEmployeePersonalDocs } from '@/api/hooks/use-personal-documents';
 import type { UserResponse } from '@/api/endpoints/user';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { PrintSection, type PrintRow } from '@/components/print/print-section';
 import { parseFormDateInput } from '@/lib/user-form/build-patch-body';
 import { formatIsoToDisplay } from '@/lib/user-form/date-input';
@@ -16,6 +15,7 @@ import {
   JOB_INFORMATION_FIELDS,
   mapEmploymentFromApi,
   mapProfileFromApi,
+  PERSONNEL_ADDITIONAL_GROUP,
   PERSONNEL_DETAILS_GROUPS,
   type PersonnelFieldSpec,
 } from '@/lib/user-form/personnel-fields';
@@ -26,10 +26,13 @@ import {
 } from '@/lib/user-form/personal-documents';
 
 const SECTION_BASIC = 'basic';
-const SECTION_JOB = 'job';
+const SECTION_IDENTITY_ACCESS = 'identity-access';
+const SECTION_BRANCH = 'primary-branch';
 const SECTION_DOCUMENTS = 'documents';
-/** Left off the paper copy until someone opts in. */
-const DEFAULT_OFF_SECTIONS: ReadonlySet<string> = new Set(['Banking', 'Tax']);
+const SECTION_JOB = 'job';
+const SECTION_CLIENTS = 'assigned-clients';
+const SECTION_MANAGED_BRANCHES = 'managed-branches';
+const SECTION_MANAGED_STAFF = 'managed-staff';
 
 interface PrintableSection {
   id: string;
@@ -37,8 +40,10 @@ interface PrintableSection {
   rows: PrintRow[];
 }
 
-function formatFieldValue(spec: PersonnelFieldSpec, raw: unknown): string | null {
+/** Formats a saved value for paper; `null` means nothing is saved for it. */
+function formatFieldValue(spec: PersonnelFieldSpec, raw: unknown, yes: string, no: string): string | null {
   if (raw == null || raw === '') return null;
+  if (typeof raw === 'boolean') return raw ? yes : no;
   if (spec.kind === 'date') return formatIsoToDisplay(String(raw)) || String(raw);
   if (spec.kind === 'select') {
     const text = String(raw);
@@ -47,16 +52,55 @@ function formatFieldValue(spec: PersonnelFieldSpec, raw: unknown): string | null
   return String(raw);
 }
 
-/** Only filled fields are printed, so the summary stays short. */
+interface PrintLabels {
+  notProvided: string;
+  yes: string;
+  no: string;
+}
+
+/** Every field is printed, so a blank one reads "Not provided" instead of disappearing. */
 function fieldRows(
   specs: readonly PersonnelFieldSpec[],
   values: Record<string, unknown>,
   prefix: string,
+  labels: PrintLabels,
 ): PrintRow[] {
-  return specs.flatMap((spec) => {
-    const value = formatFieldValue(spec, values[spec.name]);
-    return value ? [{ name: `${prefix}.${spec.name}`, label: spec.label, value }] : [];
+  return specs.map((spec) => ({
+    name: `${prefix}.${spec.name}`,
+    label: spec.label,
+    value: formatFieldValue(spec, values[spec.name], labels.yes, labels.no) ?? labels.notProvided,
+  }));
+}
+
+/** Numbered rows for a list of names, or one "None" row when the list is empty. */
+function listRows(prefix: string, itemLabel: string, items: string[], none: string): PrintRow[] {
+  if (items.length === 0) return [{ name: `${prefix}.none`, label: itemLabel, value: none }];
+  return items.map((value, index) => ({
+    name: `${prefix}.${index}`,
+    label: `${itemLabel} ${index + 1}`,
+    value,
+  }));
+}
+
+function humanize(value: string): string {
+  return value
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+function assignedClientNames(user: UserResponse): string[] {
+  const loaded = Array.isArray(user.assignedClients) ? user.assignedClients : [];
+  const names = loaded.flatMap((entry) => {
+    if (!entry || typeof entry !== 'object') return [];
+    const record = entry as { name?: unknown; uid?: unknown };
+    const name = typeof record.name === 'string' ? record.name.trim() : '';
+    if (name) return [name];
+    return typeof record.uid === 'number' ? [`Client #${record.uid}`] : [];
   });
+  if (names.length > 0) return names;
+  return (user.assignedClientIds ?? []).map((id) => `Client #${id}`);
 }
 
 function toDisplayName(user: UserResponse): string {
@@ -66,35 +110,62 @@ function toDisplayName(user: UserResponse): string {
 export function StaffProfilePrintView({ userRef }: { userRef: string }) {
   const { t, i18n } = useTranslation('screens');
   const locale = i18n.resolvedLanguage ?? i18n.language ?? 'en';
-  const userQuery = useUser(userRef, { includeDeleted: true, includeAssignedClients: false });
+  const userQuery = useUser(userRef, { includeDeleted: true });
   const user = userQuery.data ?? null;
   const docsQuery = useEmployeePersonalDocs(user ? String(user.uid) : null);
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(DEFAULT_OFF_SECTIONS);
+  const branchesQuery = useBranches({ enabled: Boolean(userRef) });
+  const staffQuery = useAllUsers({ enabled: Boolean(userRef) });
 
   const sections = useMemo<PrintableSection[]>(() => {
     if (!user) return [];
     const p = 'chrome.staff.settings.print';
+    const labels: PrintLabels = {
+      notProvided: t(`${p}.notProvided`),
+      yes: t(`${p}.yes`, { defaultValue: 'Yes' }),
+      no: t(`${p}.no`, { defaultValue: 'No' }),
+    };
     const profile = mapProfileFromApi(user.userProfile ?? null, parseFormDateInput) as Record<string, unknown>;
     const employment = mapEmploymentFromApi(
       user.userEmployeementProfile ?? null,
       parseFormDateInput,
     ) as Record<string, unknown>;
+    const label = (key: string, defaultValue: string) => t(`${p}.${key}`, { defaultValue });
+    const textRow = (name: string, rowLabel: string, value: unknown): PrintRow => {
+      const text = value == null ? '' : String(value).trim();
+      return { name, label: rowLabel, value: text || labels.notProvided };
+    };
 
-    const basicEntries: Array<[string, string, string | null | undefined]> = [
-      ['photoURL', 'Photo', user.photoURL],
-      ['name', t(`${p}.name`), toDisplayName(user)],
-      ['email', t(`${p}.email`), user.email],
-      ['phone', t(`${p}.phone`), user.phone],
-      ['role', t(`${p}.role`), user.role],
-      ['accessLevel', t(`${p}.accessLevel`), user.accessLevel],
-      ['workforceType', t(`${p}.workforceType`), user.workforceType],
-      ['status', t(`${p}.status`), user.status],
-      ['userref', t(`${p}.employeeRef`), user.userref],
-      ['branch', t(`${p}.branch`), user.branch?.name],
+    const basicRows: PrintRow[] = [
+      ...(user.photoURL ? [{ name: 'photoURL', label: label('photo', 'Photo'), value: user.photoURL }] : []),
+      textRow('name', label('firstName', 'First name'), user.name),
+      textRow('surname', label('surname', 'Surname'), user.surname),
+      textRow('email', t(`${p}.email`), user.email),
+      textRow('phone', t(`${p}.phone`), user.phone),
+      textRow('pbxExtension', label('pbxExtension', 'PBX extension'), user.pbxExtension),
+      textRow('businesscardURL', label('businessCard', 'Business card URL'), user.businesscardURL),
     ];
-    const basicRows = basicEntries.flatMap(([name, label, value]) =>
-      value ? [{ name, label, value: String(value) }] : [],
-    );
+
+    const identityAccessRows: PrintRow[] = [
+      textRow('userref', t(`${p}.employeeRef`), user.userref),
+      textRow('hrID', label('hrId', 'HR ID'), user.hrID),
+      textRow('role', t(`${p}.role`), user.role),
+      textRow('accessLevel', t(`${p}.accessLevel`), user.accessLevel),
+      textRow('workforceType', t(`${p}.workforceType`), user.workforceType),
+      textRow('status', t(`${p}.status`), user.status),
+      textRow('departmentId', label('departmentId', 'Department ID'), user.departmentId),
+      textRow(
+        'approvableTypes',
+        label('approvableTypes', 'Can approve'),
+        (user.approvableTypes ?? []).map(humanize).join(', '),
+      ),
+      textRow(
+        'canAccessPerformanceTracking',
+        label('performanceTracking', 'Performance tracking access'),
+        user.canAccessPerformanceTracking === true ? labels.yes : labels.no,
+      ),
+    ];
+
+    const branchRows: PrintRow[] = [textRow('branch', t(`${p}.branch`), getBranchDisplayLabel(user.branch))];
 
     const docsBySlot = new Map<PersonalDocumentSlotId, string>();
     for (const doc of docsQuery.data ?? []) {
@@ -106,45 +177,66 @@ export function StaffProfilePrintView({ userRef }: { userRef: string }) {
     const documentRows: PrintRow[] = PERSONAL_DOCUMENT_SLOTS.map((slot) => ({
       name: `doc.${slot.id}`,
       label: t(`chrome.staff.settings.personalDocuments.slots.${slot.id}`),
-      value: docsBySlot.get(slot.id) ?? t(`${p}.notProvided`),
+      value: docsBySlot.get(slot.id) ?? labels.notProvided,
     }));
+
+    const jobSpecs: PersonnelFieldSpec[] = [
+      { name: 'branchref', label: label('branchRef', 'Branch ref'), kind: 'text' },
+      { name: 'position', label: label('position', 'Position'), kind: 'text' },
+      { name: 'department', label: label('department', 'Department'), kind: 'text' },
+      { name: 'startDate', label: label('startDate', 'Start date'), kind: 'date' },
+      { name: 'endDate', label: label('endDate', 'End date'), kind: 'date' },
+      { name: 'isCurrentlyEmployed', label: label('currentlyEmployed', 'Currently employed'), kind: 'text' },
+      { name: 'email', label: label('workEmail', 'Work email'), kind: 'text' },
+      { name: 'contactNumber', label: label('contactNumber', 'Contact number'), kind: 'tel' },
+      ...JOB_INFORMATION_FIELDS,
+    ];
+
+    const none = label('none', 'None');
+    const branchNameByUid = new Map(
+      (branchesQuery.data ?? []).map((branch) => [branch.uid, getBranchDisplayLabel(branch) || `Branch ${branch.uid}`]),
+    );
+    const staffNameByUid = new Map(
+      (staffQuery.data ?? []).map((member) => [
+        member.uid,
+        `${member.name ?? ''} ${member.surname ?? ''}`.trim() || member.email,
+      ]),
+    );
+    const managedBranchNames = (user.managedBranches ?? []).map(
+      (uid) => branchNameByUid.get(uid) ?? `Branch #${uid}`,
+    );
+    const managedStaffNames = (user.managedStaff ?? []).map(
+      (uid) => staffNameByUid.get(uid) ?? `User #${uid}`,
+    );
 
     return [
       { id: SECTION_BASIC, title: t(`${p}.basic`), rows: basicRows },
-      ...PERSONNEL_DETAILS_GROUPS.map((group) => ({
+      { id: SECTION_IDENTITY_ACCESS, title: label('identityAccess', 'Identity & access'), rows: identityAccessRows },
+      { id: SECTION_BRANCH, title: label('primaryBranch', 'Primary branch'), rows: branchRows },
+      ...[...PERSONNEL_DETAILS_GROUPS, PERSONNEL_ADDITIONAL_GROUP].map((group) => ({
         id: group.title,
         title: group.title,
-        rows: fieldRows(group.fields, profile, 'profile'),
+        rows: fieldRows(group.fields, profile, 'profile', labels),
       })),
-      {
-        id: SECTION_JOB,
-        title: t(`${p}.job`),
-        rows: [
-          ...fieldRows(
-            [
-              { name: 'position', label: 'Position', kind: 'text' },
-              { name: 'department', label: 'Department', kind: 'text' },
-              { name: 'startDate', label: 'Start date', kind: 'date' },
-              { name: 'endDate', label: 'End date', kind: 'date' },
-            ],
-            employment,
-            'job',
-          ),
-          ...fieldRows(JOB_INFORMATION_FIELDS, employment, 'job'),
-        ],
-      },
       { id: SECTION_DOCUMENTS, title: t(`${p}.documents`), rows: documentRows },
+      { id: SECTION_JOB, title: t(`${p}.job`), rows: fieldRows(jobSpecs, employment, 'job', labels) },
+      {
+        id: SECTION_CLIENTS,
+        title: label('assignedClients', 'Assigned clients'),
+        rows: listRows('client', label('client', 'Client'), assignedClientNames(user), none),
+      },
+      {
+        id: SECTION_MANAGED_BRANCHES,
+        title: label('managedBranches', 'Managed branches'),
+        rows: listRows('managedBranch', label('branchItem', 'Branch'), managedBranchNames, none),
+      },
+      {
+        id: SECTION_MANAGED_STAFF,
+        title: label('managedStaff', 'Managed staff'),
+        rows: listRows('managedStaff', label('staffMember', 'Staff member'), managedStaffNames, none),
+      },
     ];
-  }, [user, docsQuery.data, t]);
-
-  function toggleSection(id: string, include: boolean) {
-    setHidden((current) => {
-      const next = new Set(current);
-      if (include) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
+  }, [user, docsQuery.data, branchesQuery.data, staffQuery.data, t]);
 
   const printable = sections.filter((section) => section.rows.length > 0);
   const p = 'chrome.staff.settings.print';
@@ -161,22 +253,6 @@ export function StaffProfilePrintView({ userRef }: { userRef: string }) {
             {t(`${p}.print`)}
           </Button>
         </div>
-        {printable.length > 0 ? (
-          <fieldset>
-            <legend className="text-xs font-medium text-neutral-600">{t(`${p}.includeSections`)}</legend>
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-              {printable.map((section) => (
-                <label key={section.id} className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={!hidden.has(section.id)}
-                    onCheckedChange={(checked) => toggleSection(section.id, checked === true)}
-                  />
-                  {section.title}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ) : null}
       </div>
       <article className="mx-auto max-w-3xl px-6 py-8 print:max-w-none print:px-0">
         {userQuery.isLoading ? (
@@ -197,11 +273,9 @@ export function StaffProfilePrintView({ userRef }: { userRef: string }) {
               <p className="mt-1 text-xs text-neutral-600">{t(`${p}.sensitive`)}</p>
               <p className="mt-2 text-sm text-neutral-700 print:hidden">{t(`${p}.hint`)}</p>
             </header>
-            {printable
-              .filter((section) => !hidden.has(section.id))
-              .map((section) => (
-                <PrintSection key={section.id} title={section.title} rows={section.rows} />
-              ))}
+            {printable.map((section) => (
+              <PrintSection key={section.id} title={section.title} rows={section.rows} />
+            ))}
           </>
         )}
       </article>
