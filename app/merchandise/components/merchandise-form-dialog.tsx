@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Camera } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
+import { FileDropZone } from '@/components/file-drop-zone';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -244,18 +245,24 @@ export function MerchandiseFormDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor={`${idPrefix}-image`}>Photo</Label>
-              <Input
-                id={`${idPrefix}-image`}
-                type="file"
+              <FileDropZone
                 accept="image/*"
-                onChange={(event) => {
-                  const input = event.currentTarget;
-                  void handlePhotoChange(input.files?.[0] ?? null).then((accepted) => {
-                    if (!accepted) input.value = '';
-                  });
-                }}
                 disabled={isCompressing || pending}
-              />
+                onFiles={([dropped]) => void handlePhotoChange(dropped)}
+              >
+                <Input
+                  id={`${idPrefix}-image`}
+                  type="file"
+                  accept="image/*"
+                  onChange={(event) => {
+                    const input = event.currentTarget;
+                    void handlePhotoChange(input.files?.[0] ?? null).then((accepted) => {
+                      if (!accepted) input.value = '';
+                    });
+                  }}
+                  disabled={isCompressing || pending}
+                />
+              </FileDropZone>
               {isCompressing ? (
                 <p className="text-xs text-muted-foreground">{t('chrome.merchandise.preparingPhoto')}</p>
               ) : null}

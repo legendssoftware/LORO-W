@@ -3,6 +3,7 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { FileDropZone } from '@/components/file-drop-zone';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -363,12 +364,14 @@ export function ClaimFormDialog({
               <Label htmlFor="claim-file">
                 {isEdit ? t('claims.replaceReceipt') : t('claims.receiptOptional')}
               </Label>
-              <Input
-                id="claim-file"
-                type="file"
-                accept="image/*,.pdf"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
+              <FileDropZone accept="image/*,.pdf" onFiles={([dropped]) => setFile(dropped)}>
+                <Input
+                  id="claim-file"
+                  type="file"
+                  accept="image/*,.pdf"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                />
+              </FileDropZone>
             </div>
           </>
         )}

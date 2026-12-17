@@ -88,6 +88,7 @@ import {
   ImageIcon,
   PhoneCall,
   IdCard,
+  RotateCcw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FaqModal } from "@/components/faq-modal";
@@ -111,6 +112,7 @@ import { cn } from "@/lib/utils";
 import { groupNavRoutes } from "@/lib/nav-sections";
 import { BrandMark } from "@/components/brand-mark";
 import { useTranslation } from "react-i18next";
+import { useNavigationTourGateSafe } from "@/contexts/navigation-tour-gate-context";
 
 const ROUTE_ICONS: Record<
   string,
@@ -212,6 +214,8 @@ function getSidebarRoutes(profile: PerformanceAccessUser | null | undefined, app
 
 export function AppSidebar() {
   const { t } = useTranslation("nav");
+  const { t: tCommon } = useTranslation("common");
+  const { toursDisabled, restartTours } = useNavigationTourGateSafe();
   const pathname = usePathname();
   const { closeSidebar } = useSidebar();
   const { isSignedIn, isLoaded } = useAuth();
@@ -332,6 +336,17 @@ export function AppSidebar() {
             <KnowledgeIcon className="size-5 shrink-0" />
             {t("faq")}
           </Button>
+          {toursDisabled && (
+            <Button
+              variant="ghost"
+              className="w-full justify-center gap-3 px-3 py-2 text-center text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:justify-start md:text-left"
+              aria-label={tCommon("restartTours")}
+              onClick={restartTours}
+            >
+              <RotateCcw className="size-5 shrink-0" />
+              {tCommon("restartTours")}
+            </Button>
+          )}
           <Button
             variant="ghost"
             data-tour="nav-support"

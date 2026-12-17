@@ -4,9 +4,11 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { Download, Loader2Icon, Trash2, Upload } from 'lucide-react';
+import { Download, Loader2Icon, Trash2, Upload, UploadCloud } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FileDropZone } from '@/components/file-drop-zone';
 import {
+  inferPersonalDocumentSlot,
   PERSONAL_DOCUMENT_SLOTS,
   personalDocumentSlotId,
   slotDocType,
@@ -19,6 +21,10 @@ import {
 } from '@/api/hooks/use-personal-documents';
 
 const MAX_BYTES = 5 * 1024 * 1024;
+const ACCEPT = 'application/pdf,image/*';
+/** Picker target when the slot is inferred from the file name. */
+const AUTO_SLOT = 'auto';
+type PickerTarget = PersonalDocumentSlotId | typeof AUTO_SLOT;
 
 function errorText(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
@@ -44,7 +50,7 @@ export function PersonalDocumentsCard({
   const uploadMutation = useUploadPersonalDocument(userRef);
   const removeMutation = useRemovePersonalDocument(userRef);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [activeSlot, setActiveSlot] = useState<PersonalDocumentSlotId | null>(null);
+  const [activeSlot, setActiveSlot] = useState<PickerTarget | null>(null);
   const [pendingSlot, setPendingSlot] = useState<PersonalDocumentSlotId | null>(null);
 
   const bySlot = new Map<PersonalDocumentSlotId, { uid: number; title: string; url: string }>();
@@ -59,19 +65,21 @@ export function PersonalDocumentsCard({
     });
   }
 
-  function openPicker(slotId: PersonalDocumentSlotId) {
+  function openPicker(target: PickerTarget) {
     if (!clerkUserId) {
       toast.error(t('chrome.staff.settings.personalDocuments.needsClerk'));
       return;
     }
-    setActiveSlot(slotId);
+    setActiveSlot(target);
     inputRef.current?.click();
   }
 
-  async function onFile(file: File | undefined) {
-    const slotId = activeSlot;
-    setActiveSlot(null);
-    if (!file || !slotId || !clerkUserId) return;
+  /** Uploads one file into a slot, then drops the file it replaces. */
+  async function uploadToSlot(slotId: PersonalDocumentSlotId, file: File) {
+    if (!clerkUserId) {
+      toast.error(t('chrome.staff.settings.personalDocuments.needsClerk'));
+      return;
+    }
     if (file.size > MAX_BYTES) {
       toast.error(t('chrome.staff.settings.personalDocuments.tooLarge'));
       return;
@@ -106,6 +114,32 @@ export function PersonalDocumentsCard({
     }
   }
 
+  /** Files picked or dropped without a slot: match by file name, else file under "Other". */
+  async function uploadInferred(files: File[]) {
+    const claimed = new Set<PersonalDocumentSlotId>();
+    for (const file of files) {
+      const slotId = inferPersonalDocumentSlot(file.name) ?? 'other';
+      // A slot holds one file; the first match wins so the batch never replaces itself.
+      if (claimed.has(slotId)) {
+        toast.error(t('chrome.staff.settings.personalDocuments.duplicateSlot', { name: file.name }));
+        continue;
+      }
+      claimed.add(slotId);
+      await uploadToSlot(slotId, file);
+    }
+  }
+
+  async function onPicked(file: File | undefined) {
+    const target = activeSlot;
+    setActiveSlot(null);
+    if (!file || !target) return;
+    if (target === AUTO_SLOT) {
+      await uploadInferred([file]);
+      return;
+    }
+    await uploadToSlot(target, file);
+  }
+
   async function onRemove(docId: number) {
     try {
       await removeMutation.mutateAsync(docId);
@@ -128,12 +162,12 @@ export function PersonalDocumentsCard({
       <input
         ref={inputRef}
         type="file"
-        accept="application/pdf,image/*"
+        accept={ACCEPT}
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = '';
-          void onFile(file);
+          void onPicked(file);
         }}
       />
       {docsQuery.isLoading ? (
@@ -142,11 +176,42 @@ export function PersonalDocumentsCard({
           {t('chrome.staff.settings.personalDocuments.loading')}
         </p>
       ) : (
+        <>
+        <FileDropZone
+          accept={ACCEPT}
+          maxBytes={MAX_BYTES}
+          multiple
+          disabled={busy}
+          onFiles={(files) => void uploadInferred(files)}
+          className="mb-2"
+        >
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => openPicker(AUTO_SLOT)}
+            className="flex w-full flex-col items-center gap-1 rounded-lg border border-dashed border-muted-foreground/30 bg-muted/40 px-4 py-5 text-center transition-colors hover:border-primary/50 hover:bg-muted/60 disabled:pointer-events-none disabled:opacity-50"
+          >
+            <UploadCloud className="size-5 text-primary" />
+            <span className="text-sm font-medium">
+              {t('chrome.staff.settings.personalDocuments.dropAnywhere')}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {t('chrome.staff.settings.personalDocuments.dropAnywhereHint')}
+            </span>
+          </button>
+        </FileDropZone>
         <ul className="divide-y divide-border">
           {PERSONAL_DOCUMENT_SLOTS.map((slot) => {
             const current = bySlot.get(slot.id);
             return (
-              <li key={slot.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <li key={slot.id}>
+                <FileDropZone
+                  accept={ACCEPT}
+                  maxBytes={MAX_BYTES}
+                  disabled={busy}
+                  onFiles={([file]) => void uploadToSlot(slot.id, file)}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
                 <div className="min-w-0">
                   <p className="text-sm font-medium">
                     {t(`chrome.staff.settings.personalDocuments.slots.${slot.id}`)}
@@ -193,10 +258,12 @@ export function PersonalDocumentsCard({
                     </Button>
                   ) : null}
                 </div>
+                </FileDropZone>
               </li>
             );
           })}
         </ul>
+        </>
       )}
     </section>
   );

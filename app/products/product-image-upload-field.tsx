@@ -7,6 +7,7 @@ import { uploadFile } from '@/api/endpoints/upload';
 import { IconField } from '@/components/icon-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { FileDropZone } from '@/components/file-drop-zone';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
 import { DEFAULT_PRODUCT_IMAGE_URL, getProductImageUri } from '@/lib/product-display';
 import toast from 'react-hot-toast';
@@ -59,7 +60,12 @@ export function ProductImageUploadField({
 
   return (
     <IconField icon={ImageIcon} label={label} className="sm:col-span-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+      <FileDropZone
+        accept="image/*"
+        disabled={disabled || uploading}
+        onFiles={([dropped]) => void handleFile(dropped)}
+        className="flex flex-col gap-3 sm:flex-row sm:items-start"
+      >
         <div className="flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted sm:h-40 sm:w-56">
           {previewSrc ? (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded CDN / API URLs vary
@@ -121,7 +127,7 @@ export function ProductImageUploadField({
             <p className="text-xs text-muted-foreground">PNG, JPG, or WebP</p>
           )}
         </div>
-      </div>
+      </FileDropZone>
     </IconField>
   );
 }
