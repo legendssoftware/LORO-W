@@ -41,6 +41,7 @@ import {
   Briefcase,
   ChevronsUpDown,
   Mail,
+  Printer,
   Trash2,
 } from 'lucide-react';
 import {
@@ -632,6 +633,8 @@ export default function UserSettingsPage() {
   const invitePending =
     provisionUserMutation.isPending || reInviteUserMutation.isPending;
   const userUid = user.uid;
+  /** Document uploads save on their own, so the form Save has nothing to do on this step. */
+  const isDocsStep = searchParams.get('section') === 'personal-docs';
 
   async function handleSendInvite() {
     try {
@@ -669,6 +672,14 @@ export default function UserSettingsPage() {
             })}
             className="space-y-4 sm:space-y-6"
           >
+            <div className="flex justify-end">
+              <Button type="button" size="sm" variant="outline" className="gap-2" asChild>
+                <Link href={`/staff/users/${userUid}/print`}>
+                  <Printer className="size-4" />
+                  {t('chrome.staff.settings.printSummary')}
+                </Link>
+              </Button>
+            </div>
             {canInviteOthers && !isSelfProfile && (
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <Badge
@@ -731,18 +742,24 @@ export default function UserSettingsPage() {
                   >
                     {t('actions.cancel')}
                   </Button>
-                  <Button
-                    type="submit"
-                    size="sm"
-                    disabled={patchUser.isPending}
-                    className="bg-purple-600 text-white hover:bg-purple-700"
-                  >
-                    {patchUser.isPending ? (
-                      <Loader2Icon className="size-4 animate-spin" />
-                    ) : (
-                      t('actions.save')
-                    )}
-                  </Button>
+                  {isDocsStep ? (
+                    <span className="text-xs text-muted-foreground">
+                      {t('chrome.staff.settings.savedAutomatically')}
+                    </span>
+                  ) : (
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={patchUser.isPending}
+                      className="bg-purple-600 text-white hover:bg-purple-700"
+                    >
+                      {patchUser.isPending ? (
+                        <Loader2Icon className="size-4 animate-spin" />
+                      ) : (
+                        t('actions.save')
+                      )}
+                    </Button>
+                  )}
                 </>
               }
             >

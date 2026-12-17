@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { FileDropZone } from '@/components/file-drop-zone';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -229,8 +230,7 @@ export function ImportLeadsModal({
     assigneesSummary = `${selectedUserIds.length} people selected`;
   }
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0];
+  const applySelectedFile = (selected: File | undefined) => {
     if (selected) {
       const lower = selected.name.toLowerCase();
       const ok = lower.endsWith('.csv') || lower.endsWith('.xlsx');
@@ -270,6 +270,10 @@ export function ImportLeadsModal({
       setRowCountStatus('idle');
       rowCountCacheRef.current = null;
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    applySelectedFile(e.target.files?.[0]);
   };
 
   function resetFormForNewUpload() {
@@ -545,7 +549,12 @@ export function ImportLeadsModal({
           </div>
         ) : (
           <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-2">
-            <div className="grid gap-2">
+            <FileDropZone
+              accept=".csv,.xlsx"
+              maxBytes={2 * 1024 * 1024}
+              onFiles={([dropped]) => applySelectedFile(dropped)}
+              className="grid gap-2"
+            >
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <Label htmlFor="import-csv-file">{t('leads.spreadsheetFile')}</Label>
@@ -592,7 +601,7 @@ export function ImportLeadsModal({
                   ) : null}
                 </div>
               ) : null}
-            </div>
+            </FileDropZone>
 
             <div className="grid gap-3">
               <Label className="text-foreground">{t('leads.assignment')}</Label>

@@ -19,9 +19,7 @@ import {
   writeNavigationTourState,
 } from '@/lib/navigation-tour-storage';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
-import { tourButtonLabels } from '@/lib/page-tour-driver-options';
-
-const DRIVER_TOUR_POPOVER_CLASS = 'loro-driver-tour';
+import { pageTourDriverOptions } from '@/lib/page-tour-driver-options';
 
 function ensureSidebarOpen(options: {
   isMobile: boolean;
@@ -79,6 +77,7 @@ export function NavigationTour() {
   const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
   const {
     navigationTourComplete,
+    toursDisabled,
     markNavigationTourComplete,
     setNavigationTourActive,
   } = useNavigationTourGateSafe();
@@ -130,9 +129,10 @@ export function NavigationTour() {
           isSignedIn &&
           userId &&
           !blockTours &&
-          !navigationTourComplete
+          !navigationTourComplete &&
+          !toursDisabled
       ),
-    [isLoaded, isSignedIn, userId, blockTours, navigationTourComplete]
+    [isLoaded, isSignedIn, userId, blockTours, navigationTourComplete, toursDisabled]
   );
 
   useEffect(() => {
@@ -224,14 +224,8 @@ export function NavigationTour() {
         });
 
         const driverObj = driver({
-          showProgress: true,
+          ...pageTourDriverOptions(tCommonRef.current),
           smoothScroll: false,
-          allowClose: true,
-          overlayClickBehavior: 'none',
-          showButtons: ['next', 'previous', 'close'],
-          popoverClass: DRIVER_TOUR_POPOVER_CLASS,
-          ...tourButtonLabels(tCommonRef.current),
-          closeBtnLabel: tCommonRef.current('close'),
           steps,
           onHighlightStarted: (element, step) => {
             prepareStep(element, step);

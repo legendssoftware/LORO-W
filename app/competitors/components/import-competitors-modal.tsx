@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { FileDropZone } from '@/components/file-drop-zone';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useImportCompetitorsMutation } from '@/api/hooks';
 import type { CompetitorImportResponse } from '@/api/types/competitors';
@@ -57,18 +58,17 @@ export function ImportCompetitorsModal({
 
   const importMutation = useImportCompetitorsMutation();
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const next = e.target.files?.[0] ?? null;
+  const applySelectedFile = (next: File | null, input?: HTMLInputElement) => {
     if (next) {
       const lower = next.name.toLowerCase();
       if (!lower.endsWith('.csv') && !lower.endsWith('.xlsx')) {
         toast.error('Please choose a CSV or Excel (.xlsx) file.');
-        e.target.value = '';
+        if (input) input.value = '';
         return;
       }
       if (next.size > 2 * 1024 * 1024) {
         toast.error('File size exceeds 2MB. Please upload a smaller file.');
-        e.target.value = '';
+        if (input) input.value = '';
         return;
       }
       setFile(next);
@@ -101,6 +101,10 @@ export function ImportCompetitorsModal({
       setRowCountStatus('idle');
       rowCountCacheRef.current = null;
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    applySelectedFile(e.target.files?.[0] ?? null, e.target);
   };
 
   function resetFormForNewUpload() {
@@ -324,7 +328,12 @@ export function ImportCompetitorsModal({
           </div>
         ) : (
           <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-2">
-            <div className="grid gap-2">
+            <FileDropZone
+              accept=".csv,.xlsx"
+              maxBytes={2 * 1024 * 1024}
+              onFiles={([dropped]) => applySelectedFile(dropped)}
+              className="grid gap-2"
+            >
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <Label htmlFor="import-competitors-file">{t('chrome.competitors.spreadsheetFile')}</Label>
@@ -371,7 +380,7 @@ export function ImportCompetitorsModal({
                   ) : null}
                 </div>
               ) : null}
-            </div>
+            </FileDropZone>
           </div>
         )}
 

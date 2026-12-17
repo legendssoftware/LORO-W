@@ -18,6 +18,7 @@ import {
   type StepDefinition,
 } from '@/components/step-form';
 import { Button } from '@/components/ui/button';
+import { FileDropZone } from '@/components/file-drop-zone';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
 
 /** Attach a document to a person in two steps: details, then review. */
@@ -110,7 +111,11 @@ export function AttachDocumentDialog({
             />
           </IconField>
           <IconField icon={FileText} label={t('forms.documents.file')}>
-            <div className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm">
+            <FileDropZone
+              onFiles={([dropped]) => setFile(dropped)}
+              disabled={uploading}
+              className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+            >
               <input
                 ref={fileInputRef}
                 type="file"
@@ -130,7 +135,7 @@ export function AttachDocumentDialog({
               <span className="min-w-0 truncate text-muted-foreground">
                 {file ? file.name : t('documents.noFileChosen')}
               </span>
-            </div>
+            </FileDropZone>
           </IconField>
           <IconField icon={UserRound} label={t('forms.documents.person')}>
             <FormOptionPicker

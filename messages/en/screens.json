@@ -1566,7 +1566,7 @@
       },
       "welcome": {
         "title": "Welcome to Leave",
-        "description": "This short walkthrough shows how Leave works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Leave works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Leave fits together",
@@ -1596,7 +1596,7 @@
       },
       "welcome": {
         "title": "Welcome to Warnings",
-        "description": "This short walkthrough shows how Warnings works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Warnings works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Warnings fits together",
@@ -1626,7 +1626,7 @@
       },
       "welcome": {
         "title": "Welcome to Documents",
-        "description": "This short walkthrough shows how Documents works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Documents works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Documents fits together",
@@ -1652,7 +1652,7 @@
       },
       "welcome": {
         "title": "Welcome to Feedback",
-        "description": "This short walkthrough shows how Feedback works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Feedback works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Feedback fits together",
@@ -1678,7 +1678,7 @@
       },
       "welcome": {
         "title": "Welcome to Geofences",
-        "description": "This short walkthrough shows how Geofences works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Geofences works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Geofences fits together",
@@ -1700,7 +1700,7 @@
       },
       "welcome": {
         "title": "Welcome to Usage",
-        "description": "This short walkthrough shows how Usage works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Usage works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Usage fits together",
@@ -1734,7 +1734,7 @@
       },
       "welcome": {
         "title": "Welcome to Products",
-        "description": "This short walkthrough shows how Products works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Products works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Products fits together",
@@ -1760,7 +1760,7 @@
       },
       "welcome": {
         "title": "Welcome to News",
-        "description": "This short walkthrough shows how News works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how News works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How News fits together",
@@ -1790,7 +1790,7 @@
       },
       "welcome": {
         "title": "Welcome to Banners",
-        "description": "This short walkthrough shows how Banners works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Banners works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Banners fits together",
@@ -1812,7 +1812,7 @@
       },
       "welcome": {
         "title": "Welcome to Call quality",
-        "description": "This short walkthrough shows how Call quality works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Call quality works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Call quality fits together",
@@ -1838,7 +1838,7 @@
       },
       "welcome": {
         "title": "Welcome to Sales tips",
-        "description": "This short walkthrough shows how Sales tips works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Sales tips works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Sales tips fits together",
@@ -1864,7 +1864,7 @@
       },
       "welcome": {
         "title": "Welcome to Resellers",
-        "description": "This short walkthrough shows how Resellers works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Resellers works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Resellers fits together",
@@ -1886,7 +1886,7 @@
       },
       "welcome": {
         "title": "Welcome to Rewards",
-        "description": "This short walkthrough shows how Rewards works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Rewards works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Rewards fits together",
@@ -1912,7 +1912,7 @@
       },
       "welcome": {
         "title": "Welcome to Loyalty",
-        "description": "This short walkthrough shows how Loyalty works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Loyalty works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Loyalty fits together",
@@ -1954,7 +1954,7 @@
       },
       "welcome": {
         "title": "Welcome to Claims",
-        "description": "This short walkthrough shows how Claims works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Claims works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Claims fits together",
@@ -1984,7 +1984,7 @@
       },
       "welcome": {
         "title": "Welcome to IoT devices",
-        "description": "This short walkthrough shows how IoT devices works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how IoT devices works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How IoT devices fits together",
@@ -1998,7 +1998,7 @@
     "card-builder": {
       "welcome": {
         "title": "Welcome to Cards",
-        "description": "This short walkthrough shows how the digital card builder works in LORO: the toolbar, the editor, the live preview, and templates. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how the digital card builder works in LORO: the toolbar, the editor, the live preview, and templates. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "toolbar": {
         "title": "Save, publish, and share",
@@ -2024,7 +2024,7 @@
     "cards-list": {
       "welcome": {
         "title": "Welcome to Digital cards",
-        "description": "This short walkthrough shows how the cards list works in LORO: where to create a card, and how to open, share, or duplicate the ones you have. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how the cards list works in LORO: where to create a card, and how to open, share, or duplicate the ones you have. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "header": {
         "title": "Digital cards",
@@ -2058,7 +2058,7 @@
       },
       "welcome": {
         "title": "Welcome to Approvals",
-        "description": "This short walkthrough shows how Approvals works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Approvals works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Approvals fits together",
@@ -2084,7 +2084,7 @@
       },
       "welcome": {
         "title": "Welcome to Payslips",
-        "description": "This short walkthrough shows how Payslips works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Payslips works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Payslips fits together",
@@ -2114,7 +2114,7 @@
       },
       "welcome": {
         "title": "Welcome to Competitors",
-        "description": "This short walkthrough shows how Competitors works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Competitors works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Competitors fits together",
@@ -2140,7 +2140,7 @@
       },
       "welcome": {
         "title": "Welcome to System takeoff",
-        "description": "This short walkthrough shows how System takeoff works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how System takeoff works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How System takeoff fits together",
@@ -2170,7 +2170,7 @@
       },
       "welcome": {
         "title": "Welcome to Deliveries",
-        "description": "This short walkthrough shows how Deliveries works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Deliveries works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Deliveries fits together",
@@ -2204,7 +2204,7 @@
       },
       "welcome": {
         "title": "Welcome to Store operations",
-        "description": "This short walkthrough shows how Store operations works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Store operations works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Store operations fits together",
@@ -2230,7 +2230,7 @@
       },
       "welcome": {
         "title": "Welcome to Store",
-        "description": "This short walkthrough shows how Store works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Store works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Store fits together",
@@ -2256,7 +2256,7 @@
       },
       "welcome": {
         "title": "Welcome to Orders",
-        "description": "This short walkthrough shows how Orders works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Orders works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Orders fits together",
@@ -2286,7 +2286,7 @@
       },
       "welcome": {
         "title": "Welcome to Projects",
-        "description": "This short walkthrough shows how Projects works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Projects works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Projects fits together",
@@ -2316,7 +2316,7 @@
       },
       "welcome": {
         "title": "Welcome to Account",
-        "description": "This short walkthrough shows how Account works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Account works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Account fits together",
@@ -2346,7 +2346,7 @@
       },
       "welcome": {
         "title": "Welcome to Visits",
-        "description": "This short walkthrough shows how Visits works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Visits works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Visits fits together",
@@ -2372,7 +2372,7 @@
       },
       "welcome": {
         "title": "Welcome to Clients",
-        "description": "This short walkthrough shows how Clients works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Clients works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Clients fits together",
@@ -2406,7 +2406,7 @@
       },
       "welcome": {
         "title": "Welcome to Settings",
-        "description": "This short walkthrough shows how Settings works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Settings works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Settings fits together",
@@ -2452,7 +2452,7 @@
       },
       "welcome": {
         "title": "Welcome to Leads",
-        "description": "This short walkthrough shows how Leads works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Leads works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Leads fits together",
@@ -2486,7 +2486,7 @@
       },
       "welcome": {
         "title": "Welcome to Staff",
-        "description": "This short walkthrough shows how Staff works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Staff works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Staff fits together",
@@ -2532,7 +2532,7 @@
       },
       "welcome": {
         "title": "Welcome to Planning",
-        "description": "This short walkthrough shows how Planning works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Planning works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Planning fits together",
@@ -2566,7 +2566,7 @@
       },
       "welcome": {
         "title": "Welcome to Pipeline",
-        "description": "This short walkthrough shows how Pipeline works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Pipeline works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Pipeline fits together",
@@ -2604,7 +2604,7 @@
       },
       "welcome": {
         "title": "Welcome to Clock in and out",
-        "description": "This short walkthrough shows how Clock in and out works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Clock in and out works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Clock in and out fits together",
@@ -2630,7 +2630,7 @@
       },
       "welcome": {
         "title": "Welcome to Call recordings",
-        "description": "This short walkthrough shows how Call recordings works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Call recordings works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Call recordings fits together",
@@ -2676,7 +2676,7 @@
       },
       "welcome": {
         "title": "Welcome to Reports",
-        "description": "This short walkthrough shows how Reports works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Reports works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Reports fits together",
@@ -2706,7 +2706,7 @@
       },
       "welcome": {
         "title": "Welcome to Merchandise",
-        "description": "This short walkthrough shows how Merchandise works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Merchandise works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Merchandise fits together",
@@ -2736,7 +2736,7 @@
       },
       "welcome": {
         "title": "Welcome to Assets",
-        "description": "This short walkthrough shows how Assets works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Assets works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Assets fits together",
@@ -2770,7 +2770,7 @@
       },
       "welcome": {
         "title": "Welcome to Performance",
-        "description": "This short walkthrough shows how Performance works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Performance works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Performance fits together",
@@ -2816,7 +2816,7 @@
       },
       "welcome": {
         "title": "Welcome to Wellbeing",
-        "description": "This short walkthrough shows how Wellbeing works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Wellbeing works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Wellbeing fits together",
@@ -2842,7 +2842,7 @@
       },
       "welcome": {
         "title": "Welcome to Competitor Overview",
-        "description": "This short walkthrough shows how Competitor Overview works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Competitor Overview works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Competitor Overview fits together",
@@ -2884,7 +2884,7 @@
       },
       "welcome": {
         "title": "Welcome to Knowledge Centre",
-        "description": "This short walkthrough shows how Knowledge Centre works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause; the tour resumes from the same step next time you open this page this month."
+        "description": "This short walkthrough shows how Knowledge Centre works in LORO: where to start, which controls matter, and what saving or clicking actually changes. You can Close or press Esc at any time to pause, or choose Skip all tours to stop them; the tour resumes from the same step next time you open this page this month."
       },
       "workflow": {
         "title": "How Knowledge Centre fits together",
@@ -2897,12 +2897,12 @@
     },
     "navigation": {
       "welcome": {
-        "title": "Your menu is the map of the app",
-        "description": "This walkthrough goes through every item in the left menu that you can see for your role. It is long, so you can close it and continue later from the same step. Use Next to move forward and Previous to go back. When you finish, shorter tours on individual pages can start. Those page tours stay open until you finish them. This tour is optional: Close or Esc pauses it and you can keep working; it will resume from the same step later. Page tours are not blocked while it is paused."
+        "title": "Your menu, at a glance",
+        "description": "A quick tour of every menu item you can see for your role. Use Next and Previous to move. Close or Esc pauses it and resumes later; Skip all tours turns tours off."
       },
       "how-menu-works": {
         "title": "How the menu works",
-        "description": "The sidebar is how you move between areas of the product. Links are grouped under section labels such as People, Operations, Sales, Finance, Insights, and Account. Only the links allowed for your access level appear here. Opening a link changes the main page; it does not change your theme or your personal login details. Those controls are covered later in this tour Use Close anytime to pause; your place is saved."
+        "description": "The sidebar groups links under sections like People, Operations, Sales, and Finance. Only links allowed for your access level appear. Opening a link changes the page, not your settings."
       },
       "sections": {
         "overview": {
@@ -4213,8 +4213,38 @@
         "inviteUser": "Invite User",
         "reInviteUser": "Re-Invite User",
         "deleteUser": "Delete user",
+        "printSummary": "Print summary",
+        "savedAutomatically": "Uploads save automatically",
+        "print": {
+          "title": "Staff profile summary",
+          "back": "Back to profile",
+          "print": "Print",
+          "printedOn": "Printed on {{date}}",
+          "hint": "Choose what to include, then print or save as PDF.",
+          "includeSections": "Include sections",
+          "couldNotLoad": "Could not load this profile",
+          "loading": "Loading profile…",
+          "sensitive": "Contains personal information. Handle with care.",
+          "basic": "Basic details",
+          "job": "Job information",
+          "documents": "Personal documents",
+          "onFile": "On file",
+          "notProvided": "Not provided",
+          "name": "Name",
+          "email": "Email",
+          "phone": "Phone",
+          "role": "Role",
+          "accessLevel": "Access level",
+          "workforceType": "Workforce type",
+          "status": "Status",
+          "employeeRef": "Employee ref",
+          "branch": "Primary branch"
+        },
         "personalDocuments": {
           "loading": "Loading documents…",
+          "dropAnywhere": "Drag and drop files here",
+          "dropAnywhereHint": "We match each file to its document type by name; anything else goes under Other. PDF or image, up to 5 MB.",
+          "duplicateSlot": "{{name}} skipped: another dropped file already fills that document type",
           "empty": "No file yet",
           "untitled": "Uploaded file",
           "upload": "Upload",
@@ -4376,7 +4406,7 @@
         "permanentDeleteTypeHint": "Type <strong>PERMANENT</strong> below to confirm.",
         "permanentDeleteConfirm": "Type PERMANENT to confirm",
         "toasts": {
-          "noChanges": "No changes to save",
+          "noChanges": "Nothing to save. Document uploads are saved automatically.",
           "userAndTargetsUpdated": "User and targets updated",
           "targetsUpdated": "Targets updated",
           "userUpdated": "User updated",
@@ -5387,6 +5417,13 @@
     "running": "Running…",
     "resultsTitle": "Simulation results",
     "dataQuality": "Data quality"
+  },
+  "fileDrop": {
+    "dropFile": "Drop file to upload",
+    "dropFiles": "Drop files to upload",
+    "dragHint": "or drag and drop",
+    "tooLarge": "{{name}} is too large",
+    "unsupported": "{{name}} is not a supported file type"
   },
   "stepForm": {
     "stepOf": "Step {{current}} of {{total}}: {{label}}.",

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DatePickerField } from '@/components/ui/date-picker-field';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { FileDropZone } from '@/components/file-drop-zone';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
@@ -396,13 +397,20 @@ export function LeadFormBody({
   const showSection = (id: LeadFormSectionId) =>
     visibleSections == null || visibleSections.includes(id);
   const isOpen = (key: LeadFormCollapsedKey) => (isStepped ? showSection(key) : !collapsed[key]);
+  const handleAttachmentFiles = (files: File[]) => {
+    const allowed = files.filter(isAllowedLeadAttachment);
+    if (allowed.length !== files.length) {
+      toast.error(t('leads.form.attachmentError'));
+    }
+    if (allowed.length > 0) onAttachmentFilesAdded(allowed);
+  };
   return (
     <div className="grid gap-4 py-2">
       {showSection('contact') && (
       <>
       <div className="grid w-full gap-2">
         <Label>{t('leads.form.leadImage')}</Label>
-        <div className="flex w-full flex-col gap-2">
+        <FileDropZone accept="image/*" onFiles={([dropped]) => onImageInputChange(dropped)} className="flex w-full flex-col gap-2">
           {displayImageSrc ? (
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border bg-muted">
               <img src={displayImageSrc} alt={t('leads.form.leadPreview')} className="h-full w-full object-cover" />
@@ -436,7 +444,7 @@ export function LeadFormBody({
             <ImageIcon className="size-4" />
             {displayImageSrc ? t('leads.form.changeImage') : t('leads.form.fromGallery')}
           </Button>
-        </div>
+        </FileDropZone>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1138,7 +1146,11 @@ export function LeadFormBody({
         />
         )}
         {isOpen('fileAttachments') && (
-          <div className="grid gap-4 rounded-lg border p-3">
+          <FileDropZone
+            multiple
+            onFiles={handleAttachmentFiles}
+            className="grid gap-4 rounded-lg border p-3"
+          >
             <input
               ref={attachmentInputRef}
               type="file"
@@ -1146,12 +1158,7 @@ export function LeadFormBody({
               accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.heic,.heif,.bmp,.doc,.docx,.xls,.xlsx,.txt,.csv,application/pdf,image/png,image/jpeg"
               className="hidden"
               onChange={(e) => {
-                const files = Array.from(e.target.files ?? []);
-                const allowed = files.filter(isAllowedLeadAttachment);
-                if (allowed.length !== files.length) {
-                  toast.error(t('leads.form.attachmentError'));
-                }
-                if (allowed.length > 0) onAttachmentFilesAdded(allowed);
+                handleAttachmentFiles(Array.from(e.target.files ?? []));
                 e.target.value = '';
               }}
             />
@@ -1222,7 +1229,7 @@ export function LeadFormBody({
                 ))}
               </ul>
             )}
-          </div>
+          </FileDropZone>
         )}
       </div>
       )}
