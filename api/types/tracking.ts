@@ -1,5 +1,7 @@
 export interface LatestRepLocationUser {
   uid: number;
+  /** Matches `ownerClerkUserId` on live stream events. */
+  clerkUserId: string;
   name: string;
   surname: string;
   email: string;
@@ -29,7 +31,26 @@ export interface LatestRepLocation {
   network?: Record<string, unknown> | null;
   notes?: string | null;
   timestamp?: number | null;
+  /** When the device recorded the fix. */
   recordedAt: string;
+  /** live: fix within 5 min; delayed: within 20 min; stale: older. */
+  liveness: RepLiveness;
+  /** Seconds between the device recording the fix and the response. */
+  ageSeconds: number;
+}
+
+export type RepLiveness = 'live' | 'delayed' | 'stale';
+
+/** Delta pushed by `GET /gps/locations/stream` for one rep. */
+export interface RepPositionEvent {
+  ownerClerkUserId: string;
+  latitude: number;
+  longitude: number;
+  recordedAt: string;
+  accuracy: number | null;
+  speed: number | null;
+  heading: number | null;
+  batteryLevel: number | null;
 }
 
 export interface LatestRepLocationsData {
