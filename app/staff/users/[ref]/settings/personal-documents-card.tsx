@@ -4,11 +4,12 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { Download, Loader2Icon, Trash2, Upload, UploadCloud } from 'lucide-react';
+import { FileText, Loader2Icon, Upload, UploadCloud, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FileDropZone } from '@/components/file-drop-zone';
+import { DocumentPreviewDialog } from '@/app/documents/components/document-preview-dialog';
+import type { LibraryDocument } from '@/api/endpoints/documents-library';
 import {
-  inferPersonalDocumentSlot,
   PERSONAL_DOCUMENT_SLOTS,
   personalDocumentSlotId,
   slotDocType,
@@ -19,10 +20,14 @@ import {
   useRemovePersonalDocument,
   useUploadPersonalDocument,
 } from '@/api/hooks/use-personal-documents';
+import {
+  PersonalDocumentTypeDialog,
+  type PersonalDocumentAssignment,
+} from './personal-document-type-dialog';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPT = 'application/pdf,image/*';
-/** Picker target when the slot is inferred from the file name. */
+/** Picker target when the user chooses the document type in the dialog after picking. */
 const AUTO_SLOT = 'auto';
 type PickerTarget = PersonalDocumentSlotId | typeof AUTO_SLOT;
 
@@ -52,8 +57,16 @@ export function PersonalDocumentsCard({
   const inputRef = useRef<HTMLInputElement>(null);
   const [activeSlot, setActiveSlot] = useState<PickerTarget | null>(null);
   const [pendingSlot, setPendingSlot] = useState<PersonalDocumentSlotId | null>(null);
+  const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
+  const [batchId, setBatchId] = useState(0);
+  const [isSavingBatch, setIsSavingBatch] = useState(false);
 
-  const bySlot = new Map<PersonalDocumentSlotId, { uid: number; title: string; url: string }>();
+  const [viewing, setViewing] = useState<LibraryDocument | null>(null);
+
+  const bySlot = new Map<
+    PersonalDocumentSlotId,
+    { uid: number; title: string; url: string; mimeType?: string }
+  >();
   for (const doc of docsQuery.data ?? []) {
     const slotId = personalDocumentSlotId(doc);
     if (!slotId || bySlot.has(slotId)) continue;
@@ -62,6 +75,7 @@ export function PersonalDocumentsCard({
       uid: doc.uid,
       title: doc.title?.trim() || t('chrome.staff.settings.personalDocuments.untitled'),
       url,
+      mimeType: doc.mimeType ?? undefined,
     });
   }
 
@@ -71,7 +85,11 @@ export function PersonalDocumentsCard({
       return;
     }
     setActiveSlot(target);
-    inputRef.current?.click();
+    if (inputRef.current) {
+      // Set directly: state would not be applied before the synchronous click below.
+      inputRef.current.multiple = target === AUTO_SLOT;
+      inputRef.current.click();
+    }
   }
 
   /** Uploads one file into a slot, then drops the file it replaces. */
@@ -114,30 +132,43 @@ export function PersonalDocumentsCard({
     }
   }
 
-  /** Files picked or dropped without a slot: match by file name, else file under "Other". */
-  async function uploadInferred(files: File[]) {
-    const claimed = new Set<PersonalDocumentSlotId>();
-    for (const file of files) {
-      const slotId = inferPersonalDocumentSlot(file.name) ?? 'other';
-      // A slot holds one file; the first match wins so the batch never replaces itself.
-      if (claimed.has(slotId)) {
-        toast.error(t('chrome.staff.settings.personalDocuments.duplicateSlot', { name: file.name }));
-        continue;
+  /** Files picked or dropped on the general zone wait for the user to choose a type. */
+  function queueFiles(files: File[]) {
+    if (!clerkUserId) {
+      toast.error(t('chrome.staff.settings.personalDocuments.needsClerk'));
+      return;
+    }
+    const accepted = files.filter((file) => file.size <= MAX_BYTES);
+    if (accepted.length < files.length) {
+      toast.error(t('chrome.staff.settings.personalDocuments.tooLarge'));
+    }
+    if (accepted.length === 0) return;
+    setBatchId((id) => id + 1);
+    setQueuedFiles(accepted);
+  }
+
+  /** Saves each queued file under the type the user chose, one at a time. */
+  async function saveQueued(assignments: PersonalDocumentAssignment[]) {
+    setIsSavingBatch(true);
+    try {
+      for (const { file, slotId } of assignments) {
+        await uploadToSlot(slotId, file);
       }
-      claimed.add(slotId);
-      await uploadToSlot(slotId, file);
+    } finally {
+      setIsSavingBatch(false);
+      setQueuedFiles([]);
     }
   }
 
-  async function onPicked(file: File | undefined) {
+  async function onPicked(files: File[]) {
     const target = activeSlot;
     setActiveSlot(null);
-    if (!file || !target) return;
+    if (files.length === 0 || !target) return;
     if (target === AUTO_SLOT) {
-      await uploadInferred([file]);
+      queueFiles(files);
       return;
     }
-    await uploadToSlot(target, file);
+    await uploadToSlot(target, files[0]);
   }
 
   async function onRemove(docId: number) {
@@ -149,7 +180,7 @@ export function PersonalDocumentsCard({
     }
   }
 
-  const busy = uploadMutation.isPending || removeMutation.isPending;
+  const busy = uploadMutation.isPending || removeMutation.isPending || isSavingBatch;
 
   return (
     <section className="rounded-lg border border-border bg-background p-4 sm:p-6">
@@ -165,9 +196,9 @@ export function PersonalDocumentsCard({
         accept={ACCEPT}
         className="hidden"
         onChange={(event) => {
-          const file = event.target.files?.[0];
+          const files = Array.from(event.target.files ?? []);
           event.target.value = '';
-          void onPicked(file);
+          void onPicked(files);
         }}
       />
       {docsQuery.isLoading ? (
@@ -182,7 +213,7 @@ export function PersonalDocumentsCard({
           maxBytes={MAX_BYTES}
           multiple
           disabled={busy}
-          onFiles={(files) => void uploadInferred(files)}
+          onFiles={queueFiles}
           className="mb-2"
         >
           <button
@@ -210,54 +241,63 @@ export function PersonalDocumentsCard({
                   maxBytes={MAX_BYTES}
                   disabled={busy}
                   onFiles={([file]) => void uploadToSlot(slot.id, file)}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                  className="flex items-center justify-between gap-3 py-3"
                 >
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm font-medium">
                     {t(`chrome.staff.settings.personalDocuments.slots.${slot.id}`)}
                   </p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {current?.title ?? t('chrome.staff.settings.personalDocuments.empty')}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {current?.url ? (
-                    <Button type="button" size="sm" variant="outline" asChild>
-                      <a href={current.url} target="_blank" rel="noreferrer">
-                        <Download className="size-4" />
-                        {t('chrome.staff.settings.personalDocuments.open')}
-                      </a>
-                    </Button>
-                  ) : null}
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => openPicker(slot.id)}
-                  >
-                    {busy && pendingSlot === slot.id ? (
-                      <Loader2Icon className="size-4 animate-spin" />
-                    ) : (
-                      <Upload className="size-4" />
-                    )}
-                    {current
-                      ? t('chrome.staff.settings.personalDocuments.replace')
-                      : t('chrome.staff.settings.personalDocuments.upload')}
-                  </Button>
                   {current ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="destructive"
-                      disabled={busy}
-                      onClick={() => void onRemove(current.uid)}
-                    >
-                      <Trash2 className="size-4" />
-                      {t('chrome.staff.settings.personalDocuments.remove')}
-                    </Button>
-                  ) : null}
+                    <span className="inline-flex max-w-full items-center rounded-full border border-border bg-muted text-xs">
+                      <button
+                        type="button"
+                        className="flex min-w-0 items-center gap-1.5 rounded-l-full py-1 pl-3 pr-2 hover:bg-accent"
+                        title={current.title}
+                        onClick={() =>
+                          setViewing({
+                            uid: current.uid,
+                            title: current.title,
+                            url: current.url,
+                            mimeType: current.mimeType,
+                            source: 'library',
+                          })
+                        }
+                      >
+                        <FileText className="size-3.5 shrink-0 text-muted-foreground" />
+                        <span className="max-w-48 truncate">{current.title}</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t('chrome.staff.settings.personalDocuments.remove')}
+                        disabled={busy}
+                        className="mr-1 flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive hover:text-white disabled:pointer-events-none disabled:opacity-50"
+                        onClick={() => void onRemove(current.uid)}
+                      >
+                        <X className="size-3" />
+                      </button>
+                    </span>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      {t('chrome.staff.settings.personalDocuments.empty')}
+                    </p>
+                  )}
                 </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => openPicker(slot.id)}
+                >
+                  {busy && pendingSlot === slot.id ? (
+                    <Loader2Icon className="size-4 animate-spin" />
+                  ) : (
+                    <Upload className="size-4" />
+                  )}
+                  {current
+                    ? t('chrome.staff.settings.personalDocuments.replace')
+                    : t('chrome.staff.settings.personalDocuments.upload')}
+                </Button>
                 </FileDropZone>
               </li>
             );
@@ -265,6 +305,21 @@ export function PersonalDocumentsCard({
         </ul>
         </>
       )}
+      <PersonalDocumentTypeDialog
+        key={batchId}
+        files={queuedFiles}
+        occupied={new Set(bySlot.keys())}
+        busy={isSavingBatch}
+        onCancel={() => setQueuedFiles([])}
+        onConfirm={(assignments) => void saveQueued(assignments)}
+      />
+      <DocumentPreviewDialog
+        doc={viewing}
+        onOpenChange={(open) => {
+          if (!open) setViewing(null);
+        }}
+        canDelete={false}
+      />
     </section>
   );
 }

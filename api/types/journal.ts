@@ -35,6 +35,7 @@ export interface JournalAddress {
 export interface JournalBranch {
   uid?: number;
   name?: string;
+  alias?: string | null;
   contactPerson?: string;
   address?: JournalAddress | null;
 }

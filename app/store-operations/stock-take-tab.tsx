@@ -182,7 +182,7 @@ function BranchCard({ branch, onClick }: { branch: StockTakeBranch; onClick: () 
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-foreground">{branch.alias || branch.name}</p>
           <p className="truncate text-xs text-muted-foreground">
-            {branch.ref ? `${branch.ref} · ` : ''}{branch.name}
+            {branch.ref ?? ''}
           </p>
         </div>
         <Badge variant="outline" className="shrink-0">{STATUS_LABEL[branch.status]}</Badge>

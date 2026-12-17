@@ -591,6 +591,13 @@ export default function UserSettingsPage() {
     });
   };
 
+  // Uploads save on their own, so say so once when the documents step opens.
+  const onDocsStep = searchParams.get('section') === 'personal-docs';
+  useEffect(() => {
+    if (!onDocsStep) return;
+    toast.success(t('chrome.staff.settings.savedAutomatically'), { id: 'personal-docs-autosave' });
+  }, [onDocsStep, t]);
+
   if (!ref) {
     return (
       <div className="h-full overflow-auto flex flex-col items-center justify-center px-4">
@@ -742,11 +749,7 @@ export default function UserSettingsPage() {
                   >
                     {t('actions.cancel')}
                   </Button>
-                  {isDocsStep ? (
-                    <span className="text-xs text-muted-foreground">
-                      {t('chrome.staff.settings.savedAutomatically')}
-                    </span>
-                  ) : (
+                  {isDocsStep ? null : (
                     <Button
                       type="submit"
                       size="sm"

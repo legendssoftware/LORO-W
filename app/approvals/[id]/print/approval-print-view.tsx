@@ -56,8 +56,13 @@ export function ApprovalPrintView({ approvalId }: { approvalId: number | null })
 
   const record = detailQuery.data;
   const intakeSections = useMemo(
-    () => (record?.intakeForm ? collectIntakeFormSections(record.intakeForm) : []),
-    [record?.intakeForm],
+    () =>
+      record?.intakeForm
+        ? collectIntakeFormSections(record.intakeForm, {
+            emptyLabel: t('approvals.notProvided', { defaultValue: 'Not provided' }),
+          })
+        : [],
+    [record?.intakeForm, t],
   );
   const sourceSections = useMemo(
     () =>
