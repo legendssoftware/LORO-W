@@ -502,7 +502,7 @@ export async function provisionUser(
   return data;
 }
 
-/** POST /user/admin/:userId/re-invite — resend invitation email. */
+/** POST /user/admin/:userId/re-invite — send the profile form again so the user can update their details. */
 export interface ReInviteUserResponse {
   success: boolean;
   message: string;

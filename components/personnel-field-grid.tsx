@@ -100,18 +100,28 @@ export function PersonnelFieldGrid<T extends FieldValues>({
   control,
   prefix,
   fields,
+  requiredFields,
+  lockedFields,
 }: {
   control: Control<T>;
   prefix: 'profile' | 'employmentProfile';
   fields: PersonnelFieldSpec[];
+  /** Field names that must be filled. Staff forms omit this and stay optional. */
+  requiredFields?: readonly string[];
+  /** Field names already saved. Those inputs stay read-only. */
+  lockedFields?: ReadonlySet<string>;
 }) {
   const { t } = useTranslation('common');
+  const required = new Set(requiredFields ?? []);
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {fields.map((spec) => {
         const name = `${prefix}.${spec.name}` as FieldPath<T>;
+        const isRequired = required.has(spec.name);
+        const isLocked = lockedFields?.has(spec.name) ?? false;
         const label = t(`personnel.labels.${spec.name}`, { defaultValue: spec.label });
+        const visibleLabel = isRequired ? `${label} *` : label;
         return (
           <FormField
             key={name}
@@ -119,8 +129,14 @@ export function PersonnelFieldGrid<T extends FieldValues>({
             name={name}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{label}</FormLabel>
-                <PersonnelFieldControl spec={spec} field={field} label={label} />
+                <FormLabel>{visibleLabel}</FormLabel>
+                <PersonnelFieldControl
+                  spec={spec}
+                  field={field}
+                  label={label}
+                  required={isRequired}
+                  locked={isLocked}
+                />
                 <FormMessage />
               </FormItem>
             )}
@@ -135,6 +151,8 @@ function PersonnelFieldControl({
   spec,
   field,
   label,
+  required = false,
+  locked = false,
 }: {
   spec: PersonnelFieldSpec;
   field: {
@@ -142,6 +160,8 @@ function PersonnelFieldControl({
     onChange: (value: unknown) => void;
   };
   label: string;
+  required?: boolean;
+  locked?: boolean;
 }) {
   const { t } = useTranslation('common');
   const translatedPlaceholder = resolvePersonnelPlaceholder(t, spec.placeholder);
@@ -161,6 +181,7 @@ function PersonnelFieldControl({
             aria-label={label}
             placeholder={placeholder || t('personnel.datePlaceholder')}
             preset={spec.datePreset ?? 'default'}
+            disabled={locked}
           />
         </FormControl>
       );
@@ -171,9 +192,12 @@ function PersonnelFieldControl({
             type="number"
             min={0}
             step="1"
+            readOnly={locked}
+            className={locked ? 'bg-muted' : undefined}
             placeholder={placeholder || translatedPlaceholder}
             value={typeof field.value === 'number' ? field.value : ''}
             onChange={(event) => {
+              if (locked) return;
               const raw = event.target.value;
               field.onChange(raw === '' ? null : Number(raw));
             }}
@@ -194,16 +218,19 @@ function PersonnelFieldControl({
       );
       const current = raw ? (matched?.value ?? raw) : EMPTY_SELECT_VALUE;
       const unmatched = Boolean(raw) && !matched;
+      const selectValue = required && !raw ? undefined : current;
       return (
         <Select
+          disabled={locked}
           onValueChange={(value) => {
+            if (locked) return;
             if (value === EMPTY_SELECT_VALUE) {
               field.onChange(null);
               return;
             }
             field.onChange(spec.valueAsNumber ? Number(value) : value);
           }}
-          value={current}
+          value={selectValue}
         >
           <FormControl>
             <SelectTrigger className="w-full">
@@ -217,10 +244,12 @@ function PersonnelFieldControl({
             </SelectTrigger>
           </FormControl>
           <SelectContent>
-            <SelectItem value={EMPTY_SELECT_VALUE}>
-              {iconConfig ? <SelectFieldIcon icon={iconConfig} /> : null}
-              {t('personnel.notSpecified')}
-            </SelectItem>
+            {required ? null : (
+              <SelectItem value={EMPTY_SELECT_VALUE}>
+                {iconConfig ? <SelectFieldIcon icon={iconConfig} /> : null}
+                {t('personnel.notSpecified')}
+              </SelectItem>
+            )}
             {unmatched ? (
               <SelectItem value={current}>{current}</SelectItem>
             ) : null}
@@ -240,9 +269,14 @@ function PersonnelFieldControl({
         <FormControl>
           <Input
             type={spec.kind === 'tel' ? 'tel' : 'text'}
+            readOnly={locked}
+            className={locked ? 'bg-muted' : undefined}
             placeholder={placeholder || translatedPlaceholder}
             value={(field.value as string | number | null | undefined) ?? ''}
-            onChange={(event) => field.onChange(event.target.value || null)}
+            onChange={(event) => {
+              if (locked) return;
+              field.onChange(event.target.value || null);
+            }}
           />
         </FormControl>
       );

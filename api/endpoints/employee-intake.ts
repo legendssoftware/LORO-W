@@ -1,11 +1,22 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4400';
 
+export interface EmployeeIntakePrefill {
+  name: string;
+  surname: string;
+  phone: string;
+  photoURL: string | null;
+  profile: Record<string, unknown>;
+  employmentProfile: Record<string, unknown>;
+}
+
 export interface EmployeeIntakeMetadata {
   organisationName: string;
   branchName: string;
   prefillEmail: string | null;
   expiresAt: string;
   status: string;
+  mode?: 'onboarding' | 'profile_update';
+  prefill?: EmployeeIntakePrefill | null;
 }
 
 export interface CompleteIntakeResponse {
