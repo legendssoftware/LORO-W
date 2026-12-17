@@ -6,22 +6,39 @@ import type {
 } from './schemas';
 import { mapEmploymentFromApi, mapProfileFromApi } from './personnel-fields';
 
+/**
+ * Unix epoch stored on otherwise empty personnel rows.
+ * Postgres `timestamp without time zone` values of 1970-01-01 are read as local
+ * time and serialized to 1969-12-31 in positive offsets, which the print page
+ * was showing as a real date.
+ */
+function isUnsetPersonnelDate(isoDate: string): boolean {
+  return isoDate === '1969-12-31' || isoDate === '1970-01-01';
+}
+
+function calendarIsoFromDate(date: Date, utcMidnight: boolean): string | null {
+  if (Number.isNaN(date.getTime())) return null;
+  const iso = utcMidnight
+    ? date.toISOString().slice(0, 10)
+    : `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return isUnsetPersonnelDate(iso) ? null : iso;
+}
+
 /** Normalize API date strings (ISO or yyyy-mm-dd) for date inputs. */
 export function parseFormDateInput(v: unknown): string | null {
   if (v == null) return null;
   if (typeof v === 'string') {
     const t = v.trim();
     if (!t) return null;
-    if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
-    const d = new Date(t);
-    return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return isUnsetPersonnelDate(t) ? null : t;
+    if (/^\d{4}-\d{2}-\d{2}T/.test(t)) {
+      return calendarIsoFromDate(new Date(t), /T00:00:00(\.000)?Z$/.test(t));
+    }
+    return calendarIsoFromDate(new Date(t), false);
   }
-  if (v instanceof Date) {
-    return Number.isNaN(v.getTime()) ? null : v.toISOString().slice(0, 10);
-  }
+  if (v instanceof Date) return calendarIsoFromDate(v, false);
   try {
-    const d = new Date(v as string | number | Date);
-    return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+    return calendarIsoFromDate(new Date(v as string | number | Date), false);
   } catch {
     return null;
   }
