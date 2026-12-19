@@ -39,6 +39,10 @@ import { IssueWarningDialog } from './components/issue-warning-dialog';
 import { filterGlyphNode } from '@/lib/filter-glyphs';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 
 const STATUSES: WarningStatus[] = ['ACTIVE', 'EXPIRED', 'REVOKED'];
 
@@ -106,7 +110,17 @@ export function WarningsContent() {
         tourId="warnings"
         title={t('pages.warnings.title')}
         description={t('pages.warnings.description')}
-        actions={<Button type="button" onClick={() => setCreateOpen(true)}><Plus className="size-4" aria-hidden />{t('warnings.issueWarning')}</Button>}
+        actions={
+          <Button
+            compactMobile
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            aria-label={t('warnings.issueWarning')}
+          >
+            <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            <CompactMobileLabel>{t('warnings.issueWarning')}</CompactMobileLabel>
+          </Button>
+        }
         filters={
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger className="w-[180px] gap-2">

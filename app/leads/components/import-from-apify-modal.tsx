@@ -413,7 +413,7 @@ export function ImportFromApifyModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="flex max-h-[90vh] max-w-[calc(100%-3rem)] flex-col overflow-hidden sm:max-w-2xl">
+      <DialogContent className="flex max-h-[90vh] w-[90vw] max-w-[90vw] flex-col overflow-hidden md:w-full md:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-left">
             <MapPin className="size-5 shrink-0 text-muted-foreground" aria-hidden />

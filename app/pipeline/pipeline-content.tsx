@@ -53,6 +53,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  COMPACT_MOBILE_ACTION_CLASS,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import {
   isPipelineLeadsOrgWide,
@@ -635,11 +640,15 @@ export function PipelineContent() {
                       <Button
                         type="button"
                         variant="outline"
-                        className="h-9 w-full justify-center gap-2 border-border bg-background text-foreground"
+                        className={cn(
+                          COMPACT_MOBILE_ACTION_CLASS,
+                          'border-border bg-background text-foreground'
+                        )}
                         onClick={() => setErpFiltersDialogOpen(true)}
+                        aria-label={t('actions.filter')}
                       >
-                        <Filter className="size-4 shrink-0" aria-hidden />
-                        {t('actions.filter')}
+                        <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                        <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
                       </Button>
                       <div className="relative w-full min-w-0">
                         <Input
@@ -662,7 +671,7 @@ export function PipelineContent() {
                     </div>
 
                     <Dialog open={erpFiltersDialogOpen} onOpenChange={setErpFiltersDialogOpen}>
-                      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+                      <DialogContent className="max-h-[85vh] overflow-y-auto md:max-w-md">
                         <DialogHeader>
                           <DialogTitle>{t('chrome.pipeline.erpFilters')}</DialogTitle>
                           <DialogDescription>

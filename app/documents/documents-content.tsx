@@ -23,6 +23,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { canAccessDocuments, canManageDocuments, canOnlySeeOwnLeave } from '@/lib/access';
 import { filterGlyphNode } from '@/lib/filter-glyphs';
 import { useTranslation } from 'react-i18next';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { AttachDocumentDialog } from './components/attach-document-dialog';
 import { DocumentPreviewDialog } from './components/document-preview-dialog';
 import {
@@ -73,6 +78,8 @@ export function DocumentsContent() {
   const [kindFilter, setKindFilter] = useState<'all' | DocumentKind>('all');
   const [sizeFilter, setSizeFilter] = useState<'all' | DocumentSizeBucket>('all');
   const [viewMode, setViewMode] = useState<StandardListViewMode>('grid');
+  const isMobile = useIsMobile();
+  const layoutMode: StandardListViewMode = isMobile ? 'grid' : viewMode;
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<LibraryDocument | null>(null);
   const users = useUsers({ enabled: ready && canManage });
@@ -157,9 +164,14 @@ export function DocumentsContent() {
         description={t('pages.documents.description')}
         actions={
           canManage ? (
-            <Button type="button" onClick={() => setOpen(true)}>
-              <Plus className="size-4" aria-hidden />
-              {t('documents.attachDocument')}
+            <Button
+              compactMobile
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label={t('documents.attachDocument')}
+            >
+              <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <CompactMobileLabel>{t('documents.attachDocument')}</CompactMobileLabel>
             </Button>
           ) : undefined
         }
@@ -262,7 +274,7 @@ export function DocumentsContent() {
         isEmpty={filteredRows.length === 0}
         emptyMessage={t('documents.empty')}
       >
-        {viewMode === 'list' ? (
+        {layoutMode === 'list' ? (
           <Table>
             <TableHeader>
               <TableRow>

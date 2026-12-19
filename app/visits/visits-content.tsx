@@ -19,6 +19,10 @@ import { exportVisits, mapCheckInsFromApi } from '@/lib/utils/visits-export';
 import { activityChannelFilterLabel } from '@/lib/activity-channel';
 import { Button } from '@/components/ui/button';
 import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -253,34 +257,44 @@ export function VisitsContent() {
   const exportTitle = t('visits.exportTitle', { channel: activityChannelFilterLabel(activityChannel) });
   const exportDisabled = filteredCheckIns.length === 0;
 
+  const endVisitLabel = t('visits.endVisit');
+  const startVisitLabel = t('visits.startVisit');
+  const exportLabel = t('actions.export');
+
   const visitActionButton = checkedIn ? (
     <Button
+      compactMobile
       className={cn(
-        'h-9 shrink-0 gap-2 border-0 !rounded px-4',
+        'border-0 !rounded',
         'bg-red-600 text-white hover:bg-red-700',
         '[&_svg]:text-white focus-visible:ring-red-500/40'
       )}
       data-tour="visits-visit-action"
       onClick={openEndVisit}
+      aria-label={endVisitLabel}
     >
       {(() => {
         const Icon = getVisitMethodIcon(activeVisit?.methodOfContact);
-        return <Icon className="size-4" />;
+        return <Icon className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />;
       })()}
-      {t('visits.endVisit')}
+      <CompactMobileLabel>{endVisitLabel}</CompactMobileLabel>
     </Button>
   ) : (
     <Button
+      compactMobile
       className={cn(
-        'h-9 shrink-0 gap-2 border-0 !rounded px-4',
+        'border-0 !rounded',
         'bg-violet-600 text-white hover:bg-violet-700',
         'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
         '[&_svg]:text-white focus-visible:ring-violet-500/40'
       )}
       data-tour="visits-visit-action"
       onClick={openMethodModal}
+      aria-label={startVisitLabel}
     >
-      <MapPin className="size-4" />{t('visits.startVisit')}</Button>
+      <MapPin className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+      <CompactMobileLabel>{startVisitLabel}</CompactMobileLabel>
+    </Button>
   );
 
   return (
@@ -369,13 +383,16 @@ export function VisitsContent() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
+                    compactMobile
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-9 shrink-0 gap-1.5"
                     disabled={exportDisabled}
+                    aria-label={exportLabel}
                   >
-                    <Download className="size-4" aria-hidden />{t('actions.export')}</Button>
+                    <Download className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                    <CompactMobileLabel>{exportLabel}</CompactMobileLabel>
+                  </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem

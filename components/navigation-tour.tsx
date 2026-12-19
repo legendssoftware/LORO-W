@@ -8,6 +8,7 @@ import 'driver.js/dist/driver.css';
 import { useSidebar } from '@/components/ui/sidebar';
 import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
 import { useNavigationTourGateSafe } from '@/contexts/navigation-tour-gate-context';
+import { useIsMobile } from '@/hooks/use-mobile';
 import {
   areNavigationTourTargetsReady,
   buildNavigationTourSteps,
@@ -75,6 +76,7 @@ export function NavigationTour() {
   const { t: tCommon } = useTranslation('common');
   const { isLoaded, isSignedIn, userId } = useAuth();
   const blockTours = usePerformanceWarningPendingSafe().deferToursAndSalesBenchmarks;
+  const isMobileViewport = useIsMobile();
   const {
     navigationTourComplete,
     toursDisabled,
@@ -128,11 +130,20 @@ export function NavigationTour() {
         isLoaded &&
           isSignedIn &&
           userId &&
+          !isMobileViewport &&
           !blockTours &&
           !navigationTourComplete &&
           !toursDisabled
       ),
-    [isLoaded, isSignedIn, userId, blockTours, navigationTourComplete, toursDisabled]
+    [
+      isLoaded,
+      isSignedIn,
+      userId,
+      isMobileViewport,
+      blockTours,
+      navigationTourComplete,
+      toursDisabled,
+    ]
   );
 
   useEffect(() => {

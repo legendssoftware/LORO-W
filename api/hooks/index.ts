@@ -397,6 +397,13 @@ export {
 export { useDocumentsLibrary, useCreateDocumentRecordMutation } from './use-documents-library';
 export * from './use-knowledge';
 export {
+  useNavIntelCounts,
+  useMarkNavIntelRead,
+  useMarkNavIntelReadOnOpen,
+  navIntelSectionForPath,
+  NAV_INTEL_COUNTS_QUERY_KEY,
+} from './use-nav-intel';
+export {
   useQuotationConversionStatus,
   useConvertQuotationMutation,
   useRollbackQuotationMutation,

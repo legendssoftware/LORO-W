@@ -14,6 +14,7 @@ import {
 } from '@/api/endpoints/loyalty-admin';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
 import { Button } from '@/components/ui/button';
+import { CompactMobileLabel, COMPACT_MOBILE_ICON_CLASS } from '@/lib/compact-mobile-action';
 import { IconInput } from '@/components/icon-field';
 import { canAccessLoyalty } from '@/lib/access';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
@@ -44,7 +45,7 @@ export function LoyaltyContent() {
     <FeatureShell tourId="loyalty" title={t('pages.loyalty.title')} description={t('pages.loyalty.description')} isLoading={!ready || profiles.isLoading} isError={profiles.isError} error={profiles.error} onRetry={() => void profiles.refetch()} isEmpty={rows.length === 0 && (rewards.data?.length ?? 0) === 0} emptyMessage="No loyalty profiles yet.">
       <div className="flex gap-2" data-tour="loyalty-add">
         <IconInput icon={Gift} value={name} onChange={(event) => setName(event.target.value)} placeholder="Reward name, e.g. Free delivery" />
-        <Button type="button" onClick={() => void create.mutateAsync(name).then(() => { toast.success('Reward added'); setName(''); }, (error: unknown) => toast.error(getQueryErrorMessage(error, 'Could not add reward')))}><Plus className="size-4" aria-hidden />Add reward</Button>
+        <Button type="button" compactMobile onClick={() => void create.mutateAsync(name).then(() => { toast.success('Reward added'); setName(''); }, (error: unknown) => toast.error(getQueryErrorMessage(error, 'Could not add reward')))} aria-label="Add reward"><Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden /><CompactMobileLabel>Add reward</CompactMobileLabel></Button>
       </div>
       <ul className="text-sm" data-tour="loyalty-catalogue">
         {(rewards.data ?? []).map((reward) => (

@@ -13,6 +13,10 @@ import { ClientsFiltersBar } from './components/clients-filters-bar';
 import { Plus } from 'lucide-react';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import { useTranslation } from 'react-i18next';
 
 const SEARCH_DEBOUNCE_MS = 350;
@@ -90,11 +94,13 @@ export function ClientsContent() {
           onSearchChange={setSearchInput}
           actions={
             <Button
-              className="h-9 shrink-0 gap-2 bg-violet-600 text-white hover:bg-violet-700 [&_svg]:text-white focus-visible:ring-violet-500/40"
+              compactMobile
+              className="bg-violet-600 text-white hover:bg-violet-700 [&_svg]:text-white focus-visible:ring-violet-500/40"
               onClick={openCreate}
+              aria-label={t('chrome.clients.add')}
             >
-              <Plus className="size-4" />
-              {t('chrome.clients.add')}
+              <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <CompactMobileLabel>{t('chrome.clients.add')}</CompactMobileLabel>
             </Button>
           }
         />

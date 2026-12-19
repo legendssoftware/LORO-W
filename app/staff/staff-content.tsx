@@ -57,6 +57,11 @@ import { IntakeInvitationsDialog } from '@/app/staff/components/intake-invitatio
 import { Button } from '@/components/ui/button';
 import { UserPlus, Link2, Mail } from 'lucide-react';
 import { appPageMainClass } from '@/lib/page-shell';
+import {
+  COMPACT_MOBILE_ACTION_CLASS,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 
 export function StaffContent() {
@@ -417,20 +422,28 @@ export function StaffContent() {
               <>
                 <Button
                   variant="success"
-                  className="h-9 shrink-0 gap-2 !rounded px-4"
+                  className={cn(COMPACT_MOBILE_ACTION_CLASS, '!rounded md:px-4')}
                   onClick={() => setSendIntakeOpen(true)}
+                  aria-label={tScreens('chrome.staff.sendIntakeLink')}
                 >
-                  <Link2 className="size-4" />
-                  {tScreens('chrome.staff.sendIntakeLink')}
+                  <Link2 className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                  <span className={COMPACT_MOBILE_LABEL_CLASS}>
+                    {tScreens('chrome.staff.sendIntakeLink')}
+                  </span>
                 </Button>
                 {hasPendingIntakeLinks ? (
                   <Button
                     variant="outline"
-                    className="h-9 shrink-0 gap-2 !rounded px-4"
+                    className={cn(
+                      COMPACT_MOBILE_ACTION_CLASS,
+                      '!rounded gap-1.5 md:px-4 md:gap-2',
+                      'w-auto min-w-9 px-2'
+                    )}
                     onClick={() => setPendingIntakeOpen(true)}
+                    aria-label={`${t('pendingLinks')} (${pendingIntakeLinks.length})`}
                   >
-                    <Mail className="size-4" />
-                    {t('pendingLinks')}
+                    <Mail className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                    <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('pendingLinks')}</span>
                     <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums">
                       {pendingIntakeLinks.length}
                     </span>
@@ -438,16 +451,21 @@ export function StaffContent() {
                 ) : null}
                 <Button
                   className={cn(
-                    'h-9 shrink-0 gap-2 border-0 !rounded px-4',
+                    COMPACT_MOBILE_ACTION_CLASS,
+                    '!rounded md:px-4',
+                    'border-0',
                     'bg-violet-600 text-white hover:bg-violet-700',
                     'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
                     '[&_svg]:text-white focus-visible:ring-violet-500/40'
                   )}
                   data-tour="staff-add-user"
                   onClick={() => setAddUserOpen(true)}
+                  aria-label={tScreens('chrome.staff.addUser')}
                 >
-                  <UserPlus className="size-4" />
-                  {tScreens('chrome.staff.addUser')}
+                  <UserPlus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                  <span className={COMPACT_MOBILE_LABEL_CLASS}>
+                    {tScreens('chrome.staff.addUser')}
+                  </span>
                 </Button>
               </>
               ) : null}

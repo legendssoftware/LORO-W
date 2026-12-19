@@ -71,8 +71,8 @@ export function AssetsFiltersBar({
 }) {
   const { t } = useTranslation('screens');
   return (
-    <div className="mb-4 flex w-full min-w-0 items-center justify-between gap-3">
-      <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+    <div className="mb-4 flex w-full min-w-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="min-w-0 flex-1">
         <div className="flex w-max max-w-full flex-nowrap items-center gap-2">
           <ListDateRangeFilter value={dateRange} onChange={onDateRangeChange} />
           <SearchableBranchPicker
@@ -138,7 +138,7 @@ export function AssetsFiltersBar({
           value={searchInput}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={t('pages.assets.searchPlaceholder')}
-          className={cn(filterToolbarSearchInputClassName, 'w-56 max-w-[16rem]')}
+          className={cn(filterToolbarSearchInputClassName, 'min-w-[8rem] w-56 max-w-[16rem]')}
           aria-label={t('pages.assets.searchAria')}
         />
         {actions}

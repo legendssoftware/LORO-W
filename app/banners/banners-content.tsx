@@ -18,6 +18,10 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import { useApiClient } from '@/api/hooks/use-api-client';
 import { useSessionSync } from '@/api/hooks/use-session-sync';
 import { useTokenReady } from '@/api/hooks/use-token-ready';
@@ -37,6 +41,8 @@ import type {
   OrganisationBannerRecord,
 } from '@/api/types/organisation-banner';
 import { settingsOrgBannersKey } from '@/api/query-keys/settings';
+import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 import {
   BANNER_CATEGORIES,
   BannerFormDialog,
@@ -209,6 +215,8 @@ export function BannersContent() {
   const [categoryFilter, setCategoryFilter] = useState<'all' | string>('all');
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<StandardListViewMode>('list');
+  const isMobile = useIsMobile();
+  const layoutMode: StandardListViewMode = isMobile ? 'grid' : viewMode;
 
   const bannersQuery = useQuery({
     queryKey: settingsOrgBannersKey(orgRef),
@@ -441,6 +449,7 @@ export function BannersContent() {
         actions={
           <>
             <Button
+              compactMobile
               type="button"
               size="sm"
               variant="outline"
@@ -449,23 +458,29 @@ export function BannersContent() {
                 void liveAppQuery.refetch();
               }}
               disabled={bannersQuery.isFetching}
+              aria-label="Refresh"
             >
-              <RefreshCw className={`mr-2 size-4 ${bannersQuery.isFetching ? 'animate-spin' : ''}`} />
-              Refresh
+              <RefreshCw
+                className={cn(COMPACT_MOBILE_ICON_CLASS, bannersQuery.isFetching && 'animate-spin')}
+                aria-hidden
+              />
+              <CompactMobileLabel>Refresh</CompactMobileLabel>
             </Button>
             <Button
+              compactMobile
               type="button"
               size="sm"
               variant="outline"
               onClick={openAiDialog}
               disabled={aiRemaining <= 0}
+              aria-label="Generate with AI"
             >
-              <Sparkles className="mr-2 size-4" />
-              Generate with AI
+              <Sparkles className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <CompactMobileLabel>Generate with AI</CompactMobileLabel>
             </Button>
-            <Button type="button" size="sm" onClick={startCreate}>
-              <Plus className="mr-2 size-4" />
-              New banner
+            <Button compactMobile type="button" size="sm" onClick={startCreate} aria-label="New banner">
+              <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <CompactMobileLabel>New banner</CompactMobileLabel>
             </Button>
           </>
         }
@@ -656,7 +671,7 @@ export function BannersContent() {
           </div>
         </div>
 
-        {viewMode === 'list' ? (
+        {layoutMode === 'list' ? (
           <Table>
             <TableHeader>
               <TableRow>
@@ -839,7 +854,7 @@ export function BannersContent() {
 
       {/* Saved / form preview dialog — phone width, matching the app carousel and detail modal */}
       <Dialog open={Boolean(previewBanner)} onOpenChange={(open) => !open && setPreviewBanner(null)}>
-        <DialogContent className="max-h-[90vh] w-[390px] max-w-[calc(100%-2rem)] overflow-y-auto sm:max-w-[390px]">
+        <DialogContent className="max-h-[90vh] w-[90vw] max-w-[90vw] overflow-y-auto md:w-[390px] md:max-w-[390px]">
           <DialogHeader>
             <DialogTitle>Mobile preview</DialogTitle>
             <DialogDescription>
@@ -914,7 +929,7 @@ export function BannersContent() {
 
       {/* AI preview & confirm dialog */}
       <Dialog open={aiDialogOpen} onOpenChange={setAiDialogOpen}>
-        <DialogContent className="max-h-[90vh] w-[80vw] max-w-[80vw] overflow-y-auto sm:max-w-[80vw]">
+        <DialogContent className="max-h-[90vh] w-[90vw] max-w-[90vw] overflow-y-auto md:w-[80vw] md:max-w-[80vw]">
           <DialogHeader>
             <DialogTitle>Generate banners with AI</DialogTitle>
             <DialogDescription>

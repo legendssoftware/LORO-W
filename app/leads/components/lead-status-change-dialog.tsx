@@ -81,7 +81,7 @@ export function LeadStatusChangeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="max-w-[calc(100%-2rem)] sm:max-w-md"
+        className="w-[90vw] max-w-[90vw] md:w-full md:max-w-md"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-4 right-4 z-10">

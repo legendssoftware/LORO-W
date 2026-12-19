@@ -19,6 +19,10 @@ import { XIcon } from '@/lib/icons';
 import { statusFilterIconClass } from '@/lib/status-filter-icon';
 import { cn } from '@/lib/utils';
 import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
+import {
   COMPETITOR_STATUS_FILTER_OPTIONS,
   type CompetitorDirectFilterValue,
   type CompetitorStatusFilterValue,
@@ -266,12 +270,14 @@ export function CompetitorsContent() {
                   <TooltipContent>{t('chrome.competitors.import')}</TooltipContent>
                 </Tooltip>
                 <Button
-                  className="h-9 shrink-0 gap-2 bg-violet-600 text-white hover:bg-violet-700 [&_svg]:text-white focus-visible:ring-violet-500/40"
+                  compactMobile
+                  className="bg-violet-600 text-white hover:bg-violet-700 [&_svg]:text-white focus-visible:ring-violet-500/40"
                   onClick={openCreate}
                   data-tour="competitors-add"
+                  aria-label={t('chrome.competitors.add')}
                 >
-                  <Plus className="size-4" />
-                  {t('chrome.competitors.add')}
+                  <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                  <CompactMobileLabel>{t('chrome.competitors.add')}</CompactMobileLabel>
                 </Button>
               </>
             ) : null}

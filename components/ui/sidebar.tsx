@@ -420,7 +420,7 @@ function SidebarGroupLabel({ className, ...props }: React.ComponentProps<"div">)
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
       className={cn(
-        "flex h-8 shrink-0 items-center px-2 text-xs font-medium text-sidebar-foreground/60",
+        "flex h-8 w-full shrink-0 items-center justify-center px-2 text-center text-xs font-medium text-sidebar-foreground/60 md:justify-start md:text-left",
         className
       )}
       {...props}

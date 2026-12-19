@@ -42,6 +42,11 @@ import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input'
 import { XIcon } from '@/lib/icons';
 import { resolveUserBranchUid } from '@/app/reports/lib/reports-user-branch';
 import type { ReportsTargetsCurrencyView } from '@/app/reports/lib/reports-target-currency';
+import {
+  CompactMobileLabel,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -410,16 +415,17 @@ export function ReportsTargetsToolbar({
             type="button"
             variant="outline"
             size="sm"
-            className="h-9 shrink-0 gap-1.5"
+            compactMobile
             disabled={(exportDisabled && !onExportTravel) || travelExportLoading}
             data-tour="reports-targets-export"
+            aria-label={t('actions.export')}
           >
             {travelExportLoading ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
+              <Loader2 className={cn(COMPACT_MOBILE_ICON_CLASS, 'animate-spin')} aria-hidden />
             ) : (
-              <Download className="size-4" aria-hidden />
+              <Download className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
             )}
-            {t('actions.export')}
+            <CompactMobileLabel>{t('actions.export')}</CompactMobileLabel>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className={reportsFilterPortalHighZ}>
@@ -465,26 +471,27 @@ export function ReportsTargetsToolbar({
 
   return (
     <div data-tour="reports-targets-toolbar">
-      <div className="mb-4 flex shrink-0 flex-col gap-2 md:hidden">
+      <div className="mb-4 flex w-full min-w-0 shrink-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <Button
           type="button"
           variant="outline"
-          className="h-9 w-full justify-center gap-2"
+          compactMobile
           onClick={() => setFiltersDialogOpen(true)}
+          aria-label={t('actions.filter')}
         >
-          <Filter className="size-4 shrink-0" aria-hidden />
-          {t('actions.filter')}
+          <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
         </Button>
         {hasMobileActions ? (
-          <div className="flex min-w-0 items-center gap-2">
+          <>
             {renderSearchField('min-w-0 flex-1')}
             {renderExportButton()}
-          </div>
+          </>
         ) : null}
       </div>
 
       <Dialog open={filtersDialogOpen} onOpenChange={setFiltersDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-x-hidden overflow-y-auto p-4 sm:max-w-md sm:p-6">
+        <DialogContent className="max-h-[85vh] overflow-x-hidden overflow-y-auto p-4 md:max-w-md md:p-6">
           <DialogHeader>
             <DialogTitle>{t('actions.filters')}</DialogTitle>
             <DialogDescription>

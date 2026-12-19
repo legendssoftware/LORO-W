@@ -3,6 +3,11 @@
 import { useState } from 'react';
 import { BarChart3, Fuel, Info, Loader2, MapPin, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  CompactMobileLabel,
+  COMPACT_MOBILE_ICON_CLASS,
+} from '@/lib/compact-mobile-action';
+import { cn } from '@/lib/utils';
 import { MapSummaryModal } from '@/app/visualiser/components/map-summary-modal';
 import { MapSimulationInfoModal } from '@/app/visualiser/components/map-simulation-info-modal';
 import { FuelPricesModal } from '@/app/visualiser/components/fuel-prices-modal';
@@ -51,13 +56,14 @@ export function VisualiserHeaderActions({
             type="button"
             variant="outline"
             size="sm"
+            compactMobile
             disabled={disabled}
             onClick={() => setOpenModal('summary')}
             aria-label={t('chrome.visualiser.summary')}
             title={t('chrome.visualiser.summary')}
           >
-            <BarChart3 className="size-4" />
-            <span className="hidden md:inline">{t('chrome.visualiser.summary')}</span>
+            <BarChart3 className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            <CompactMobileLabel>{t('chrome.visualiser.summary')}</CompactMobileLabel>
           </Button>
         )}
         {limited ? null : (
@@ -65,19 +71,21 @@ export function VisualiserHeaderActions({
             type="button"
             variant="outline"
             size="sm"
+            compactMobile
             disabled={disabled}
             onClick={() => setOpenModal('fuel')}
             aria-label={t('chrome.visualiser.petrolPrices')}
             title={t('chrome.visualiser.viewPetrolPrices')}
           >
-            <Fuel className="size-4" />
-            <span className="hidden md:inline">{t('chrome.visualiser.petrolPrices')}</span>
+            <Fuel className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            <CompactMobileLabel>{t('chrome.visualiser.petrolPrices')}</CompactMobileLabel>
           </Button>
         )}
         <Button
           type="button"
           variant="outline"
           size="sm"
+          compactMobile
           disabled={disabled || limited || isGeocoding}
           onClick={() =>
             geocodeMutation.mutate({ resetExhausted: true, maxGeocodes: 500 })
@@ -90,13 +98,13 @@ export function VisualiserHeaderActions({
           }
         >
           {isGeocoding ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className={cn(COMPACT_MOBILE_ICON_CLASS, 'animate-spin')} aria-hidden />
           ) : (
-            <MapPin className="size-4" />
+            <MapPin className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
           )}
-          <span className="hidden md:inline">
+          <CompactMobileLabel>
             {isGeocoding ? t('chrome.visualiser.geocoding') : t('chrome.visualiser.geocode')}
-          </span>
+          </CompactMobileLabel>
         </Button>
         {limited ? null : (
           <>
@@ -111,17 +119,18 @@ export function VisualiserHeaderActions({
             >
               <Info className="size-4" />
             </Button>
-            <ExportSimulationButton disabled={disabled} compactOnMobile />
+            <ExportSimulationButton disabled={disabled} compactMobile />
             <Button
               type="button"
               size="sm"
+              compactMobile
               disabled={disabled}
               onClick={() => openPanel('configure')}
               aria-label={simulateLabel}
               title={simulateLabel}
             >
-              <Sparkles className="size-4" />
-              <span className="hidden md:inline">{simulateLabel}</span>
+              <Sparkles className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <CompactMobileLabel>{simulateLabel}</CompactMobileLabel>
             </Button>
           </>
         )}

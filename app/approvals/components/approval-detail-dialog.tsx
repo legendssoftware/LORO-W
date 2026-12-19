@@ -29,6 +29,7 @@ import {
   useApproval,
   usePerformApprovalAction,
 } from '@/api/hooks/use-approvals';
+import { useMarkNavIntelReadOnOpen } from '@/api/hooks/use-nav-intel';
 import {
   approvalActionFailed,
   approvalActionMessage,
@@ -162,6 +163,10 @@ export function ApprovalDetailDialog({
   });
   const actionMutation = usePerformApprovalAction();
   const [reason, setReason] = useState('');
+
+  useMarkNavIntelReadOnOpen('approvals', approval?.uid ?? null, {
+    enabled: open && approval?.uid != null,
+  });
 
   useEffect(() => {
     if (open) setReason('');

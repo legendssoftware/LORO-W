@@ -72,7 +72,7 @@ export function PersonalDocumentTypeDialog({
 
   return (
     <Dialog open={files.length > 0} onOpenChange={(open) => (!open && !busy ? onCancel() : undefined)}>
-      <DialogContent className="w-full max-w-[calc(100%-2rem)] gap-4 sm:max-w-md [&>*]:min-w-0">
+      <DialogContent className="w-[90vw] max-w-[90vw] gap-4 md:w-full md:max-w-md [&>*]:min-w-0">
         <DialogHeader>
           <DialogTitle>{text('title', 'What are these files?')}</DialogTitle>
           <DialogDescription>

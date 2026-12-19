@@ -780,7 +780,7 @@ export function ApifyLeadJobsSection({ orgTimezone }: ApifyLeadJobsSectionProps)
           if (!open) closeDialog();
         }}
       >
-        <DialogContent className="flex max-h-[90vh] max-w-[calc(100%-3rem)] flex-col overflow-hidden sm:max-w-2xl">
+        <DialogContent className="flex max-h-[90vh] w-[90vw] max-w-[90vw] flex-col overflow-hidden md:w-full md:max-w-2xl">
           <DialogHeader>
             <DialogTitle>
               {isEdit ? 'Edit scrape' : newJobDialogTitle(newJobStep)}

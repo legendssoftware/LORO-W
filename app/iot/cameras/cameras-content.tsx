@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Building2, ListTodo, RefreshCw, UserPlus } from 'lucide-react';
+import { Building2, ListTodo, Monitor, RefreshCw, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useBranches } from '@/api/hooks/use-branches';
@@ -13,6 +13,10 @@ import {
 } from '@/api/hooks/use-view-cameras';
 import { appPageMainClass } from '@/lib/page-shell';
 import { buildViewBranchDisplayMap } from '@/lib/view-branch-display';
+import {
+  CompactMobileLabel,
+  COMPACT_MOBILE_ICON_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { CameraCard, CameraCardSkeleton } from './components/camera-card';
 import {
@@ -143,37 +147,60 @@ export function CamerasContent() {
           branchOptions={branchOptions}
           actions={
             <>
-              <Button variant="outline" asChild>
-                <Link href="/iot">{t('pages.cameras.actions.devices')}</Link>
+              <Button
+                variant="outline"
+                asChild
+                compactMobile
+                aria-label={t('pages.cameras.actions.devices')}
+              >
+                <Link href="/iot">
+                  <Monitor className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                  <CompactMobileLabel>{t('pages.cameras.actions.devices')}</CompactMobileLabel>
+                </Link>
               </Button>
               <Button
                 variant="outline"
+                compactMobile
                 disabled={syncMutation.isPending}
                 onClick={() => syncMutation.mutate()}
+                aria-label={t('pages.cameras.actions.syncFromView')}
               >
-                <RefreshCw className="size-4" />
-                {t('pages.cameras.actions.syncFromView')}
+                <RefreshCw
+                  className={cn(COMPACT_MOBILE_ICON_CLASS, syncMutation.isPending && 'animate-spin')}
+                  aria-hidden
+                />
+                <CompactMobileLabel>{t('pages.cameras.actions.syncFromView')}</CompactMobileLabel>
               </Button>
               <Button
                 variant="outline"
+                compactMobile
                 onClick={() => setBranchAdminOpen(true)}
+                aria-label={t('pages.cameras.actions.branchMap')}
               >
-                <Building2 className="size-4" />
-                {t('pages.cameras.actions.branchMap')}
-              </Button>
-              <Button variant="outline" onClick={() => openJobsModal()}>
-                <ListTodo className="size-4" />
-                {t('pages.cameras.actions.enrollmentJobs')}
+                <Building2 className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                <CompactMobileLabel>{t('pages.cameras.actions.branchMap')}</CompactMobileLabel>
               </Button>
               <Button
+                variant="outline"
+                compactMobile
+                onClick={() => openJobsModal()}
+                aria-label={t('pages.cameras.actions.enrollmentJobs')}
+              >
+                <ListTodo className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                <CompactMobileLabel>{t('pages.cameras.actions.enrollmentJobs')}</CompactMobileLabel>
+              </Button>
+              <Button
+                compactMobile
                 className={cn(
-                  'bg-violet-600 text-white hover:bg-violet-700',
-                  'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500'
+                  'border-0 bg-violet-600 text-white hover:bg-violet-700',
+                  'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
+                  '[&_svg]:text-white'
                 )}
                 onClick={() => setEnrollOpen(true)}
+                aria-label={t('pages.cameras.actions.enrollPeople')}
               >
-                <UserPlus className="size-4" />
-                {t('pages.cameras.actions.enrollPeople')}
+                <UserPlus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                <CompactMobileLabel>{t('pages.cameras.actions.enrollPeople')}</CompactMobileLabel>
               </Button>
             </>
           }

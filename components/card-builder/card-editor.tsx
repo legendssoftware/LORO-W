@@ -8,13 +8,19 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  EyeOff,
+  LayoutGrid,
   LayoutTemplate,
   Monitor,
+  Palette,
   Redo2,
+  RotateCcw,
+  Save,
   Settings2,
   Share2,
   Smartphone,
   Undo2,
+  Upload,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CardPreview } from '@/components/card-builder/card-preview';
@@ -23,6 +29,14 @@ import { TemplatePanel } from '@/components/card-builder/template-panel';
 import { designForTemplate } from '@/components/card-builder/card-templates';
 import { useCard, useCardMutations, useMyCard } from '@/api/hooks/use-card-builder';
 import type { DigitalCardView } from '@/api/types/card-builder';
+import {
+  COMPACT_MOBILE_ACTION_CLASS,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+  COMPACT_MOBILE_TOOLBAR_CLASS,
+  COMPACT_MOBILE_TOOLBAR_LEADING_CLASS,
+  COMPACT_MOBILE_TOOLBAR_TRAILING_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 
 function cloneCard(card: DigitalCardView): DigitalCardView {
@@ -284,68 +298,133 @@ export function CardEditor({ uid = null }: CardEditorProps) {
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div
         data-tour="card-builder-toolbar"
-        className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2"
+        className={cn(
+          COMPACT_MOBILE_TOOLBAR_CLASS,
+          'shrink-0 border-b border-border px-3 py-2'
+        )}
       >
-        <Button type="button" variant="outline" size="icon-sm" className={toolbarOutline} aria-label={t('pages.cardBuilder.toolbar.undo')} onClick={undo} disabled={history.length === 0}>
-          <Undo2 size={16} />
-        </Button>
-        <Button type="button" variant="outline" size="icon-sm" className={toolbarOutline} aria-label={t('pages.cardBuilder.toolbar.redo')} onClick={redo} disabled={future.length === 0}>
-          <Redo2 size={16} />
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          onClick={() => void persist()}
-          disabled={!isDirty || isBusy}
-        >
-          {mutations.save.isPending ? t('pages.cardBuilder.toolbar.saving') : t('pages.cardBuilder.toolbar.save')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={draft.isPublished ? 'cancel' : 'success'}
-          className="border-0 text-white"
-          disabled={mutations.save.isPending || mutations.publish.isPending}
-          onClick={() => void togglePublish()}
-        >
-          {draft.isPublished ? t('pages.cardBuilder.toolbar.unpublish') : t('pages.cardBuilder.toolbar.publish')}
-        </Button>
-        <Button type="button" size="sm" variant="outline" className={toolbarOutline} onClick={() => void share()}>
-          <Share2 size={15} /> {t('pages.cardBuilder.toolbar.share')}
-        </Button>
-        <Button type="button" size="sm" variant="outline" className={toolbarOutline} asChild>
-          <Link href="/card-builder/cards">{t('pages.cardBuilder.toolbar.all')}</Link>
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="cancel"
-          className="border-0"
-          disabled={!isDirty || isBusy}
-          onClick={() =>
-            void mutations.resetStyle.mutateAsync(draft.uid).then((saved) => {
-              const next = cloneCard(saved);
-              setDraft(next);
-              setLastSavedSig(cardSaveSignature(next));
-              toast.success(t('pages.cardBuilder.messages.styleApplied'));
-            })
-          }
-        >
-          {t('pages.cardBuilder.toolbar.reset')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          className="border-0 bg-amber-500 text-white hover:bg-amber-600 hover:text-white"
-          disabled={!isDirty || isBusy}
-          asChild={isDirty && !isBusy}
-        >
-          {isDirty && !isBusy ? (
-            <Link href="/card-builder/style">{t('pages.cardBuilder.toolbar.default')}</Link>
-          ) : (
-            t('pages.cardBuilder.toolbar.default')
-          )}
-        </Button>
+        <div className={COMPACT_MOBILE_TOOLBAR_LEADING_CLASS}>
+          <Button type="button" variant="outline" size="icon-sm" className={toolbarOutline} aria-label={t('pages.cardBuilder.toolbar.undo')} onClick={undo} disabled={history.length === 0}>
+            <Undo2 size={16} />
+          </Button>
+          <Button type="button" variant="outline" size="icon-sm" className={toolbarOutline} aria-label={t('pages.cardBuilder.toolbar.redo')} onClick={redo} disabled={future.length === 0}>
+            <Redo2 size={16} />
+          </Button>
+        </div>
+        <div className={COMPACT_MOBILE_TOOLBAR_TRAILING_CLASS}>
+          <Button
+            type="button"
+            size="sm"
+            className={COMPACT_MOBILE_ACTION_CLASS}
+            onClick={() => void persist()}
+            disabled={!isDirty || isBusy}
+            aria-label={
+              mutations.save.isPending
+                ? t('pages.cardBuilder.toolbar.saving')
+                : t('pages.cardBuilder.toolbar.save')
+            }
+          >
+            <Save size={15} className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            <span className={COMPACT_MOBILE_LABEL_CLASS}>
+              {mutations.save.isPending
+                ? t('pages.cardBuilder.toolbar.saving')
+                : t('pages.cardBuilder.toolbar.save')}
+            </span>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={draft.isPublished ? 'cancel' : 'success'}
+            className={cn(COMPACT_MOBILE_ACTION_CLASS, 'border-0 text-white')}
+            disabled={mutations.save.isPending || mutations.publish.isPending}
+            onClick={() => void togglePublish()}
+            aria-label={
+              draft.isPublished
+                ? t('pages.cardBuilder.toolbar.unpublish')
+                : t('pages.cardBuilder.toolbar.publish')
+            }
+          >
+            {draft.isPublished ? (
+              <EyeOff size={15} className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            ) : (
+              <Upload size={15} className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            )}
+            <span className={COMPACT_MOBILE_LABEL_CLASS}>
+              {draft.isPublished
+                ? t('pages.cardBuilder.toolbar.unpublish')
+                : t('pages.cardBuilder.toolbar.publish')}
+            </span>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className={cn(toolbarOutline, COMPACT_MOBILE_ACTION_CLASS)}
+            onClick={() => void share()}
+            aria-label={t('pages.cardBuilder.toolbar.share')}
+          >
+            <Share2 size={15} className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('pages.cardBuilder.toolbar.share')}</span>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className={cn(toolbarOutline, COMPACT_MOBILE_ACTION_CLASS)}
+            asChild
+          >
+            <Link href="/card-builder/cards" aria-label={t('pages.cardBuilder.toolbar.all')}>
+              <LayoutGrid size={15} className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('pages.cardBuilder.toolbar.all')}</span>
+            </Link>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="cancel"
+            className={cn(COMPACT_MOBILE_ACTION_CLASS, 'border-0')}
+            disabled={!isDirty || isBusy}
+            aria-label={t('pages.cardBuilder.toolbar.reset')}
+            onClick={() =>
+              void mutations.resetStyle.mutateAsync(draft.uid).then((saved) => {
+                const next = cloneCard(saved);
+                setDraft(next);
+                setLastSavedSig(cardSaveSignature(next));
+                toast.success(t('pages.cardBuilder.messages.styleApplied'));
+              })
+            }
+          >
+            <RotateCcw size={15} className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('pages.cardBuilder.toolbar.reset')}</span>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            className={cn(
+              COMPACT_MOBILE_ACTION_CLASS,
+              'border-0 bg-amber-500 text-white hover:bg-amber-600 hover:text-white',
+            )}
+            disabled={!isDirty || isBusy}
+            asChild={isDirty && !isBusy}
+            aria-label={t('pages.cardBuilder.toolbar.default')}
+          >
+            {isDirty && !isBusy ? (
+              <Link href="/card-builder/style" aria-label={t('pages.cardBuilder.toolbar.default')}>
+                <Palette size={15} className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                <span className={COMPACT_MOBILE_LABEL_CLASS}>
+                  {t('pages.cardBuilder.toolbar.default')}
+                </span>
+              </Link>
+            ) : (
+              <>
+                <Palette size={15} className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                <span className={COMPACT_MOBILE_LABEL_CLASS}>
+                  {t('pages.cardBuilder.toolbar.default')}
+                </span>
+              </>
+            )}
+          </Button>
+        </div>
       </div>
 
       <div className="flex shrink-0 border-b border-border lg:hidden">
@@ -359,13 +438,15 @@ export function CardEditor({ uid = null }: CardEditorProps) {
           <button
             key={value}
             type="button"
+            aria-label={label}
             className={cn(
               'flex flex-1 items-center justify-center gap-1.5 border-b-2 border-transparent px-2 py-3 text-xs font-medium text-muted-foreground',
               mode === value && 'border-primary text-foreground',
             )}
             onClick={() => setMode(value)}
           >
-            <Icon size={15} /> {label}
+            <Icon size={15} aria-hidden />
+            <span className={COMPACT_MOBILE_LABEL_CLASS}>{label}</span>
           </button>
         ))}
       </div>

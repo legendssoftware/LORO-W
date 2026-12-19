@@ -21,6 +21,7 @@ import {
   useDeliveries,
   useDelivery,
   useDeliveryPdfMutation,
+  useMarkNavIntelReadOnOpen,
   useReactivateDeliveryMutation,
   useSessionSync,
   useTokenReady,
@@ -96,6 +97,9 @@ export function DeliveryDetailContent({
   const embedded = onClose != null;
   const query = useDelivery(uid);
   const { isTokenReady } = useTokenReady();
+  useMarkNavIntelReadOnOpen('deliveries', uid, {
+    enabled: isTokenReady && Number.isFinite(uid) && uid > 0,
+  });
   const { backendUserData } = useSessionSync();
   const canDispatch = canDispatchDeliveries(backendUserData);
   const pdf = useDeliveryPdfMutation(uid);

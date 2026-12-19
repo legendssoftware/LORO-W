@@ -37,6 +37,10 @@ import {
 } from '@/components/ui/popover';
 import { XIcon } from '@/lib/icons';
 import { PAYSLIP_STATUS_FILTER_OPTIONS } from '@/lib/payslips-scope';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { statusFilterIconClass } from '@/lib/status-filter-icon';
 import { useTranslation } from 'react-i18next';
@@ -310,20 +314,22 @@ export function PayslipsFiltersBar(props: PayslipsFiltersBarProps) {
 
   return (
     <div className="mb-4 flex shrink-0 flex-col gap-3">
-      <div className="flex flex-col gap-2 md:hidden">
+      <div className="flex w-full min-w-0 items-center justify-end gap-2 md:hidden">
         <Button
           type="button"
           variant="outline"
-          className={cn(selectTriggerClass, 'h-9 w-full min-w-0 justify-center')}
+          compactMobile
+          className={selectTriggerClass}
           onClick={() => setFiltersDialogOpen(true)}
+          aria-label={t('actions.filter')}
         >
-          <Filter className="mr-2 size-4 shrink-0" aria-hidden />
-          {t('actions.filter')}
+          <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
         </Button>
       </div>
 
       <Dialog open={filtersDialogOpen} onOpenChange={setFiltersDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+        <DialogContent className="max-h-[85vh] overflow-y-auto md:max-w-md">
           <DialogHeader>
             <DialogTitle>{t('actions.filters')}</DialogTitle>
             <DialogDescription>

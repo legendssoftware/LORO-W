@@ -312,7 +312,7 @@ export function AttendanceStatusButton({
                       {t('dashboard.attendance.chooseHowStarting')}
                     </Button>
                     <Dialog open={remoteModalOpen} onOpenChange={setRemoteModalOpen}>
-                      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+                      <DialogContent className="max-h-[90vh] overflow-y-auto md:max-w-md">
                         <DialogHeader>
                           <DialogTitle className="text-center text-base font-semibold">
                             {t('dashboard.attendance.startYourShift')}

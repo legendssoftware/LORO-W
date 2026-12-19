@@ -14,6 +14,7 @@ import {
 import { useBranches } from '@/api/hooks/use-branches';
 import { useSessionSync } from '@/api/hooks/use-session-sync';
 import { useTokenReady } from '@/api/hooks/use-token-ready';
+import { useMarkNavIntelReadOnOpen } from '@/api/hooks/use-nav-intel';
 import type { BranchListItem } from '@/api/types/branch';
 import { canManageClaims } from '@/lib/access';
 import { LoadingSpinner } from '@/components/loading-spinner';
@@ -93,8 +94,13 @@ export function ClaimDetailContent() {
     null | 'approve' | 'decline' | 'paid' | 'delete' | 'remove'
   >(null);
 
-  const claimQuery = useClaim(Number.isFinite(uid) && uid > 0 ? uid : null, {
-    enabled: isTokenReady && Number.isFinite(uid) && uid > 0,
+  const claimUid = Number.isFinite(uid) && uid > 0 ? uid : null;
+  useMarkNavIntelReadOnOpen('claims', claimUid, {
+    enabled: isTokenReady && claimUid != null,
+  });
+
+  const claimQuery = useClaim(claimUid, {
+    enabled: isTokenReady && claimUid != null,
   });
   const branchesQuery = useBranches({
     enabled: isTokenReady && Number.isFinite(uid) && uid > 0,

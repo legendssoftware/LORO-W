@@ -98,6 +98,7 @@ import {
   useSearchableUsersList,
   useClients,
   useBranches,
+  useMarkNavIntelReadOnOpen,
 } from '@/api/hooks';
 import {
   TASK_STATUS_OPTIONS,
@@ -211,6 +212,9 @@ export function TaskDetailDialog({
   const [jobDurationTick, setJobDurationTick] = useState(0);
 
   const taskRef = task?.uid ?? null;
+  useMarkNavIntelReadOnOpen('planning', taskRef, {
+    enabled: open && taskRef != null,
+  });
   const taskQuery = useTask(taskRef, { enabled: open && !!taskRef });
   const taskFromApi = taskQuery.data?.task ?? null;
   const displayTask: Task | null = taskFromApi ?? task ?? null;

@@ -4,21 +4,23 @@ import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { DialogCloseButton } from '@/components/dialog-close-button';
 
+import { DIALOG_MOBILE_WIDTH_CLASS } from '@/lib/dialog-width';
+
 /** Standard `DialogContent` class for detail modals (padding, scroll, width). */
 export const DETAIL_DIALOG_CONTENT_CLASS =
-  'max-w-[calc(100%-3rem)] sm:max-w-2xl max-h-[90vh] overflow-y-auto p-6 pt-12 pr-14';
+  `${DIALOG_MOBILE_WIDTH_CLASS} md:w-full md:max-w-2xl max-h-[90vh] overflow-y-auto p-6 pt-12 pr-14`;
 
-/** Wider variant for lead detail (70% viewport on sm+). */
+/** Wider variant for lead detail (70% viewport from md up). */
 export const LEAD_DETAIL_DIALOG_CONTENT_CLASS =
-  'max-w-[calc(100%-3rem)] sm:max-w-[70vw] max-h-[90vh] overflow-y-auto p-6 pt-12 pr-14';
+  `${DIALOG_MOBILE_WIDTH_CLASS} md:w-full md:max-w-[70vw] max-h-[90vh] overflow-y-auto p-6 pt-12 pr-14`;
 
 /** Wider variant for approval detail so source-item fields fit three columns. */
 export const APPROVAL_DETAIL_DIALOG_CONTENT_CLASS =
-  'max-w-[calc(100%-3rem)] sm:max-w-[70vw] max-h-[90vh] overflow-y-auto p-6 pt-12 pr-14';
+  `${DIALOG_MOBILE_WIDTH_CLASS} md:w-full md:max-w-[70vw] max-h-[90vh] overflow-y-auto p-6 pt-12 pr-14`;
 
 /** Narrower variant for nested edit/confirm dialogs. */
 export const DETAIL_DIALOG_SMALL_CONTENT_CLASS =
-  'max-w-[calc(100%-3rem)] sm:max-w-md max-h-[90vh] overflow-y-auto p-6 pt-12 pr-14';
+  `${DIALOG_MOBILE_WIDTH_CLASS} md:w-full md:max-w-md max-h-[90vh] overflow-y-auto p-6 pt-12 pr-14`;
 
 /** Two-column grid for label/value pairs in detail views. */
 export const DETAIL_FIELD_GRID_CLASS = 'grid grid-cols-2 gap-x-6 gap-y-3';
