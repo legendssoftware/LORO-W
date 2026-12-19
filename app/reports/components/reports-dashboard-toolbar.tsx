@@ -39,6 +39,11 @@ import {
 import { resolveUserBranchUid } from '@/app/reports/lib/reports-user-branch';
 import { allCountriesFlagNode, countryOrPlaceNode, knownCountryFlag } from '@/lib/filter-glyphs';
 import { getCountryFlag } from '@/lib/utils/country-flags';
+import {
+  CompactMobileLabel,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -350,36 +355,40 @@ export function ReportsDashboardToolbar(props: ReportsDashboardToolbarProps) {
 
   return (
     <div data-slot="reports-dashboard-toolbar">
-      <div className="mb-2 flex gap-2 md:hidden">
+      <div className="mb-2 flex w-full min-w-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <Button
           type="button"
           variant="outline"
-          className="h-9 flex-1 justify-center gap-2"
+          compactMobile
           onClick={() => setFiltersDialogOpen(true)}
+          aria-label={t('actions.filter')}
         >
-          <Filter className="size-4 shrink-0" aria-hidden />
-          {t('actions.filter')}
+          <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
         </Button>
         {props.onExportTravel ? (
           <Button
             type="button"
             variant="outline"
-            className="h-9 shrink-0 gap-1.5"
+            size="sm"
+            compactMobile
             disabled={props.travelExportLoading}
             onClick={() => props.onExportTravel?.()}
+            aria-label={t('chrome.reports.travelReport')}
+            data-tour={props.exportDataTour}
           >
             {props.travelExportLoading ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
+              <Loader2 className={cn(COMPACT_MOBILE_ICON_CLASS, 'animate-spin')} aria-hidden />
             ) : (
-              <Download className="size-4" aria-hidden />
+              <Download className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
             )}
-            {t('chrome.reports.travelReport')}
+            <CompactMobileLabel>{t('chrome.reports.travelReport')}</CompactMobileLabel>
           </Button>
         ) : null}
       </div>
 
       <Dialog open={filtersDialogOpen} onOpenChange={setFiltersDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-x-hidden overflow-y-auto p-4 sm:max-w-md sm:p-6">
+        <DialogContent className="max-h-[85vh] overflow-x-hidden overflow-y-auto p-4 md:max-w-md md:p-6">
           <DialogHeader>
             <DialogTitle>{t('actions.filters')}</DialogTitle>
             <DialogDescription>

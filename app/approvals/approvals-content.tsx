@@ -1,6 +1,10 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import { useEffect, useMemo, useState } from 'react';
 import { useApprovals } from '@/api/hooks/use-approvals';
 import { useApiClient } from '@/api/hooks/use-api-client';
@@ -118,17 +122,31 @@ export function ApprovalsContent() {
           onTypeChange={setTypeFilter}
           actions={
             <>
-              <Button type="button" size="sm" variant="outline" className="h-9 shrink-0 gap-2" onClick={() => {
-                void createApproval(client, { title: 'Web request', type: 'GENERAL' }).then(() => toast.success(t('approvals.requestCreated')), () => toast.error(t('approvals.couldNotCreate')));
-              }}>
-                <Plus className="size-4" />
-                {t('approvals.newRequest')}
+              <Button
+                compactMobile
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label={t('approvals.newRequest')}
+                onClick={() => {
+                  void createApproval(client, { title: 'Web request', type: 'GENERAL' }).then(() => toast.success(t('approvals.requestCreated')), () => toast.error(t('approvals.couldNotCreate')));
+                }}
+              >
+                <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                <CompactMobileLabel>{t('approvals.newRequest')}</CompactMobileLabel>
               </Button>
-              <Button type="button" size="sm" variant="outline" className="h-9 shrink-0 gap-2" onClick={() => {
-                void getMyApprovalRequests(client).then(() => toast.success(t('approvals.myRequestsLoaded')), () => toast.error(t('approvals.couldNotLoadMine')));
-              }}>
-                <Inbox className="size-4" />
-                {t('approvals.myRequests')}
+              <Button
+                compactMobile
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label={t('approvals.myRequests')}
+                onClick={() => {
+                  void getMyApprovalRequests(client).then(() => toast.success(t('approvals.myRequestsLoaded')), () => toast.error(t('approvals.couldNotLoadMine')));
+                }}
+              >
+                <Inbox className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                <CompactMobileLabel>{t('approvals.myRequests')}</CompactMobileLabel>
               </Button>
             </>
           }

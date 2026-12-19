@@ -20,7 +20,7 @@ export function CreateTakeoffDialog({ open, onOpenChange }: CreateTakeoffDialogP
   const { t } = useTranslation('screens');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] max-w-[calc(100%-2rem)] flex-col overflow-hidden sm:max-w-7xl">
+      <DialogContent className="flex max-h-[90vh] w-[90vw] max-w-[90vw] flex-col overflow-hidden md:w-full md:max-w-7xl">
         <DialogHeader>
           <DialogTitle>{t('takeoff.newTakeoff')}</DialogTitle>
           <DialogDescription>{t('takeoff.createDescription')}</DialogDescription>

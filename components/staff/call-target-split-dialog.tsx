@@ -104,7 +104,7 @@ export function CallTargetSplitDialog() {
       </div>
       <p className="text-xs text-muted-foreground">{summary}</p>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="md:max-w-md">
           <DialogHeader>
             <DialogTitle>Call targets by day</DialogTitle>
             <DialogDescription>

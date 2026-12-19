@@ -342,7 +342,7 @@ export function PlanClientVisitsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[80vw] max-w-[80vw] sm:max-w-[80vw] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] w-[90vw] max-w-[90vw] overflow-y-auto md:w-[80vw] md:max-w-[80vw]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CalendarDays className="size-5" />

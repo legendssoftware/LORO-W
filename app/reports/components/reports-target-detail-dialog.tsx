@@ -641,7 +641,7 @@ export function ReportsTargetDetailDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex max-h-[90vh] w-[80vw] max-w-[80vw] flex-col overflow-hidden p-4 pt-12 pr-14 sm:max-w-[80vw] sm:p-6"
+        className="flex max-h-[90vh] w-[90vw] max-w-[90vw] flex-col overflow-hidden p-4 pt-12 pr-14 md:w-[80vw] md:max-w-[80vw] md:p-6"
         data-tour="reports-target-detail-dialog"
       >
         <div className="absolute top-4 right-4 z-10">

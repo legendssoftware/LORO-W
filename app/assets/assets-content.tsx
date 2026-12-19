@@ -29,6 +29,10 @@ import {
 import { canManageOrgAssets } from '@/lib/access';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import { Plus } from 'lucide-react';
 import { AssetCard, AssetCardSkeleton } from './components/asset-card';
 import { AssetDetailDialog } from './components/asset-detail-dialog';
@@ -210,13 +214,15 @@ export function AssetsContent({ initialAssetUid }: { initialAssetUid?: number })
             actions={
               canAdd ? (
                 <Button
+                  compactMobile
                   type="button"
                   data-tour="assets-add-button"
-                  className="h-9 shrink-0 gap-2 bg-violet-600 text-white hover:bg-violet-700 focus-visible:ring-violet-500/40 [&_svg]:text-white"
+                  className="bg-violet-600 text-white hover:bg-violet-700 focus-visible:ring-violet-500/40 [&_svg]:text-white"
                   onClick={openCreate}
+                  aria-label={t('pages.assets.addAsset')}
                 >
-                  <Plus className="size-4" />
-                  {t('pages.assets.addAsset')}
+                  <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                  <CompactMobileLabel>{t('pages.assets.addAsset')}</CompactMobileLabel>
                 </Button>
               ) : null
             }

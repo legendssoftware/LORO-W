@@ -1,6 +1,6 @@
 'use client';
 
-import { Filter, RefreshCw } from 'lucide-react';
+import { Filter, Layers, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { DateRange } from 'react-day-picker';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import {
+  CompactMobileLabel,
+  COMPACT_MOBILE_ACTION_CLASS,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import type { PerformanceFilters } from '@/api/types/reports-performance';
 import { getCountriesDisplayLabel } from '../lib/performance-countries';
@@ -89,31 +95,47 @@ export function PerformanceToolbar({
         <Button
           type="button"
           variant="outline"
-          className="h-9 w-9 px-0 md:w-auto md:px-3"
+          className={COMPACT_MOBILE_ACTION_CLASS}
           onClick={onToggleFilters}
           aria-label={t('actions.filter')}
         >
-          <Filter className="size-4 md:mr-1.5" />
-          <span className="hidden md:inline">{t('actions.filter')}</span>
+          <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
         </Button>
         <Button
           type="button"
           variant={showConsolidatedView ? 'default' : 'outline'}
-          className="h-9"
+          compactMobile
           onClick={onToggleConsolidatedView}
           data-tour="performance-consolidated-toggle"
+          aria-label={
+            showConsolidatedView
+              ? t('chrome.performance.toolbar.performanceReport')
+              : t('chrome.performance.toolbar.consolidatedReport')
+          }
         >
-          {showConsolidatedView ? t('chrome.performance.toolbar.performanceReport') : t('chrome.performance.toolbar.consolidatedReport')}
+          <Layers className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <CompactMobileLabel>
+            {showConsolidatedView
+              ? t('chrome.performance.toolbar.performanceReport')
+              : t('chrome.performance.toolbar.consolidatedReport')}
+          </CompactMobileLabel>
         </Button>
         <Button
           type="button"
           variant={emphasizeRefresh ? 'success' : 'outline'}
-          className="h-9 w-full sm:w-auto"
+          compactMobile
           onClick={onRefresh}
           disabled={isRefetching}
+          aria-label={isRefetching ? t('actions.refreshing') : t('actions.refresh')}
         >
-          <RefreshCw className={cn('mr-1.5 size-4', isRefetching && 'animate-spin')} />
-          {isRefetching ? t('actions.refreshing') : t('actions.refresh')}
+          <RefreshCw
+            className={cn(COMPACT_MOBILE_ICON_CLASS, isRefetching && 'animate-spin')}
+            aria-hidden
+          />
+          <CompactMobileLabel>
+            {isRefetching ? t('actions.refreshing') : t('actions.refresh')}
+          </CompactMobileLabel>
         </Button>
         {hasActiveFilters ? (
           <Button type="button" variant="ghost" className="h-9" onClick={onClearFilters}>

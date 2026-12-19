@@ -7,6 +7,7 @@ import type { GeofenceArea } from '@/api/endpoints/geofences';
 import { useDeleteGeofenceMutation, useGeofenceEvents, useGeofences, useSaveGeofenceMutation } from '@/api/hooks/use-geofences';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
 import { Button } from '@/components/ui/button';
+import { CompactMobileLabel, COMPACT_MOBILE_ICON_CLASS } from '@/lib/compact-mobile-action';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { IconField, IconInput } from '@/components/icon-field';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -42,7 +43,7 @@ export function GeofencesContent() {
         tourId="geofences"
         title={t('pages.geofences.title')}
         description={t('pages.geofences.description')}
-        actions={canEdit ? <Button type="button" onClick={openNew}><Plus className="size-4" aria-hidden />New area</Button> : undefined}
+        actions={canEdit ? <Button type="button" compactMobile onClick={openNew} aria-label="New area"><Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden /><CompactMobileLabel>New area</CompactMobileLabel></Button> : undefined}
         isLoading={!ready || list.isLoading}
         isError={list.isError}
         error={list.error}

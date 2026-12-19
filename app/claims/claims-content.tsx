@@ -36,6 +36,10 @@ import { getErrorStatus, getQueryErrorMessage } from '@/lib/api/query-error';
 import { canViewOrgClaimsList } from '@/lib/access';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import { useSessionStore } from '@/store/session-store';
 
 function matchesSearch(claim: Claim, q: string): boolean {
@@ -267,30 +271,33 @@ export function ClaimsContent() {
           actions={
             <>
               <Button
+                compactMobile
                 type="button"
                 variant="outline"
-                className="h-9 shrink-0 gap-2 px-4"
                 disabled={exporting}
                 onClick={() => setExportOpen(true)}
+                aria-label={t('actions.export')}
               >
                 {exporting ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className={cn(COMPACT_MOBILE_ICON_CLASS, 'animate-spin')} aria-hidden />
                 ) : (
-                  <Download className="size-4" />
+                  <Download className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
                 )}
-                {t('actions.export')}
+                <CompactMobileLabel>{t('actions.export')}</CompactMobileLabel>
               </Button>
               <Button
+                compactMobile
                 className={cn(
-                  'h-9 shrink-0 gap-2 border-0 !rounded px-4',
+                  'border-0 !rounded',
                   'bg-violet-600 text-white hover:bg-violet-700',
                   'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
                   '[&_svg]:text-white focus-visible:ring-violet-500/40'
                 )}
                 onClick={() => setCreateOpen(true)}
+                aria-label={t('claims.newClaim')}
               >
-                <Plus className="size-4" />
-                {t('claims.newClaim')}
+                <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                <CompactMobileLabel>{t('claims.newClaim')}</CompactMobileLabel>
               </Button>
             </>
           }

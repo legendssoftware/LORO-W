@@ -37,6 +37,10 @@ import {
   utcMonthStartThroughToday,
   utcToday,
 } from '@/lib/utils/overview-daily-summary';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { statusFilterIconClass } from '@/lib/status-filter-icon';
 import { TRANSCRIPT_STATUS_FILTER_OPTIONS, transcriptStatusIcon } from '../call-display';
@@ -466,26 +470,24 @@ export function CallsFiltersBar({
 
   return (
     <div className="mb-4 flex shrink-0 flex-col gap-3" data-tour="calls-toolbar">
-      <div className="flex flex-col gap-2 md:hidden">
-        <div className="flex w-full min-w-0 flex-row items-stretch gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className={cn(selectTriggerClass, 'h-9 min-w-0 flex-1 justify-center gap-2')}
-            onClick={() => setFiltersDialogOpen(true)}
-          >
-            <Filter className="size-4 shrink-0" aria-hidden />
-            {t('actions.filter')}
-          </Button>
-        </div>
-        <div className="flex w-full min-w-0 items-center gap-2 overflow-x-auto">
-          {renderSearchField('w-full')}
-          {actions}
-        </div>
+      <div className="flex w-full min-w-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <Button
+          type="button"
+          variant="outline"
+          compactMobile
+          className={selectTriggerClass}
+          onClick={() => setFiltersDialogOpen(true)}
+          aria-label={t('actions.filter')}
+        >
+          <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
+        </Button>
+        {renderSearchField('w-full')}
+        {actions}
       </div>
 
       <Dialog open={filtersDialogOpen} onOpenChange={setFiltersDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+        <DialogContent className="max-h-[85vh] overflow-y-auto md:max-w-md">
           <DialogHeader>
             <DialogTitle>{t('actions.filters')}</DialogTitle>
             <DialogDescription>

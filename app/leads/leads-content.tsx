@@ -16,10 +16,14 @@ import type { BranchListItem } from '@/api/types/branch';
 import { useLeadsStore } from '@/store/leads-store';
 import type { BulkEngageFilters, LeadListItem } from '@/api/types/leads';
 import { Button } from '@/components/ui/button';
-import { Plus, Phone } from 'lucide-react';
+import { Megaphone, Plus, Phone } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import {
   leadToEndVisitInitialForm,
   parseActiveCallFromStatus,
@@ -440,26 +444,30 @@ export function LeadsContent() {
             <>
               {canViewAll ? (
                 <Button
+                  compactMobile
                   type="button"
                   variant="outline"
-                  className="h-9 shrink-0"
                   onClick={() => setEngageLeadsOpen(true)}
+                  aria-label={t('leads.engageLeads')}
                 >
-                  {t('leads.engageLeads')}
+                  <Megaphone className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                  <CompactMobileLabel>{t('leads.engageLeads')}</CompactMobileLabel>
                 </Button>
               ) : null}
               <Button
+                compactMobile
                 className={cn(
-                  'h-9 shrink-0 gap-2 border-0 !rounded px-4',
+                  'border-0 !rounded',
                   'bg-violet-600 text-white hover:bg-violet-700',
                   'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
                   '[&_svg]:text-white focus-visible:ring-violet-500/40'
                 )}
                 data-tour="leads-create-button"
                 onClick={() => setCreateModalOpen(true)}
+                aria-label={t('leads.createLead')}
               >
-                <Plus className="size-4" />
-                {t('leads.createLead')}
+                <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                <CompactMobileLabel>{t('leads.createLead')}</CompactMobileLabel>
               </Button>
             </>
           }
@@ -505,7 +513,7 @@ export function LeadsContent() {
         ) : null}
         {canDedupe ? (
           <Dialog open={dedupeDialogOpen} onOpenChange={setDedupeDialogOpen}>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="md:max-w-md">
               <DialogHeader>
                 <DialogTitle>{t('leads.dedupeTitle')}</DialogTitle>
                 <DialogDescription>

@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
-import { FolderOpen, Share2 } from 'lucide-react';
+import { Copy, FolderOpen, Share2, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Button } from '@/components/ui/button';
+import { CompactMobileLabel, COMPACT_MOBILE_ICON_CLASS } from '@/lib/compact-mobile-action';
 import { Input } from '@/components/ui/input';
 import { CardPreview } from '@/components/card-builder/card-preview';
 import { useCardMutations, useCards } from '@/api/hooks/use-card-builder';
@@ -32,22 +33,44 @@ function CardActions({ card }: { card: DigitalCardView }) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Button type="button" variant="outline" asChild>
+      <Button type="button" variant="outline" asChild compactMobile aria-label={t('pages.cardBuilder.list.open')}>
         <Link href={editorHref}>
-          <FolderOpen size={15} /> {t('pages.cardBuilder.list.open')}
+          <FolderOpen className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <CompactMobileLabel>{t('pages.cardBuilder.list.open')}</CompactMobileLabel>
         </Link>
       </Button>
-      <Button type="button" variant="outline" onClick={() => void shareCard(card, t)}>
-        <Share2 size={15} /> {t('pages.cardBuilder.list.share')}
+      <Button
+        type="button"
+        variant="outline"
+        compactMobile
+        onClick={() => void shareCard(card, t)}
+        aria-label={t('pages.cardBuilder.list.share')}
+      >
+        <Share2 className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+        <CompactMobileLabel>{t('pages.cardBuilder.list.share')}</CompactMobileLabel>
       </Button>
       {!card.isPublished ? (
-        <Button type="button" variant="outline" onClick={() => void mutations.duplicate.mutateAsync(card.uid)}>
-          {t('pages.cardBuilder.list.duplicate')}
+        <Button
+          type="button"
+          variant="outline"
+          compactMobile
+          onClick={() => void mutations.duplicate.mutateAsync(card.uid)}
+          aria-label={t('pages.cardBuilder.list.duplicate')}
+        >
+          <Copy className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <CompactMobileLabel>{t('pages.cardBuilder.list.duplicate')}</CompactMobileLabel>
         </Button>
       ) : null}
       {card.kind !== 'PERSONAL' ? (
-        <Button type="button" variant="ghost" onClick={() => void mutations.remove.mutateAsync(card.uid)}>
-          {t('pages.cardBuilder.list.delete')}
+        <Button
+          type="button"
+          variant="ghost"
+          compactMobile
+          onClick={() => void mutations.remove.mutateAsync(card.uid)}
+          aria-label={t('pages.cardBuilder.list.delete')}
+        >
+          <Trash2 className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <CompactMobileLabel>{t('pages.cardBuilder.list.delete')}</CompactMobileLabel>
         </Button>
       ) : null}
     </div>

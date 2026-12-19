@@ -63,7 +63,7 @@ export function MapSimulationInfoModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] w-[80vw] max-w-[80vw] flex-col overflow-hidden sm:max-w-[80vw]">
+      <DialogContent className="flex max-h-[90vh] w-[90vw] max-w-[90vw] flex-col overflow-hidden md:w-[80vw] md:max-w-[80vw]">
         <DialogHeader>
           <DialogTitle>How the simulation is calculated</DialogTitle>
           <DialogDescription>

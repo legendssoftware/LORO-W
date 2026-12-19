@@ -52,6 +52,11 @@ import { Calendar } from '@/components/ui/calendar';
 import { XIcon, MapPinIcon, BriefcaseIcon } from '@/lib/icons';
 import { countryFlagNode, filterGlyphClass, filterGlyphNode, knownCountryFlag } from '@/lib/filter-glyphs';
 import { useVisitsStore } from '@/store/visits-store';
+import {
+  COMPACT_MOBILE_ACTION_CLASS,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 
 const selectTriggerClass =
@@ -573,11 +578,12 @@ export function VisitHistoryToolbar({
             <Button
               type="button"
               variant="outline"
-              className={cn(selectTriggerClass, 'h-9 min-w-0 flex-1 justify-center gap-2')}
+              className={cn(selectTriggerClass, COMPACT_MOBILE_ACTION_CLASS)}
               onClick={() => setFiltersDialogOpen(true)}
+              aria-label={t('actions.filter')}
             >
-              <Filter className="size-4 shrink-0" aria-hidden />
-              {t('actions.filter')}
+              <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
             </Button>
             <div className="flex shrink-0 items-center gap-2">{actionButtons}</div>
           </div>
@@ -585,7 +591,7 @@ export function VisitHistoryToolbar({
         </div>
 
         <Dialog open={filtersDialogOpen} onOpenChange={setFiltersDialogOpen}>
-          <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+          <DialogContent className="max-h-[85vh] overflow-y-auto md:max-w-md">
             <DialogHeader>
               <DialogTitle>{t('actions.filters')}</DialogTitle>
               <DialogDescription>{mobileFilterDescription}</DialogDescription>

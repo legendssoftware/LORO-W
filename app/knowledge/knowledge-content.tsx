@@ -18,6 +18,10 @@ import { canAccessKnowledge } from '@/lib/access';
 import { useFormatDate } from '@/lib/i18n/use-format-date';
 import { pageTabListClass, pageTabTriggerClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 
 const ALL = 'all';
 
@@ -253,9 +257,15 @@ export function KnowledgeContent() {
         }
         actions={
           view === 'manage' && canManage ? (
-            <Button type="button" size="sm" onClick={requestCreate}>
-              <FilePlus2 className="mr-2 size-4" aria-hidden />
-              {t('knowledge.settings.newDocument')}
+            <Button
+              compactMobile
+              type="button"
+              size="sm"
+              onClick={requestCreate}
+              aria-label={t('knowledge.settings.newDocument')}
+            >
+              <FilePlus2 className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <CompactMobileLabel>{t('knowledge.settings.newDocument')}</CompactMobileLabel>
             </Button>
           ) : undefined
         }
@@ -299,9 +309,15 @@ export function KnowledgeContent() {
                   {ofKind.length === 0 ? t('knowledge.empty') : t('knowledge.emptyFiltered')}
                 </p>
                 {ofKind.length === 0 && canManage ? (
-                  <Button type="button" size="sm" onClick={requestCreate}>
-                    <FilePlus2 className="mr-2 size-4" aria-hidden />
-                    {t('knowledge.settings.newDocument')}
+                  <Button
+                    compactMobile
+                    type="button"
+                    size="sm"
+                    onClick={requestCreate}
+                    aria-label={t('knowledge.settings.newDocument')}
+                  >
+                    <FilePlus2 className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                    <CompactMobileLabel>{t('knowledge.settings.newDocument')}</CompactMobileLabel>
                   </Button>
                 ) : null}
               </div>

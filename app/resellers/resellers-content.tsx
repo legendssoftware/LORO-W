@@ -7,6 +7,7 @@ import { useApiClient, useSessionSync, useTokenReady } from '@/api/hooks';
 import { archiveReseller, getResellers, restoreReseller, saveReseller, type ResellerRecord } from '@/api/endpoints/resellers';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
 import { Button } from '@/components/ui/button';
+import { CompactMobileLabel, COMPACT_MOBILE_ICON_CLASS } from '@/lib/compact-mobile-action';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { IconField, IconInput } from '@/components/icon-field';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -42,7 +43,7 @@ export function ResellersContent() {
   if (ready && !canAccessResellers(backendUserData?.accessLevel)) return <FeatureDenied title={t('pages.resellers.title')} />;
   return (
     <>
-      <FeatureShell tourId="resellers" title={t('pages.resellers.title')} description={t('pages.resellers.description')} actions={<Button type="button" onClick={() => { setSelected({ name: '' }); setName(''); }}><Plus className="size-4" aria-hidden />New reseller</Button>} isLoading={!ready || list.isLoading} isError={list.isError} error={list.error} onRetry={() => void list.refetch()} isEmpty={rows.length === 0 && selected == null} emptyMessage="No resellers yet.">
+      <FeatureShell tourId="resellers" title={t('pages.resellers.title')} description={t('pages.resellers.description')} actions={<Button type="button" compactMobile onClick={() => { setSelected({ name: '' }); setName(''); }} aria-label="New reseller"><Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden /><CompactMobileLabel>New reseller</CompactMobileLabel></Button>} isLoading={!ready || list.isLoading} isError={list.isError} error={list.error} onRetry={() => void list.refetch()} isEmpty={rows.length === 0 && selected == null} emptyMessage="No resellers yet.">
         <Table>
           <TableHeader><TableRow><TableHead>{t('tables.name')}</TableHead><TableHead>{t('tables.email')}</TableHead></TableRow></TableHeader>
           <TableBody>

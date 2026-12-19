@@ -9,6 +9,7 @@ import { appPageMainClass, appPageScrollWrapClass } from '@/lib/page-shell';
 import { ClientPortalLoading } from '@/app/client-portal/components/client-portal-loading';
 import { ClientOrdersContent } from '@/app/client-portal/components/client-orders-content';
 import { Button } from '@/components/ui/button';
+import { CompactMobileLabel, COMPACT_MOBILE_ICON_CLASS } from '@/lib/compact-mobile-action';
 import { useTranslation } from 'react-i18next';
 
 export function OrdersContent() {
@@ -38,17 +39,19 @@ export function OrdersContent() {
           </div>
           <Button
             asChild
+            compactMobile
             data-tour="orders-new"
             className={cn(
-              'h-9 shrink-0 gap-2 self-start border-0 !rounded px-4',
+              'shrink-0 self-start border-0 !rounded',
               'bg-violet-600 text-white hover:bg-violet-700',
               'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
               '[&_svg]:text-white focus-visible:ring-violet-500/40'
             )}
+            aria-label="New Order"
           >
             <Link href="/store">
-              <Plus className="size-4" />
-              New Order
+              <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <CompactMobileLabel>New Order</CompactMobileLabel>
             </Link>
           </Button>
         </div>

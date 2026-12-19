@@ -39,6 +39,10 @@ import {
   parseFlexibleDate,
   toIsoDateString,
 } from '@/lib/user-form/date-input';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -362,24 +366,24 @@ export function DeliveriesFiltersBar({
 
   return (
     <div className="mb-4 flex shrink-0 flex-col gap-3" data-tour="deliveries-toolbar">
-      <div className="flex flex-col gap-2 md:hidden">
+      <div className="flex w-full min-w-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <Button
           type="button"
           variant="outline"
-          className={cn(selectTriggerClass, 'h-9 w-full min-w-0 justify-center')}
+          compactMobile
+          className={selectTriggerClass}
           onClick={() => setFiltersDialogOpen(true)}
+          aria-label={t('actions.filter')}
         >
-          <Filter className="mr-2 size-4 shrink-0" aria-hidden />
-          {t('actions.filter')}
+          <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
         </Button>
-        <div className="flex w-full min-w-0 items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {renderSearchField()}
-          {actions}
-        </div>
+        {renderSearchField()}
+        {actions}
       </div>
 
       <Dialog open={filtersDialogOpen} onOpenChange={setFiltersDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+        <DialogContent className="max-h-[85vh] overflow-y-auto md:max-w-md">
           <DialogHeader>
             <DialogTitle>{t('actions.filters')}</DialogTitle>
             <DialogDescription>{t('chrome.deliveries.filtersDescription')}</DialogDescription>

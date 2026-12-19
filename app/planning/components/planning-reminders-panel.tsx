@@ -23,11 +23,14 @@ function addUtcDays(d: Date, days: number): Date {
 interface PlanningRemindersPanelProps {
   onOpenTask: (task: Task) => void;
   className?: string;
+  /** When true, render without aside chrome (for dialogs). */
+  embedded?: boolean;
 }
 
 export function PlanningRemindersPanel({
   onOpenTask,
   className,
+  embedded = false,
 }: PlanningRemindersPanelProps) {
   const { t } = useTranslation('screens');
   const today = utcToday();
@@ -132,15 +135,8 @@ export function PlanningRemindersPanel({
     );
   }
 
-  return (
-    <aside
-      className={cn(
-        'flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-lg border bg-card p-4',
-        'lg:h-full lg:w-72 lg:flex-none lg:self-stretch',
-        className
-      )}
-      data-tour="planning-reminders"
-    >
+  const body = (
+    <>
       <div className="mb-3 flex shrink-0 items-center gap-2">
         <Bell className="size-4 text-violet-600" />
         <h2 className="text-sm font-semibold">{t('chrome.planning.reminders')}</h2>
@@ -168,6 +164,30 @@ export function PlanningRemindersPanel({
           )}
         </div>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div
+        className={cn('flex min-h-0 w-full flex-col overflow-hidden p-4', className)}
+        data-tour="planning-reminders"
+      >
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <aside
+      className={cn(
+        'flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-lg border bg-card p-4',
+        'lg:h-full lg:w-72 lg:flex-none lg:self-stretch',
+        className
+      )}
+      data-tour="planning-reminders"
+    >
+      {body}
     </aside>
   );
 }

@@ -16,6 +16,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
 import { XIcon } from '@/lib/icons';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 
 const selectTriggerClass =
@@ -136,27 +140,24 @@ export function StoreFiltersBar({
 
   return (
     <div className="mb-4 flex shrink-0 flex-col gap-3" data-tour="store-toolbar">
-      <div className="flex flex-col gap-2 md:hidden">
+      <div className="flex w-full min-w-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <Button
           type="button"
           variant="outline"
-          className={cn(
-            selectTriggerClass,
-            'h-9 min-w-0 w-full justify-center'
-          )}
+          compactMobile
+          className={selectTriggerClass}
           onClick={() => setFiltersDialogOpen(true)}
+          aria-label="Filter"
         >
-          <Filter className="mr-2 size-4 shrink-0" aria-hidden />
-          Filter
+          <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <span className={COMPACT_MOBILE_LABEL_CLASS}>Filter</span>
         </Button>
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="min-w-0 flex-1">{renderSearchField()}</div>
-          {cartSlot ? <div className="shrink-0">{cartSlot}</div> : null}
-        </div>
+        <div className="min-w-0 flex-1">{renderSearchField()}</div>
+        {cartSlot ? <div className="shrink-0">{cartSlot}</div> : null}
       </div>
 
       <Dialog open={filtersDialogOpen} onOpenChange={setFiltersDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+        <DialogContent className="max-h-[85vh] overflow-y-auto md:max-w-md">
           <DialogHeader>
             <DialogTitle>Filters</DialogTitle>
             <DialogDescription>

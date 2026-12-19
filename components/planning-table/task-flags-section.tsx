@@ -118,7 +118,7 @@ export function TaskFlagsSection({ taskId }: TaskFlagsSectionProps) {
       )}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="md:max-w-md">
           <DialogHeader>
             <DialogTitle>New execution checklist</DialogTitle>
           </DialogHeader>

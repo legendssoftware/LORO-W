@@ -26,7 +26,7 @@ export function PerformanceWarningsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex flex-col w-full max-w-[calc(100%-2rem)] sm:max-w-lg max-h-[85vh] p-4 sm:p-6 pt-12 pr-14"
+        className="flex max-h-[85vh] w-[90vw] max-w-[90vw] flex-col p-4 pt-12 pr-14 md:w-full md:max-w-lg md:p-6"
       >
         <div className="absolute top-4 right-4 z-10">
           <DialogCloseButton />

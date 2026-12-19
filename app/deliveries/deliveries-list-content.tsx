@@ -40,6 +40,10 @@ import {
 import { getQueryErrorMessage } from '@/lib/api/query-error';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import { AssignDeliveryDialog } from '@/app/deliveries/assign-delivery-dialog';
 import {
   CancelDeliveryDialog,
@@ -378,18 +382,20 @@ export function DeliveriesListContent() {
         actions={
           canDispatch ? (
             <Button
+              compactMobile
               type="button"
               className={cn(
-                'h-9 shrink-0 gap-2 border-0 !rounded px-4',
+                'border-0 !rounded',
                 'bg-violet-600 text-white hover:bg-violet-700',
                 'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
                 '[&_svg]:text-white focus-visible:ring-violet-500/40',
               )}
               onClick={() => setAssignOpen(true)}
               data-tour="deliveries-assign"
+              aria-label={t('deliveries.assignDelivery')}
             >
-              <PackagePlus className="size-4" />
-              {t('deliveries.assignDelivery')}
+              <PackagePlus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <CompactMobileLabel>{t('deliveries.assignDelivery')}</CompactMobileLabel>
             </Button>
           ) : null
         }
