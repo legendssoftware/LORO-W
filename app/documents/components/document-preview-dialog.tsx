@@ -23,10 +23,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
+import { DIALOG_MOBILE_WIDTH_CLASS } from '@/lib/dialog-width';
 import { canPreviewImage, documentKind, formatFileSize } from '../lib/document-filters';
 
 const PREVIEW_DIALOG_CLASS =
-  'flex h-[80vh] w-[75vw] max-w-[calc(100%-2rem)] flex-col gap-4 overflow-hidden p-6 pt-12 pr-14 sm:max-w-[75vw]';
+  `flex h-[80vh] ${DIALOG_MOBILE_WIDTH_CLASS} flex-col gap-4 overflow-hidden p-6 pt-12 pr-14 md:w-[75vw] md:max-w-[75vw]`;
 
 /** Office Online renders Word and Excel files; the file URL must be publicly reachable. */
 function officeViewerUrl(fileUrl: string): string {

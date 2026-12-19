@@ -78,11 +78,17 @@ export function FeatureShell({
       </div>
       {tabs ? <div {...tourAttr(tourId, 'tabs')}>{tabs}</div> : null}
       {hasToolbar ? (
-        <div className="flex w-full min-w-0 flex-col gap-2 md:flex-row md:items-center md:justify-between">
-          <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto" {...tourAttr(tourId, 'filters')}>
+        <div className="flex w-full min-w-0 flex-nowrap items-center justify-end gap-2 overflow-x-auto md:justify-between [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div
+            className="flex min-w-0 flex-nowrap items-center justify-end gap-2 md:flex-1 md:justify-start"
+            {...tourAttr(tourId, 'filters')}
+          >
             {filters}
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2" {...tourAttr(tourId, 'actions')}>
+          <div
+            className="flex shrink-0 flex-nowrap items-center justify-end gap-2"
+            {...tourAttr(tourId, 'actions')}
+          >
             {search}
             {actions}
           </div>

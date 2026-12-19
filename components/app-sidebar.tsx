@@ -8,6 +8,11 @@ import { useSessionSync } from "@/api/hooks";
 import { usePrefetchDashboardQueries } from "@/api/hooks/use-prefetch-dashboard";
 import { usePrefetchStaffQueries } from "@/api/hooks/use-prefetch-staff";
 import {
+  navIntelSectionForPath,
+  useNavIntelCounts,
+} from "@/api/hooks/use-nav-intel";
+import { formatNavIntelBadge } from "@/api/endpoints/nav-intel";
+import {
   canAccessCallRecordings,
   canAccessCompetitors,
   canAccessPerformanceTracker,
@@ -222,6 +227,10 @@ export function AppSidebar() {
   const { backendUserData: profile } = useSessionSync();
   const prefetchDashboard = usePrefetchDashboardQueries();
   const prefetchStaff = usePrefetchStaffQueries();
+  const isClient = isClientPortalUser(profile?.accessLevel);
+  const navIntelQuery = useNavIntelCounts({
+    enabled: Boolean(isLoaded && isSignedIn && !isClient),
+  });
   const {
     startDemoCall,
     endDemoCall,
@@ -242,8 +251,8 @@ export function AppSidebar() {
 
   const routes = getSidebarRoutes(profile, profile?.approvableTypes);
   const sections = groupNavRoutes(routes);
-  const isClient = isClientPortalUser(profile?.accessLevel);
   const routeIcons = ROUTE_ICONS;
+  const navIntelCounts = navIntelQuery.data;
 
   /** Longest matching sidebar path wins so `/iot` does not stay active on `/iot/cameras`. */
   const activeRoutePath = (() => {
@@ -287,6 +296,11 @@ export function AppSidebar() {
                       defaultValue: route.label,
                     });
                     const isActive = activeRoutePath === route.path;
+                    const intelSection = navIntelSectionForPath(route.path);
+                    const badgeLabel =
+                      intelSection != null
+                        ? formatNavIntelBadge(navIntelCounts?.[intelSection])
+                        : null;
 
                     return (
                       <SidebarMenuItem key={route.path} className="w-full">
@@ -310,7 +324,15 @@ export function AppSidebar() {
                             className="w-full justify-center md:justify-start"
                           >
                             {Icon && <Icon className="size-5 shrink-0" />}
-                            <span>{label}</span>
+                            <span className="min-w-0 truncate">{label}</span>
+                            {badgeLabel ? (
+                              <span
+                                className="ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-semibold leading-none text-white"
+                                aria-label={`${badgeLabel} new`}
+                              >
+                                {badgeLabel}
+                              </span>
+                            ) : null}
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>

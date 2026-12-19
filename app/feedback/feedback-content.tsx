@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canAccessFeedback } from '@/lib/access';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
+import { useIsMobile } from '@/hooks/use-mobile';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -35,6 +36,8 @@ export function FeedbackContent() {
   const [status, setStatus] = useState('all');
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<StandardListViewMode>('list');
+  const isMobile = useIsMobile();
+  const layoutMode: StandardListViewMode = isMobile ? 'grid' : viewMode;
   const list = useFeedbackInbox(status === 'all' ? undefined : status, { enabled: ready });
   const stats = useFeedbackStats(backendUserData?.organisation?.ref ?? backendUserData?.uid, { enabled: ready });
   const update = useUpdateFeedbackMutation();
@@ -128,7 +131,7 @@ export function FeedbackContent() {
           </BarChart>
         </ChartContainer>
       ) : null}
-      {viewMode === 'list' ? (
+      {layoutMode === 'list' ? (
         <Table>
           <TableHeader>
             <TableRow>

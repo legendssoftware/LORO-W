@@ -495,7 +495,7 @@ export function UserAttendanceRecordsModal({
     >
       <DialogContent
         showCloseButton={false}
-        className="flex flex-col w-full w-[80vw] max-w-[80vw] sm:max-w-[80vw] max-h-[85vh] sm:max-h-[90vh] p-4 sm:p-6 pt-12 pr-14"
+        className="flex max-h-[85vh] w-[90vw] max-w-[90vw] flex-col p-4 pt-12 pr-14 md:max-h-[90vh] md:w-[80vw] md:max-w-[80vw] md:p-6"
       >
         <div className="absolute top-4 right-4 z-10">
           <DialogCloseButton />

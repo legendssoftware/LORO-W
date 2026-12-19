@@ -9,7 +9,7 @@ export const appPageMainClass = 'w-full min-w-0 p-4 md:p-6';
 
 /** Underline page tabs (Reports, Knowledge Centre). Apply to `TabsList`. */
 export const pageTabListClass =
-  'h-auto w-full flex-wrap justify-start gap-0 rounded-none bg-transparent p-0 text-muted-foreground';
+  'h-auto w-full flex-nowrap justify-start gap-0 overflow-x-auto rounded-none bg-transparent p-0 text-muted-foreground [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
 
 /** Underline page tab trigger; pairs with `pageTabListClass`. */
 export const pageTabTriggerClass = [

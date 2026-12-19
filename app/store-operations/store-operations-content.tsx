@@ -86,6 +86,11 @@ import {
 } from '@/lib/filter-glyphs';
 import { getCountryFlag, normalizeBranchCountryCodeForGrouping } from '@/lib/utils/country-flags';
 import { appPageMainClass } from '@/lib/page-shell';
+import {
+  COMPACT_MOBILE_ACTION_CLASS,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -289,15 +294,19 @@ export function StoreOperationsContent() {
           </TabsList>
 
         <div className="mb-4 flex shrink-0 flex-col gap-3" data-tour="store-operations-filters">
-          <div className="flex flex-col gap-2 md:hidden">
+          <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <Button
               type="button"
               variant="outline"
-              className="h-9 w-full min-w-0 justify-center border-border bg-background text-foreground"
+              className={cn(
+                COMPACT_MOBILE_ACTION_CLASS,
+                'shrink-0 border-border bg-background text-foreground'
+              )}
               onClick={() => setFiltersDialogOpen(true)}
+              aria-label={t('actions.filter')}
             >
-              <Filter className="mr-2 size-4 shrink-0" aria-hidden />
-              {t('actions.filter')}
+              <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+              <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
             </Button>
             {tab === 'stock-take' ? (
               <StockTakeFilterExtras
@@ -305,15 +314,16 @@ export function StoreOperationsContent() {
                 onSearchChange={setStockTakeSearch}
                 activeCycle={stockTakeActiveCycle}
                 onCycleChange={setStockTakeCycle}
+                compact
               />
-            ) : null}
-            <div className="flex justify-end">
-              <FeaturesButton onClick={() => setFeaturesOpen(true)} />
-            </div>
+            ) : (
+              <div className="min-w-0 flex-1" />
+            )}
+            <FeaturesButton onClick={() => setFeaturesOpen(true)} />
           </div>
 
           <Dialog open={filtersDialogOpen} onOpenChange={setFiltersDialogOpen}>
-            <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+            <DialogContent className="max-h-[85vh] overflow-y-auto md:max-w-md">
               <DialogHeader>
                 <DialogTitle>{t('actions.filters')}</DialogTitle>
                 <DialogDescription>
@@ -750,27 +760,27 @@ function StockTakeFilterExtras({
   return (
     <div
       className={cn(
-        'flex min-w-0 items-center gap-2',
-        compact ? 'min-w-0 flex-1 justify-end' : 'w-full flex-col sm:flex-row',
+        'flex min-w-0 flex-nowrap items-center gap-2',
+        compact ? 'min-w-0 flex-1' : 'w-full flex-1',
       )}
     >
-      <div className={cn('relative min-w-0', compact ? 'w-full max-w-xs flex-1' : 'w-full flex-1')}>
+      <div className={cn('relative min-w-0 flex-1', compact && 'max-w-xs')}>
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder="Search branch name or code"
-          className="h-9 pl-9"
+          className="h-9 min-w-[8rem] pl-9"
           aria-label="Search branches"
         />
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 flex-nowrap items-center gap-2">
         {([1, 2, 3] as const).map((value) => (
           <Button
             key={value}
             type="button"
             variant={activeCycle === value ? 'default' : 'outline'}
-            className="h-9"
+            className="h-9 shrink-0"
             onClick={() => onCycleChange(value)}
           >
             Cycle {value}
@@ -812,7 +822,7 @@ function FeaturesDialog({
   const { t } = useTranslation('screens');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="md:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('chrome.storeOps.keyFeaturesControlsTitle')}</DialogTitle>
           <DialogDescription>

@@ -29,6 +29,12 @@ import { UserAttendanceRecordsModal } from '@/app/staff/components/user-attendan
 import type { ReportCardUser } from '@/lib/types/staff-report-types';
 import { debugApi, isApiDebugEnabled } from '@/lib/api-debug';
 import {
+  COMPACT_MOBILE_ACTION_CLASS,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
+import { cn } from '@/lib/utils';
+import {
   canClockInOffsite,
   isDesktopBrowser,
   locationContextFailureMessageKey,
@@ -447,12 +453,15 @@ export function DashboardContent() {
                   <button
                     type="button"
                     onClick={() => setAttendanceModalUser(currentUserForModal)}
-                    className="flex h-9 min-w-0 w-full items-center justify-center gap-2 rounded border border-border bg-background px-2 text-sm text-foreground hover:bg-accent md:w-auto md:px-3"
+                    className={cn(
+                      COMPACT_MOBILE_ACTION_CLASS,
+                      'flex items-center justify-center rounded border border-border bg-background text-sm text-foreground hover:bg-accent'
+                    )}
                     aria-label={t('dashboard.viewAttendanceLogs')}
                     data-tour="attendance-logs-button"
                   >
-                    <Clock className="size-4 shrink-0" />
-                    <span>{t('dashboard.logs')}</span>
+                    <Clock className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                    <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('dashboard.logs')}</span>
                   </button>
                 ) : undefined
               }

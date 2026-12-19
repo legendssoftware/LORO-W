@@ -2,6 +2,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 
+import { COMPACT_MOBILE_ACTION_CLASS } from "@/lib/compact-mobile-action"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
@@ -47,10 +48,13 @@ function Button({
   variant = "default",
   size = "default",
   asChild = false,
+  compactMobile = false,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    /** Square icon-first control below `md`; expands with label space from `md` up. */
+    compactMobile?: boolean
   }) {
   const Comp = asChild ? Slot.Root : "button"
 
@@ -59,7 +63,12 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(
+        buttonVariants({ variant, size }),
+        className,
+        // After `className` so square mobile sizing wins over `w-full` / padding utilities.
+        compactMobile && COMPACT_MOBILE_ACTION_CLASS
+      )}
       {...props}
     />
   )

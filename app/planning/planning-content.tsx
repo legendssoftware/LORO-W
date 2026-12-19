@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { Bell, Plus } from 'lucide-react';
 import { formatUtcYmd, utcToday } from '@/lib/utils/overview-daily-summary';
 import { useTasks, useTasksForUser, useTask, useSearchableUsersList, useClients, useBranches } from '@/api/hooks';
 import { useSessionSync } from '@/api/hooks/use-session-sync';
@@ -21,9 +21,20 @@ import { PlanningRemindersPanel } from './components/planning-reminders-panel';
 import { PlanningRoutesMap } from './components/planning-routes-map';
 import { RoutePlanningNote } from './components/route-planning-note';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import type { Task } from '@/api/types/tasks';
 import { useTranslation } from 'react-i18next';
 
@@ -58,6 +69,7 @@ function filterTasksBySearch(tasks: Task[], query: string): Task[] {
 export function PlanningContent() {
   const { t } = useTranslation('screens');
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [remindersOpen, setRemindersOpen] = useState(false);
   const [planningTab, setPlanningTab] = useState<PlanningTab>('all');
   const [detailTask, setDetailTask] = useState<Task | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -280,15 +292,31 @@ export function PlanningContent() {
         </div>
 
         <Tabs value={planningTab} onValueChange={handleTabChange} className="flex min-h-0 flex-1 flex-col">
-          <TabsList className="mb-4 w-full justify-start sm:w-auto" data-tour="planning-tabs">
-            <TabsTrigger value="all" data-tour="planning-tab-all">
-              {t('chrome.planning.allTasks')}
-            </TabsTrigger>
-            <TabsTrigger value="my-day">{t('chrome.planning.myDay')}</TabsTrigger>
-            <TabsTrigger value="routes" data-tour="planning-tab-routes">
-              {t('chrome.planning.routes')}
-            </TabsTrigger>
-          </TabsList>
+          <div className="mb-4 flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <TabsList className="w-auto justify-start" data-tour="planning-tabs">
+              <TabsTrigger value="all" data-tour="planning-tab-all">
+                {t('chrome.planning.allTasks')}
+              </TabsTrigger>
+              <TabsTrigger value="my-day">{t('chrome.planning.myDay')}</TabsTrigger>
+              <TabsTrigger value="routes" data-tour="planning-tab-routes">
+                {t('chrome.planning.routes')}
+              </TabsTrigger>
+            </TabsList>
+            {planningTab !== 'routes' ? (
+              <Button
+                type="button"
+                variant="outline"
+                compactMobile
+                className="ml-auto shrink-0 lg:hidden"
+                onClick={() => setRemindersOpen(true)}
+                aria-label={t('chrome.planning.reminders')}
+                data-tour="planning-reminders-button"
+              >
+                <Bell className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                <CompactMobileLabel>{t('chrome.planning.reminders')}</CompactMobileLabel>
+              </Button>
+            ) : null}
+          </div>
 
           <TabsContent value="all" className="mt-0 flex min-h-0 flex-1 flex-col gap-4">
             <PlanningFiltersBar
@@ -320,17 +348,19 @@ export function PlanningContent() {
                   onSearchChange={setSearchInput}
                   actions={
                     <Button
+                      compactMobile
                       className={cn(
-                        'h-9 shrink-0 gap-2 border-0 !rounded px-4',
+                        'border-0 !rounded',
                         'bg-violet-600 text-white hover:bg-violet-700',
                         'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
                         '[&_svg]:text-white focus-visible:ring-violet-500/40'
                       )}
                       data-tour="planning-create-button"
                       onClick={() => setCreateModalOpen(true)}
+                      aria-label={t('chrome.planning.createTask')}
                     >
-                      <Plus className="size-4" />
-                      {t('chrome.planning.createTask')}
+                      <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                      <CompactMobileLabel>{t('chrome.planning.createTask')}</CompactMobileLabel>
                     </Button>
                   }
                 />
@@ -360,7 +390,10 @@ export function PlanningContent() {
                   />
                 </div>
               </div>
-              <PlanningRemindersPanel onOpenTask={openTask} />
+              <PlanningRemindersPanel
+                onOpenTask={openTask}
+                className="hidden lg:flex"
+              />
             </div>
           </TabsContent>
 
@@ -388,7 +421,10 @@ export function PlanningContent() {
                   />
                 </div>
               </div>
-              <PlanningRemindersPanel onOpenTask={openTask} />
+              <PlanningRemindersPanel
+                onOpenTask={openTask}
+                className="hidden lg:flex"
+              />
             </div>
           </TabsContent>
 
@@ -407,6 +443,25 @@ export function PlanningContent() {
             />
           </TabsContent>
         </Tabs>
+
+        <Dialog open={remindersOpen} onOpenChange={setRemindersOpen}>
+          <DialogContent className="max-h-[85vh] overflow-hidden p-0 md:max-w-md">
+            <DialogHeader className="sr-only">
+              <DialogTitle>{t('chrome.planning.reminders')}</DialogTitle>
+              <DialogDescription>
+                {t('chrome.planning.tasksDueToday')}
+              </DialogDescription>
+            </DialogHeader>
+            <PlanningRemindersPanel
+              embedded
+              className="max-h-[min(85vh,40rem)]"
+              onOpenTask={(task) => {
+                setRemindersOpen(false);
+                openTask(task);
+              }}
+            />
+          </DialogContent>
+        </Dialog>
 
         <CreateTaskModal
           open={createModalOpen}

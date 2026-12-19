@@ -14,6 +14,10 @@ import { getErrorStatus, getQueryErrorMessage } from '@/lib/api/query-error';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
 import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
+import {
   createDefaultListDateRange,
   listDateRangeQuery,
   type ListDateRangeValue,
@@ -146,12 +150,14 @@ export function MerchandiseContent() {
             actions={
               canCreate ? (
                 <Button
+                  compactMobile
                   data-tour="merchandise-create-button"
                   className={primaryClass}
                   onClick={() => setCreateOpen(true)}
+                  aria-label={t('chrome.merchandise.new')}
                 >
-                  <Plus className="size-4" />
-                  {t('chrome.merchandise.new')}
+                  <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                  <CompactMobileLabel>{t('chrome.merchandise.new')}</CompactMobileLabel>
                 </Button>
               ) : null
             }

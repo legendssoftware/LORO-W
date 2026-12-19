@@ -15,6 +15,10 @@ import {
 } from '@/api/hooks/use-leaves';
 import type { LeaveRecord } from '@/api/types/leave';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import { Button } from '@/components/ui/button';
 import { DatePickerField } from '@/components/ui/date-picker-field';
 import {
@@ -162,8 +166,15 @@ export function LeaveContent() {
         title={t('leave.title')}
         description={t('leave.description')}
         actions={
-          <Button type="button" onClick={() => setCreateOpen(true)}>
-            <Plus className="size-4" aria-hidden />{t('leave.request')}</Button>
+          <Button
+            compactMobile
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            aria-label={t('leave.request')}
+          >
+            <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            <CompactMobileLabel>{t('leave.request')}</CompactMobileLabel>
+          </Button>
         }
         filters={
           <div className="flex flex-wrap gap-2">

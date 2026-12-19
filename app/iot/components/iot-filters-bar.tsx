@@ -10,6 +10,10 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
+import {
   Command,
   CommandEmpty,
   CommandGroup,
@@ -234,8 +238,8 @@ export function IotFiltersBar({
 
   return (
     <div className="flex flex-col gap-3 shrink-0 mb-4">
-      <div className="flex w-full min-w-0 items-center justify-between gap-3">
-        <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-full min-w-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="min-w-0 flex-1">
         <div className="flex w-max max-w-full flex-nowrap items-center gap-2">
           <IotToolbarEnumPicker
             allGlyph={{ Icon: Activity, className: 'text-sky-500' }}
@@ -283,18 +287,20 @@ export function IotFiltersBar({
         <div className="flex shrink-0 flex-nowrap items-center gap-2">
           {renderSearchField()}
           <Button
+            compactMobile
             type="button"
             className={cn(
-              'h-9 shrink-0 gap-2 border-0 px-4 !rounded',
+              'border-0 !rounded',
               'bg-violet-600 text-white hover:bg-violet-700',
               'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
               '[&_svg]:text-white'
             )}
             onClick={onAddDevice}
             data-tour="iot-add-device"
+            aria-label={t('chrome.iot.addDevice')}
           >
-            <Plus className="size-4" aria-hidden />
-            {t('chrome.iot.addDevice')}
+            <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            <CompactMobileLabel>{t('chrome.iot.addDevice')}</CompactMobileLabel>
           </Button>
         </div>
       </div>

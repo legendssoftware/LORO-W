@@ -10,6 +10,7 @@ import { ProjectCard } from '@/app/projects/components/project-card';
 import { CreateProjectDialog } from '@/app/projects/components/create-project-dialog';
 import { ProjectDetailDialog } from './project-detail-dialog';
 import { Button } from '@/components/ui/button';
+import { CompactMobileLabel, COMPACT_MOBILE_ICON_CLASS } from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 
 function filterProjects(
@@ -63,17 +64,19 @@ export function ClientProjectsContent({ client }: { client: ClientProfileData })
         </div>
         <Button
           type="button"
+          compactMobile
           data-tour="projects-create"
           className={cn(
-            'h-9 shrink-0 gap-2 self-start border-0 !rounded px-4',
+            'shrink-0 self-start border-0 !rounded',
             'bg-violet-600 text-white hover:bg-violet-700',
             'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
             '[&_svg]:text-white focus-visible:ring-violet-500/40'
           )}
           onClick={() => setCreateOpen(true)}
+          aria-label="Create project"
         >
-          <Plus className="size-4" />
-          Create project
+          <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <CompactMobileLabel>Create project</CompactMobileLabel>
         </Button>
       </div>
 

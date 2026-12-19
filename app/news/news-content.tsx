@@ -21,6 +21,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { canAccessNews } from '@/lib/access';
 import { filterGlyphClass, filterGlyphNode } from '@/lib/filter-glyphs';
 import { cn } from '@/lib/utils';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useTranslation } from 'react-i18next';
 import { NEWS_CATEGORIES, NewsPostDialog } from './components/news-post-dialog';
 
@@ -37,6 +42,8 @@ export function NewsContent() {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'news' | 'event' | 'announcement'>('all');
   const [viewMode, setViewMode] = useState<StandardListViewMode>('list');
+  const isMobile = useIsMobile();
+  const layoutMode: StandardListViewMode = isMobile ? 'grid' : viewMode;
 
   const filteredRows = useMemo(() => {
     return (list.data ?? []).filter((row) => {
@@ -73,9 +80,14 @@ export function NewsContent() {
         title={t('pages.news.title')}
         description={t('pages.news.description')}
         actions={
-          <Button type="button" onClick={openNew}>
-            <Plus className="size-4" aria-hidden />
-            {t('chrome.news.newPost')}
+          <Button
+            compactMobile
+            type="button"
+            onClick={openNew}
+            aria-label={t('chrome.news.newPost')}
+          >
+            <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            <CompactMobileLabel>{t('chrome.news.newPost')}</CompactMobileLabel>
           </Button>
         }
         filters={
@@ -132,7 +144,7 @@ export function NewsContent() {
         isEmpty={filteredRows.length === 0 && selected == null}
         emptyMessage="No news posts yet."
       >
-        {viewMode === 'list' ? (
+        {layoutMode === 'list' ? (
           <Table>
             <TableHeader>
               <TableRow>

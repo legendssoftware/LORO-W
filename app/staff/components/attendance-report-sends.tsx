@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { ChevronDown, Sunrise, Sunset, UserX } from 'lucide-react';
+import { ChevronDown, ClipboardList, Sunrise, Sunset, UserX } from 'lucide-react';
 import { useApiClient, useSessionSync } from '@/api/hooks';
 import {
   sendAbsenceAttendanceReport,
@@ -18,6 +18,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { canSendAttendanceReports } from '@/lib/access';
+import {
+  COMPACT_MOBILE_ACTION_CLASS,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
+import { cn } from '@/lib/utils';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -93,12 +99,18 @@ export function AttendanceReportButtons() {
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
-          size="sm"
           variant="outline"
-          className="h-9 shrink-0 gap-2"
+          className={cn(COMPACT_MOBILE_ACTION_CLASS, 'gap-2 md:px-4')}
+          aria-label={t('chrome.staff.attendance.reports')}
         >
-          {t('chrome.staff.attendance.reports')}
-          <ChevronDown className="size-4" aria-hidden />
+          <ClipboardList className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <span className={COMPACT_MOBILE_LABEL_CLASS}>
+            {t('chrome.staff.attendance.reports')}
+          </span>
+          <ChevronDown
+            className={cn('size-4 shrink-0', COMPACT_MOBILE_LABEL_CLASS)}
+            aria-hidden
+          />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={reportsFilterPortalHighZ}>

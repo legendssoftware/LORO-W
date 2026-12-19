@@ -104,34 +104,37 @@ export function SteppedSections({
         ))}
       </div>
       {total > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+        <div className="flex flex-nowrap items-center justify-between gap-2 border-t pt-3 sm:gap-3">
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="h-9 shrink-0 px-2 sm:px-3"
             onClick={() => select(activeIndex - 1)}
             disabled={activeIndex === 0}
+            aria-label={t('actions.back')}
           >
             <ChevronLeft className="size-4" aria-hidden />
-            {t('actions.back')}
+            <span className="hidden sm:inline">{t('actions.back')}</span>
           </Button>
-          <span className="text-xs text-muted-foreground">
+          <span className="hidden min-w-0 truncate text-xs text-muted-foreground sm:inline">
             {t('stepForm.sectionOf', {
               current: activeIndex + 1,
               total,
               label: sections[activeIndex]?.label ?? '',
             })}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-nowrap items-center gap-2">
             {footerExtra}
             <Button
               type="button"
               size="sm"
-              className="bg-violet-600 text-white hover:bg-violet-700"
+              className="h-9 shrink-0 bg-violet-600 px-2 text-white hover:bg-violet-700 sm:px-3"
               onClick={() => select(activeIndex + 1)}
               disabled={activeIndex >= total - 1}
+              aria-label={t('actions.next')}
             >
-              {t('actions.next')}
+              <span className="hidden sm:inline">{t('actions.next')}</span>
               <ChevronRight className="size-4" aria-hidden />
             </Button>
           </div>

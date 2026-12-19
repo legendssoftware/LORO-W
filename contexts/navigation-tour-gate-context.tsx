@@ -17,6 +17,7 @@ import {
   writeToursDisabled,
 } from '@/lib/tours-disabled-storage';
 import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface NavigationTourGateContextValue {
   /** True when the menu tour is finished (or storage already complete). */
@@ -128,14 +129,20 @@ function useNavigationTourGate(): NavigationTourGateContextValue {
 }
 
 /**
- * True when page-level tours must wait (performance deferral, active menu tour,
- * or the user skipped all tours).
+ * True when page-level tours must wait (mobile viewport, performance deferral,
+ * active menu tour, or the user skipped all tours).
  * An unfinished menu tour no longer blocks page tours once it is paused or closed.
  */
 export function usePageTourGate(): boolean {
+  const isMobile = useIsMobile();
   const { deferToursAndSalesBenchmarks } = usePerformanceWarningPendingSafe();
   const { navigationTourActive, toursDisabled } = useNavigationTourGate();
-  return deferToursAndSalesBenchmarks || navigationTourActive || toursDisabled;
+  return (
+    isMobile ||
+    deferToursAndSalesBenchmarks ||
+    navigationTourActive ||
+    toursDisabled
+  );
 }
 
 export function useNavigationTourGateSafe(): NavigationTourGateContextValue {

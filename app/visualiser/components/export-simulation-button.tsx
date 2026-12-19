@@ -8,14 +8,18 @@ import { useOrgName } from '@/lib/org-id-context';
 import { useVisualiserSimulation } from '@/app/visualiser/simulation-context';
 import { buildSimulationExportDocument } from '@/lib/site-opportunity/build-simulation-export-document';
 import { downloadSimulationExportPdf } from '@/lib/site-opportunity/simulation-export-pdf';
+import {
+  CompactMobileLabel,
+  COMPACT_MOBILE_ICON_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
 interface ExportSimulationButtonProps {
   disabled?: boolean;
   className?: string;
-  /** Hide the "Export PDF" label below `md` (header toolbar). */
-  compactOnMobile?: boolean;
+  /** Icon-only below `md` in the header toolbar. */
+  compactMobile?: boolean;
 }
 
 /**
@@ -24,7 +28,7 @@ interface ExportSimulationButtonProps {
 export function ExportSimulationButton({
   disabled = false,
   className,
-  compactOnMobile = false,
+  compactMobile = false,
 }: ExportSimulationButtonProps) {
   const { t } = useTranslation('screens');
   const orgName = useOrgName();
@@ -40,6 +44,7 @@ export function ExportSimulationButton({
   } = useVisualiserSimulation();
   const [isExporting, setIsExporting] = useState(false);
   const isDisabled = disabled || !isActive || result == null || isExporting;
+  const exportLabel = isExporting ? t('actions.exporting') : t('actions.exportPdf');
 
   async function handleExport() {
     if (!result || isExporting) return;
@@ -71,10 +76,11 @@ export function ExportSimulationButton({
       type="button"
       variant="outline"
       size="sm"
+      compactMobile={compactMobile}
       className={cn(className)}
       disabled={isDisabled}
       onClick={() => void handleExport()}
-      aria-label={isExporting ? t('actions.exporting') : t('actions.exportPdf')}
+      aria-label={exportLabel}
       title={
         isActive
           ? t('chrome.visualiser.pdfDownloadHint')
@@ -82,13 +88,15 @@ export function ExportSimulationButton({
       }
     >
       {isExporting ? (
-        <Loader2 className="size-4 animate-spin" />
+        <Loader2 className={cn(COMPACT_MOBILE_ICON_CLASS, 'animate-spin')} aria-hidden />
       ) : (
-        <Download className="size-4" />
+        <Download className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
       )}
-      <span className={cn(compactOnMobile && 'hidden md:inline')}>
-        {isExporting ? t('actions.exporting') : t('actions.exportPdf')}
-      </span>
+      {compactMobile ? (
+        <CompactMobileLabel>{exportLabel}</CompactMobileLabel>
+      ) : (
+        exportLabel
+      )}
     </Button>
   );
 }

@@ -20,6 +20,7 @@ import {
   useSessionSync,
   useProvisionUserMutation,
   useReInviteUserMutation,
+  useMarkNavIntelReadOnOpen,
   getBranchDisplayLabel,
 } from '@/api/hooks';
 import type { UserListItem, UserResponse } from '@/api/endpoints/user';
@@ -42,8 +43,15 @@ import {
   ChevronsUpDown,
   Mail,
   Printer,
+  Save,
   Trash2,
+  X,
 } from 'lucide-react';
+import {
+  COMPACT_MOBILE_ACTION_CLASS,
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -321,6 +329,9 @@ export default function UserSettingsPage() {
     includeAssignedClients: false, // Settings page loads clients via useClients
     staleTime: 0,
     refetchOnMount: 'always',
+  });
+  useMarkNavIntelReadOnOpen('staff', user?.uid ?? null, {
+    enabled: user?.uid != null,
   });
   const patchUser = usePatchUser(ref);
   const deleteUserMutation = useDeleteUser(ref);
@@ -681,62 +692,90 @@ export default function UserSettingsPage() {
             })}
             className="space-y-4 sm:space-y-6"
           >
-            <div className="flex justify-end">
-              <Button type="button" size="sm" variant="outline" className="gap-2" asChild>
-                <Link href={`/staff/users/${userUid}/print`}>
-                  <Printer className="size-4" />
-                  {t('chrome.staff.settings.printSummary')}
-                </Link>
-              </Button>
-            </div>
-            {canInviteOthers && !isSelfProfile && (
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <Badge
-                  className={cn(
-                    'border-0 text-white',
-                    hasClerkLink
-                      ? 'bg-green-600 hover:bg-green-600'
-                      : 'bg-red-600 hover:bg-red-600'
-                  )}
-                >
-                  {hasClerkLink ? t('chrome.staff.settings.clerkLinked') : t('chrome.staff.settings.pendingSignIn')}
-                </Badge>
-                <Button
-                  type="button"
-                  size="sm"
-                  className="gap-2 bg-purple-600 text-white hover:bg-purple-700 [&_svg]:text-white"
-                  disabled={invitePending}
-                  onClick={handleSendInvite}
-                >
-                  {invitePending ? (
-                    <Loader2Icon className="size-4 animate-spin" />
-                  ) : (
-                    <Mail className="size-4" />
-                  )}
-                  {hasClerkLink ? t('chrome.staff.settings.reInviteUser') : t('chrome.staff.settings.inviteUser')}
-                </Button>
-                {!(user as { isDeleted?: boolean }).isDeleted && (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {canInviteOthers && !isSelfProfile ? (
+                <>
+                  <Badge
+                    className={cn(
+                      'border-0 text-white',
+                      hasClerkLink
+                        ? 'bg-green-600 hover:bg-green-600'
+                        : 'bg-red-600 hover:bg-red-600'
+                    )}
+                  >
+                    {hasClerkLink
+                      ? t('chrome.staff.settings.clerkLinked')
+                      : t('chrome.staff.settings.pendingSignIn')}
+                  </Badge>
                   <Button
                     type="button"
                     size="sm"
-                    variant="destructive"
-                    className="gap-2"
-                    disabled={deletePermanentMutation.isPending}
-                    onClick={() => {
-                      setPermanentConfirmText('');
-                      setPermanentOpen(true);
-                    }}
+                    className={cn(
+                      COMPACT_MOBILE_ACTION_CLASS,
+                      'gap-2 bg-purple-600 text-white hover:bg-purple-700 md:px-3 [&_svg]:text-white'
+                    )}
+                    disabled={invitePending}
+                    onClick={handleSendInvite}
+                    aria-label={
+                      hasClerkLink
+                        ? t('chrome.staff.settings.reInviteUser')
+                        : t('chrome.staff.settings.inviteUser')
+                    }
                   >
-                    {deletePermanentMutation.isPending ? (
+                    {invitePending ? (
                       <Loader2Icon className="size-4 animate-spin" />
                     ) : (
-                      <Trash2 className="size-4" />
+                      <Mail className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
                     )}
-                    {t('chrome.staff.settings.deleteUser')}
+                    <span className={COMPACT_MOBILE_LABEL_CLASS}>
+                      {hasClerkLink
+                        ? t('chrome.staff.settings.reInviteUser')
+                        : t('chrome.staff.settings.inviteUser')}
+                    </span>
                   </Button>
-                )}
-              </div>
-            )}
+                  {!(user as { isDeleted?: boolean }).isDeleted ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      className={cn(COMPACT_MOBILE_ACTION_CLASS, 'gap-2 md:px-3')}
+                      disabled={deletePermanentMutation.isPending}
+                      onClick={() => {
+                        setPermanentConfirmText('');
+                        setPermanentOpen(true);
+                      }}
+                      aria-label={t('chrome.staff.settings.deleteUser')}
+                    >
+                      {deletePermanentMutation.isPending ? (
+                        <Loader2Icon className="size-4 animate-spin" />
+                      ) : (
+                        <Trash2 className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                      )}
+                      <span className={COMPACT_MOBILE_LABEL_CLASS}>
+                        {t('chrome.staff.settings.deleteUser')}
+                      </span>
+                    </Button>
+                  ) : null}
+                </>
+              ) : null}
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className={cn(COMPACT_MOBILE_ACTION_CLASS, 'gap-2 md:px-3')}
+                asChild
+              >
+                <Link
+                  href={`/staff/users/${userUid}/print`}
+                  aria-label={t('chrome.staff.settings.printSummary')}
+                >
+                  <Printer className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                  <span className={COMPACT_MOBILE_LABEL_CLASS}>
+                    {t('chrome.staff.settings.printSummary')}
+                  </span>
+                </Link>
+              </Button>
+            </div>
 
             <UrlSectionSteps
               showLabels
@@ -747,22 +786,31 @@ export default function UserSettingsPage() {
                     type="button"
                     variant="cancel"
                     size="sm"
+                    className="h-9 shrink-0 gap-1.5 px-2 sm:px-3"
                     onClick={() => router.push('/staff')}
+                    aria-label={t('actions.cancel')}
                   >
-                    {t('actions.cancel')}
+                    <X className="size-4 shrink-0" aria-hidden />
+                    <span className="hidden sm:inline">{t('actions.cancel')}</span>
                   </Button>
                   {isDocsStep ? null : (
                     <Button
                       type="submit"
                       size="sm"
                       disabled={patchUser.isPending}
-                      className="bg-purple-600 text-white hover:bg-purple-700"
+                      className="h-9 shrink-0 gap-1.5 bg-purple-600 px-2 text-white hover:bg-purple-700 sm:px-3"
+                      aria-label={
+                        patchUser.isPending ? t('actions.saving') : t('actions.save')
+                      }
                     >
                       {patchUser.isPending ? (
                         <Loader2Icon className="size-4 animate-spin" />
                       ) : (
-                        t('actions.save')
+                        <Save className="size-4 shrink-0" aria-hidden />
                       )}
+                      <span className="hidden sm:inline">
+                        {patchUser.isPending ? t('actions.saving') : t('actions.save')}
+                      </span>
                     </Button>
                   )}
                 </>

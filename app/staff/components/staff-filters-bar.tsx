@@ -59,6 +59,10 @@ import {
   STAFF_DIMENSION_FILTER_ALL,
   STAFF_DIMENSION_FILTER_NONE,
 } from '@/lib/staff-filter-utils';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  COMPACT_MOBILE_LABEL_CLASS,
+} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import type { StatusFilter } from '@/lib/types/staff-report-types';
 
@@ -521,7 +525,7 @@ export function StaffFiltersBar({
 
   function renderSearchField() {
     return (
-      <div className="relative min-w-0 flex-1 md:w-72 md:max-w-[20rem] md:flex-none">
+      <div className="relative w-full min-w-0 md:w-72 md:max-w-[20rem] md:flex-none">
         <Input
           placeholder={t('chrome.staff.searchPlaceholder')}
           value={search}
@@ -544,24 +548,24 @@ export function StaffFiltersBar({
 
   return (
     <div className="flex flex-col gap-3 shrink-0 mb-4" data-tour="staff-toolbar">
-      <div className="flex md:hidden flex-col gap-2">
+      <div className="flex w-full min-w-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <Button
           type="button"
           variant="outline"
-          className={cn(selectTriggerClass, 'h-9 w-full justify-center min-w-0')}
+          compactMobile
+          className={selectTriggerClass}
           onClick={() => setFiltersDialogOpen(true)}
+          aria-label={t('actions.filter')}
         >
-          <Filter className="mr-2 size-4 shrink-0" aria-hidden />
-          {t('actions.filter')}
+          <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
         </Button>
-        <div className="flex w-full min-w-0 items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {renderSearchField()}
-          {actions}
-        </div>
+        {renderSearchField()}
+        {actions}
       </div>
 
       <Dialog open={filtersDialogOpen} onOpenChange={setFiltersDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+        <DialogContent className="max-h-[85vh] overflow-y-auto md:max-w-md">
           <DialogHeader>
             <DialogTitle>{t('actions.filters')}</DialogTitle>
             <DialogDescription>

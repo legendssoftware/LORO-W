@@ -12,7 +12,12 @@ import { useApiClient } from '@/api/hooks/use-api-client';
 import toast from 'react-hot-toast';
 import { QueryErrorBanner } from '@/components/query-error-banner';
 import { LoadingSpinner } from '@/components/loading-spinner';
+import { StandardEntityCard, StandardEntityGrid } from '@/components/standard-list';
 import { Button } from '@/components/ui/button';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -22,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useIsMobile } from '@/hooks/use-mobile';
 import {
   utcMonthStartThroughToday,
   utcRangeIsoFromUtcCalendarStoredRange,
@@ -70,6 +76,7 @@ function defaultCallsDateRange() {
 
 export function CallsContent() {
   const { t } = useTranslation('screens');
+  const isMobile = useIsMobile();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<CallsPageSize>(() => readStoredCallsPageSize());
   const [searchInput, setSearchInput] = useState('');
@@ -252,6 +259,17 @@ export function CallsContent() {
                     : 'No call recordings yet.'}
                 </p>
               </div>
+            ) : isMobile ? (
+              <StandardEntityGrid dataTour="calls-grid" className="p-3 sm:grid-cols-1">
+                {rows.map((row) => (
+                  <CallMobileCard
+                    key={row.uid}
+                    row={row}
+                    matchIndex={matchIndex}
+                    onSelect={() => setSelectedUid(row.uid)}
+                  />
+                ))}
+              </StandardEntityGrid>
             ) : (
               <Table>
                 <TableHeader>
@@ -302,6 +320,79 @@ export function CallsContent() {
         matchIndex={matchIndex}
       />
     </div>
+  );
+}
+
+function CallMobileCard({
+  row,
+  matchIndex,
+  onSelect,
+}: {
+  row: CallRecordingListItem;
+  matchIndex: ReturnType<typeof buildCallPartyMatchIndex>;
+  onSelect: () => void;
+}) {
+  const origin = normalizeOrigin(row.origin);
+  const direction = normalizeCallDirection(row.callType);
+  const DirectionIcon = callDirectionIcon(direction);
+  const agent = matchAgentParty(row, matchIndex);
+  const client = matchClientParty(row, matchIndex);
+  const StatusIcon = isRetryableTranscriptStatus(row.transcriptStatus)
+    ? transcriptActionIcon(row.transcriptStatus)
+    : transcriptStatusIcon(row.transcriptStatus);
+
+  return (
+    <StandardEntityCard onClick={onSelect} className="gap-2">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-foreground">
+            {row.startedAt ? format(new Date(row.startedAt), 'dd MMM yyyy HH:mm') : '—'}
+          </p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {row.fromNumber || '—'} → {row.toNumber || '—'}
+          </p>
+        </div>
+        <Badge variant={originVariant(origin)} className="shrink-0">
+          {ORIGIN_LABEL[origin]}
+        </Badge>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1">
+          <DirectionIcon className="size-3.5 shrink-0" aria-hidden />
+          {callDirectionLabel(direction, row.callType)}
+        </span>
+        <span className="inline-flex items-center gap-1 tabular-nums">
+          <Timer className="size-3.5 shrink-0" aria-hidden />
+          {formatCallDuration(row.durationSeconds)}
+        </span>
+        <span
+          className={cn(
+            'tabular-nums font-medium',
+            getScoreColorClasses(Number(row.scoreOverall ?? 0)).text
+          )}
+        >
+          {formatCallScore(row.scoreOverall)}
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+        <span className="min-w-0 truncate">
+          <span className="text-muted-foreground">Agent · </span>
+          <CallPartyLabel party={agent} />
+        </span>
+        <span className="min-w-0 truncate">
+          <span className="text-muted-foreground">Client · </span>
+          <CallPartyLabel party={client} />
+        </span>
+      </div>
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        {row.transcriptStatus === 'processing' ? (
+          <Loader2Icon className="size-3.5 animate-spin" aria-hidden />
+        ) : (
+          <StatusIcon className="size-3.5" aria-hidden />
+        )}
+        {STATUS_LABEL[row.transcriptStatus]}
+      </div>
+    </StandardEntityCard>
   );
 }
 
@@ -383,23 +474,37 @@ function CallAdminActions() {
   const client = useApiClient();
   return (
     <>
-      <Button type="button" size="sm" variant="outline" className="h-9 shrink-0 gap-2" onClick={() => {
-        void client.post('/calls/backfill').then(
-          (res) => toast.success(res.data?.message || 'Backfill queued'),
-          () => toast.error('Could not backfill calls')
-        );
-      }}>
-        <Database className="size-4" />
-        {t('chrome.calls.backfill')}
+      <Button
+        compactMobile
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-label={t('chrome.calls.backfill')}
+        onClick={() => {
+          void client.post('/calls/backfill').then(
+            (res) => toast.success(res.data?.message || 'Backfill queued'),
+            () => toast.error('Could not backfill calls')
+          );
+        }}
+      >
+        <Database className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+        <CompactMobileLabel>{t('chrome.calls.backfill')}</CompactMobileLabel>
       </Button>
-      <Button type="button" size="sm" variant="outline" className="h-9 shrink-0 gap-2" onClick={() => {
-        void client.post('/calls/relink-leads').then(
-          (res) => toast.success(res.data?.message || 'Leads relinked'),
-          () => toast.error('Could not relink leads')
-        );
-      }}>
-        <Link2 className="size-4" />
-        {t('chrome.calls.relinkLeads')}
+      <Button
+        compactMobile
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-label={t('chrome.calls.relinkLeads')}
+        onClick={() => {
+          void client.post('/calls/relink-leads').then(
+            (res) => toast.success(res.data?.message || 'Leads relinked'),
+            () => toast.error('Could not relink leads')
+          );
+        }}
+      >
+        <Link2 className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+        <CompactMobileLabel>{t('chrome.calls.relinkLeads')}</CompactMobileLabel>
       </Button>
     </>
   );

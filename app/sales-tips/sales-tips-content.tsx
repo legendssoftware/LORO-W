@@ -7,6 +7,7 @@ import { useApiClient, useSessionSync, useTokenReady } from '@/api/hooks';
 import { deleteSalesTip, getSalesTips, saveSalesTip, type SalesTip } from '@/api/endpoints/sales-tips';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
 import { Button } from '@/components/ui/button';
+import { CompactMobileLabel, COMPACT_MOBILE_ICON_CLASS } from '@/lib/compact-mobile-action';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { IconField, IconInput, IconTextarea } from '@/components/icon-field';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -34,7 +35,7 @@ export function SalesTipsContent() {
   if (ready && !canManageSalesTips(backendUserData?.accessLevel)) return <FeatureDenied title={t('pages.salesTips.title')} />;
   return (
     <>
-      <FeatureShell tourId="sales-tips" title={t('pages.salesTips.title')} description={t('pages.salesTips.description')} actions={<Button type="button" onClick={() => { setSelected({}); setTitle(''); setContent(''); }}><Plus className="size-4" aria-hidden />New tip</Button>} isLoading={!ready || list.isLoading} isError={list.isError} error={list.error} onRetry={() => void list.refetch()} isEmpty={rows.length === 0 && selected == null} emptyMessage="No sales tips.">
+      <FeatureShell tourId="sales-tips" title={t('pages.salesTips.title')} description={t('pages.salesTips.description')} actions={<Button type="button" compactMobile onClick={() => { setSelected({}); setTitle(''); setContent(''); }} aria-label="New tip"><Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden /><CompactMobileLabel>New tip</CompactMobileLabel></Button>} isLoading={!ready || list.isLoading} isError={list.isError} error={list.error} onRetry={() => void list.refetch()} isEmpty={rows.length === 0 && selected == null} emptyMessage="No sales tips.">
         <Table>
           <TableHeader><TableRow><TableHead>{t('tables.title')}</TableHead><TableHead>{t('tables.category')}</TableHead></TableRow></TableHeader>
           <TableBody>

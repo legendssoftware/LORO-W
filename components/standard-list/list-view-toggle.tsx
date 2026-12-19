@@ -34,7 +34,7 @@ export function ListViewToggle({
       }}
       variant="outline"
       size="sm"
-      className={className ?? 'shrink-0'}
+      className={className ?? 'hidden shrink-0 md:flex'}
       aria-label={ariaLabel ?? t('claims.layout')}
     >
       <ToggleGroupItem value="grid" aria-label={t('claims.folderGrid')} className="px-2.5">

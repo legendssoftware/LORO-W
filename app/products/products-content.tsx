@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Layers, Monitor, Package, Plus, Search, Smartphone } from 'lucide-react';
 import { filterGlyphNode } from '@/lib/filter-glyphs';
+import {
+  COMPACT_MOBILE_ICON_CLASS,
+  CompactMobileLabel,
+} from '@/lib/compact-mobile-action';
 import { useApiClient, useSessionSync, useTokenReady } from '@/api/hooks';
 import {
   archiveStaffProduct,
@@ -33,6 +37,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canAccessProductsAdmin } from '@/lib/access';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
+import { useIsMobile } from '@/hooks/use-mobile';
 import {
   emptyProductForm,
   formToProductPayload,
@@ -140,6 +145,8 @@ export function ProductsContent() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [priceRangeFilter, setPriceRangeFilter] = useState<PriceRangeKey>('all');
   const [viewMode, setViewMode] = useState<StandardListViewMode>('list');
+  const isMobile = useIsMobile();
+  const layoutMode: StandardListViewMode = isMobile ? 'grid' : viewMode;
   const [editingUid, setEditingUid] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<ProductFormValues>(emptyProductForm);
@@ -252,9 +259,9 @@ export function ProductsContent() {
         title={t('pages.products.title')}
         description={t('pages.products.description')}
         actions={
-          <Button type="button" onClick={openCreate}>
-            <Plus className="size-4" aria-hidden />
-            New product
+          <Button compactMobile type="button" onClick={openCreate} aria-label="New product">
+            <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+            <CompactMobileLabel>New product</CompactMobileLabel>
           </Button>
         }
         filters={
@@ -368,7 +375,7 @@ export function ProductsContent() {
           hasActiveFilters ? 'No products match those filters.' : 'No products in the catalogue.'
         }
       >
-        {viewMode === 'list' ? (
+        {layoutMode === 'list' ? (
           <Table>
             <TableHeader>
               <TableRow>
