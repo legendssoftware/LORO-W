@@ -254,5 +254,41 @@
       "contract": "Contract",
       "temporary": "Temporary"
     }
+  },
+  "assistant": {
+    "title": "LORO Assistant",
+    "subtitle": "Ask about your sales, targets, leads, calls, tasks and travel. Get the report by email, WhatsApp or print.",
+    "open": "Open LORO Assistant",
+    "newChat": "New chat",
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}",
+      "morningPlain": "Good morning",
+      "afternoonPlain": "Good afternoon",
+      "eveningPlain": "Good evening"
+    },
+    "intro": "I can help with sales, targets, leads, calls, tasks and travel. Ask a question and I will pull a report you can email, WhatsApp or print.",
+    "placeholder": "Ask about your data or request a report…",
+    "send": "Send",
+    "thinking": "Pulling your data and analysing…",
+    "transcriptLabel": "Assistant conversation",
+    "chatFailed": "The assistant could not answer. Please try again.",
+    "actionsLabel": "Report actions",
+    "emailMe": "Email me",
+    "whatsappMe": "WhatsApp me",
+    "printPdf": "Download / Print PDF",
+    "sending": "Sending…",
+    "preparingPdf": "Preparing PDF…",
+    "sentEmail": "Report sent to your email",
+    "sentWhatsapp": "Report sent to your WhatsApp",
+    "deliveryFailed": "The report could not be sent",
+    "pdfFailed": "The PDF could not be generated",
+    "suggestions": {
+      "salesPace": "How is our sales pace this month?",
+      "topReps": "Top 5 reps by revenue this month",
+      "myTravel": "Summarise my travel this week",
+      "leads": "Which leads are untouched this month?"
+    }
   }
 }

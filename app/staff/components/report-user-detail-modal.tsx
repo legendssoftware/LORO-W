@@ -18,7 +18,8 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { SettingsIcon } from '@/lib/icons';
-import { Smartphone, Laptop } from 'lucide-react';
+import { Smartphone, Laptop, UserRound } from 'lucide-react';
+import { staffUserViewHref } from '@/app/staff/lib/staff-user-routes';
 import { formatLastSeen } from '@/app/staff/lib/format-last-seen';
 import { cn } from '@/lib/utils';
 import { canManageStaffUsers } from '@/lib/access';
@@ -458,13 +459,22 @@ export function ReportUserDetailModal({
             <Separator />
 
             <ModalSection title="Actions">
-              <Link
-                href={`/staff/users/${user.ref}/settings`}
-                className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-              >
-                <SettingsIcon className="size-4 shrink-0" />
-                User settings
-              </Link>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                <Link
+                  href={staffUserViewHref(user.ref)}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+                >
+                  <UserRound className="size-4 shrink-0" aria-hidden />
+                  View full profile
+                </Link>
+                <Link
+                  href={`/staff/users/${user.ref}/settings`}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+                >
+                  <SettingsIcon className="size-4 shrink-0" />
+                  User settings
+                </Link>
+              </div>
             </ModalSection>
           </div>
         )}

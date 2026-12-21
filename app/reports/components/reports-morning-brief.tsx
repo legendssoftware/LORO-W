@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useApiClient, useTokenReady } from '@/api/hooks';
 import { useTranslation } from 'react-i18next';
+import { reportsSectionHref } from '../lib/reports-registry';
 
 type MorningBriefQueueRow = {
   checkInUid: number;
@@ -39,7 +40,7 @@ export function ReportsMorningBrief() {
     <section className="rounded-lg border border-border/60 bg-muted/20 p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-sm font-semibold text-foreground">{t('chrome.reports.thisMorning')}</h2>
-        <Link href="/reports?tab=policy" className="text-xs text-muted-foreground underline">
+        <Link href={reportsSectionHref('policy')} className="text-xs text-muted-foreground underline">
           {t('chrome.reports.reviewQueue')}
         </Link>
       </div>

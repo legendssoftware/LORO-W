@@ -7,7 +7,11 @@ import { CalendarIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { reportsFilterPortalHighZ, reportsFilterSelectTriggerClass } from '@/components/filters/searchable-filter-comboboxes';
+import {
+  compactTriggerClass,
+  reportsFilterPortalHighZ,
+  reportsFilterSelectTriggerClass,
+} from '@/components/filters/searchable-filter-comboboxes';
 import { XIcon } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import {
@@ -54,9 +58,14 @@ export function listDateRangeQuery(value: ListDateRangeValue): {
 export function ListDateRangeFilter({
   value,
   onChange,
+  compactTriggerOnMobile = false,
+  triggerClassName,
 }: {
   value: ListDateRangeValue;
   onChange: (value: ListDateRangeValue) => void;
+  /** Below `md`, show only the calendar icon in a square trigger. */
+  compactTriggerOnMobile?: boolean;
+  triggerClassName?: string;
 }) {
   const { t } = useTranslation('screens');
   const [open, setOpen] = useState(false);
@@ -140,12 +149,18 @@ export function ListDateRangeFilter({
             variant="outline"
             className={cn(
               reportsFilterSelectTriggerClass,
-              'h-9 min-w-[180px] justify-start text-left font-normal'
+              'h-9 min-w-[180px] justify-start text-left font-normal',
+              triggerClassName,
+              compactTriggerOnMobile && compactTriggerClass,
+              compactTriggerOnMobile && !value.useAllTime && 'ring-2 ring-violet-500/40'
             )}
-            aria-label={t('actions.filterByDate')}
+            aria-label={`${t('actions.filterByDate')}: ${rangeLabel}`}
+            title={rangeLabel}
           >
             <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate">{rangeLabel}</span>
+            <span className={cn('truncate', compactTriggerOnMobile && 'max-md:hidden')}>
+              {rangeLabel}
+            </span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className={cn('w-[95vw] max-w-lg p-0 sm:w-auto', reportsFilterPortalHighZ)} align="start">

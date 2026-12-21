@@ -15,7 +15,7 @@ export interface ListViewToggleProps {
 }
 
 /**
- * Shared grid/list layout toggle used by FeatureShell list pages.
+ * Shared grid/list layout toggle used by FeatureShell list pages (visible at every width).
  */
 export function ListViewToggle({
   value,
@@ -34,7 +34,7 @@ export function ListViewToggle({
       }}
       variant="outline"
       size="sm"
-      className={className ?? 'hidden shrink-0 md:flex'}
+      className={className ?? 'flex shrink-0'}
       aria-label={ariaLabel ?? t('claims.layout')}
     >
       <ToggleGroupItem value="grid" aria-label={t('claims.folderGrid')} className="px-2.5">

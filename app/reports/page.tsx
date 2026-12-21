@@ -1,24 +1,22 @@
-import { Suspense } from 'react';
 import { auth } from '@clerk/nextjs/server';
+import { redirect } from 'next/navigation';
 import { redirectToSignIn } from '@/lib/auth-redirect';
-import { buildPageMetadata, PAGE_COPY } from '@/lib/seo';
-import { ReportsContent } from './reports-content';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = buildPageMetadata({
-  segmentTitle: PAGE_COPY.reports.title,
-  description: PAGE_COPY.reports.description,
-  path: '/reports',
-});
-
-export default async function ReportsPage() {
+/**
+ * Reports now live on the staff dashboard. The browser keeps the `#section` hash across
+ * this redirect, and `?tab=` is forwarded so old links still land on the right section.
+ */
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { userId } = await auth();
   if (!userId) redirectToSignIn('/reports');
 
-  return (
-    <Suspense fallback={null}>
-      <ReportsContent />
-    </Suspense>
-  );
+  const params = await searchParams;
+  const tab = typeof params.tab === 'string' ? params.tab : null;
+  redirect(tab ? `/dashboard?tab=${encodeURIComponent(tab)}` : '/dashboard');
 }

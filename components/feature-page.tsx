@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ResponsiveFilterToolbar } from '@/components/filters/responsive-filter-toolbar';
 import { QueryErrorBanner } from '@/components/query-error-banner';
 import { LoadingSpinner } from '@/components/loading-spinner';
 import { getErrorStatus, getQueryErrorMessage } from '@/lib/api/query-error';
@@ -28,6 +29,13 @@ type FeatureShellProps = {
   /** Underline page tabs rendered between the header and the toolbar. */
   tabs?: ReactNode;
   filters?: ReactNode;
+  /** Below `md`, fold `filters` into a single Filter icon + dialog (use for 2+ filters). */
+  collapseFiltersOnMobile?: boolean;
+  /** Non-default filter count, shown as a badge on the mobile Filter icon. */
+  activeFilterCount?: number;
+  onClearFilters?: () => void;
+  /** Always-inline controls after the filters (e.g. grid/list toggle). */
+  toolbarLeading?: ReactNode;
   /** Sits before the action buttons so the primary button stays last. */
   search?: ReactNode;
   isLoading: boolean;
@@ -54,6 +62,10 @@ export function FeatureShell({
   actions,
   tabs,
   filters,
+  collapseFiltersOnMobile = false,
+  activeFilterCount,
+  onClearFilters,
+  toolbarLeading,
   search,
   isLoading,
   isError,
@@ -68,7 +80,7 @@ export function FeatureShell({
     status === 403
       ? 'Your organisation may need this feature enabled.'
       : getQueryErrorMessage(error);
-  const hasToolbar = Boolean(actions || filters || search);
+  const hasToolbar = Boolean(actions || filters || search || toolbarLeading);
 
   return (
     <main className={cn(appPageMainClass, 'flex flex-col gap-4')}>
@@ -78,21 +90,17 @@ export function FeatureShell({
       </div>
       {tabs ? <div {...tourAttr(tourId, 'tabs')}>{tabs}</div> : null}
       {hasToolbar ? (
-        <div className="flex w-full min-w-0 flex-nowrap items-center justify-end gap-2 overflow-x-auto md:justify-between [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <div
-            className="flex min-w-0 flex-nowrap items-center justify-end gap-2 md:flex-1 md:justify-start"
-            {...tourAttr(tourId, 'filters')}
-          >
-            {filters}
-          </div>
-          <div
-            className="flex shrink-0 flex-nowrap items-center justify-end gap-2"
-            {...tourAttr(tourId, 'actions')}
-          >
-            {search}
-            {actions}
-          </div>
-        </div>
+        <ResponsiveFilterToolbar
+          filters={filters}
+          activeFilterCount={activeFilterCount}
+          mobileInlineFilters={!collapseFiltersOnMobile}
+          onClearFilters={onClearFilters}
+          leading={toolbarLeading}
+          search={search}
+          actions={actions}
+          filtersProps={tourAttr(tourId, 'filters')}
+          actionsProps={tourAttr(tourId, 'actions')}
+        />
       ) : null}
       {isLoading ? <LoadingSpinner wrapperClassName="py-12" /> : null}
       {isError ? (

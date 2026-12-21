@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { auth } from '@clerk/nextjs/server';
 import { redirectToSignIn } from '@/lib/auth-redirect';
 import { buildPageMetadata, PAGE_COPY } from '@/lib/seo';
@@ -15,5 +16,9 @@ export default async function DashboardPage() {
   const { userId } = await auth();
   if (!userId) redirectToSignIn('/dashboard');
 
-  return <DashboardContent />;
+  return (
+    <Suspense fallback={null}>
+      <DashboardContent />
+    </Suspense>
+  );
 }

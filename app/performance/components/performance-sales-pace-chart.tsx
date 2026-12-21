@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -76,9 +76,12 @@ function PaceStat({
 export function PerformanceSalesPaceChart({
   filters,
   skipCacheRef,
+  headerExtra,
 }: {
   filters: PerformanceFilters;
   skipCacheRef: MutableRefObject<boolean>;
+  /** Extra controls beside the Month / Year toggle, such as branch and country. */
+  headerExtra?: ReactNode;
 }) {
   const { t } = useTranslation('screens');
   const [grain, setGrain] = useState<SalesPaceGrain>('month');
@@ -153,19 +156,22 @@ export function PerformanceSalesPaceChart({
             {summary?.earlyPace ? ` · ${t('chrome.performance.pace.earlyPace')}` : ''}
           </CardDescription>
         </div>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          value={grain}
-          onValueChange={(value) => {
-            if (value === 'month' || value === 'year') setGrain(value);
-          }}
-          aria-label={t('chrome.performance.pace.periodAria')}
-        >
-          <ToggleGroupItem value="month">{t('chrome.performance.pace.month')}</ToggleGroupItem>
-          <ToggleGroupItem value="year">{t('chrome.performance.pace.year')}</ToggleGroupItem>
-        </ToggleGroup>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {headerExtra}
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            value={grain}
+            onValueChange={(value) => {
+              if (value === 'month' || value === 'year') setGrain(value);
+            }}
+            aria-label={t('chrome.performance.pace.periodAria')}
+          >
+            <ToggleGroupItem value="month">{t('chrome.performance.pace.month')}</ToggleGroupItem>
+            <ToggleGroupItem value="year">{t('chrome.performance.pace.year')}</ToggleGroupItem>
+          </ToggleGroup>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4 pt-0">
         {showLoading ? (

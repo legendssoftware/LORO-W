@@ -18,7 +18,8 @@ import {
   COMPACT_MOBILE_ICON_CLASS,
 } from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
-import { CameraCard, CameraCardSkeleton } from './components/camera-card';
+import { ListViewToggle, useResponsiveViewMode } from '@/components/standard-list';
+import { CameraCard, CameraCardSkeleton, CameraListRow } from './components/camera-card';
 import {
   CamerasFiltersBar,
   type CameraOnlineFilter,
@@ -47,6 +48,7 @@ export function CamerasContent() {
   );
 
   const [search, setSearch] = React.useState('');
+  const [layoutMode, setViewMode] = useResponsiveViewMode('cameras', 'grid');
   const [onlineFilter, setOnlineFilter] =
     React.useState<CameraOnlineFilter>('all');
   const [branchFilter, setBranchFilter] = React.useState('all');
@@ -145,6 +147,7 @@ export function CamerasContent() {
           branchFilter={branchFilter}
           onBranchFilterChange={setBranchFilter}
           branchOptions={branchOptions}
+          viewToggle={<ListViewToggle value={layoutMode} onChange={setViewMode} />}
           actions={
             <>
               <Button
@@ -220,6 +223,18 @@ export function CamerasContent() {
               ? t('pages.cameras.list.emptyNone')
               : t('pages.cameras.list.emptyFiltered')}
           </p>
+        ) : layoutMode === 'list' ? (
+          <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background">
+            {filtered.map((cam) => (
+              <CameraListRow
+                key={cam.viewCameraId}
+                cam={cam}
+                branchDisplay={
+                  cam.viewBranchId ? branchDisplayByViewId.get(cam.viewBranchId) : null
+                }
+              />
+            ))}
+          </div>
         ) : (
           <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {filtered.map((cam) => (

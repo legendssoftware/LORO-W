@@ -133,7 +133,7 @@ export function PlanningFilterControls({
     ? cn(reportsFilterSelectTriggerClass, 'min-w-[180px] w-[210px] shrink-0 sm:min-w-[200px] sm:w-[220px]')
     : cn(reportsFilterSelectTriggerClass, 'w-full');
   const wrapClass = row
-    ? 'flex flex-nowrap items-center gap-2'
+    ? 'flex min-w-0 flex-wrap items-center gap-2'
     : 'flex w-full flex-col gap-4';
 
   const [draft, setDraft] = React.useState<DateRange | undefined>({
@@ -487,7 +487,7 @@ export function PlanningFiltersBar({
 
   return (
     <div className="mb-4 flex shrink-0 flex-col gap-3" data-tour="planning-toolbar">
-      <div className="flex w-full min-w-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-full min-w-0 items-center gap-2 md:hidden">
         <Button
           type="button"
           variant="outline"
@@ -515,13 +515,9 @@ export function PlanningFiltersBar({
         </DialogContent>
       </Dialog>
 
-      <div className="hidden md:flex w-full min-w-0 items-center justify-between gap-3">
-        <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <div className="flex w-max max-w-full flex-nowrap items-center gap-2">
-            <PlanningFilterControls {...filterProps} layout="row" />
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-nowrap items-center gap-2">
+      <div className="hidden w-full min-w-0 flex-wrap items-center gap-2 md:flex">
+        <PlanningFilterControls {...filterProps} layout="row" />
+        <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
           {renderSearchField()}
           {actions}
         </div>

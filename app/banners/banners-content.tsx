@@ -42,7 +42,6 @@ import type {
 } from '@/api/types/organisation-banner';
 import { settingsOrgBannersKey } from '@/api/query-keys/settings';
 import { cn } from '@/lib/utils';
-import { useIsMobile } from '@/hooks/use-mobile';
 import {
   BANNER_CATEGORIES,
   BannerFormDialog,
@@ -51,11 +50,11 @@ import {
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
 import {
   ListViewToggle,
+  useResponsiveViewMode,
   StandardEntityCard,
   StandardEntityGrid,
   StandardListPagination,
   useStandardListPagination,
-  type StandardListViewMode,
 } from '@/components/standard-list';
 import {
   AlertDialog,
@@ -214,9 +213,7 @@ export function BannersContent() {
   const [listFilter, setListFilter] = useState<BannerScheduleFilter>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | string>('all');
   const [search, setSearch] = useState('');
-  const [viewMode, setViewMode] = useState<StandardListViewMode>('list');
-  const isMobile = useIsMobile();
-  const layoutMode: StandardListViewMode = isMobile ? 'grid' : viewMode;
+  const [layoutMode, setViewMode] = useResponsiveViewMode('banners', 'list');
 
   const bannersQuery = useQuery({
     queryKey: settingsOrgBannersKey(orgRef),
@@ -484,6 +481,9 @@ export function BannersContent() {
             </Button>
           </>
         }
+        collapseFiltersOnMobile
+        toolbarLeading={<ListViewToggle value={layoutMode} onChange={setViewMode} />}
+        activeFilterCount={(listFilter !== 'all' ? 1 : 0) + (categoryFilter !== 'all' ? 1 : 0)}
         filters={
           <>
             <Select
@@ -521,11 +521,10 @@ export function BannersContent() {
                 ))}
               </SelectContent>
             </Select>
-            <ListViewToggle value={viewMode} onChange={setViewMode} />
           </>
         }
         search={
-          <div className="relative w-56">
+          <div className="relative w-full">
             <Search
               className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden

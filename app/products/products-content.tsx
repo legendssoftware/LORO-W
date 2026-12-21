@@ -25,10 +25,10 @@ import { ProductFormDialog } from '@/app/products/product-form-dialog';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
 import {
   ListViewToggle,
+  useResponsiveViewMode,
   StandardEntityCard,
   StandardEntityGrid,
   StandardListPagination,
-  type StandardListViewMode,
 } from '@/components/standard-list';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,7 +37,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canAccessProductsAdmin } from '@/lib/access';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
-import { useIsMobile } from '@/hooks/use-mobile';
 import {
   emptyProductForm,
   formToProductPayload,
@@ -144,9 +143,7 @@ export function ProductsContent() {
   const [sourceFilter, setSourceFilter] = useState<'all' | 'erp' | 'loro'>('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [priceRangeFilter, setPriceRangeFilter] = useState<PriceRangeKey>('all');
-  const [viewMode, setViewMode] = useState<StandardListViewMode>('list');
-  const isMobile = useIsMobile();
-  const layoutMode: StandardListViewMode = isMobile ? 'grid' : viewMode;
+  const [layoutMode, setViewMode] = useResponsiveViewMode('products', 'list');
   const [editingUid, setEditingUid] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<ProductFormValues>(emptyProductForm);
@@ -264,6 +261,9 @@ export function ProductsContent() {
             <CompactMobileLabel>New product</CompactMobileLabel>
           </Button>
         }
+        collapseFiltersOnMobile
+        toolbarLeading={<ListViewToggle value={layoutMode} onChange={setViewMode} />}
+        activeFilterCount={(categoryFilter !== 'all' ? 1 : 0) + (priceRangeFilter !== 'all' ? 1 : 0) + (sourceFilter !== 'all' ? 1 : 0)}
         filters={
           <>
             <Select
@@ -348,11 +348,10 @@ export function ProductsContent() {
                 </SelectItem>
               </SelectContent>
             </Select>
-            <ListViewToggle value={viewMode} onChange={setViewMode} />
           </>
         }
         search={
-          <div className="relative w-56">
+          <div className="relative w-full">
             <Search
               className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden

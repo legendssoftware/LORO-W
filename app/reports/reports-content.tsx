@@ -1,20 +1,20 @@
 'use client';
 
-import { useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useSyncExternalStore, type ComponentType } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { useSessionSync } from '@/api/hooks';
 import { LoadingSpinner } from '@/components/loading-spinner';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { LazySection, SectionNav, scrollToSection, type SectionNavItem } from '@/components/dashboard-kit';
 import { getReportsDataScope } from '@/lib/access';
 import { appPageMainClass, appPageScrollWrapClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
-import { REPORTS_TABS, type ReportsTabId } from './lib/reports-registry';
+import { REPORTS_SECTIONS, isReportsSectionId, type ReportsSectionId } from './lib/reports-registry';
 import { useTranslation } from 'react-i18next';
 
-function ReportsTabFallback() {
+function ReportsSectionFallback() {
   return (
-    <div className="flex min-h-[40vh] items-center justify-center">
+    <div className="flex min-h-[320px] items-center justify-center">
       <LoadingSpinner />
     </div>
   );
@@ -22,43 +22,24 @@ function ReportsTabFallback() {
 
 const ReportsOverviewTab = dynamic(
   () => import('./components/reports-overview-tab').then((mod) => mod.ReportsOverviewTab),
-  { loading: ReportsTabFallback },
+  { loading: ReportsSectionFallback },
 );
 const ReportsPolicyTab = dynamic(
   () => import('./components/reports-policy-tab').then((mod) => mod.ReportsPolicyTab),
-  { loading: ReportsTabFallback },
-);
-const ReportsCallQualityTab = dynamic(
-  () => import('./components/reports-call-quality-tab').then((mod) => mod.ReportsCallQualityTab),
-  { loading: ReportsTabFallback },
-);
-const ReportsInsightsTab = dynamic(
-  () => import('./components/reports-insights-tab').then((mod) => mod.ReportsInsightsTab),
-  { loading: ReportsTabFallback },
+  { loading: ReportsSectionFallback },
 );
 const ReportsTasksTab = dynamic(
   () => import('./components/reports-tasks-tab').then((mod) => mod.ReportsTasksTab),
-  { loading: ReportsTabFallback },
+  { loading: ReportsSectionFallback },
 );
-const ReportsLeadsActivityTab = dynamic(
-  () => import('./components/reports-leads-activity-tab').then((mod) => mod.ReportsLeadsActivityTab),
-  { loading: ReportsTabFallback },
-);
-
-function reportsTabComponent(id: ReportsTabId): ComponentType {
+function reportsSectionComponent(id: ReportsSectionId): ComponentType {
   switch (id) {
     case 'targets':
       return ReportsOverviewTab;
     case 'policy':
       return ReportsPolicyTab;
-    case 'call-quality':
-      return ReportsCallQualityTab;
-    case 'insights':
-      return ReportsInsightsTab;
     case 'tasks':
       return ReportsTasksTab;
-    case 'leads-activity':
-      return ReportsLeadsActivityTab;
     default: {
       const _exhaustive: never = id;
       return _exhaustive;
@@ -66,29 +47,42 @@ function reportsTabComponent(id: ReportsTabId): ComponentType {
   }
 }
 
-const reportsTabListClass =
-  'mb-4 h-auto w-full flex-wrap justify-start gap-0 rounded-none bg-transparent p-0 text-muted-foreground';
+function subscribeToHash(onChange: () => void): () => void {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
 
-const reportsTabTriggerClass = cn(
-  'relative inline-flex h-auto items-center gap-2 rounded-none border-0 border-b-2 border-transparent',
-  'bg-transparent px-3 pb-2.5 pt-1.5 text-sm font-medium text-muted-foreground shadow-none',
-  'ring-offset-background transition-colors',
-  'hover:text-foreground',
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-  'data-[state=active]:border-violet-600 data-[state=active]:bg-transparent',
-  'data-[state=active]:text-foreground data-[state=active]:shadow-none'
-);
+/** Section requested via `#id` or the legacy `?tab=id` deep link; scrolls to it on arrival. */
+function useRequestedSection(): ReportsSectionId | null {
+  const searchParams = useSearchParams();
+  const legacyTab = searchParams.get('tab');
+  const hash = useSyncExternalStore(
+    subscribeToHash,
+    () => window.location.hash.replace(/^#/, ''),
+    () => ''
+  );
+  const requested = isReportsSectionId(hash) ? hash : isReportsSectionId(legacyTab) ? legacyTab : null;
+
+  useEffect(() => {
+    if (!requested) return;
+    if (legacyTab) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tab');
+      url.hash = requested;
+      window.history.replaceState(null, '', url.toString());
+    }
+    const timer = window.setTimeout(() => scrollToSection(requested), 150);
+    return () => window.clearTimeout(timer);
+  }, [requested, legacyTab]);
+
+  return requested;
+}
 
 export function ReportsContent() {
   const { t } = useTranslation('screens');
   const { backendUserData } = useSessionSync();
   const scope = getReportsDataScope(backendUserData?.accessLevel, backendUserData);
-  const searchParams = useSearchParams();
-  const requestedTab = searchParams.get('tab');
-  const initialTab = REPORTS_TABS.some((tab) => tab.id === requestedTab)
-    ? (requestedTab as string)
-    : REPORTS_TABS[0].id;
-  const [activeTab, setActiveTab] = useState<string>(initialTab);
+  const requestedSection = useRequestedSection();
   const subtitleKey =
     scope === 'org'
       ? 'pages.reports.subtitleOrg'
@@ -96,56 +90,49 @@ export function ReportsContent() {
         ? 'pages.reports.subtitleTeam'
         : 'pages.reports.subtitleSelf';
 
+  const navItems = useMemo<SectionNavItem[]>(
+    () =>
+      REPORTS_SECTIONS.map((section) => ({
+        id: section.id,
+        label: t(`pages.reports.tabs.${section.id}`),
+        icon: section.icon,
+      })),
+    [t]
+  );
+
   return (
     <div className={appPageScrollWrapClass} data-slot="reports-page">
-      <main className={cn(appPageMainClass, 'flex min-h-0 flex-1 flex-col')}>
-        <div
-          className="mb-6 flex shrink-0 flex-col gap-1"
-          data-tour="reports-page-header"
-        >
-          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
-            {t('pages.reports.title')}
-          </h1>
-          <p className="text-xs text-muted-foreground sm:text-sm">
-            {t(subtitleKey)}
-          </p>
+      <main className={cn(appPageMainClass, 'flex min-h-0 flex-1 flex-col pt-0 md:pt-0')}>
+        <div className="flex shrink-0 flex-col gap-1 pb-3 pt-4 md:pt-6" data-tour="reports-page-header">
+          <h1 className="text-xl font-semibold text-foreground sm:text-2xl">{t('pages.reports.title')}</h1>
+          <p className="text-xs text-muted-foreground sm:text-sm">{t(subtitleKey)}</p>
         </div>
 
-        <Tabs
-          value={activeTab}
-          onValueChange={setActiveTab}
-          className="flex min-h-0 flex-1 flex-col"
-        >
-          <TabsList className={reportsTabListClass} data-tour="reports-tabs">
-            {REPORTS_TABS.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <TabsTrigger
-                  key={tab.id}
-                  value={tab.id}
-                  className={reportsTabTriggerClass}
-                  data-tour={`reports-tab-${tab.id}`}
-                >
-                  <Icon className="size-4 shrink-0" aria-hidden />
-                  {t(`pages.reports.tabs.${tab.id}`)}
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
+        <SectionNav
+          items={navItems}
+          ariaLabel={t('dashboardKit.sectionNav')}
+          tourPrefix="reports-section"
+          dataTour="reports-section-nav"
+          className="mb-6"
+        />
 
-          {REPORTS_TABS.map((tab) => {
-            const TabComponent = reportsTabComponent(tab.id);
+        <div className="space-y-10">
+          {REPORTS_SECTIONS.map((section, index) => {
+            const SectionComponent = reportsSectionComponent(section.id);
             return (
-              <TabsContent
-                key={tab.id}
-                value={tab.id}
-                className="mt-0 flex min-h-0 flex-1 flex-col outline-none"
+              <LazySection
+                key={section.id}
+                id={section.id}
+                title={t(`pages.reports.tabs.${section.id}`)}
+                description={t(`pages.reports.sections.${section.id}`)}
+                eager={index === 0 || requestedSection === section.id}
+                placeholder={<ReportsSectionFallback />}
               >
-                {activeTab === tab.id ? <TabComponent /> : null}
-              </TabsContent>
+                <SectionComponent />
+              </LazySection>
             );
           })}
-        </Tabs>
+        </div>
       </main>
     </div>
   );

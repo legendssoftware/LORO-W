@@ -254,5 +254,41 @@
       "contract": "A contratto",
       "temporary": "Temporaneo"
     }
+  },
+  "assistant": {
+    "title": "Assistente LORO",
+    "subtitle": "Chiedi di vendite, obiettivi, lead, chiamate, attività e spostamenti. Ricevi il report via email, WhatsApp o stampalo.",
+    "open": "Apri Assistente LORO",
+    "newChat": "Nuova chat",
+    "greeting": {
+      "morning": "Buongiorno, {{name}}",
+      "afternoon": "Buon pomeriggio, {{name}}",
+      "evening": "Buonasera, {{name}}",
+      "morningPlain": "Buongiorno",
+      "afternoonPlain": "Buon pomeriggio",
+      "eveningPlain": "Buonasera"
+    },
+    "intro": "Posso aiutarti con vendite, obiettivi, lead, chiamate, attività e spostamenti. Fai una domanda e preparo un report da inviare via email, WhatsApp o da stampare.",
+    "placeholder": "Chiedi dei tuoi dati o richiedi un report…",
+    "send": "Invia",
+    "thinking": "Recupero e analisi dei tuoi dati…",
+    "transcriptLabel": "Conversazione con l'assistente",
+    "chatFailed": "L'assistente non è riuscito a rispondere. Riprova.",
+    "actionsLabel": "Azioni del report",
+    "emailMe": "Inviami via email",
+    "whatsappMe": "Inviami su WhatsApp",
+    "printPdf": "Scarica / Stampa PDF",
+    "sending": "Invio…",
+    "preparingPdf": "Preparazione PDF…",
+    "sentEmail": "Report inviato alla tua email",
+    "sentWhatsapp": "Report inviato su WhatsApp",
+    "deliveryFailed": "Impossibile inviare il report",
+    "pdfFailed": "Impossibile generare il PDF",
+    "suggestions": {
+      "salesPace": "Come va il ritmo delle vendite questo mese?",
+      "topReps": "I 5 migliori venditori per fatturato questo mese",
+      "myTravel": "Riassumi i miei spostamenti di questa settimana",
+      "leads": "Quali lead non sono ancora stati lavorati questo mese?"
+    }
   }
 }

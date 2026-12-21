@@ -19,13 +19,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { IconField, IconInput } from '@/components/icon-field';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { SearchableOptionListPicker } from '@/components/filters/searchable-filter-comboboxes';
 import {
   Table,
   TableBody,
@@ -122,26 +116,19 @@ export function WarningsContent() {
           </Button>
         }
         filters={
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="w-[180px] gap-2">
-              {status === 'all'
-                ? <CircleDot className="size-4 text-muted-foreground" aria-hidden />
-                : filterGlyphNode(status, 'warning')}
-              <SelectValue placeholder={t('forms.warnings.allStatuses')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">
-                <CircleDot className="size-4 text-muted-foreground" aria-hidden />
-                {t('forms.warnings.allStatuses')}
-              </SelectItem>
-              {STATUSES.map((item) => (
-                <SelectItem key={item} value={item}>
-                  {filterGlyphNode(item, 'warning')}
-                  {warningStatusLabel(item)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SearchableOptionListPicker
+            selectedValue={status}
+            onValueChange={setStatus}
+            options={STATUSES.map((item) => ({
+              value: item,
+              label: warningStatusLabel(item),
+              icon: filterGlyphNode(item, 'warning'),
+            }))}
+            placeholderLabelWhenAll={t('forms.warnings.allStatuses')}
+            triggerIcon={<CircleDot className="text-muted-foreground" aria-hidden />}
+            triggerClassName="md:w-[180px]"
+            compactTriggerOnMobile
+          />
         }
         isLoading={!ready || listQuery.isLoading}
         isError={listQuery.isError}

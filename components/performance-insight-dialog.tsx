@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
+import { reportsSectionHref } from '@/app/reports/lib/reports-registry';
 import { cn } from '@/lib/utils';
 
 const NEXT_STEP_COPY: Record<PerformanceInsightNextStep, { label: string; Icon: typeof Phone }> = {
@@ -92,7 +93,7 @@ export function PerformanceInsightDialog({
 
   function handleCta() {
     onAcknowledge();
-    router.push('/reports?tab=policy');
+    router.push(reportsSectionHref('policy'));
   }
 
   return (

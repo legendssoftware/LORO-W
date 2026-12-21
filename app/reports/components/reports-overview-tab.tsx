@@ -23,13 +23,14 @@ import {
 import { getBranchDisplayLabel } from '@/api/types/branch';
 import type { PolicyReportParams, PolicyReportRow } from '@/api/types/performance-policy';
 import {
-  ReportsListPagination,
   readStoredReportsPageSize,
   REPORTS_PAGE_SIZE_STORAGE_KEY,
   type ReportsPageSize,
 } from '@/app/reports/components/reports-list-pagination';
 import { ReportsTargetDetailDialog } from '@/app/reports/components/reports-target-detail-dialog';
-import { ReportsTargetsTable } from '@/app/reports/components/reports-targets-table';
+import { TargetsKpis } from '@/app/reports/components/targets-kpis';
+import { TargetsCharts } from '@/app/reports/components/targets-charts';
+import { TargetsTableSection } from '@/app/reports/components/targets-table-section';
 import {
   ReportsTargetsToolbar,
   type ReportsTargetsSortMetric,
@@ -1219,7 +1220,7 @@ export function ReportsOverviewTab() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col" data-slot="reports-targets-tab">
+    <div className="flex flex-col" data-slot="reports-targets-tab">
       <ReportsTargetsToolbar
         searchInput={searchInput}
         onSearchInputChange={setSearchInput}
@@ -1295,44 +1296,48 @@ export function ReportsOverviewTab() {
         </div>
       ) : null}
 
-      <div
-        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card"
-        data-slot="reports-targets-panel"
-      >
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <ReportsTargetsTable
-            rows={displayRowsWithCurrency}
-            isLoading={isLoading}
-            onRowClick={handleRowClick}
-            emptyMessage={emptyMessage}
-            currencyView={currencyView}
-            engagementOverlayPending={engagementOverlayPending}
-            quotationEngagementPending={quotationEngagementPending}
-            quotationEngagementError={quotationEngagementError}
-            hoursOverlayPending={hoursOverlayPending}
-            travelOverlayPending={travelOverlayPending}
-            quotationCountAvailable={quotationCountAvailable}
-            teamMembersByLeaderId={teamMembersByLeaderId}
-          />
-        </div>
-        {isMultiUser ? (
-          <ReportsListPagination
-            page={safePage}
-            totalPages={totalPages}
-            total={total}
-            pageSize={pageSize}
-            isFetching={
-              (usersQuery.isFetching && !usersQuery.isLoading) ||
-              (engagementQuery.isFetching && !engagementQuery.isLoading) ||
-              (travelQuery.isFetching && !travelQuery.isLoading) ||
-              hoursQueryFetching ||
-              isEnriching
-            }
-            onPageChange={setPage}
-            onPageSizeChange={handlePageSizeChange}
-          />
-        ) : null}
-      </div>
+      <TargetsKpis
+        rows={displayRowsWithCurrency}
+        cohortSize={isMultiUser ? total : displayRowsWithCurrency.length}
+        isLoading={isLoading}
+      />
+
+      <TargetsCharts rows={displayRowsWithCurrency} isLoading={isLoading} />
+
+      <TargetsTableSection
+        table={{
+          rows: displayRowsWithCurrency,
+          isLoading,
+          onRowClick: handleRowClick,
+          emptyMessage,
+          currencyView,
+          engagementOverlayPending,
+          quotationEngagementPending,
+          quotationEngagementError,
+          hoursOverlayPending,
+          travelOverlayPending,
+          quotationCountAvailable,
+          teamMembersByLeaderId,
+        }}
+        pagination={
+          isMultiUser
+            ? {
+                page: safePage,
+                totalPages,
+                total,
+                pageSize,
+                isFetching:
+                  (usersQuery.isFetching && !usersQuery.isLoading) ||
+                  (engagementQuery.isFetching && !engagementQuery.isLoading) ||
+                  (travelQuery.isFetching && !travelQuery.isLoading) ||
+                  hoursQueryFetching ||
+                  isEnriching,
+                onPageChange: setPage,
+                onPageSizeChange: handlePageSizeChange,
+              }
+            : undefined
+        }
+      />
 
       <ReportsTargetDetailDialog
         row={detailRow}

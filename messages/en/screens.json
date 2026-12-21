@@ -1031,9 +1031,9 @@
     },
     "reports": {
       "title": "Reports",
-      "subtitleOrg": "Org performance targets, policy, call quality, tasks and planning, leads activity, and activity intelligence.",
-      "subtitleTeam": "Your team performance targets, policy, call quality, tasks and planning, leads activity, and activity intelligence.",
-      "subtitleSelf": "Your performance targets, policy, tasks and planning, leads activity, and activity intelligence for the selected period.",
+      "subtitleOrg": "Org performance targets, policy, and tasks and planning.",
+      "subtitleTeam": "Your team performance targets, policy, and tasks and planning.",
+      "subtitleSelf": "Your performance targets, policy, and tasks and planning for the selected period.",
       "tabs": {
         "targets": "Targets",
         "policy": "Policy",
@@ -1041,6 +1041,14 @@
         "insights": "Insights",
         "tasks": "Tasks & planning",
         "leads-activity": "Leads activity"
+      },
+      "sections": {
+        "targets": "Goals, progress and pace for each person in the period you pick.",
+        "policy": "Compliance score for verified visits and qualifying calls.",
+        "call-quality": "Scored calls, funnel and coaching signals.",
+        "insights": "Activity grouped into clusters with a morning brief.",
+        "tasks": "Planned visits compared with what was actually done.",
+        "leads-activity": "Imported leads by status for each person."
       }
     },
     "performance": {
@@ -2650,11 +2658,11 @@
     "reports": {
       "header": {
         "title": "Reports",
-        "description": "Reports covers targets, policy, call quality, tasks, leads activity, and Insights for the period your access allows. Each tab is a different cut of that period. Your access decides whether you see yourself, your team, or the organisation. Changing a tab does not change the underlying records on Leads, Visits, or Planning."
+        "description": "Reports covers targets, policy, and tasks for the period your access allows. Each section is a different cut of that period. Your access decides whether you see yourself, your team, or the organisation. Changing a section does not change the underlying records on Leads, Visits, or Planning."
       },
       "tabs": {
-        "title": "Report tabs",
-        "description": "Targets is the goal board. Policy is the compliance score for visits and calls. Call quality is scored calls. Insights groups activity. Tasks and planning compares planned visits with what was done. Leads activity is imported leads by status for each person. This tour opens each tab. The date range stays with the tab you are on."
+        "title": "Report sections",
+        "description": "Reports is one page now. Use these buttons to jump to a section, or just scroll. Targets is the goal board. Policy is the compliance score for visits and calls. Tasks and planning compares planned visits with what was done. Each section has its own filters and charts."
       },
       "targets": {
         "title": "Targets",
@@ -3718,6 +3726,13 @@
         "flaggedVisits": "Flagged visits",
         "incompleteVisits": "Incomplete visits",
         "pendingExceptions": "Pending exceptions",
+        "standardsMix": "Standards mix",
+        "standardsMixHint": "Share of people who meet, miss, or cannot be measured",
+        "issues": "Visits that need a look",
+        "issuesHint": "Flagged, incomplete and pending exceptions",
+        "byBranch": "Activity by branch",
+        "byBranchHint": "Average activity score for the people on this page",
+        "branchFallback": "Branch {{id}}",
         "visitsToReview": "Visits to review",
         "noEmployeesMatch": "No employees match these filters."
       },
@@ -3744,6 +3759,8 @@
         "plannedVsDoneHint": "All visit plans in the period, including ones still ahead",
         "plannedPerPerson": "Planned per person",
         "plannedPerPersonHint": "Visit plans assigned in this period",
+        "stackedPerPerson": "Planned, done and missed",
+        "stackedPerPersonHint": "Each person stacked by planned, done and missed visits",
         "noAssigned": "No assigned tasks in this period.",
         "plannedVisits": "Planned visits",
         "doneVisits": "Done visits",
@@ -5600,5 +5617,191 @@
     "allStatuses": "All statuses",
     "statusFilter": "Acknowledgement status",
     "showPending": "Show what I need to read"
+  },
+  "dashboardKit": {
+    "empty": "Nothing to show yet.",
+    "filters": "Filters",
+    "viewDetails": "View details",
+    "moreActions": "More actions",
+    "sectionNav": "Jump to section",
+    "allData": "All branches and people",
+    "railPrevious": "Scroll cards left",
+    "railNext": "Scroll cards right"
+  },
+  "reportsKpis": {
+    "people": "People",
+    "onTrack_one": "{{count}} at or above target",
+    "onTrack_other": "{{count}} at or above target",
+    "avgAchievement": "Avg achievement",
+    "calls": "Calls vs target",
+    "visits": "Visits vs target",
+    "acrossShown_one": "Across {{count}} person shown",
+    "acrossShown_other": "Across {{count}} people shown",
+    "achievementSpread": "Achievement spread",
+    "achievementSpreadHint": "How many people sit in each achievement band",
+    "salesVsTarget": "Sales against target",
+    "salesVsTargetHint": "Current sales and the target for the top people",
+    "callsVsTarget": "Calls against target",
+    "callsVsTargetHint": "Calls done and the call target",
+    "visitsVsTarget": "Visits against target",
+    "visitsVsTargetHint": "Visits done and the visit target",
+    "bucketLow": "Under 50%",
+    "bucketMid": "50–80%",
+    "bucketHigh": "80–100%",
+    "bucketMet": "100%+",
+    "current": "Current",
+    "target": "Target"
+  },
+  "dashboardHome": {
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "subtitle": "Start with your shift, then open anything that still needs you.",
+    "needs": {
+      "title": "Needs you",
+      "hint": "These are the same counts as the menu. Open a section to clear what is waiting.",
+      "loading": "Checking what still needs you.",
+      "clear": "Nothing is waiting. You can start with your shift and today's figures.",
+      "count": "{{count}} waiting",
+      "claims": "Claims",
+      "approvals": "Approvals",
+      "staff": "Staff",
+      "planning": "Planning",
+      "deliveries": "Deliveries"
+    },
+    "state": {
+      "not-started": "Not started",
+      "working": "Working",
+      "on-break": "On a break",
+      "finished": "Shift ended"
+    },
+    "since": "since {{time}}",
+    "schedule": "Today {{start}} – {{end}}",
+    "dayOff": "Not a working day",
+    "thisMonth": "This month",
+    "performance": "Performance",
+    "viewTargets": "View all targets in Reports",
+    "kpi": {
+      "payroll": "Payroll hours",
+      "payrollHint": "26th to the 25th",
+      "weekLine": "This week {{hours}}",
+      "monthLine": "This month {{hours}}",
+      "streak": "Attendance streak",
+      "streakHint": "Consecutive working days",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "openLogs": "{{label}}: open attendance logs"
+    },
+    "rail": "Key figures",
+    "sales": {
+      "revenue": "Revenue this month",
+      "target": "Target achievement",
+      "targetHint": "Target {{target}}",
+      "paymentMethods": "Payment methods",
+      "paymentShare": "{{share}} of sales",
+      "paymentCount": "{{count}} transactions",
+      "avgOrder": "Avg order value",
+      "avgOrderHint": "Per transaction this month",
+      "gp": "Gross profit",
+      "gpMargin": "{{margin}} margin",
+      "gpAbove": "15% or above",
+      "gpBelow": "Below 15%",
+      "scope": {
+        "org": "Whole organisation, month to date",
+        "team": "You and your team, month to date",
+        "self": "Your sales, month to date"
+      }
+    },
+    "trends": {
+      "period": "Sales period",
+      "presets": {
+        "thisMonth": "This month",
+        "last30": "Last 30 days",
+        "ytd": "Year to date"
+      },
+      "dailyTitle": "Daily sales",
+      "dailyHint": "Sales line is green when gross profit is 15% or above, and red when it is below 15%",
+      "sales": "Sales",
+      "gp": "Gross profit",
+      "dailyTarget": "Daily target",
+      "byCategory": "Sales by category",
+      "byCategoryHint": "Share of revenue per product category",
+      "topProducts": "Top products",
+      "topProductsHint": "Best sellers by revenue",
+      "byBranch": "Branch performance",
+      "byBranchHint": "Revenue per branch",
+      "byRep": "Sales by person",
+      "byRepHint": "Revenue per salesperson",
+      "paymentMethods": "Payment methods",
+      "paymentMethodsHint": "Share of revenue by payment method",
+      "gpTrend": "Gross profit trend",
+      "gpTrendHint": "Gross profit per day. Green is 15% or above, red is below 15%.",
+      "hourly": "Hourly sales",
+      "hourlyHint": "Revenue by hour of day",
+      "storeGp": "Store gross profit",
+      "storeGpHint": "Gross profit margin per store"
+    },
+    "pace": {
+      "country": "Sales pace country",
+      "branch": "Sales pace branch",
+      "allCountries": "All countries",
+      "allBranches": "All branches"
+    },
+    "chunks": {
+      "sales-trends": "Sales trends",
+      "performance": "Performance",
+      "activity": "Activity",
+      "insights": "Insights"
+    },
+    "chunkHints": {
+      "sales-trends": "Daily sales, categories, products and who is selling.",
+      "performance": "Targets for the period you pick.",
+      "activity": "Planned visits compared with what was done."
+    }
+  },
+  "userView": {
+    "profile": "Profile",
+    "backToStaff": "Back to staff",
+    "notFound": "This staff member could not be found, or you do not have access.",
+    "sections": {
+      "overview": "Overview",
+      "attendance": "Attendance",
+      "performance": "Targets & bonus",
+      "warnings": "Warnings"
+    },
+    "mini": {
+      "hoursMonth": "Hours this month",
+      "activeWarnings": "Active warnings"
+    },
+    "detailsTitle": "Details",
+    "details": {
+      "username": "Username",
+      "email": "Email",
+      "phone": "Contact",
+      "status": "Status",
+      "accessLevel": "Access level",
+      "workforce": "Workforce",
+      "branch": "Branch",
+      "hrId": "HR ID"
+    },
+    "edit": "Edit",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "print": "Print",
+    "suspended": "User suspended",
+    "reactivated": "User reactivated",
+    "statusError": "Could not update the user status.",
+    "confirmSuspendTitle": "Suspend this user?",
+    "confirmSuspendBody": "{{name}} will lose access until reactivated.",
+    "confirmReactivateTitle": "Reactivate this user?",
+    "confirmReactivateBody": "{{name}} will be able to sign in again.",
+    "targetsTitle": "Targets",
+    "noTargets": "No performance targets set for this period.",
+    "warningsTitle": "Warning history",
+    "warningsHint": "Most recent first.",
+    "noWarnings": "No warnings on record.",
+    "issuedBy": "issued by {{name}}"
   }
 }

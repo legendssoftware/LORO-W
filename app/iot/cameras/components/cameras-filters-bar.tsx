@@ -1,27 +1,16 @@
 'use client';
 
 import * as React from 'react';
-import { Building2, Filter, Radio } from 'lucide-react';
+import { Building2, Radio } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ResponsiveFilterToolbar } from '@/components/filters/responsive-filter-toolbar';
 import {
   SearchableOptionListPicker,
   reportsFilterSelectTriggerClass,
   type SearchableOptionRow,
 } from '@/components/filters/searchable-filter-comboboxes';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
 import { XIcon } from '@/lib/icons';
-import {
-  COMPACT_MOBILE_ICON_CLASS,
-  COMPACT_MOBILE_LABEL_CLASS,
-} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 
 export type CameraOnlineFilter = 'all' | 'online' | 'offline';
@@ -57,6 +46,7 @@ export function CamerasFiltersBar({
   onBranchFilterChange,
   branchOptions,
   actions,
+  viewToggle,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
@@ -66,9 +56,10 @@ export function CamerasFiltersBar({
   onBranchFilterChange: (value: string) => void;
   branchOptions: { value: string; label: string; flag?: string }[];
   actions?: React.ReactNode;
+  /** Grid/list toggle; stays visible on mobile. */
+  viewToggle?: React.ReactNode;
 }) {
   const { t } = useTranslation('screens');
-  const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
 
   const onlineOptions = React.useMemo<SearchableOptionRow[]>(
     () => [
@@ -148,7 +139,7 @@ export function CamerasFiltersBar({
   );
 
   const searchField = (
-    <div className="relative min-w-[8rem] w-full max-w-sm shrink md:w-[240px]">
+    <div className="relative w-full">
       <Input
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
@@ -169,41 +160,18 @@ export function CamerasFiltersBar({
   );
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-        <div className="hidden min-w-0 flex-nowrap items-center gap-2 md:flex">
-          {filters}
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          compactMobile
-          className="shrink-0 md:hidden"
-          onClick={() => setMobileFiltersOpen(true)}
-          aria-label={t('pages.cameras.filters.filter')}
-        >
-          <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
-          <span className={COMPACT_MOBILE_LABEL_CLASS}>
-            {t('pages.cameras.filters.filter')}
-          </span>
-        </Button>
-        <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2">
-          {searchField}
-          {actions}
-        </div>
-      </div>
-
-      <Dialog open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
-        <DialogContent className="md:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('pages.cameras.filters.title')}</DialogTitle>
-            <DialogDescription>
-              {t('pages.cameras.filters.description')}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-3">{filters}</div>
-        </DialogContent>
-      </Dialog>
-    </div>
+    <ResponsiveFilterToolbar
+      filters={filters}
+      activeFilterCount={(onlineFilter !== 'all' ? 1 : 0) + (branchFilter !== 'all' ? 1 : 0)}
+      onClearFilters={() => {
+        onOnlineFilterChange('all');
+        onBranchFilterChange('all');
+      }}
+      dialogTitle={t('pages.cameras.filters.title')}
+      dialogDescription={t('pages.cameras.filters.description')}
+      leading={viewToggle}
+      search={searchField}
+      actions={actions}
+    />
   );
 }

@@ -23,8 +23,18 @@ import { LoadingSpinner } from '@/components/loading-spinner';
 import { showErrorToast, showSuccessToast } from '@/lib/utils/toast-helpers';
 import { getApiError, getQueryErrorMessage } from '@/lib/api/query-error';
 import { AttendanceStatusButton } from '@/components/attendance-status-button';
-import { AttendanceMonthHighlights, AttendanceStreakCalendar } from '@/components/attendance-streak-calendar';
+import { AttendanceStreakCalendar, useMonthHighlightCards } from '@/components/attendance-streak-calendar';
 import { HomePrrBenefits } from '@/components/home-prr-benefits';
+import { DashboardTargetsRadial } from '@/components/dashboard-targets-radial';
+import { DashboardBonusStatusCard } from '@/components/dashboard-bonus-status-card';
+import { DashboardHero } from './components/dashboard-hero';
+import { DashboardSalesPace } from './components/dashboard-sales-pace';
+import { DashboardReportChunks } from './components/dashboard-report-chunks';
+import { DashboardNeedsYou } from './components/dashboard-needs-you';
+import { useAttendanceKpiCards } from './components/dashboard-kpis';
+import { useDashboardSalesScope } from './lib/use-dashboard-sales-scope';
+import { useSalesKpiCards } from './lib/use-sales-kpi-cards';
+import { KpiRail } from '@/components/dashboard-kit';
 import { UserAttendanceRecordsModal } from '@/app/staff/components/user-attendance-records-modal';
 import type { ReportCardUser } from '@/lib/types/staff-report-types';
 import { debugApi, isApiDebugEnabled } from '@/lib/api-debug';
@@ -106,9 +116,12 @@ export function DashboardContent() {
     [profile?.uid, clerkUser?.id]
   );
 
+  const targetUserRef = profile?.uid != null ? String(profile.uid) : null;
+
   const isClient = isClientMode(profile, sessionToken);
   /** Start attendance APIs as soon as the token is ready; do not wait for sync-clerk. */
   const staffAttendanceEnabled = isTokenReady && !isClient;
+  const salesScope = useDashboardSalesScope(staffAttendanceEnabled);
 
   const attQuery = useAttStatus({
     enabled: staffAttendanceEnabled,
@@ -139,6 +152,24 @@ export function DashboardContent() {
   const pulseMe = usePulseMe(staffAttendanceEnabled);
   const submitPulseMutation = useSubmitPulseMutation();
   const attStatus = attQuery.data;
+  const openLogs = currentUserForModal ? () => setAttendanceModalUser(currentUserForModal) : undefined;
+  const attendanceCards = useAttendanceKpiCards({
+    enabled: staffAttendanceEnabled,
+    onOpenLogs: openLogs,
+    userRef: calendarUserRef,
+    year: attendanceYear,
+    month: attendanceMonth,
+  });
+  const monthCards = useMonthHighlightCards({
+    userRef: calendarUserRef,
+    year: attendanceYear,
+    month: attendanceMonth,
+  });
+  const salesCards = useSalesKpiCards({ enabled: salesScope.showSales, scope: salesScope.scope });
+  const kpiCards = useMemo(
+    () => [...attendanceCards, ...monthCards, ...salesCards],
+    [attendanceCards, monthCards, salesCards]
+  );
   const checkedIn = attStatus?.checkedIn ?? false;
   const onBreak =
     attStatus?.nextAction === 'End Break' || attStatus?.nextAction === 'Resume Work';
@@ -409,30 +440,84 @@ export function DashboardContent() {
         {!isSignedIn ? null : isClient ? (
           <ClientDashboardHome />
         ) : (
-          <div className="space-y-4">
-            <HomeExtras />
-            <AttendanceStatusButton
-              checkedIn={checkedIn}
+          <div className="space-y-6">
+            <DashboardHero
+              firstName={clerkUser?.firstName}
+              status={attStatus}
               onBreak={onBreak}
-              loading={attLoading || attQuery.isLoading}
-              onClockInWithMode={handleClockInWithMode}
-              clockInContext={clockInContext}
-              clockInContextLoading={clockInContextLoading}
-              clockInContextError={clockInContextError}
-              onRetryClockInContext={() => void refreshClockInContext()}
-              allowFallbackRemoteOptions={isDesktopClient || canClockInOffsite(profile)}
-              onCheckOut={handleCheckOut}
-              onStartBreak={handleStartBreak}
-              onEndBreak={handleEndBreak}
-              startTime={attStatus?.startTime ?? null}
-              breakStartTime={attStatus?.breakStartTime ?? null}
-              orgTimezone={attStatus?.schedule?.timezone ?? null}
-            />
-            <AttendanceMonthHighlights
-              userRef={calendarUserRef}
-              year={attendanceYear}
-              month={attendanceMonth}
-            />
+              isLoading={attQuery.isLoading}
+            >
+              <AttendanceStatusButton
+                checkedIn={checkedIn}
+                onBreak={onBreak}
+                loading={attLoading || attQuery.isLoading}
+                onClockInWithMode={handleClockInWithMode}
+                clockInContext={clockInContext}
+                clockInContextLoading={clockInContextLoading}
+                clockInContextError={clockInContextError}
+                onRetryClockInContext={() => void refreshClockInContext()}
+                allowFallbackRemoteOptions={isDesktopClient || canClockInOffsite(profile)}
+                onCheckOut={handleCheckOut}
+                onStartBreak={handleStartBreak}
+                onEndBreak={handleEndBreak}
+                startTime={attStatus?.startTime ?? null}
+                breakStartTime={attStatus?.breakStartTime ?? null}
+                orgTimezone={attStatus?.schedule?.timezone ?? null}
+              />
+            </DashboardHero>
+
+            <DashboardNeedsYou />
+
+            <KpiRail cards={kpiCards} ariaLabel={t('dashboardHome.rail')} dataTour="dashboard-kpi-rail" />
+
+            <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+              <section aria-labelledby="dashboard-month-heading" className="min-w-0 space-y-4">
+                <h2 id="dashboard-month-heading" className="text-base font-semibold text-foreground">
+                  {t('dashboardHome.thisMonth')}
+                </h2>
+                <AttendanceStreakCalendar
+                  userRef={calendarUserRef}
+                  year={attendanceYear}
+                  month={attendanceMonth}
+                  onPeriodChange={(nextYear, nextMonth) => {
+                    setAttendanceYear(nextYear);
+                    setAttendanceMonth(nextMonth);
+                  }}
+                  headerTrailing={
+                    currentUserForModal ? (
+                      <button
+                        type="button"
+                        onClick={() => setAttendanceModalUser(currentUserForModal)}
+                        className={cn(
+                          COMPACT_MOBILE_ACTION_CLASS,
+                          'flex items-center justify-center rounded border border-border bg-background text-sm text-foreground hover:bg-accent'
+                        )}
+                        aria-label={t('dashboard.viewAttendanceLogs')}
+                        data-tour="attendance-logs-button"
+                      >
+                        <Clock className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+                        <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('dashboard.logs')}</span>
+                      </button>
+                    ) : undefined
+                  }
+                />
+              </section>
+
+              <aside aria-label={t('dashboardHome.performance')} className="min-w-0 space-y-4">
+                <h2 className="text-base font-semibold text-foreground">{t('dashboardHome.performance')}</h2>
+                <HomeExtras />
+                {isSalesPerson(profile?.workforceType) ? (
+                  <DashboardTargetsRadial userRef={targetUserRef} />
+                ) : null}
+                {salesScope.showSales ? <DashboardSalesPace scope={salesScope.scope} /> : null}
+                <HomePrrBenefits />
+              </aside>
+            </div>
+
+            <DashboardBonusStatusCard userRef={targetUserRef} />
+
+            <DashboardReportChunks scope={salesScope.scope} showSales={salesScope.showSales} />
+
             <PulseDialog
               open={pulseOpen}
               period={pulsePeriod}
@@ -440,33 +525,6 @@ export function DashboardContent() {
               onCancel={handlePulseCancel}
               onSubmit={handlePulseSubmit}
             />
-            <AttendanceStreakCalendar
-              userRef={calendarUserRef}
-              year={attendanceYear}
-              month={attendanceMonth}
-              onPeriodChange={(nextYear, nextMonth) => {
-                setAttendanceYear(nextYear);
-                setAttendanceMonth(nextMonth);
-              }}
-              headerTrailing={
-                currentUserForModal ? (
-                  <button
-                    type="button"
-                    onClick={() => setAttendanceModalUser(currentUserForModal)}
-                    className={cn(
-                      COMPACT_MOBILE_ACTION_CLASS,
-                      'flex items-center justify-center rounded border border-border bg-background text-sm text-foreground hover:bg-accent'
-                    )}
-                    aria-label={t('dashboard.viewAttendanceLogs')}
-                    data-tour="attendance-logs-button"
-                  >
-                    <Clock className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
-                    <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('dashboard.logs')}</span>
-                  </button>
-                ) : undefined
-              }
-            />
-            <HomePrrBenefits />
             <UserAttendanceRecordsModal
               user={attendanceModalUser}
               onClose={() => setAttendanceModalUser(null)}

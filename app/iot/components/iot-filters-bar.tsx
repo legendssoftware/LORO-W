@@ -9,6 +9,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ResponsiveFilterToolbar } from '@/components/filters/responsive-filter-toolbar';
 import {
   COMPACT_MOBILE_ICON_CLASS,
   CompactMobileLabel,
@@ -191,6 +192,8 @@ export interface IotFiltersBarProps {
   onBranchUidFilterChange: (v: typeof IOT_FILTER_ALL | string) => void;
   branches: BranchListItem[];
   onAddDevice: () => void;
+  /** Grid/list toggle; stays visible on mobile. */
+  viewToggle?: React.ReactNode;
 }
 
 export function IotFiltersBar({
@@ -204,12 +207,13 @@ export function IotFiltersBar({
   onBranchUidFilterChange,
   branches,
   onAddDevice,
+  viewToggle,
 }: IotFiltersBarProps) {
   const { t } = useTranslation('screens');
 
   function renderSearchField() {
     return (
-      <div className="relative w-full min-w-0 shrink-0 md:w-56 md:max-w-[16rem]">
+      <div className="relative w-full min-w-0">
         <Input
           placeholder={t('chrome.iot.searchPlaceholder')}
           value={search}
@@ -236,18 +240,30 @@ export function IotFiltersBar({
     );
   }, [branches]);
 
+  const activeFilterCount =
+    (statusFilter !== IOT_FILTER_ALL ? 1 : 0) +
+    (typeFilter !== IOT_FILTER_ALL ? 1 : 0) +
+    (branchUidFilter !== IOT_FILTER_ALL ? 1 : 0);
+
   return (
-    <div className="flex flex-col gap-3 shrink-0 mb-4">
-      <div className="flex w-full min-w-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-        <div className="min-w-0 flex-1">
-        <div className="flex w-max max-w-full flex-nowrap items-center gap-2">
+    <ResponsiveFilterToolbar
+      className="mb-4 shrink-0"
+      activeFilterCount={activeFilterCount}
+      leading={viewToggle}
+      onClearFilters={() => {
+        onStatusFilterChange(IOT_FILTER_ALL);
+        onTypeFilterChange(IOT_FILTER_ALL);
+        onBranchUidFilterChange(IOT_FILTER_ALL);
+      }}
+      filters={
+        <>
           <IotToolbarEnumPicker
             allGlyph={{ Icon: Activity, className: 'text-sky-500' }}
             glyphKind="iot-status"
             allLabel={t('actions.allStatuses')}
             searchPlaceholder={t('chrome.iot.searchStatuses')}
             emptyMessage={t('actions.noStatusFound')}
-            triggerWidthClass="h-9 w-full sm:w-[160px]"
+            triggerWidthClass="h-9 md:w-[160px]"
             selected={statusFilter}
             allSentinel={IOT_FILTER_ALL}
             options={DEVICE_STATUSES}
@@ -255,14 +271,13 @@ export function IotFiltersBar({
               onStatusFilterChange(v as typeof IOT_FILTER_ALL | DeviceStatus)
             }
           />
-
           <IotToolbarEnumPicker
             allGlyph={{ Icon: Boxes, className: 'text-slate-500' }}
             glyphKind="iot-type"
             allLabel={t('chrome.iot.allTypes')}
             searchPlaceholder={t('chrome.iot.searchTypes')}
             emptyMessage={t('chrome.iot.noTypeFound')}
-            triggerWidthClass="h-9 w-full sm:w-[180px]"
+            triggerWidthClass="h-9 md:w-[180px]"
             selected={typeFilter}
             allSentinel={IOT_FILTER_ALL}
             options={DEVICE_TYPES}
@@ -270,7 +285,6 @@ export function IotFiltersBar({
               onTypeFilterChange(v as typeof IOT_FILTER_ALL | DeviceType)
             }
           />
-
           <SearchableBranchPicker
             branches={branchRows}
             selectedBranchId={
@@ -279,31 +293,29 @@ export function IotFiltersBar({
             onBranchChange={(id) =>
               onBranchUidFilterChange(id === 'all' ? IOT_FILTER_ALL : id)
             }
-            triggerClassName="h-9 w-full sm:w-[200px]"
+            triggerClassName="h-9 md:w-[200px]"
           />
-        </div>
-        </div>
-
-        <div className="flex shrink-0 flex-nowrap items-center gap-2">
-          {renderSearchField()}
-          <Button
-            compactMobile
-            type="button"
-            className={cn(
-              'border-0 !rounded',
-              'bg-violet-600 text-white hover:bg-violet-700',
-              'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
-              '[&_svg]:text-white'
-            )}
-            onClick={onAddDevice}
-            data-tour="iot-add-device"
-            aria-label={t('chrome.iot.addDevice')}
-          >
-            <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
-            <CompactMobileLabel>{t('chrome.iot.addDevice')}</CompactMobileLabel>
-          </Button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+      search={renderSearchField()}
+      actions={
+        <Button
+          compactMobile
+          type="button"
+          className={cn(
+            'border-0 !rounded',
+            'bg-violet-600 text-white hover:bg-violet-700',
+            'dark:bg-violet-600 dark:text-white dark:hover:bg-violet-500',
+            '[&_svg]:text-white'
+          )}
+          onClick={onAddDevice}
+          data-tour="iot-add-device"
+          aria-label={t('chrome.iot.addDevice')}
+        >
+          <Plus className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
+          <CompactMobileLabel>{t('chrome.iot.addDevice')}</CompactMobileLabel>
+        </Button>
+      }
+    />
   );
 }

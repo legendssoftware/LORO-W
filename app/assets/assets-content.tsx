@@ -34,7 +34,8 @@ import {
   CompactMobileLabel,
 } from '@/lib/compact-mobile-action';
 import { Plus } from 'lucide-react';
-import { AssetCard, AssetCardSkeleton } from './components/asset-card';
+import { ListViewToggle, useResponsiveViewMode } from '@/components/standard-list';
+import { AssetCard, AssetCardSkeleton, AssetListRow } from './components/asset-card';
 import { AssetDetailDialog } from './components/asset-detail-dialog';
 import { AssetFormDialog } from './components/asset-form-dialog';
 import { AssetsFiltersBar } from './components/assets-filters-bar';
@@ -65,6 +66,7 @@ export function AssetsContent({ initialAssetUid }: { initialAssetUid?: number })
   const canAdd = accessLevel.length > 0 && accessLevel !== 'client';
   const [scope, setScope] = useState<AssetScope>('mine');
   const [searchInput, setSearchInput] = useState('');
+  const [layoutMode, setViewMode] = useResponsiveViewMode('assets', 'grid');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [category, setCategory] = useState<AssetCategory | 'all'>('all');
   const [dateRange, setDateRange] = useState<ListDateRangeValue>(createDefaultListDateRange);
@@ -229,6 +231,7 @@ export function AssetsContent({ initialAssetUid }: { initialAssetUid?: number })
             userSearchQuery={userSearchQuery}
             onUserSearchQueryChange={setUserSearchQuery}
             isUserSearchLoading={isUserSearchLoading}
+            viewToggle={<ListViewToggle value={layoutMode} onChange={setViewMode} />}
           />
         </div>
 
@@ -239,6 +242,19 @@ export function AssetsContent({ initialAssetUid }: { initialAssetUid?: number })
                 <AssetCardSkeleton key={index} />
               ))}
             </div>
+          ) : layoutMode === 'list' ? (
+            rows.length > 0 ? (
+              <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background">
+                {rows.map((asset) => (
+                  <AssetListRow
+                    key={asset.uid}
+                    asset={asset}
+                    showOwner={scope === 'org' && canManage}
+                    onClick={() => setDetail(asset)}
+                  />
+                ))}
+              </div>
+            ) : null
           ) : (
             <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {rows.map((asset) => (

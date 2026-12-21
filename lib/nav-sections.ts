@@ -55,7 +55,7 @@ const SECTION_PATHS: Record<NavSectionId, readonly string[]> = {
     "/loyalty",
   ],
   finance: ["/claims", "/approvals"],
-  insights: ["/reports", "/performance", "/usage"],
+  insights: ["/performance", "/usage"],
   commerce: ["/store", "/orders", "/projects"],
   account: ["/settings", "/banners", "/call-quality", "/account"],
 };

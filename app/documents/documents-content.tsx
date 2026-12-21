@@ -2,23 +2,35 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import Image from 'next/image';
-import { File, FileImage, FileSpreadsheet, FileText, FileType, HardDrive, Layers, Plus, Search } from 'lucide-react';
+import {
+  File,
+  FileImage,
+  FileSpreadsheet,
+  FileText,
+  FileType,
+  HardDrive,
+  Layers,
+  Plus,
+  Search,
+  type LucideIcon,
+} from 'lucide-react';
 import { useSessionSync, useTokenReady, useUsers } from '@/api/hooks';
 import type { LibraryDocument } from '@/api/endpoints/documents-library';
 import { useDocumentsLibrary } from '@/api/hooks/use-documents-library';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
+import { SearchableOptionListPicker } from '@/components/filters/searchable-filter-comboboxes';
 import {
+  ListThumbnail,
   ListViewToggle,
   StandardEntityCard,
   StandardEntityGrid,
   StandardListPagination,
+  useResponsiveViewMode,
   useStandardListPagination,
-  type StandardListViewMode,
 } from '@/components/standard-list';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canAccessDocuments, canManageDocuments, canOnlySeeOwnLeave } from '@/lib/access';
 import { filterGlyphNode } from '@/lib/filter-glyphs';
@@ -27,7 +39,6 @@ import {
   COMPACT_MOBILE_ICON_CLASS,
   CompactMobileLabel,
 } from '@/lib/compact-mobile-action';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { AttachDocumentDialog } from './components/attach-document-dialog';
 import { DocumentPreviewDialog } from './components/document-preview-dialog';
 import {
@@ -43,23 +54,28 @@ import {
 
 const PAGE_SIZE_KEY = 'loro:documents-page-size';
 
-function kindIcon(kind: DocumentKind, className = 'size-4 shrink-0 text-muted-foreground'): ReactNode {
+function kindLucideIcon(kind: DocumentKind): LucideIcon {
   switch (kind) {
     case 'image':
-      return <FileImage className={className} aria-hidden />;
+      return FileImage;
     case 'pdf':
-      return <FileType className={className} aria-hidden />;
+      return FileType;
     case 'word':
-      return <FileText className={className} aria-hidden />;
+      return FileText;
     case 'spreadsheet':
-      return <FileSpreadsheet className={className} aria-hidden />;
+      return FileSpreadsheet;
     case 'other':
-      return <File className={className} aria-hidden />;
+      return File;
     default: {
       const unhandled: never = kind;
       return unhandled;
     }
   }
+}
+
+function kindIcon(kind: DocumentKind, className = 'size-4 shrink-0 text-muted-foreground'): ReactNode {
+  const Icon = kindLucideIcon(kind);
+  return <Icon className={className} aria-hidden />;
 }
 
 function rowKey(row: LibraryDocument): string {
@@ -77,9 +93,9 @@ export function DocumentsContent() {
   const [sourceFilter, setSourceFilter] = useState<'all' | 'library' | 'bucket'>('all');
   const [kindFilter, setKindFilter] = useState<'all' | DocumentKind>('all');
   const [sizeFilter, setSizeFilter] = useState<'all' | DocumentSizeBucket>('all');
-  const [viewMode, setViewMode] = useState<StandardListViewMode>('grid');
-  const isMobile = useIsMobile();
-  const layoutMode: StandardListViewMode = isMobile ? 'grid' : viewMode;
+  const [layoutMode, setViewMode] = useResponsiveViewMode('documents', 'grid');
+  const activeFilterCount =
+    (sourceFilter !== 'all' ? 1 : 0) + (kindFilter !== 'all' ? 1 : 0) + (sizeFilter !== 'all' ? 1 : 0);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<LibraryDocument | null>(null);
   const users = useUsers({ enabled: ready && canManage });
@@ -175,85 +191,72 @@ export function DocumentsContent() {
             </Button>
           ) : undefined
         }
+        collapseFiltersOnMobile
+        activeFilterCount={activeFilterCount}
+        onClearFilters={() => {
+          setSourceFilter('all');
+          setKindFilter('all');
+          setSizeFilter('all');
+        }}
         filters={
           <>
-            <Select
-              value={sourceFilter}
+            <SearchableOptionListPicker
+              selectedValue={sourceFilter}
               onValueChange={(value) => {
                 if (value === 'all' || value === 'library' || value === 'bucket') setSourceFilter(value);
               }}
-            >
-              <SelectTrigger className="w-[170px] gap-2" aria-label={t('tables.source')}>
-                <SelectValue placeholder={t('tables.source')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  {filterGlyphNode('all', 'document')}
-                  {t('documents.allSources')}
-                </SelectItem>
-                <SelectItem value="library">
-                  {filterGlyphNode('library', 'document')}
-                  {t('documents.library')}
-                </SelectItem>
-                <SelectItem value="bucket">
-                  {filterGlyphNode('bucket', 'document')}
-                  {t('documents.bucket')}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <Select
-              value={kindFilter}
+              options={[
+                {
+                  value: 'library',
+                  label: t('documents.library'),
+                  icon: filterGlyphNode('library', 'document'),
+                },
+                {
+                  value: 'bucket',
+                  label: t('documents.bucket'),
+                  icon: filterGlyphNode('bucket', 'document'),
+                },
+              ]}
+              placeholderLabelWhenAll={t('documents.allSources')}
+              triggerIcon={filterGlyphNode('all', 'document')}
+              triggerClassName="md:w-[170px]"
+            />
+            <SearchableOptionListPicker
+              selectedValue={kindFilter}
               onValueChange={(value) => {
                 if (value === 'all' || DOCUMENT_KINDS.includes(value as DocumentKind)) {
                   setKindFilter(value as 'all' | DocumentKind);
                 }
               }}
-            >
-              <SelectTrigger className="w-[160px] gap-2" aria-label={t('documents.typeLabel')}>
-                <SelectValue placeholder={t('documents.allTypes')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  <Layers className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  {t('documents.allTypes')}
-                </SelectItem>
-                {DOCUMENT_KINDS.map((kind) => (
-                  <SelectItem key={kind} value={kind}>
-                    {kindIcon(kind)}
-                    {t(`documents.kinds.${kind}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={sizeFilter}
+              options={DOCUMENT_KINDS.map((kind) => ({
+                value: kind,
+                label: t(`documents.kinds.${kind}`),
+                icon: kindIcon(kind),
+              }))}
+              placeholderLabelWhenAll={t('documents.allTypes')}
+              triggerIcon={<Layers className="text-muted-foreground" aria-hidden />}
+              triggerClassName="md:w-[160px]"
+            />
+            <SearchableOptionListPicker
+              selectedValue={sizeFilter}
               onValueChange={(value) => {
                 if (value === 'all' || DOCUMENT_SIZE_BUCKETS.includes(value as DocumentSizeBucket)) {
                   setSizeFilter(value as 'all' | DocumentSizeBucket);
                 }
               }}
-            >
-              <SelectTrigger className="w-[160px] gap-2" aria-label={t('documents.sizeLabel')}>
-                <SelectValue placeholder={t('documents.allSizes')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  <HardDrive className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  {t('documents.allSizes')}
-                </SelectItem>
-                {DOCUMENT_SIZE_BUCKETS.map((bucket) => (
-                  <SelectItem key={bucket} value={bucket}>
-                    <HardDrive className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    {t(`documents.sizes.${bucket}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <ListViewToggle value={viewMode} onChange={setViewMode} />
+              options={DOCUMENT_SIZE_BUCKETS.map((bucket) => ({
+                value: bucket,
+                label: t(`documents.sizes.${bucket}`),
+              }))}
+              placeholderLabelWhenAll={t('documents.allSizes')}
+              triggerIcon={<HardDrive className="text-muted-foreground" aria-hidden />}
+              triggerClassName="md:w-[160px]"
+            />
           </>
         }
+        toolbarLeading={<ListViewToggle value={layoutMode} onChange={setViewMode} />}
         search={
-          <div className="relative w-56">
+          <div className="relative w-full">
             <Search
               className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden
@@ -279,9 +282,9 @@ export function DocumentsContent() {
             <TableHeader>
               <TableRow>
                 <TableHead>{t('tables.title')}</TableHead>
-                <TableHead>{t('tables.type')}</TableHead>
-                <TableHead>{t('documents.sizeLabel')}</TableHead>
-                <TableHead>{t('tables.source')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('tables.type')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('documents.sizeLabel')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('tables.source')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -291,14 +294,24 @@ export function DocumentsContent() {
                 return (
                   <TableRow key={rowKey(row)} className="cursor-pointer" onClick={() => setSelected(row)}>
                     <TableCell>
-                      <span className="flex items-center gap-2">
-                        {kindIcon(kind)}
-                        {row.title ?? t('documents.untitled')}
+                      <span className="flex items-center gap-3">
+                        <ListThumbnail
+                          src={row.url && canPreviewImage(row) ? row.url : null}
+                          alt={row.title ?? t('documents.untitled')}
+                          icon={kindLucideIcon(kind)}
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate">{row.title ?? t('documents.untitled')}</span>
+                          <span className="block text-xs text-muted-foreground md:hidden">
+                            {t(`documents.kinds.${kind}`)}
+                            {formatFileSize(row.fileSize) ? ` · ${formatFileSize(row.fileSize)}` : ''}
+                          </span>
+                        </span>
                       </span>
                     </TableCell>
-                    <TableCell>{t(`documents.kinds.${kind}`)}</TableCell>
-                    <TableCell>{formatFileSize(row.fileSize) ?? '—'}</TableCell>
-                    <TableCell>{renderSourceBadge(row)}</TableCell>
+                    <TableCell className="hidden md:table-cell">{t(`documents.kinds.${kind}`)}</TableCell>
+                    <TableCell className="hidden md:table-cell">{formatFileSize(row.fileSize) ?? '—'}</TableCell>
+                    <TableCell className="hidden md:table-cell">{renderSourceBadge(row)}</TableCell>
                     <TableCell>{renderDownload(row.url)}</TableCell>
                   </TableRow>
                 );
