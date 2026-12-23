@@ -28,8 +28,13 @@ export const VEHICLE_DESIGNATION_LABELS: Record<VehicleDesignation, string> = {
   other: 'Other',
 };
 
+/** Who an asset belongs to: 'organisation' (company asset, transferable), 'user' (owned by one user), or null (not classified). */
+export type AssetOwnershipType = 'organisation' | 'user' | null;
+
 export interface AssetRecord {
   uid: number;
+  /** Ownership marker used by asset transfer. Missing or null means not classified, so not transferable. */
+  ownershipType?: AssetOwnershipType;
   category?: AssetCategory;
   displayName?: string | null;
   brand: string;
@@ -157,3 +162,51 @@ export interface UpdateAssetResponse {
 export interface DeleteAssetResponse {
   message: string;
 }
+
+/** One completed asset transfer, as returned by the transfer history endpoints. */
+export interface AssetTransferRecord {
+  uid: number;
+  assetUid: number;
+  assetName?: string | null;
+  fromUserUid: number | null;
+  fromUserName: string | null;
+  toUserUid: number;
+  toUserName: string | null;
+  transferredByUserUid: number | null;
+  transferredByName: string | null;
+  reason: string | null;
+  source: string;
+  createdAt: string;
+  notifications?: {
+    emailFrom: string | null;
+    emailTo: string | null;
+    whatsappFrom: string | null;
+    whatsappTo: string | null;
+  };
+}
+
+/** POST /assets/:ref/transfer body. toUserUid is the numeric user id of the new holder. */
+export interface TransferAssetPayload {
+  toUserUid: number;
+  reason?: string;
+}
+
+/** POST /assets/:ref/transfer response. */
+export interface TransferAssetResponse {
+  message: string;
+  asset: AssetRecord;
+  transfer: AssetTransferRecord;
+}
+
+/** PATCH /assets/:ref/ownership response. */
+export interface SetAssetOwnershipResponse {
+  message: string;
+  asset: AssetRecord;
+}
+
+/** History endpoints response. */
+export interface AssetTransferHistoryResponse {
+  message: string;
+  transfers: AssetTransferRecord[];
+}
+

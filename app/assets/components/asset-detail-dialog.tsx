@@ -17,6 +17,8 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { PersonAvatar } from '@/components/person-avatar';
 import { assetCategoryIcon, assetCategoryLabel, assetOwnerLabel, assetTitle } from '../lib/asset-display';
 import { ASSET_MODAL_CONTENT_CLASS } from './asset-dialog-shared';
+// Ownership, transfer action and transfer history (feat/asset-transfer).
+import { AssetTransferPanel } from './asset-transfer-panel';
 
 function ModalRow({ label, value }: { label: string; value: ReactNode }) {
   return (
@@ -53,6 +55,7 @@ export function AssetDetailDialog({
   onOpenChange,
   onEdit,
   onDelete,
+  accessLevel,
 }: {
   asset: AssetRecord | null;
   open: boolean;
@@ -61,6 +64,8 @@ export function AssetDetailDialog({
   onOpenChange: (open: boolean) => void;
   onEdit: (asset: AssetRecord) => void;
   onDelete: (asset: AssetRecord) => void;
+  /** Signed-in user's access level, used to show transfer controls to admin and owner only. */
+  accessLevel?: string | null;
 }) {
   const { t, i18n } = useTranslation('screens');
   const activeLocale = i18n.resolvedLanguage ?? i18n.language ?? 'en';
@@ -167,6 +172,8 @@ export function AssetDetailDialog({
             {asset.hasInsurance ? (
               <ModalRow label={t('assets.fields.coverUntil')} value={formatDate(asset.insuranceExpiryDate, activeLocale)} />
             ) : null}
+            {/* Ownership type, Transfer action, blocked state and transfer history */}
+            <AssetTransferPanel asset={asset} accessLevel={accessLevel} />
           </div>
         ) : null}
       </DialogContent>
