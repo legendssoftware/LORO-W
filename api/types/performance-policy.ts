@@ -84,6 +84,23 @@ export interface PolicyReportTotals {
   calls: { expected: number; qualifying: number };
 }
 
+export interface AdjustedTargetRow {
+  user: PolicyReportUser;
+  expectedDays: number;
+  quotaSource: PolicyQuotaSource;
+  calls: number | null;
+  visits: number | null;
+  leads: number | null;
+  quotations: number | null;
+  usesCallDayRates: boolean;
+}
+
+export interface AdjustedTargetsResponse {
+  range: PolicyRangeSummary;
+  rows: AdjustedTargetRow[];
+  pagination: { total: number; limit: number; offset: number };
+}
+
 export interface PolicyReportResponse {
   range: PolicyRangeSummary;
   policy: { version: string; shadowMode: boolean };
