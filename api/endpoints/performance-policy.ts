@@ -1,5 +1,6 @@
 import type { AxiosInstance } from 'axios';
 import type {
+  AdjustedTargetsResponse,
   CustomerMapResponse,
   MarketIntelStockResponse,
   PerformanceCaseRecord,
@@ -20,6 +21,18 @@ const REPORT_TIMEOUT_MS = 120_000;
 export async function getMyPolicyDashboard(client: AxiosInstance): Promise<PolicyMyDashboard> {
   const { data } = await client.get<PolicyMyDashboard>('/performance-policy/me/dashboard', {
     params: { range: 'month' },
+  });
+  return data;
+}
+
+/** GET /performance-policy/adjusted-targets: absence-adjusted activity targets per user (works even when policy is off). */
+export async function getAdjustedTargets(
+  client: AxiosInstance,
+  params: PolicyReportParams,
+): Promise<AdjustedTargetsResponse> {
+  const { data } = await client.get<AdjustedTargetsResponse>('/performance-policy/adjusted-targets', {
+    params,
+    timeout: REPORT_TIMEOUT_MS,
   });
   return data;
 }

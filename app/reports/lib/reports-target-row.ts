@@ -8,7 +8,7 @@ import type {
   UserTargetPersonalTargets,
 } from '@/api/endpoints/user';
 import { getBranchDisplayLabel } from '@/api/types/branch';
-import type { PolicyReportRow, PolicyStatus } from '@/api/types/performance-policy';
+import type { AdjustedTargetRow, PolicyReportRow, PolicyStatus } from '@/api/types/performance-policy';
 import {
   getErpSalesCurrencyForCountry,
   normalizeErpCountryCode,
@@ -349,6 +349,8 @@ export interface ReportsTargetRow {
   policy?: ReportsTargetPolicyCell | null;
   /** True while the policy batch for this range is in flight. */
   policyLoading?: boolean;
+  /** Server-computed absence-adjusted activity targets for the selected range. */
+  adjustedTargets?: AdjustedTargetRow | null;
   /** Active users this person manages. Empty unless they are a team leader. */
   managedStaffUids?: number[];
 }
@@ -806,12 +808,19 @@ export function overlayTargetRowFilters(
     /** Policy result for this row's range; set before proration so expected days are shared. */
     policy?: ReportsTargetPolicyCell | null;
     policyPending?: boolean;
+    /** Server-computed absence-adjusted targets for this row's range (policy-independent). */
+    adjustedTargets?: AdjustedTargetRow | null;
   }
 ): ReportsTargetRow {
-  // The policy is scored per date range, so it never applies in all-time mode.
+  // The policy and adjusted targets are scored per date range, so they never apply in all-time mode.
   let next: ReportsTargetRow = opts.rangeParams
-    ? { ...row, policy: opts.policy ?? null, policyLoading: opts.policyPending === true }
-    : { ...row, policy: null, policyLoading: false };
+    ? {
+        ...row,
+        policy: opts.policy ?? null,
+        policyLoading: opts.policyPending === true,
+        adjustedTargets: opts.adjustedTargets ?? null,
+      }
+    : { ...row, policy: null, policyLoading: false, adjustedTargets: null };
   const engagementRange =
     opts.engagementRangeParams ??
     (opts.rangeParams
@@ -870,6 +879,8 @@ export function targetRowFromUserListItem(
     /** Policy report rows keyed by Clerk user id (the row `ref`). */
     policyByRef?: ReadonlyMap<string, PolicyReportRow>;
     policyPending?: boolean;
+    /** Server-computed absence-adjusted targets keyed by Clerk user id (the row `ref`). */
+    adjustedTargetsByRef?: ReadonlyMap<string, AdjustedTargetRow>;
   }
 ): ReportsTargetRow {
   const row = rowFromUserListItem(user, opts.branchCountryByUid);
@@ -887,6 +898,7 @@ export function targetRowFromUserListItem(
     travelReady: opts.travelReady,
     policy: policyCellForRef(opts.policyByRef, row.ref),
     policyPending: opts.policyPending,
+    adjustedTargets: opts.adjustedTargetsByRef?.get(row.ref) ?? null,
   });
 }
 
@@ -1149,39 +1161,52 @@ export function applyEngagementToRow(
 ): ReportsTargetRow {
   if (!engagement) return row;
 
-  const callTarget = prorateTargetForRange({
-    periodTarget: row.calls.target,
-    periodStartDate: row.periodStartDate,
-    periodEndDate: row.periodEndDate,
-    rangeFromYmd,
-    rangeToYmd,
-    expectedDaysOverride: row.callDayRates ? null : row.policy?.expectedDays,
-    callDayRates: row.callDayRates,
-  });
-  const visitTarget = prorateTargetForRange({
-    periodTarget: row.visits.target,
-    periodStartDate: row.periodStartDate,
-    periodEndDate: row.periodEndDate,
-    rangeFromYmd,
-    rangeToYmd,
-    expectedDaysOverride: row.policy?.expectedDays,
-  });
-  const leadTarget = prorateTargetForRange({
-    periodTarget: row.leads.target,
-    periodStartDate: row.periodStartDate,
-    periodEndDate: row.periodEndDate,
-    rangeFromYmd,
-    rangeToYmd,
-    expectedDaysOverride: row.policy?.expectedDays,
-  });
-  const quotationsTarget = prorateTargetForRange({
-    periodTarget: row.quotations.target,
-    periodStartDate: row.periodStartDate,
-    periodEndDate: row.periodEndDate,
-    rangeFromYmd,
-    rangeToYmd,
-    expectedDaysOverride: row.policy?.expectedDays,
-  });
+  const adjusted = row.adjustedTargets;
+  const callTarget =
+    adjusted?.calls != null
+      ? adjusted.calls
+      : prorateTargetForRange({
+          periodTarget: row.calls.target,
+          periodStartDate: row.periodStartDate,
+          periodEndDate: row.periodEndDate,
+          rangeFromYmd,
+          rangeToYmd,
+          expectedDaysOverride: row.callDayRates ? null : row.policy?.expectedDays,
+          callDayRates: row.callDayRates,
+        });
+  const visitTarget =
+    adjusted?.visits != null
+      ? adjusted.visits
+      : prorateTargetForRange({
+          periodTarget: row.visits.target,
+          periodStartDate: row.periodStartDate,
+          periodEndDate: row.periodEndDate,
+          rangeFromYmd,
+          rangeToYmd,
+          expectedDaysOverride: row.policy?.expectedDays,
+        });
+  const leadTarget =
+    adjusted?.leads != null
+      ? adjusted.leads
+      : prorateTargetForRange({
+          periodTarget: row.leads.target,
+          periodStartDate: row.periodStartDate,
+          periodEndDate: row.periodEndDate,
+          rangeFromYmd,
+          rangeToYmd,
+          expectedDaysOverride: row.policy?.expectedDays,
+        });
+  const quotationsTarget =
+    adjusted?.quotations != null
+      ? adjusted.quotations
+      : prorateTargetForRange({
+          periodTarget: row.quotations.target,
+          periodStartDate: row.periodStartDate,
+          periodEndDate: row.periodEndDate,
+          rangeFromYmd,
+          rangeToYmd,
+          expectedDaysOverride: row.policy?.expectedDays,
+        });
 
   const callCount = countableCallCountFrom(engagement);
   const visitCount = engagement.visitCount ?? 0;
@@ -1409,7 +1434,6 @@ export function applyHoursToRow(
           periodEndDate: row.periodEndDate,
           rangeFromYmd,
           rangeToYmd,
-          expectedDaysOverride: row.policy?.expectedDays,
         })
       : row.hours.target;
 

@@ -17,11 +17,12 @@ import {
   useDailyProductivity,
   useBranches,
   useExchangeRates,
+  useAdjustedTargets,
   usePolicyReport,
   useFuelBalances,
 } from '@/api/hooks';
 import { getBranchDisplayLabel } from '@/api/types/branch';
-import type { PolicyReportParams, PolicyReportRow } from '@/api/types/performance-policy';
+import type { AdjustedTargetRow, PolicyReportParams, PolicyReportRow } from '@/api/types/performance-policy';
 import {
   readStoredReportsPageSize,
   REPORTS_PAGE_SIZE_STORAGE_KEY,
@@ -454,12 +455,24 @@ export function ReportsOverviewTab() {
     windowIsClosed: policyParams ? isPolicyWindowClosed(rangeParams?.to ?? '') : false,
   });
 
+  const adjustedTargetsQuery = useAdjustedTargets(policyParams, {
+    enabled: isTokenReady && !isSyncing && !!policyParams,
+    windowIsClosed: policyParams ? isPolicyWindowClosed(rangeParams?.to ?? '') : false,
+  });
+
   /** A 404/403 (policy off or no access) leaves the map empty so the columns show a dash. */
   const policyByRef = useMemo(() => {
     const map = new Map<string, PolicyReportRow>();
     for (const row of policyQuery.data?.rows ?? []) map.set(row.user.clerkUserId, row);
     return map;
   }, [policyQuery.data?.rows]);
+
+  /** Server-computed absence-adjusted targets (works even when the performance policy is off). */
+  const adjustedTargetsByRef = useMemo(() => {
+    const map = new Map<string, AdjustedTargetRow>();
+    for (const row of adjustedTargetsQuery.data?.rows ?? []) map.set(row.user.clerkUserId, row);
+    return map;
+  }, [adjustedTargetsQuery.data?.rows]);
   const policyPending = !!policyParams && policyQuery.isLoading;
 
   const attendanceReportQuery = useAttendanceReport(
@@ -720,6 +733,7 @@ export function ReportsOverviewTab() {
         travelReady,
         policyByRef,
         policyPending,
+        adjustedTargetsByRef,
       })
     );
 
@@ -745,6 +759,7 @@ export function ReportsOverviewTab() {
     branchCountryByUid,
     policyByRef,
     policyPending,
+    adjustedTargetsByRef,
   ]);
 
   const total = filteredCohortUsers.length;
@@ -764,6 +779,7 @@ export function ReportsOverviewTab() {
           hoursOverlayReady: false,
           policyByRef,
           policyPending,
+          adjustedTargetsByRef,
         })
       );
     }
@@ -781,6 +797,7 @@ export function ReportsOverviewTab() {
     rangeParams,
     policyByRef,
     policyPending,
+    adjustedTargetsByRef,
   ]);
 
   const [excludedCustomerCategories, setExcludedCustomerCategories] = useState<string[]>([]);
@@ -891,6 +908,7 @@ export function ReportsOverviewTab() {
         travelReady,
         policy: policyCellForRef(policyByRef, row.ref),
         policyPending,
+        adjustedTargets: adjustedTargetsByRef.get(row.ref) ?? null,
       });
       const erpPending =
         selfHasSalesTarget &&
@@ -925,6 +943,7 @@ export function ReportsOverviewTab() {
     travelReady,
     policyByRef,
     policyPending,
+    adjustedTargetsByRef,
     selfHasSalesTarget,
     selfErpSalesQuery.isLoading,
     selfErpSalesQuery.data,

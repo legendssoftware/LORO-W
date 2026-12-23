@@ -325,6 +325,7 @@ export {
   useOpenPerformanceCase,
   usePerformanceCases,
   usePolicyExceptions,
+  useAdjustedTargets,
   usePolicyReport,
   useSignMyAgreement,
   useSignWeeklyReview,

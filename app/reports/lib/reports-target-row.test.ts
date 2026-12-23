@@ -780,3 +780,100 @@ describe('policy expected days', () => {
     expect(policyCellForRef(new Map(), 'u1')).toBeNull();
   });
 });
+
+describe('server adjustedTargets', () => {
+  it('uses server adjusted calls even when weekday callDayRates are set, plus visits, leads and quotations', () => {
+    const next = overlayTargetRowFilters(
+      baseRow({
+        periodStartDate: '2026-10-01',
+        periodEndDate: '2026-10-31',
+        callDayRates: { monThu: 60, friday: 40, saturday: 30 },
+        calls: { current: 0, target: 1370, progress: 0 },
+        visits: { current: 0, target: 200, progress: 0 },
+        leads: { current: 0, target: 400, progress: 0 },
+        quotations: { current: 0, target: 100000, progress: 0, currency: 'ZAR' },
+        sales: { current: 0, target: 50000, progress: 0, currency: 'ZAR' },
+        hours: { current: 0, target: 160, progress: 0 },
+      }),
+      {
+        rangeParams: { from: '2026-10-05', to: '2026-10-10' },
+        engagement: { callCount: 50, visitCount: 10, leadCount: 20, quotationCount: 2, quotationAmount: 5000 },
+        engagementReady: true,
+        hoursWorked: 40,
+        hoursOverlayReady: true,
+        policy: { status: 'below_standard', expectedDays: 5, activityPct: 0.5, flaggedVisits: 0, failedStandards: [] },
+        adjustedTargets: {
+          user: {
+            uid: 1,
+            clerkUserId: 'u1',
+            name: 'Ann',
+            surname: 'Lee',
+            role: 'user',
+            workforceType: 'INTERNAL_SALES',
+            branchUid: 1,
+            country: 'SA',
+            positionKey: 'internal_sales',
+          },
+          expectedDays: 5,
+          quotaSource: 'current',
+          calls: 250, // Monday leave removed 60 from 310
+          visits: 50,
+          leads: 100,
+          quotations: 25000,
+          usesCallDayRates: true,
+        },
+      }
+    );
+    expect(next.calls.target).toBe(250);
+    expect(next.visits.target).toBe(50);
+    expect(next.leads.target).toBe(100);
+    expect(next.quotations.target).toBe(25000);
+    // Sales and Hours must not be reduced by leave / policy expected days.
+    expect(next.sales.target).toBe(50000);
+    // 5 working days (Mon–Fri) in 2026-10-05..2026-10-10 * (160/20 = 8h/day) = 40h (not 5 * 8 -> verify Mon–Fri when expectedDays=4)
+    expect(next.hours.target).toBe(40);
+  });
+
+  it('does not reduce Hours target when policy expectedDays is lower than calendar working days', () => {
+    const next = overlayTargetRowFilters(
+      baseRow({
+        periodStartDate: '2026-10-01',
+        periodEndDate: '2026-10-31',
+        hours: { current: 0, target: 160, progress: 0 },
+      }),
+      {
+        rangeParams: { from: '2026-10-05', to: '2026-10-09' }, // 5 weekdays * 8h = 40h
+        hoursWorked: 32,
+        hoursOverlayReady: true,
+        policy: { status: 'below_standard', expectedDays: 4, activityPct: 0.8, flaggedVisits: 0, failedStandards: [] },
+      }
+    );
+    expect(next.hours.target).toBe(40);
+  });
+
+  it('clears adjustedTargets in all-time mode', () => {
+    const stale = baseRow({
+      adjustedTargets: {
+        user: {
+          uid: 1,
+          clerkUserId: 'u1',
+          name: 'Ann',
+          surname: 'Lee',
+          role: 'user',
+          workforceType: null,
+          branchUid: 1,
+          country: 'SA',
+          positionKey: null,
+        },
+        expectedDays: 5,
+        quotaSource: 'current',
+        calls: 250,
+        visits: 50,
+        leads: 100,
+        quotations: 25000,
+        usesCallDayRates: true,
+      },
+    });
+    expect(overlayTargetRowFilters(stale, { rangeParams: null }).adjustedTargets).toBeNull();
+  });
+});
