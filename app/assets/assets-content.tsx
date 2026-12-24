@@ -37,6 +37,8 @@ import { Plus } from 'lucide-react';
 import { ListViewToggle, useResponsiveViewMode } from '@/components/standard-list';
 import { AssetCard, AssetCardSkeleton, AssetListRow } from './components/asset-card';
 import { AssetDetailDialog } from './components/asset-detail-dialog';
+// Organisation transfer history for the reports (feat/asset-transfer).
+import { AssetTransferReport } from './components/asset-transfer-report';
 import { AssetFormDialog } from './components/asset-form-dialog';
 import { AssetsFiltersBar } from './components/assets-filters-bar';
 import { assetTitle, userOwnsAsset } from './lib/asset-display';
@@ -133,7 +135,11 @@ export function AssetsContent({ initialAssetUid }: { initialAssetUid?: number })
   const total = listQuery.data?.meta?.total ?? 0;
   const totalPages = listQuery.data?.meta?.totalPages ?? 0;
   const openedFromRoute = linkedQuery.data ?? null;
-  const detailAsset = detail ?? (initialAssetUid != null ? openedFromRoute : null);
+  // Re-read the open asset so the detail shows the new holder and ownership after a transfer or ownership change.
+  const detailRefreshQuery = useAsset(detail?.uid ?? null, detail != null);
+  const detailAsset =
+    (detail != null ? detailRefreshQuery.data ?? detail : null) ??
+    (initialAssetUid != null ? openedFromRoute : null);
   const detailOpen = detail != null || (initialAssetUid != null && openedFromRoute != null);
   const canWriteDetail =
     detailAsset != null &&
@@ -292,6 +298,8 @@ export function AssetsContent({ initialAssetUid }: { initialAssetUid?: number })
             <p className="mt-4 text-sm text-destructive">This asset is not available to you.</p>
           ) : null}
         </div>
+        {/* Asset transfer history for the organisation, as part of the reports (admin and owner) */}
+        <AssetTransferReport accessLevel={profile?.accessLevel} />
       </main>
 
       <AssetDetailDialog
@@ -302,6 +310,7 @@ export function AssetsContent({ initialAssetUid }: { initialAssetUid?: number })
         onOpenChange={closeDetail}
         onEdit={openEdit}
         onDelete={setPendingDelete}
+        accessLevel={profile?.accessLevel}
       />
 
       <AssetFormDialog
