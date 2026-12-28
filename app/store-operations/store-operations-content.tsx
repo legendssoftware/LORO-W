@@ -294,7 +294,7 @@ export function StoreOperationsContent() {
           </TabsList>
 
         <div className="mb-4 flex shrink-0 flex-col gap-3" data-tour="store-operations-filters">
-          <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 md:hidden">
             <Button
               type="button"
               variant="outline"
@@ -344,8 +344,8 @@ export function StoreOperationsContent() {
             </DialogContent>
           </Dialog>
 
-          <div className="hidden w-full min-w-0 items-center gap-3 md:flex">
-            <div className="min-w-0 shrink-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="hidden w-full min-w-0 flex-wrap items-center gap-3 md:flex">
+            <div className="min-w-0">
               <StoreOperationsFilterControls
                 layout="row"
                 date={date}
@@ -392,7 +392,7 @@ export function StoreOperationsContent() {
         {data ? (
           <>
             <TabsContent value="overview" className="mt-0 flex min-h-0 flex-1 flex-col outline-none">
-              <section className="mb-4 grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" data-tour="store-operations-summary">
+              <section className="mb-4 hidden shrink-0 gap-3 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" data-tour="store-operations-summary">
                 <SummaryCard
                   label={t('chrome.storeOps.totalStores')}
                   value={String(data.summary.totalStores)}
@@ -620,7 +620,7 @@ function StoreOperationsFilterControls({
   );
 
   return (
-    <div className={row ? 'flex flex-nowrap items-center gap-2' : 'flex w-full flex-col gap-4'}>
+    <div className={row ? 'flex min-w-0 flex-wrap items-center gap-2' : 'flex w-full flex-col gap-4'}>
       <div className={cn('flex min-w-0 items-center gap-1', !row && 'w-full')}>
         <SearchableOptionListPicker
           selectedValue={country}

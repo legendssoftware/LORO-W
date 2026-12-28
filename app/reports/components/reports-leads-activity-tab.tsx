@@ -2,7 +2,18 @@
 
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  BadgeCheck,
+  Ban,
+  CircleDashed,
+  Hand,
+  Inbox,
+  Trash2,
+} from 'lucide-react';
+import { StatCard, type StatCardProps } from '@/components/dashboard-kit';
 import { getLeadActivityReport } from '@/api/endpoints/reports-lead-activity';
 import {
   useApiClient,
@@ -52,16 +63,8 @@ type SortDir = 'asc' | 'desc';
 
 const CHART_USER_LIMIT = 15;
 
-function SummaryStat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <Card className="shadow-sm">
-      <CardContent className="px-4 py-3">
-        <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
-        {sub ? <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p> : null}
-      </CardContent>
-    </Card>
-  );
+function SummaryStat({ sub, ...props }: Omit<StatCardProps, 'hint'> & { sub?: string }) {
+  return <StatCard {...props} hint={sub} />;
 }
 
 function bookLabel(t: TFunction, view: BookView): string {
@@ -314,21 +317,25 @@ export function ReportsLeadsActivityTab() {
         </ToggleGroup>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <SummaryStat label={t('chrome.reports.la.imported')} value={counts.total.toLocaleString()} sub={bookLabel(t, view)} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <SummaryStat icon={Inbox} tone="primary" label={t('chrome.reports.la.imported')} value={counts.total.toLocaleString()} sub={bookLabel(t, view)} />
         <SummaryStat
+          icon={CircleDashed}
+          tone="chart2"
           label={t('chrome.reports.la.untouched')}
           value={counts.untouched.toLocaleString()}
           sub="Still pending, and nobody has worked them"
         />
         <SummaryStat
+          icon={Hand}
+          tone="chart5"
           label={t('chrome.reports.la.worked')}
           value={counts.touched.toLocaleString()}
           sub="Worked since import, including discarded and deleted"
         />
-        <SummaryStat label={t('chrome.reports.la.discarded')} value={counts.discarded.toLocaleString()} />
-        <SummaryStat label={t('chrome.reports.la.deleted')} value={counts.deleted.toLocaleString()} />
-        <SummaryStat label={t('chrome.reports.la.converted')} value={counts.converted.toLocaleString()} />
+        <SummaryStat icon={Ban} tone="muted" label={t('chrome.reports.la.discarded')} value={counts.discarded.toLocaleString()} />
+        <SummaryStat icon={Trash2} tone="destructive" label={t('chrome.reports.la.deleted')} value={counts.deleted.toLocaleString()} />
+        <SummaryStat icon={BadgeCheck} tone="chart4" label={t('chrome.reports.la.converted')} value={counts.converted.toLocaleString()} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

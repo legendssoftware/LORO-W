@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 /** Filter-row / toolbar search inputs: muted italic placeholder, shared chrome. */
 export const filterToolbarSearchInputClassName =
-  "h-9 w-full min-w-0 border-border bg-background text-foreground placeholder:text-xs placeholder:italic placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus-visible:ring-0"
+  "h-9 w-full min-w-0 border-border bg-background dark:bg-background text-foreground placeholder:text-xs placeholder:italic placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus-visible:ring-0"
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (

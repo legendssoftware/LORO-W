@@ -15,7 +15,12 @@ import { Button } from '@/components/ui/button';
 import { isStaffDashboardVisible } from '@/lib/access';
 import { appPageMainClass } from '@/lib/page-shell';
 import { cn } from '@/lib/utils';
-import { IotDeviceCard, IotDeviceCardSkeleton } from '@/app/iot/components/iot-device-card';
+import { ListViewToggle, useResponsiveViewMode } from '@/components/standard-list';
+import {
+  IotDeviceCard,
+  IotDeviceCardSkeleton,
+  IotDeviceListRow,
+} from '@/app/iot/components/iot-device-card';
 import {
   IOT_FILTER_ALL,
   IotFiltersBar,
@@ -31,6 +36,7 @@ export function IotContent() {
   useEffect(() => setMounted(true), []);
 
   const [search, setSearch] = useState('');
+  const [layoutMode, setViewMode] = useResponsiveViewMode('iot', 'grid');
   const [statusFilter, setStatusFilter] = useState<
     typeof IOT_FILTER_ALL | DeviceStatus
   >(IOT_FILTER_ALL);
@@ -127,6 +133,7 @@ export function IotContent() {
           branchUidFilter={branchUidFilter}
           onBranchUidFilterChange={setBranchUidFilter}
           branches={branches}
+          viewToggle={<ListViewToggle value={layoutMode} onChange={setViewMode} />}
           onAddDevice={() => {
             setDialogDevice(null);
             setDialogOpen(true);
@@ -141,6 +148,21 @@ export function IotContent() {
                 <IotDeviceCardSkeleton key={i} />
               ))}
             </div>
+          ) : layoutMode === 'list' ? (
+            filteredDevices.length > 0 ? (
+              <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background">
+                {filteredDevices.map((device) => (
+                  <IotDeviceListRow
+                    key={device.id}
+                    device={device}
+                    onClick={() => {
+                      setDialogDevice(device);
+                      setDialogOpen(true);
+                    }}
+                  />
+                ))}
+              </div>
+            ) : null
           ) : (
             <div className="grid min-w-0 gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
               {filteredDevices.map((device) => (

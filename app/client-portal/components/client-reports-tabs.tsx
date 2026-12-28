@@ -1,42 +1,29 @@
 'use client';
 
-import { useState } from 'react';
 import { CreditCard, TrendingUp } from 'lucide-react';
 import type { ClientProfileData } from '@/api/types/client-portal';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { LazySection, SectionNav } from '@/components/dashboard-kit';
 import { ClientReportsCreditTab } from './client-reports-credit-tab';
 import { ClientReportsSalesTab } from './client-reports-sales-tab';
 
-const CLIENT_REPORT_TABS = [
-  { value: 'credit', label: 'Credit', Icon: CreditCard },
-  { value: 'sales', label: 'Sales', Icon: TrendingUp },
+const CLIENT_REPORT_SECTIONS = [
+  { id: 'client-credit', label: 'Credit', icon: CreditCard },
+  { id: 'client-sales', label: 'Sales', icon: TrendingUp },
 ] as const;
 
-type ClientTab = (typeof CLIENT_REPORT_TABS)[number]['value'];
-
+/** Client reports as one scrolling page: credit then sales, with a sticky jump nav. */
 export function ClientReportsTabs({ client }: { client: ClientProfileData }) {
-  const [activeTab, setActiveTab] = useState<ClientTab>('credit');
-
   return (
-    <Tabs
-      value={activeTab}
-      onValueChange={(value) => setActiveTab(value as ClientTab)}
-      className="w-full"
-    >
-      <TabsList className="mb-6">
-        {CLIENT_REPORT_TABS.map(({ value, label, Icon }) => (
-          <TabsTrigger key={value} value={value} className="gap-2">
-            <Icon className="size-4" />
-            {label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      <TabsContent value="credit">
-        <ClientReportsCreditTab client={client} />
-      </TabsContent>
-      <TabsContent value="sales">
-        <ClientReportsSalesTab client={client} />
-      </TabsContent>
-    </Tabs>
+    <div className="w-full">
+      <SectionNav items={CLIENT_REPORT_SECTIONS} ariaLabel="Report sections" className="mb-6" />
+      <div className="space-y-10">
+        <LazySection id="client-credit" title="Credit" eager>
+          <ClientReportsCreditTab client={client} />
+        </LazySection>
+        <LazySection id="client-sales" title="Sales">
+          <ClientReportsSalesTab client={client} />
+        </LazySection>
+      </div>
+    </div>
   );
 }

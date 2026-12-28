@@ -17,19 +17,21 @@ import {
   useDailyProductivity,
   useBranches,
   useExchangeRates,
+  useAdjustedTargets,
   usePolicyReport,
   useFuelBalances,
 } from '@/api/hooks';
 import { getBranchDisplayLabel } from '@/api/types/branch';
-import type { PolicyReportParams, PolicyReportRow } from '@/api/types/performance-policy';
+import type { AdjustedTargetRow, PolicyReportParams, PolicyReportRow } from '@/api/types/performance-policy';
 import {
-  ReportsListPagination,
   readStoredReportsPageSize,
   REPORTS_PAGE_SIZE_STORAGE_KEY,
   type ReportsPageSize,
 } from '@/app/reports/components/reports-list-pagination';
 import { ReportsTargetDetailDialog } from '@/app/reports/components/reports-target-detail-dialog';
-import { ReportsTargetsTable } from '@/app/reports/components/reports-targets-table';
+import { TargetsKpis } from '@/app/reports/components/targets-kpis';
+import { TargetsCharts } from '@/app/reports/components/targets-charts';
+import { TargetsTableSection } from '@/app/reports/components/targets-table-section';
 import {
   ReportsTargetsToolbar,
   type ReportsTargetsSortMetric,
@@ -453,12 +455,24 @@ export function ReportsOverviewTab() {
     windowIsClosed: policyParams ? isPolicyWindowClosed(rangeParams?.to ?? '') : false,
   });
 
+  const adjustedTargetsQuery = useAdjustedTargets(policyParams, {
+    enabled: isTokenReady && !isSyncing && !!policyParams,
+    windowIsClosed: policyParams ? isPolicyWindowClosed(rangeParams?.to ?? '') : false,
+  });
+
   /** A 404/403 (policy off or no access) leaves the map empty so the columns show a dash. */
   const policyByRef = useMemo(() => {
     const map = new Map<string, PolicyReportRow>();
     for (const row of policyQuery.data?.rows ?? []) map.set(row.user.clerkUserId, row);
     return map;
   }, [policyQuery.data?.rows]);
+
+  /** Server-computed absence-adjusted targets (works even when the performance policy is off). */
+  const adjustedTargetsByRef = useMemo(() => {
+    const map = new Map<string, AdjustedTargetRow>();
+    for (const row of adjustedTargetsQuery.data?.rows ?? []) map.set(row.user.clerkUserId, row);
+    return map;
+  }, [adjustedTargetsQuery.data?.rows]);
   const policyPending = !!policyParams && policyQuery.isLoading;
 
   const attendanceReportQuery = useAttendanceReport(
@@ -719,6 +733,7 @@ export function ReportsOverviewTab() {
         travelReady,
         policyByRef,
         policyPending,
+        adjustedTargetsByRef,
       })
     );
 
@@ -744,6 +759,7 @@ export function ReportsOverviewTab() {
     branchCountryByUid,
     policyByRef,
     policyPending,
+    adjustedTargetsByRef,
   ]);
 
   const total = filteredCohortUsers.length;
@@ -763,6 +779,7 @@ export function ReportsOverviewTab() {
           hoursOverlayReady: false,
           policyByRef,
           policyPending,
+          adjustedTargetsByRef,
         })
       );
     }
@@ -780,6 +797,7 @@ export function ReportsOverviewTab() {
     rangeParams,
     policyByRef,
     policyPending,
+    adjustedTargetsByRef,
   ]);
 
   const [excludedCustomerCategories, setExcludedCustomerCategories] = useState<string[]>([]);
@@ -890,6 +908,7 @@ export function ReportsOverviewTab() {
         travelReady,
         policy: policyCellForRef(policyByRef, row.ref),
         policyPending,
+        adjustedTargets: adjustedTargetsByRef.get(row.ref) ?? null,
       });
       const erpPending =
         selfHasSalesTarget &&
@@ -924,6 +943,7 @@ export function ReportsOverviewTab() {
     travelReady,
     policyByRef,
     policyPending,
+    adjustedTargetsByRef,
     selfHasSalesTarget,
     selfErpSalesQuery.isLoading,
     selfErpSalesQuery.data,
@@ -1219,7 +1239,7 @@ export function ReportsOverviewTab() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col" data-slot="reports-targets-tab">
+    <div className="flex flex-col" data-slot="reports-targets-tab">
       <ReportsTargetsToolbar
         searchInput={searchInput}
         onSearchInputChange={setSearchInput}
@@ -1295,44 +1315,48 @@ export function ReportsOverviewTab() {
         </div>
       ) : null}
 
-      <div
-        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card"
-        data-slot="reports-targets-panel"
-      >
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <ReportsTargetsTable
-            rows={displayRowsWithCurrency}
-            isLoading={isLoading}
-            onRowClick={handleRowClick}
-            emptyMessage={emptyMessage}
-            currencyView={currencyView}
-            engagementOverlayPending={engagementOverlayPending}
-            quotationEngagementPending={quotationEngagementPending}
-            quotationEngagementError={quotationEngagementError}
-            hoursOverlayPending={hoursOverlayPending}
-            travelOverlayPending={travelOverlayPending}
-            quotationCountAvailable={quotationCountAvailable}
-            teamMembersByLeaderId={teamMembersByLeaderId}
-          />
-        </div>
-        {isMultiUser ? (
-          <ReportsListPagination
-            page={safePage}
-            totalPages={totalPages}
-            total={total}
-            pageSize={pageSize}
-            isFetching={
-              (usersQuery.isFetching && !usersQuery.isLoading) ||
-              (engagementQuery.isFetching && !engagementQuery.isLoading) ||
-              (travelQuery.isFetching && !travelQuery.isLoading) ||
-              hoursQueryFetching ||
-              isEnriching
-            }
-            onPageChange={setPage}
-            onPageSizeChange={handlePageSizeChange}
-          />
-        ) : null}
-      </div>
+      <TargetsKpis
+        rows={displayRowsWithCurrency}
+        cohortSize={isMultiUser ? total : displayRowsWithCurrency.length}
+        isLoading={isLoading}
+      />
+
+      <TargetsCharts rows={displayRowsWithCurrency} isLoading={isLoading} />
+
+      <TargetsTableSection
+        table={{
+          rows: displayRowsWithCurrency,
+          isLoading,
+          onRowClick: handleRowClick,
+          emptyMessage,
+          currencyView,
+          engagementOverlayPending,
+          quotationEngagementPending,
+          quotationEngagementError,
+          hoursOverlayPending,
+          travelOverlayPending,
+          quotationCountAvailable,
+          teamMembersByLeaderId,
+        }}
+        pagination={
+          isMultiUser
+            ? {
+                page: safePage,
+                totalPages,
+                total,
+                pageSize,
+                isFetching:
+                  (usersQuery.isFetching && !usersQuery.isLoading) ||
+                  (engagementQuery.isFetching && !engagementQuery.isLoading) ||
+                  (travelQuery.isFetching && !travelQuery.isLoading) ||
+                  hoursQueryFetching ||
+                  isEnriching,
+                onPageChange: setPage,
+                onPageSizeChange: handlePageSizeChange,
+              }
+            : undefined
+        }
+      />
 
       <ReportsTargetDetailDialog
         row={detailRow}

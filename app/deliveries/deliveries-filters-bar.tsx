@@ -251,7 +251,7 @@ export function DeliveriesFilterControls({
   );
 
   return (
-    <div className={row ? 'flex flex-nowrap items-center gap-2' : 'flex w-full flex-col gap-4'}>
+    <div className={row ? 'flex min-w-0 flex-wrap items-center gap-2' : 'flex w-full flex-col gap-4'}>
       <DeliveryDayPicker value={date} onChange={onDateChange} layout={layout} />
 
       <div className={cn('flex min-w-0 items-center gap-1', !row && 'w-full')}>
@@ -366,7 +366,7 @@ export function DeliveriesFiltersBar({
 
   return (
     <div className="mb-4 flex shrink-0 flex-col gap-3" data-tour="deliveries-toolbar">
-      <div className="flex w-full min-w-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-full min-w-0 items-center gap-2 md:hidden">
         <Button
           type="button"
           variant="outline"
@@ -392,13 +392,9 @@ export function DeliveriesFiltersBar({
         </DialogContent>
       </Dialog>
 
-      <div className="hidden w-full min-w-0 items-center justify-between gap-3 md:flex">
-        <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <div className="flex w-max max-w-full flex-nowrap items-center gap-2">
-            <DeliveriesFilterControls {...filterProps} layout="row" />
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-nowrap items-center gap-2">
+      <div className="hidden w-full min-w-0 flex-wrap items-center gap-2 md:flex">
+        <DeliveriesFilterControls {...filterProps} layout="row" />
+        <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
           {renderSearchField()}
           {actions}
         </div>

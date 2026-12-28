@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DateRange } from 'react-day-picker';
-import { CalendarIcon, Filter, LayoutGrid } from 'lucide-react';
+import { ArrowLeftRight, CalendarIcon, CircleDot, Filter } from 'lucide-react';
 import { filterGlyphNode } from '@/lib/filter-glyphs';
 import type { BranchListItem } from '@/api/types/branch';
 import type { TranscriptStatus } from '@/api/types/calls';
@@ -37,16 +37,10 @@ import {
   utcMonthStartThroughToday,
   utcToday,
 } from '@/lib/utils/overview-daily-summary';
-import {
-  COMPACT_MOBILE_ICON_CLASS,
-  COMPACT_MOBILE_LABEL_CLASS,
-} from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { statusFilterIconClass } from '@/lib/status-filter-icon';
 import { TRANSCRIPT_STATUS_FILTER_OPTIONS, transcriptStatusIcon } from '../call-display';
 import { useTranslation } from 'react-i18next';
-
-const selectTriggerClass = 'h-9 w-full border-border bg-background text-foreground sm:w-auto';
 
 export type CallsDirectionFilter = 'all' | 'inbound' | 'outbound';
 export type CallsStatusFilter = 'all' | TranscriptStatus;
@@ -295,7 +289,7 @@ function CallsFilterControls({
     ? 'h-9 min-w-[140px] shrink-0 sm:w-[200px]'
     : 'h-9 w-full min-w-0';
   const wrapClass = row
-    ? 'flex flex-nowrap items-center gap-2'
+    ? 'flex min-w-0 flex-wrap items-center gap-2'
     : 'flex w-full flex-col gap-4';
 
   const statusOptions = useMemo<SearchableOptionRow[]>(
@@ -353,7 +347,7 @@ function CallsFilterControls({
         placeholderLabelWhenAll={t('chrome.calls.allDirections')}
         searchPlaceholder={t('chrome.calls.searchDirections')}
         emptyMessage={t('chrome.calls.noDirectionFound')}
-        triggerIcon={filterGlyphNode('inbound', 'call-direction')}
+        triggerIcon={<ArrowLeftRight className="size-4 shrink-0 text-muted-foreground" />}
         triggerClassName={pickerTriggerClass}
       />
       <SearchableBranchPicker
@@ -379,7 +373,7 @@ function CallsFilterControls({
         placeholderLabelWhenAll={t('actions.allStatuses')}
         searchPlaceholder={t('chrome.planning.searchStatuses')}
         emptyMessage={t('actions.noStatusFound')}
-        triggerIcon={<LayoutGrid className="size-4 shrink-0" />}
+        triggerIcon={<CircleDot className="size-4 shrink-0 text-muted-foreground" />}
         triggerClassName={pickerTriggerClass}
       />
     </div>
@@ -420,6 +414,12 @@ export function CallsFiltersBar({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  const activeFilterCount =
+    (useAllTime ? 0 : 1) +
+    (directionFilter !== 'all' ? 1 : 0) +
+    (selectedBranchId !== 'all' ? 1 : 0) +
+    (statusFilter !== 'all' ? 1 : 0);
+
   function resetAll() {
     onResetDateRange();
     onDirectionFilterChange('all');
@@ -430,7 +430,7 @@ export function CallsFiltersBar({
 
   function renderSearchField(className?: string) {
     return (
-      <div className={cn('relative w-full min-w-0 shrink-0 md:w-56 md:max-w-[16rem]', className)}>
+      <div className={cn('relative w-full min-w-0 md:w-56 md:max-w-[16rem]', className)}>
         <Input
           value={searchInput}
           onChange={(event) => onSearchInputChange(event.target.value)}
@@ -470,20 +470,25 @@ export function CallsFiltersBar({
 
   return (
     <div className="mb-4 flex shrink-0 flex-col gap-3" data-tour="calls-toolbar">
-      <div className="flex w-full min-w-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-full min-w-0 flex-wrap items-center gap-2 md:hidden">
         <Button
           type="button"
           variant="outline"
-          compactMobile
-          className={selectTriggerClass}
+          size="icon"
+          className={cn('relative', activeFilterCount > 0 && 'ring-2 ring-violet-500/40')}
           onClick={() => setFiltersDialogOpen(true)}
           aria-label={t('actions.filter')}
+          title={t('actions.filter')}
         >
-          <Filter className={COMPACT_MOBILE_ICON_CLASS} aria-hidden />
-          <span className={COMPACT_MOBILE_LABEL_CLASS}>{t('actions.filter')}</span>
+          <Filter className="size-4" aria-hidden />
+          {activeFilterCount > 0 ? (
+            <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-violet-600 text-[10px] font-medium text-white">
+              {activeFilterCount}
+            </span>
+          ) : null}
         </Button>
+        {actions ? <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div> : null}
         {renderSearchField('w-full')}
-        {actions}
       </div>
 
       <Dialog open={filtersDialogOpen} onOpenChange={setFiltersDialogOpen}>
@@ -511,13 +516,9 @@ export function CallsFiltersBar({
         </DialogContent>
       </Dialog>
 
-      <div className="hidden w-full min-w-0 items-center justify-between gap-3 md:flex">
-        <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <div className="flex w-max max-w-full flex-nowrap items-center gap-2">
-            <CallsFilterControls {...filterProps} layout="row" />
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-nowrap items-center gap-2">
+      <div className="hidden w-full min-w-0 flex-wrap items-center gap-2 md:flex">
+        <CallsFilterControls {...filterProps} layout="row" />
+        <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
           {renderSearchField()}
           {actions}
         </div>

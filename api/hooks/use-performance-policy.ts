@@ -9,6 +9,7 @@ import {
   decidePolicyException,
   exportPolicyReportCsv,
   finalisePolicyMonth,
+  getAdjustedTargets,
   getCustomerMap,
   getMarketIntelStock,
   getMyAcknowledgement,
@@ -29,6 +30,7 @@ import {
 import type { PolicyReportParams } from '@/api/types/performance-policy';
 
 export const PERFORMANCE_POLICY_REPORT_QUERY_KEY = ['performance-policy', 'report'] as const;
+export const PERFORMANCE_ADJUSTED_TARGETS_QUERY_KEY = ['performance-policy', 'adjusted-targets'] as const;
 
 /** Closed windows never change until re-finalised, so they can be cached for much longer than live ones. */
 const LIVE_STALE_MS = 60 * 1000;
@@ -60,6 +62,29 @@ export function usePolicyReport(
     queryFn: () => {
       if (!params) throw new Error('A window is required');
       return getPolicyReport(client, params);
+    },
+    enabled: options?.enabled !== false && params != null,
+    staleTime: options?.windowIsClosed ? CLOSED_STALE_MS : LIVE_STALE_MS,
+    gcTime: 10 * 60 * 1000,
+    retry: false,
+    placeholderData: (previous) => previous,
+  });
+}
+
+/**
+ * GET /performance-policy/adjusted-targets. Works even when the performance policy is switched off,
+ * returning one server-calculated adjusted target per activity (calls, visits, leads, quotations).
+ */
+export function useAdjustedTargets(
+  params: PolicyReportParams | null,
+  options?: { enabled?: boolean; windowIsClosed?: boolean },
+) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: [...PERFORMANCE_ADJUSTED_TARGETS_QUERY_KEY, params] as const,
+    queryFn: () => {
+      if (!params) throw new Error('A window is required');
+      return getAdjustedTargets(client, params);
     },
     enabled: options?.enabled !== false && params != null,
     staleTime: options?.windowIsClosed ? CLOSED_STALE_MS : LIVE_STALE_MS,

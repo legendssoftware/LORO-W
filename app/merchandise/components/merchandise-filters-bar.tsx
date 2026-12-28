@@ -7,15 +7,10 @@ import { Archive, CheckCircle2, Clock, FilePen, ListFilter, XCircle } from 'luci
 import type { UserListItem } from '@/api/endpoints/user';
 import type { BranchListItem } from '@/api/types/branch';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { ResponsiveFilterToolbar } from '@/components/filters/responsive-filter-toolbar';
 import {
   SearchableBranchPicker,
+  SearchableOptionListPicker,
   SearchableUserPicker,
 } from '@/components/filters/searchable-filter-comboboxes';
 import {
@@ -24,7 +19,6 @@ import {
 } from '@/components/filters/list-date-range-filter';
 import { MERCHANDISE_STATUS_OPTIONS } from '@/app/merchandise/lib/merchandise-display';
 import { statusFilterIconClass } from '@/lib/status-filter-icon';
-import { cn } from '@/lib/utils';
 
 /** @deprecated Label keys now live on MERCHANDISE_STATUS_OPTIONS[].labelKey. */
 
@@ -83,58 +77,67 @@ export function MerchandiseFiltersBar({
   actions?: ReactNode;
 }) {
   const { t } = useTranslation('screens');
+  const allStatusOption = MERCHANDISE_STATUS_OPTIONS.find((option) => option.value === 'all');
+  const activeFilterCount =
+    (dateRange.useAllTime ? 0 : 1) +
+    (selectedBranchId !== 'all' ? 1 : 0) +
+    (selectedUserUid !== 'all' ? 1 : 0) +
+    (status !== 'all' ? 1 : 0);
+
   return (
-    <div className="mb-4 flex w-full min-w-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-      <div className="min-w-0 flex-1">
-        <div className="flex w-max max-w-full flex-nowrap items-center gap-2">
+    <ResponsiveFilterToolbar
+      className="mb-4"
+      activeFilterCount={activeFilterCount}
+      filters={
+        <>
           <ListDateRangeFilter value={dateRange} onChange={onDateRangeChange} />
           <SearchableBranchPicker
             branches={branches}
             selectedBranchId={selectedBranchId}
             onBranchChange={onBranchChange}
-            triggerClassName="h-9 w-44 shrink-0"
+            triggerClassName="h-9 md:w-44"
           />
           <SearchableUserPicker
             users={users}
             branches={branches}
             selectedUid={selectedUserUid}
             onUidChange={onUserUidChange}
-            triggerClassName="h-9 w-48 shrink-0"
+            triggerClassName="h-9 md:w-48"
             searchQuery={userSearchQuery}
             onSearchQueryChange={onUserSearchQueryChange}
             isSearchLoading={isUserSearchLoading}
           />
-          <Select value={status} onValueChange={onStatusChange}>
-            <SelectTrigger
-              className="h-9 w-[160px] shrink-0 border-border bg-background"
-              aria-label={t('chrome.merchandise.filterByStatus')}
-            >
-              <SelectValue placeholder={t('tables.status')} />
-            </SelectTrigger>
-            <SelectContent>
-              {MERCHANDISE_STATUS_OPTIONS.map((option) => {
+          <SearchableOptionListPicker
+            selectedValue={status}
+            onValueChange={onStatusChange}
+            options={MERCHANDISE_STATUS_OPTIONS.filter((option) => option.value !== 'all').map(
+              (option) => {
                 const Icon = merchandiseStatusIcon(option.value);
-                return (
-                  <SelectItem key={option.value} value={option.value}>
-                    <Icon className={cn('size-4', statusFilterIconClass(option.value))} />
-                    {t(option.labelKey)}
-                  </SelectItem>
-                );
-              })}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-      <div className="flex shrink-0 flex-nowrap items-center gap-2">
+                return {
+                  value: option.value,
+                  label: t(option.labelKey),
+                  icon: <Icon className={statusFilterIconClass(option.value)} />,
+                };
+              }
+            )}
+            placeholderLabelWhenAll={
+              allStatusOption ? t(allStatusOption.labelKey) : t('tables.status')
+            }
+            triggerIcon={<ListFilter className={statusFilterIconClass('all')} />}
+            triggerClassName="h-9 md:w-[160px]"
+          />
+        </>
+      }
+      search={
         <Input
           value={searchInput}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={t('chrome.merchandise.searchPlaceholder')}
-          className={cn(filterToolbarSearchInputClassName, 'min-w-[8rem] w-56 max-w-[16rem]')}
+          className={filterToolbarSearchInputClassName}
           aria-label={t('chrome.merchandise.searchAria')}
         />
-        {actions}
-      </div>
-    </div>
+      }
+      actions={actions}
+    />
   );
 }

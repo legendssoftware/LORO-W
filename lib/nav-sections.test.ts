@@ -11,7 +11,7 @@ describe("groupNavRoutes", () => {
       { path: "/staff", label: "Staff" },
       { path: "/claims", label: "Claims" },
       { path: "/visits", label: "Visits" },
-      { path: "/reports", label: "Reports" },
+      { path: "/performance", label: "Performance" },
     ]);
 
     expect(grouped.map((section) => section.id)).toEqual([

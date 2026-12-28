@@ -3,6 +3,15 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import {
+  Briefcase,
+  ListChecks,
+  MessagesSquare,
+  PhoneCall,
+  PhoneMissed,
+  ShieldCheck,
+} from 'lucide-react';
+import { StatCard, type StatCardProps } from '@/components/dashboard-kit';
 import { getActivityIntelligence } from '@/api/endpoints/reports-activity-intelligence';
 import {
   useApiClient,
@@ -40,24 +49,8 @@ import { ReportsSection } from './reports-section';
 import { ReportsMorningBrief } from './reports-morning-brief';
 import { useTranslation } from 'react-i18next';
 
-function SummaryStat({
-  label,
-  value,
-  sub,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-}) {
-  return (
-    <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
-      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-1 text-sm font-semibold tabular-nums text-foreground">{value}</p>
-      {sub ? <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p> : null}
-    </div>
-  );
+function SummaryStat({ sub, ...props }: Omit<StatCardProps, 'hint'> & { sub?: string }) {
+  return <StatCard {...props} hint={sub} />;
 }
 
 function formatClock(iso: string): string {
@@ -280,33 +273,45 @@ export function ReportsInsightsTab() {
         onUserChange={setUserFilter}
       />
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <SummaryStat
+          icon={ShieldCheck}
+          tone="primary"
           label={t('chrome.reports.ins.reliability')}
           value={`${data.reliability.score}/100`}
           sub={data.reliability.verdict}
         />
         <SummaryStat
+          icon={PhoneCall}
+          tone="chart5"
           label={t('chrome.reports.ins.connectedCalls')}
           value={String(data.funnel.connectedTelephone)}
           sub={`${data.funnel.deadAir} voicemail / no-answer`}
         />
         <SummaryStat
+          icon={Briefcase}
+          tone="chart4"
           label={t('chrome.reports.ins.commercialFacts')}
           value={String(data.funnel.commercialFact)}
           sub={`${data.funnel.commercialFactPct}% of connected work`}
         />
         <SummaryStat
+          icon={ListChecks}
+          tone="chart7"
           label={t('chrome.reports.ins.nextSteps')}
           value={String(data.funnel.nextStep)}
           sub={`${data.funnel.nextStepPct}% of connected work`}
         />
         <SummaryStat
+          icon={MessagesSquare}
+          tone="chart6"
           label={t('chrome.reports.cq.funnel.qualityConversations')}
           value={String(data.funnel.qualityConversations)}
           sub={pbxLabel(data.pbxMatchRate, data.telephoneCount)}
         />
         <SummaryStat
+          icon={PhoneMissed}
+          tone="destructive"
           label={t('chrome.reports.ins.missedPursuitsPbx')}
           value={String(data.funnel.missedOpportunities)}
           sub={

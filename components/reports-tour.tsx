@@ -1,41 +1,15 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useAuth } from '@clerk/nextjs';
-import { usePathname } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { DriveStep, Driver } from 'driver.js';
-import { useSessionSync } from '@/api/hooks/use-session-sync';
-import { canAccessReports } from '@/lib/access';
-import { readReportsTourState, writeReportsTourState } from '@/lib/reports-tour-storage';
-import { useMonthlyPageTour } from '@/lib/use-monthly-page-tour';
-import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
 
-const SEL_HEADER = '[data-tour="reports-page-header"]';
-const SEL_TABS = '[data-tour="reports-tabs"]';
+export const SEL_REPORTS_NAV = '[data-tour="reports-section-nav"]';
+const SEL_RAIL = '[data-tour="dashboard-kpi-rail"]';
 const SEL_TARGETS = '[data-tour="reports-targets-toolbar"]';
-const SEL_POLICY = '[data-tour="reports-policy-tab"]';
-const SEL_QUALITY = '[data-tour="reports-call-quality-tab"]';
-const SEL_INSIGHTS = '[data-tour="reports-insights-tab"]';
-const SEL_TASKS = '[data-tour="reports-tasks-tab"]';
-const SEL_LEADS = '[data-tour="reports-leads-activity-tab"]';
-const SEL_TAB_TARGETS = '[data-tour="reports-tab-targets"]';
-const SEL_TAB_POLICY = '[data-tour="reports-tab-policy"]';
-const SEL_TAB_QUALITY = '[data-tour="reports-tab-call-quality"]';
-const SEL_TAB_INSIGHTS = '[data-tour="reports-tab-insights"]';
-const SEL_TAB_TASKS = '[data-tour="reports-tab-tasks"]';
-const SEL_TAB_LEADS = '[data-tour="reports-tab-leads-activity"]';
 
-const REQUIRED = [SEL_HEADER, SEL_TABS] as const;
-
-const TAB_FOR_STEP: Record<string, string> = {
-  [SEL_TARGETS]: SEL_TAB_TARGETS,
-  [SEL_POLICY]: SEL_TAB_POLICY,
-  [SEL_QUALITY]: SEL_TAB_QUALITY,
-  [SEL_INSIGHTS]: SEL_TAB_INSIGHTS,
-  [SEL_TASKS]: SEL_TAB_TASKS,
-  [SEL_LEADS]: SEL_TAB_LEADS,
+/** Chunk pill to click so the lazy chunk holding a step's element mounts. */
+const PILL_FOR_STEP: Record<string, string> = {
+  [SEL_TARGETS]: '[data-tour="reports-section-performance"]',
 };
 
 function isOnScreen(selector: string): boolean {
@@ -43,150 +17,72 @@ function isOnScreen(selector: string): boolean {
   return node instanceof HTMLElement && node.getClientRects().length > 0;
 }
 
-function revealReportsStep(stepElement: string, activeDriver: Driver): void {
-  const tabSelector = TAB_FOR_STEP[stepElement];
-  if (!tabSelector || isOnScreen(stepElement)) return;
-  const tab = document.querySelector(tabSelector);
-  if (tab instanceof HTMLElement) tab.click();
+/** Clicks the chunk pill so the lazy chunk mounts and scrolls into view, then re-anchors the popover. */
+export function revealReportsStep(stepElement: Element | undefined, activeDriver: Driver): void {
+  const stepId = stepElement instanceof HTMLElement ? stepElement.dataset.tour : undefined;
+  const entry = Object.entries(PILL_FOR_STEP).find(([selector]) => selector === `[data-tour="${stepId}"]`);
+  if (!entry || isOnScreen(entry[0])) return;
+  const pill = document.querySelector(entry[1]);
+  if (pill instanceof HTMLElement) pill.click();
   window.setTimeout(() => {
     activeDriver.refresh();
-  }, 320);
+  }, 900);
 }
 
-function buildReportsSteps(t: TFunction): DriveStep[] {
-  return [
-    {
-      element: SEL_HEADER,
-      popover: {
-        title: t('tours.reports.welcome.title'),
-        description: t('tours.reports.welcome.description'),
-        side: 'bottom',
-        align: 'start',
-      },
-    },
+/**
+ * Report steps for the dashboard tour. Report chunks load lazily, so only steps whose
+ * element can be reached (nav pill or already-mounted section) are included.
+ */
+export function buildDashboardReportsSteps(t: TFunction): DriveStep[] {
+  if (!document.querySelector(SEL_REPORTS_NAV)) return [];
+  const steps: DriveStep[] = [];
 
-    {
-      element: SEL_HEADER,
+  if (document.querySelector(SEL_RAIL)) {
+    steps.push({
+      element: SEL_RAIL,
       popover: {
         title: t('tours.reports.header.title'),
         description: t('tours.reports.header.description'),
         side: 'bottom',
         align: 'start',
       },
-    },
-    {
-      element: SEL_TABS,
-      popover: {
-        title: t('tours.reports.tabs.title'),
-        description: t('tours.reports.tabs.description'),
-        side: 'bottom',
-        align: 'start',
-      },
-    },
-    {
-      element: SEL_TARGETS,
-      popover: {
-        title: t('tours.reports.targets.title'),
-        description: t('tours.reports.targets.description'),
-        side: 'top',
-        align: 'center',
-      },
-    },
-    {
-      element: SEL_POLICY,
-      popover: {
-        title: t('tours.reports.policy.title'),
-        description: t('tours.reports.policy.description'),
-        side: 'top',
-        align: 'center',
-      },
-    },
-    {
-      element: SEL_QUALITY,
-      popover: {
-        title: t('tours.reports.callQuality.title'),
-        description: t('tours.reports.callQuality.description'),
-        side: 'top',
-        align: 'center',
-      },
-    },
-    {
-      element: SEL_INSIGHTS,
-      popover: {
-        title: t('tours.reports.insights.title'),
-        description: t('tours.reports.insights.description'),
-        side: 'top',
-        align: 'center',
-      },
-    },
-    {
-      element: SEL_TASKS,
-      popover: {
-        title: t('tours.reports.tasks.title'),
-        description: t('tours.reports.tasks.description'),
-        side: 'top',
-        align: 'center',
-      },
-    },
-    {
-      element: SEL_LEADS,
-      popover: {
-        title: t('tours.reports.leadsActivity.title'),
-        description: t('tours.reports.leadsActivity.description'),
-        side: 'top',
-        align: 'center',
-      },
-    },
-    {
-      element: SEL_TABS,
-      popover: {
-        title: t('tours.reports.workflow.title'),
-        description: t('tours.reports.workflow.description'),
-        side: 'top',
-        align: 'center',
-      },
-    },
-    {
-      element: SEL_TABS,
-      popover: {
-        title: t('tours.reports.tips.title'),
-        description: t('tours.reports.tips.description'),
-        side: 'top',
-        align: 'start',
-      },
-    },
-  ];
-}
+    });
+  }
 
-function areReportsTargetsReady(): boolean {
-  return REQUIRED.every((selector) => document.querySelector(selector) !== null);
-}
-
-export function ReportsTour() {
-  const { t } = useTranslation('screens');
-  const pathname = usePathname();
-  const { isLoaded, isSignedIn, userId } = useAuth();
-  const { backendUserData } = useSessionSync();
-  const blockTours = usePageTourGate();
-  const allowed = canAccessReports(backendUserData?.accessLevel);
-
-  const enabled = useMemo(
-    () =>
-      Boolean(
-        isLoaded && isSignedIn && userId && pathname === '/reports' && allowed && !blockTours
-      ),
-    [isLoaded, isSignedIn, userId, pathname, allowed, blockTours]
-  );
-
-  useMonthlyPageTour({
-    enabled,
-    userId,
-    read: readReportsTourState,
-    write: writeReportsTourState,
-    areTargetsReady: areReportsTargetsReady,
-    getSteps: () => buildReportsSteps(t),
-    onHighlight: revealReportsStep,
+  steps.push({
+    element: SEL_REPORTS_NAV,
+    popover: {
+      title: t('tours.reports.tabs.title'),
+      description: t('tours.reports.tabs.description'),
+      side: 'bottom',
+      align: 'start',
+    },
   });
 
-  return null;
+  const sectionSteps: Array<[string, string]> = [[SEL_TARGETS, 'targets']];
+  for (const [selector, key] of sectionSteps) {
+    const pill = PILL_FOR_STEP[selector];
+    if (!document.querySelector(selector) && !(pill && document.querySelector(pill))) continue;
+    steps.push({
+      element: selector,
+      popover: {
+        title: t(`tours.reports.${key}.title`),
+        description: t(`tours.reports.${key}.description`),
+        side: 'top',
+        align: 'center',
+      },
+    });
+  }
+
+  steps.push({
+    element: SEL_REPORTS_NAV,
+    popover: {
+      title: t('tours.reports.tips.title'),
+      description: t('tours.reports.tips.description'),
+      side: 'top',
+      align: 'start',
+    },
+  });
+
+  return steps;
 }

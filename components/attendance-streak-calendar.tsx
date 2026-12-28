@@ -3,7 +3,9 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckIcon, XIcon } from '@/lib/icons';
-import { CalendarOff, Clock } from 'lucide-react';
+import { CalendarCheck, CalendarOff, CalendarX, Clock, Hourglass } from 'lucide-react';
+import type { KpiRailCard } from '@/components/dashboard-kit';
+import { StatCard } from '@/components/dashboard-kit';
 import {
   Select,
   SelectContent,
@@ -11,7 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMonthlyAttendance } from '@/api/hooks';
 import type { MonthlyAttendanceDay } from '@/api/types';
@@ -137,6 +138,82 @@ function summarizeMonth(
   return { workedMinutes, attended, missed, remainingMinutes };
 }
 
+export interface AttendanceDaySeries {
+  hours: number[];
+  attended: number[];
+  missed: number[];
+  remaining: number[];
+}
+
+const EMPTY_SERIES: AttendanceDaySeries = { hours: [], attended: [], missed: [], remaining: [] };
+
+/** Daily hours and day flags from the monthly calendar, oldest day first. */
+export function dailySeriesFromDays(days: MonthlyAttendanceDay[] | undefined): AttendanceDaySeries {
+  const sorted = [...(days ?? [])].sort((left, right) => left.date.localeCompare(right.date));
+  return {
+    hours: sorted.map((day) =>
+      day.status === 'attended' ? parseDurationToMinutes(day.attendanceRecord?.duration) / 60 : 0
+    ),
+    attended: sorted.map((day) => (day.status === 'attended' ? 1 : 0)),
+    missed: sorted.map((day) => (day.status === 'missed' && isWeekday(day.dayOfWeek) ? 1 : 0)),
+    remaining: sorted.map((day) => {
+      if (!isWeekday(day.dayOfWeek)) return 0;
+      const worked =
+        day.status === 'attended' ? parseDurationToMinutes(day.attendanceRecord?.duration) : 0;
+      return Math.max(0, EXPECTED_HOURS_PER_DAY * 60 - worked) / 60;
+    }),
+  };
+}
+
+/** Month highlight cards as data, so the dashboard can place them in the KPI rail. Payroll hours live on their own card. */
+export function buildMonthHighlightCards(
+  t: (key: string) => string,
+  summary: MonthHoursSummary | null,
+  _payrollMinutes: number | null,
+  state: { isLoading: boolean; isError: boolean },
+  series: AttendanceDaySeries = EMPTY_SERIES
+): KpiRailCard[] {
+  const workedRatio =
+    summary && summary.workedMinutes + summary.remainingMinutes > 0
+      ? summary.workedMinutes / (summary.workedMinutes + summary.remainingMinutes)
+      : null;
+  const common = { isLoading: state.isLoading, isError: state.isError };
+
+  return [
+    {
+      ...common,
+      id: 'month-attended',
+      icon: CalendarCheck,
+      tone: 'chart4',
+      label: t('dashboard.attendance.attended'),
+      value: summary ? String(summary.attended) : '—',
+      hint: t('dashboard.attendance.attendedHint'),
+      sparkline: series.attended,
+    },
+    {
+      ...common,
+      id: 'month-missed',
+      icon: CalendarX,
+      tone: 'destructive',
+      label: t('dashboard.attendance.missed'),
+      value: summary ? String(summary.missed) : '—',
+      hint: t('dashboard.attendance.missedHint'),
+      sparkline: series.missed,
+    },
+    {
+      ...common,
+      id: 'month-remaining',
+      icon: Hourglass,
+      tone: 'muted',
+      label: t('dashboard.attendance.remaining'),
+      value: summary ? formatMinutesToDuration(summary.remainingMinutes) : '—',
+      progress: workedRatio,
+      hint: t('dashboard.attendance.remainingHint'),
+      miniBars: series.remaining.map((value) => ({ value })),
+    },
+  ];
+}
+
 function MonthHoursHighlightCards({
   summary,
   payrollMinutes,
@@ -145,56 +222,12 @@ function MonthHoursHighlightCards({
   payrollMinutes: number | null;
 }) {
   const { t } = useTranslation('screens');
-  const cards: Array<{ label: string; value: string; hint: string; valueClassName: string }> = [
-    {
-      label: t('dashboard.attendance.missed'),
-      value: String(summary.missed),
-      hint: t('dashboard.attendance.missedHint'),
-      valueClassName: 'text-destructive',
-    },
-    {
-      label: t('dashboard.attendance.attended'),
-      value: String(summary.attended),
-      hint: t('dashboard.attendance.attendedHint'),
-      valueClassName: 'text-green-600 dark:text-green-500',
-    },
-    {
-      label: t('dashboard.attendance.remaining'),
-      value: formatMinutesToDuration(summary.remainingMinutes),
-      hint: t('dashboard.attendance.remainingHint'),
-      valueClassName: 'text-muted-foreground',
-    },
-  ];
+  const cards = buildMonthHighlightCards(t, summary, payrollMinutes, { isLoading: false, isError: false });
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      <Card className="gap-1 rounded border border-border py-3 shadow-none sm:py-3">
-        <CardContent className="px-3 sm:px-4">
-          <p className="text-xs font-medium text-muted-foreground">{t('dashboard.attendance.hours')}</p>
-          <div className="mt-2 space-y-2">
-            <div>
-              <p className="text-lg font-semibold tabular-nums text-foreground">
-                {formatMinutesToDuration(summary.workedMinutes)}
-              </p>
-              <p className="text-[11px] leading-snug text-muted-foreground">{t('dashboard.attendance.hoursMonthHint')}</p>
-            </div>
-            <div>
-              <p className="text-lg font-semibold tabular-nums text-foreground">
-                {payrollMinutes == null ? '—' : formatMinutesToDuration(payrollMinutes)}
-              </p>
-              <p className="text-[11px] leading-snug text-muted-foreground">{t('dashboard.attendance.hoursPayrollHint')}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-      {cards.map((card) => (
-        <Card key={card.label} className="gap-1 rounded border border-border py-3 shadow-none sm:py-3">
-          <CardContent className="px-3 sm:px-4">
-            <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
-            <p className={cn('mt-1 text-lg font-semibold tabular-nums', card.valueClassName)}>{card.value}</p>
-            <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{card.hint}</p>
-          </CardContent>
-        </Card>
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      {cards.map(({ id, ...card }) => (
+        <StatCard key={id} {...card} />
       ))}
     </div>
   );
@@ -202,9 +235,9 @@ function MonthHoursHighlightCards({
 
 function MonthHoursHighlightSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <Skeleton key={i} className="h-28 rounded border border-border" />
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      {Array.from({ length: 3 }).map((_, i) => (
+        <Skeleton key={i} className="h-32 rounded border border-border" />
       ))}
     </div>
   );
@@ -216,12 +249,8 @@ export interface AttendanceMonthHighlightsProps {
   month: number;
 }
 
-function sameMonth(left: number | undefined, right: number): boolean {
-  return left != null && Number(left) === Number(right);
-}
-
-/** Four highlight cards for the month selected in the attendance calendar. */
-export function AttendanceMonthHighlights({ userRef, year, month }: AttendanceMonthHighlightsProps) {
+/** Month summary and payroll-window minutes for the selected calendar month. */
+function useMonthHighlightData({ userRef, year, month }: AttendanceMonthHighlightsProps) {
   const query = useMonthlyAttendance(userRef ?? null, year, month, {
     enabled: userRef != null,
   });
@@ -237,9 +266,7 @@ export function AttendanceMonthHighlights({ userRef, year, month }: AttendanceMo
   const payrollEndQuery = useMonthlyAttendance(userRef ?? null, payroll.endYear, payroll.endMonth, {
     enabled: userRef != null && payrollSpansTwoMonths,
   });
-  const { data, isLoading, isError, status, fetchStatus } = query;
-  const monthMatchesFilter =
-    data != null && sameMonth(data.year, year) && sameMonth(data.month, month);
+  const { data, isLoading, isError } = query;
   const summary = useMemo(() => {
     if (!data?.days?.length) return null;
     return summarizeMonth(data.days, Number(data.year), Number(data.month));
@@ -254,44 +281,37 @@ export function AttendanceMonthHighlights({ userRef, year, month }: AttendanceMo
     ]);
   }, [payrollReady, payroll, payrollStartQuery.data?.days, payrollSpansTwoMonths, payrollEndQuery.data?.days]);
 
-  useEffect(() => {
-    console.log('[attendance-month] highlights', {
-      userRef,
-      year,
-      month,
-      status,
-      fetchStatus,
-      isLoading,
-      isError,
-      error: query.error instanceof Error ? query.error.message : null,
-      responseYear: data?.year ?? null,
-      responseMonth: data?.month ?? null,
-      days: data?.days?.length ?? null,
-      monthMatchesFilter,
-      payrollStart: payroll.start,
-      payrollEnd: payroll.end,
-      payrollMinutes,
-      showing: isLoading && data == null ? 'skeleton' : summary ? 'cards' : 'empty',
-    });
-  }, [
+  return {
+    summary,
+    payrollMinutes,
+    series: dailySeriesFromDays(data?.days),
+    isLoading: userRef != null && isLoading && data == null,
+    isError,
+    hasUser: userRef != null,
+  };
+}
+
+/** Month highlight cards for the KPI rail. Empty when there is no user or no data yet. */
+export function useMonthHighlightCards({ userRef, year, month }: AttendanceMonthHighlightsProps): KpiRailCard[] {
+  const { t } = useTranslation('screens');
+  const { summary, payrollMinutes, series, isLoading, isError, hasUser } = useMonthHighlightData({
     userRef,
     year,
     month,
-    status,
-    fetchStatus,
-    isLoading,
-    isError,
-    query.error,
-    data,
-    monthMatchesFilter,
-    summary,
-    payroll.start,
-    payroll.end,
-    payrollMinutes,
-  ]);
+  });
+  return useMemo(() => {
+    if (!hasUser) return [];
+    if (!isLoading && !isError && !summary) return [];
+    return buildMonthHighlightCards(t, summary, payrollMinutes, { isLoading, isError }, series);
+  }, [hasUser, isLoading, isError, summary, payrollMinutes, series, t]);
+}
+
+/** Four highlight cards for the month selected in the attendance calendar. */
+export function AttendanceMonthHighlights({ userRef, year, month }: AttendanceMonthHighlightsProps) {
+  const { summary, payrollMinutes, isLoading } = useMonthHighlightData({ userRef, year, month });
 
   if (userRef == null) return null;
-  if (isLoading && data == null) return <MonthHoursHighlightSkeleton />;
+  if (isLoading) return <MonthHoursHighlightSkeleton />;
   if (!summary) return null;
   return <MonthHoursHighlightCards summary={summary} payrollMinutes={payrollMinutes} />;
 }
@@ -328,7 +348,7 @@ export function AttendanceStreakCalendar({
   const query = useMonthlyAttendance(userRef ?? null, year, month, {
     enabled: userRef != null,
   });
-  const { data, isLoading, isError, status, fetchStatus } = query;
+  const { data, isLoading, isError } = query;
 
   const monthOptions = useMemo(() => {
     const opts: { label: string; year: number; month: number }[] = [];
@@ -345,39 +365,7 @@ export function AttendanceStreakCalendar({
 
   const valueKey = `${year}-${month}`;
 
-  const monthMatchesFilter =
-    data != null && sameMonth(data.year, year) && sameMonth(data.month, month);
   const waitingForDays = isLoading && data == null;
-
-  useEffect(() => {
-    console.log('[attendance-month] calendar', {
-      userRef,
-      year,
-      month,
-      status,
-      fetchStatus,
-      isLoading,
-      isError,
-      error: query.error instanceof Error ? query.error.message : null,
-      responseYear: data?.year ?? null,
-      responseMonth: data?.month ?? null,
-      days: data?.days?.length ?? null,
-      monthMatchesFilter,
-      showing: waitingForDays ? 'skeleton' : data?.days?.length ? 'calendar' : 'empty',
-    });
-  }, [
-    userRef,
-    year,
-    month,
-    status,
-    fetchStatus,
-    isLoading,
-    isError,
-    query.error,
-    data,
-    monthMatchesFilter,
-    waitingForDays,
-  ]);
 
   if (userRef == null) return null;
 
@@ -465,7 +453,7 @@ export function AttendanceStreakCalendar({
           </div>
       {waitingForDays ? (
         <>
-          <div className="mx-auto max-w-full lg:max-w-[50%]">
+          <div className="mx-auto w-full max-w-md">
             <div className="grid grid-cols-7 gap-1 text-center">
               {Array.from({ length: 7 }).map((_, i) => (
                 <Skeleton key={i} className="mx-auto h-3 w-8 rounded-md" />
@@ -493,7 +481,7 @@ export function AttendanceStreakCalendar({
               <p className="text-sm text-muted-foreground">{t('dashboard.attendance.noData')}</p>
             </div>
           ) : (
-            <div className="mx-auto max-w-full lg:max-w-[50%]" data-tour="monthly-attendance-list">
+            <div className="mx-auto w-full max-w-md" data-tour="monthly-attendance-list">
               <div className="grid grid-cols-7 gap-1 text-center">
                 {DAY_LABEL_KEYS.map((labelKey) => (
                   <div

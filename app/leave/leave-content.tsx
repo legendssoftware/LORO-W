@@ -20,7 +20,17 @@ import {
   CompactMobileLabel,
 } from '@/lib/compact-mobile-action';
 import { Button } from '@/components/ui/button';
-import { DatePickerField } from '@/components/ui/date-picker-field';
+import {
+  ListDateRangeFilter,
+  createDefaultListDateRange,
+  listDateRangeQuery,
+  type ListDateRangeValue,
+} from '@/components/filters/list-date-range-filter';
+import {
+  SearchableOptionListPicker,
+  SearchableUserPicker,
+  type SearchableOptionRow,
+} from '@/components/filters/searchable-filter-comboboxes';
 import {
   ChartContainer,
   ChartTooltip,
@@ -35,13 +45,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { IconField, IconInput } from '@/components/icon-field';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   Table,
   TableBody,
@@ -86,8 +89,8 @@ export function LeaveContent() {
 
   const [status, setStatus] = useState('all');
   const [ownerUid, setOwnerUid] = useState('all');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [dateRange, setDateRange] = useState<ListDateRangeValue>(createDefaultListDateRange);
+  const { startDate, endDate } = listDateRangeQuery(dateRange);
   const [selected, setSelected] = useState<LeaveRecord | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -154,6 +157,16 @@ export function LeaveContent() {
   const leaveStatusLabel = (value: string) =>
     t(`leave.statuses.${value}`, { defaultValue: value });
 
+  const statusOptions: SearchableOptionRow[] = STATUSES.map((item) => ({
+    value: item,
+    label: leaveStatusLabel(item),
+    icon: filterGlyphNode(item, 'leave'),
+  }));
+  const activeFilterCount =
+    (status !== 'all' ? 1 : 0) +
+    (!ownOnly && ownerUid !== 'all' ? 1 : 0) +
+    (dateRange.useAllTime ? 0 : 1);
+
   const chartData = (reportQuery.data?.byStatus ?? []).map((item) => ({
     name: leaveStatusLabel(item.name),
     count: item.value,
@@ -176,48 +189,36 @@ export function LeaveContent() {
             <CompactMobileLabel>{t('leave.request')}</CompactMobileLabel>
           </Button>
         }
+        collapseFiltersOnMobile
+        activeFilterCount={activeFilterCount}
+        onClearFilters={() => {
+          setStatus('all');
+          setOwnerUid('all');
+          setDateRange(createDefaultListDateRange());
+        }}
         filters={
-          <div className="flex flex-wrap gap-2">
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="w-[180px] gap-2">
-                {status === 'all'
-                  ? <CircleDot className="size-4 text-muted-foreground" aria-hidden />
-                  : filterGlyphNode(status, 'leave')}
-                <SelectValue placeholder={t('actions.allStatuses')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  <CircleDot className="size-4 text-muted-foreground" aria-hidden />
-                  {t('actions.allStatuses')}
-                </SelectItem>
-                {STATUSES.map((item) => (
-                  <SelectItem key={item} value={item}>
-                    {filterGlyphNode(item, 'leave')}
-                    {leaveStatusLabel(item)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <>
+            <SearchableOptionListPicker
+              selectedValue={status}
+              onValueChange={setStatus}
+              options={statusOptions}
+              placeholderLabelWhenAll={t('actions.allStatuses')}
+              triggerIcon={<CircleDot className="text-muted-foreground" aria-hidden />}
+              triggerClassName="md:w-[180px]"
+            />
             {!ownOnly ? (
-              <Select value={ownerUid} onValueChange={setOwnerUid}>
-                <SelectTrigger className="w-[200px]">
-                  <UserRound className="size-4 text-muted-foreground" aria-hidden />
-                  <SelectValue placeholder={t('leave.allPeople')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">
-                    <UserRound className="size-4" aria-hidden />{t('leave.allPeople')}</SelectItem>
-                  {(usersQuery.data ?? []).map((user) => (
-                    <SelectItem key={user.uid} value={String(user.uid)}>
-                      {[user.name, user.surname].filter(Boolean).join(' ') || user.email || String(user.uid)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SearchableUserPicker
+                users={usersQuery.data ?? []}
+                branches={[]}
+                showBranchSubtitle={false}
+                selectedUid={ownerUid}
+                onUidChange={setOwnerUid}
+                allOptionLabel={t('leave.allPeople')}
+                triggerClassName="md:w-[200px]"
+              />
             ) : null}
-            <DatePickerField value={startDate} onChange={(next) => setStartDate(next ?? '')} className="w-[180px]" aria-label={t('leave.fromDate')} />
-            <DatePickerField value={endDate} onChange={(next) => setEndDate(next ?? '')} className="w-[180px]" aria-label={t('leave.toDate')} />
-          </div>
+            <ListDateRangeFilter value={dateRange} onChange={setDateRange} />
+          </>
         }
         isLoading={!ready || listQuery.isLoading}
         isError={listQuery.isError}
