@@ -285,10 +285,11 @@
     "deliveryFailed": "Não foi possível enviar o relatório",
     "pdfFailed": "Não foi possível gerar o PDF",
     "suggestions": {
-      "salesPace": "Como está o ritmo de vendas este mês?",
-      "topReps": "Top 5 vendedores por receita este mês",
       "myTravel": "Resuma as minhas deslocações desta semana",
-      "leads": "Que leads continuam por trabalhar este mês?"
-    }
+      "salesTrends": "Show me Sales trends and top reps this month",
+      "targets": "Show me the Performance (Targets) table this month",
+      "storeYtd": "Show me Store year-to-date sales by branch"
+    },
+    "refusedNotice": "Safety notice"
   }
 }

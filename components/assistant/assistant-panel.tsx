@@ -25,11 +25,12 @@ import { AssistantAnswer } from './assistant-answer';
 import { AssistantMark } from './assistant-mark';
 
 const MAX_MESSAGE_CHARS = 2_000;
+// Dashboard report suggestions naming Sales trends, Performance (Targets), Store YTD, and Travel.
 const SUGGESTION_KEYS = [
-  'assistant.suggestions.salesPace',
-  'assistant.suggestions.topReps',
+  'assistant.suggestions.salesTrends',
+  'assistant.suggestions.targets',
+  'assistant.suggestions.storeYtd',
   'assistant.suggestions.myTravel',
-  'assistant.suggestions.leads',
 ] as const;
 
 function MessageRow({ message }: { message: AssistantMessage }) {

@@ -1,6 +1,8 @@
 'use client';
 
 import { memo } from 'react';
+import { ShieldAlertIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { AssistantChatResponse, AssistantTable } from '@/api/types/assistant';
 import { AssistantMarkdown } from './assistant-markdown';
@@ -46,15 +48,33 @@ function AnswerTable({ table }: { table: AssistantTable }) {
   );
 }
 
-/** One assistant reply: markdown, optional chart and tables, and delivery actions. */
+/** One assistant reply: refusal callout when refused, or markdown, chart, tables and delivery actions. */
 export const AssistantAnswer = memo(function AssistantAnswer({ answer }: { answer: AssistantChatResponse }) {
+  const { t } = useTranslation('common');
+
+  if (answer.refused) {
+    return (
+      <div
+        role="status"
+        className="flex w-full min-w-0 flex-col gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3"
+      >
+        <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
+          <ShieldAlertIcon className="size-4 shrink-0" aria-hidden />
+          <span className="text-xs font-semibold uppercase tracking-wide">{t('assistant.refusedNotice')}</span>
+        </div>
+        <p className="text-sm font-semibold">{answer.title}</p>
+        <AssistantMarkdown markdown={answer.markdown} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
       <p className="text-sm font-semibold">{answer.title}</p>
       <AssistantMarkdown markdown={answer.markdown} />
       {answer.chart && answer.chart.points.length > 0 ? <AssistantChart chart={answer.chart} /> : null}
       {answer.tables.map((table, index) => (
-        <AnswerTable key={`${table.title}-${index}`} table={table} />
+        <AnswerTable key={table.title + '-' + index} table={table} />
       ))}
       <AssistantAnswerActions reportDraftId={answer.reportDraftId} />
     </div>

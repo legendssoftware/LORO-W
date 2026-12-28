@@ -30,6 +30,8 @@ export type TravelAnalysisDailyRow = {
   commuteDeductedKm: number;
   travelMin: number;
   stopMin: number;
+  /** True when a closed day had no stored or derivable travel/stop minutes. */
+  minutesMissing?: boolean;
   startPlace: string;
   endPlace: string;
   country: string;

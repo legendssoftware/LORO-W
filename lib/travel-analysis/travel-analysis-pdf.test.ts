@@ -142,4 +142,45 @@ describe('downloadTravelAnalysisPdf', () => {
     expect(blob).toBeInstanceOf(Blob);
     expect(blob.size).toBeGreaterThan(500);
   });
+
+  it('never leaves the "Fuel usage" heading orphaned at the bottom of a page', async () => {
+    const base = samplePayload();
+    // Sweep several visit/client counts so "Stops and driving patterns" lands at different vertical positions
+    // near the bottom of a page (including the layout where "Fuel usage" previously orphaned).
+    for (const extraVisits of [12, 22, 32, 42]) {
+      vi.mocked(downloadBlob).mockReset();
+      const visits = Array.from({ length: extraVisits }, (_, idx) => ({
+        date: `2026-12-${String((idx % 20) + 1).padStart(2, '0')}`,
+        time: '10:00',
+        client: `Client ${idx + 1}`,
+        siteName: `Site ${idx + 1}`,
+        place: `${idx + 1} Main Rd, Sandton, Gauteng`,
+        method: 'Physical',
+        minutes: 20,
+        lat: '-26.1',
+        lng: '28.05',
+      }));
+      const daily = Array.from({ length: 12 }, (_, idx) => ({
+        ...base.daily[0]!,
+        date: `2026-12-${String(idx + 1).padStart(2, '0')}`,
+      }));
+      downloadTravelAnalysisPdf(
+        buildTravelAnalysisDocument(
+          { ...base, daily, visits, visitCount: visits.length },
+          'Muhammad Essop',
+        ),
+      );
+      const [blob] = vi.mocked(downloadBlob).mock.calls[0]!;
+      const pdfText = Buffer.from(await blob.arrayBuffer()).toString('latin1');
+      // Each PDF page content stream sits between "stream\n" and "\nendstream".
+      const streams = [...pdfText.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)].map(
+        (m) => m[1] ?? '',
+      );
+      const fuelHeadingStreams = streams.filter((s) => s.includes('(Fuel usage)'));
+      expect(fuelHeadingStreams.length).toBeGreaterThan(0);
+      // The page containing the "Fuel usage" heading must also contain its intro paragraph and table header.
+      expect(fuelHeadingStreams[0]).toContain('Estimated from billable km');
+      expect(fuelHeadingStreams[0]).toContain('(Estimated R)');
+    }
+  }, 30_000);
 });
