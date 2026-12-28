@@ -102,8 +102,16 @@ function ensureSpace(ctx: PdfCursor, neededMm: number): void {
   ctx.y += 7;
 }
 
-function addSectionTitle(ctx: PdfCursor, title: string): void {
-  ensureSpace(ctx, 12);
+/** Measure wrapped paragraph height in mm so a section title can reserve space for its lead-in. */
+function measureParagraphHeightMm(ctx: PdfCursor, text: string): number {
+  ctx.doc.setFont('helvetica', 'normal');
+  ctx.doc.setFontSize(9);
+  const lines = ctx.doc.splitTextToSize(text, CONTENT_W) as string[];
+  return lines.length * 4.4 + 3;
+}
+
+function addSectionTitle(ctx: PdfCursor, title: string, minFollowingMm = 0): void {
+  ensureSpace(ctx, 12 + minFollowingMm);
   ctx.doc.setFont('helvetica', 'bold');
   ctx.doc.setFontSize(12);
   ctx.doc.setTextColor(...COLOR_TEXT);
@@ -487,13 +495,17 @@ function addDrivingPatterns(ctx: PdfCursor, document: TravelAnalysisDocument): v
 }
 
 function addFuelUsage(ctx: PdfCursor, document: TravelAnalysisDocument): void {
-  addSectionTitle(ctx, 'Fuel usage');
-  addParagraph(
-    ctx,
-    `Estimated from billable km, vehicle km/L, and GlobalPetrolPrices ${document.vehicleBasis.fuelGrade}. Totals: ${formatLitres(document.fuelTotals.litres)} · ${formatZar(document.fuelTotals.zar)} across ${document.fuelTotals.daysWithFuel} priced day${document.fuelTotals.daysWithFuel === 1 ? '' : 's'}.`,
-  );
+  const introText = `Estimated from billable km, vehicle km/L, and GlobalPetrolPrices ${document.vehicleBasis.fuelGrade}. Totals: ${formatLitres(document.fuelTotals.litres)} · ${formatZar(document.fuelTotals.zar)} across ${document.fuelTotals.daysWithFuel} priced day${document.fuelTotals.daysWithFuel === 1 ? '' : 's'}.`;
+  const emptyText = 'No daily fuel rows in this range.';
+  // Reserve the title plus the intro paragraph and table header/first row (22 mm)
+  // so "Fuel usage" is never left orphaned at the bottom of a page.
+  const followingMm =
+    measureParagraphHeightMm(ctx, introText) +
+    (document.fuelDays.length === 0 ? measureParagraphHeightMm(ctx, emptyText) : 22);
+  addSectionTitle(ctx, 'Fuel usage', followingMm);
+  addParagraph(ctx, introText);
   if (document.fuelDays.length === 0) {
-    addParagraph(ctx, 'No daily fuel rows in this range.');
+    addParagraph(ctx, emptyText);
     return;
   }
   ctx.continuationTitle = 'Fuel usage (continued)';

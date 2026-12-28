@@ -17,6 +17,8 @@ const PLUS_CODE = /[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}/i;
 const NUMERIC_ONLY = /^\d+[a-z]?$/i;
 
 const EM_DASH = '—';
+const UNNAMED_CHECKIN_LABEL = 'Unnamed check-in';
+const REMOTE_VISIT_METHODS = new Set(['telephone', 'whatsapp']);
 
 /**
  * Parse a workbook fuel cell (`'-'`, numeric string, or formatted `R 23.45/L`) for totals.
@@ -307,24 +309,83 @@ function mostCommonArea(visits: VisitDraft[]): string {
 }
 
 /**
- * One row per client and recorded site. Km from home is straight-line distance
- * from the most common daily start place.
+ * Conservative grouping key for the Clients table: trim, strip leading [CODE]
+ * prefixes, case-fold, and collapse punctuation. Does not fuzzy-merge spelling
+ * variants (e.g. Labbyk vs Labbayk) because the visit payload has no client id.
+ */
+export function normalizeClientKey(value: string | null | undefined): string {
+  const trimmed = value?.trim() ?? '';
+  if (trimmed === '' || trimmed === '-' || trimmed === EM_DASH) return '';
+  const withoutCode = trimmed.replace(/^(?:\[[^\]]+\]\s*)+/, '').trim();
+  return withoutCode
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isRemoteVisitMethod(method: string): boolean {
+  return REMOTE_VISIT_METHODS.has(method.trim().toLowerCase());
+}
+
+/** Pick the most frequent non-blank label in a merged group, preferring labels without a leading [CODE]. */
+function pickDisplayLabel(values: string[], fallback: string): string {
+  const counts = new Map<string, number>();
+  for (const raw of values) {
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed === '-' || trimmed === EM_DASH) continue;
+    counts.set(trimmed, (counts.get(trimmed) ?? 0) + 1);
+  }
+  let best = fallback;
+  let bestCount = 0;
+  for (const [label, count] of counts) {
+    const bestHasCode = /^\[[^\]]+\]/.test(best);
+    const labelHasCode = /^\[[^\]]+\]/.test(label);
+    if (
+      count > bestCount ||
+      (count === bestCount && bestHasCode && !labelHasCode) ||
+      (count === bestCount && bestHasCode === labelHasCode && label.localeCompare(best) < 0)
+    ) {
+      best = label;
+      bestCount = count;
+    }
+  }
+  return best;
+}
+
+/**
+ * One row per normalised client and recorded site. Remote check-ins (Telephone,
+ * WhatsApp) use the client's physical-visit area when available, otherwise "Remote",
+ * so the rep's own GPS address is not shown as the client's area. Unnamed visits
+ * group into a single "Unnamed check-in" row.
  */
 function clientRows(visits: VisitDraft[], home: { lat: number; lng: number } | null): TravelAnalysisClientRow[] {
   const groups = new Map<string, VisitDraft[]>();
   for (const visit of visits) {
-    const key = `${visit.client}\u0000${visit.siteName}`;
+    const clientKey = normalizeClientKey(visit.client);
+    const siteKey = normalizeClientKey(visit.siteName);
+    // Keep unnamed visits in one row; merge site into client when site is blank or repeats client.
+    const key =
+      clientKey === '' && siteKey === ''
+        ? ''
+        : siteKey === '' || siteKey === clientKey
+          ? clientKey
+          : `${clientKey}\u0000${siteKey}`;
     const list = groups.get(key) ?? [];
     list.push(visit);
     groups.set(key, list);
   }
   return [...groups.values()]
     .map((group) => {
-      const first = group[0];
+      const isUnnamed = group.every(
+        (visit) => normalizeClientKey(visit.client) === '' && normalizeClientKey(visit.siteName) === '',
+      );
       const minutes = group.reduce((sum, visit) => sum + visit.minutes, 0);
+      const physicalVisits = group.filter((visit) => !isRemoteVisitMethod(visit.method));
       const latitudes: number[] = [];
       const longitudes: number[] = [];
-      for (const visit of group) {
+      // Only physical visits carry a client-site coordinate; remote check-ins carry the rep's GPS.
+      for (const visit of physicalVisits) {
         const coords = finitePair(visit.lat, visit.lng);
         if (!coords) continue;
         latitudes.push(coords.lat);
@@ -335,9 +396,13 @@ function clientRows(visits: VisitDraft[], home: { lat: number; lng: number } | n
       const km =
         home && lat != null && lng != null ? round1(haversineKm(home.lat, home.lng, lat, lng)) : null;
       return {
-        client: first?.client ?? EM_DASH,
-        siteName: first?.siteName ?? EM_DASH,
-        area: mostCommonArea(group),
+        client: isUnnamed
+          ? UNNAMED_CHECKIN_LABEL
+          : pickDisplayLabel(group.map((visit) => visit.client), EM_DASH),
+        siteName: isUnnamed
+          ? EM_DASH
+          : pickDisplayLabel(group.map((visit) => visit.siteName), EM_DASH),
+        area: physicalVisits.length > 0 ? mostCommonArea(physicalVisits) : 'Remote',
         visits: group.length,
         timeLabel: formatHoursMinutes(minutes),
         whatsApp: group.filter((visit) => visit.method === 'WhatsApp').length,
@@ -448,8 +513,9 @@ export function buildTravelAnalysisDocument(
       date: row.date,
       recordedKm: row.recordedDistanceKm,
       billableKm: row.distanceKm,
-      travelLabel: formatHoursMinutes(row.travelMin),
-      stopLabel: formatHoursMinutes(row.stopMin),
+      // Show a dash only when the server flagged a closed day's minutes as missing; keep real 0m values.
+      travelLabel: row.minutesMissing ? EM_DASH : formatHoursMinutes(row.travelMin),
+      stopLabel: row.minutesMissing ? EM_DASH : formatHoursMinutes(row.stopMin),
       visitCount: visitsByDate.get(row.date) ?? 0,
       start: displayPlace(row.startPlace),
       end: displayPlace(row.endPlace),
