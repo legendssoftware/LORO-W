@@ -35,6 +35,8 @@ export type AssistantChatResponse = {
   chart: AssistantChart | null;
   sources: string[];
   generatedAtIso: string;
+  /** True when the question or candidate reply was refused by the safety rules. */
+  refused?: boolean;
 };
 
 export type AssistantDeliveryChannel = 'email' | 'whatsapp';
