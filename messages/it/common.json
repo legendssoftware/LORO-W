@@ -285,10 +285,7 @@
     "deliveryFailed": "Impossibile inviare il report",
     "pdfFailed": "Impossibile generare il PDF",
     "suggestions": {
-      "salesPace": "Come va il ritmo delle vendite questo mese?",
-      "topReps": "I 5 migliori venditori per fatturato questo mese",
       "myTravel": "Riassumi i miei spostamenti di questa settimana",
-      "leads": "Quali lead non sono ancora stati lavorati questo mese?",
       "salesTrends": "Show me Sales trends and top reps this month",
       "targets": "Show me the Performance (Targets) table this month",
       "storeYtd": "Show me Store year-to-date sales by branch"
