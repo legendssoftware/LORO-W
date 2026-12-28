@@ -4,6 +4,7 @@ import {
   buildTravelAnalysisFilename,
   clusterCommonAreas,
   formatHoursMinutes,
+  normalizeClientKey,
   normalizeStopArea,
   parseFuelNumber,
 } from '@/lib/travel-analysis/build-travel-analysis-document';
@@ -351,5 +352,225 @@ describe('buildTravelAnalysisFilename', () => {
     expect(buildTravelAnalysisFilename('2026-09-01', '2026-09-16')).toBe(
       'travel-analysis-2026-09-01-to-2026-09-16.pdf',
     );
+  });
+});
+
+describe('travel analysis PDF fixes (missing minutes dash & Clients table)', () => {
+  it('shows a dash only when minutesMissing is true and keeps real 0m values as 0m', () => {
+    const base = samplePayload();
+    const document = buildTravelAnalysisDocument(
+      samplePayload({
+        daily: [
+          {
+            ...base.daily[0]!,
+            date: '2026-12-01',
+            recordedDistanceKm: 0,
+            commuteDeductedKm: 0,
+            distanceKm: 0,
+            travelMin: 0,
+            stopMin: 0,
+            minutesMissing: true,
+          },
+          {
+            ...base.daily[0]!,
+            date: '2026-12-02',
+            travelMin: 30,
+            stopMin: 0,
+          },
+          {
+            ...base.daily[0]!,
+            date: '2026-12-03',
+            travelMin: 0,
+            stopMin: 25,
+          },
+        ],
+      }),
+      'Fallback',
+    );
+
+    expect(document.days[0]).toMatchObject({ date: '2026-12-01', travelLabel: '—', stopLabel: '—' });
+    expect(document.days[1]).toMatchObject({ date: '2026-12-02', travelLabel: '30m', stopLabel: '0m' });
+    expect(document.days[2]).toMatchObject({ date: '2026-12-03', travelLabel: '0m', stopLabel: '25m' });
+  });
+
+  it('normalises trim, case, leading [CODE], and punctuation without fuzzy-merging spelling variants', () => {
+    expect(normalizeClientKey('  [LAB02] LABBAYK T/A. ')).toBe('labbayk t a');
+    expect(normalizeClientKey('LABBAYK T/A')).toBe('labbayk t a');
+    expect(normalizeClientKey('Labbyk')).toBe('labbyk');
+
+    const document = buildTravelAnalysisDocument(
+      samplePayload({
+        visits: [
+          {
+            date: '2026-12-05',
+            time: '09:00',
+            client: '[LAB02] LABBAYK T/A',
+            siteName: 'LABBAYK T/A',
+            place: '10 Main St, Denver, Gauteng',
+            method: 'Physical',
+            minutes: 20,
+            lat: '-26.2',
+            lng: '28.1',
+          },
+          {
+            date: '2026-12-06',
+            time: '10:00',
+            client: '  Labbayk T/A. ',
+            siteName: '-',
+            place: '10 Main St, Denver, Gauteng',
+            method: 'Physical',
+            minutes: 15,
+            lat: '-26.2',
+            lng: '28.1',
+          },
+          {
+            date: '2026-12-07',
+            time: '11:00',
+            client: 'Labbyk',
+            siteName: '-',
+            place: '10 Main St, Denver, Gauteng',
+            method: 'Physical',
+            minutes: 10,
+            lat: '-26.2',
+            lng: '28.1',
+          },
+          {
+            date: '2026-12-08',
+            time: '12:00',
+            client: 'Easybuild laudium',
+            siteName: '-',
+            place: '5 First Ave, Laudium, Gauteng',
+            method: 'Physical',
+            minutes: 10,
+            lat: '-25.78',
+            lng: '28.1',
+          },
+          {
+            date: '2026-12-09',
+            time: '12:30',
+            client: 'Easibiild',
+            siteName: '-',
+            place: '5 First Ave, Laudium, Gauteng',
+            method: 'Physical',
+            minutes: 10,
+            lat: '-25.78',
+            lng: '28.1',
+          },
+        ],
+      }),
+      'Fallback',
+    );
+
+    const labbayk = document.clients.find((c) => normalizeClientKey(c.client) === 'labbayk t a');
+    const labbyk = document.clients.find((c) => c.client === 'Labbyk');
+    const easybuild = document.clients.find((c) => c.client === 'Easybuild laudium');
+    const easibiild = document.clients.find((c) => c.client === 'Easibiild');
+
+    expect(labbayk?.visits).toBe(2);
+    expect(labbyk?.visits).toBe(1);
+    expect(easybuild?.visits).toBe(1);
+    expect(easibiild?.visits).toBe(1);
+  });
+
+  it('uses physical-visit area for mixed remote/physical clients, "Remote" for remote-only clients, and "Unnamed check-in" for blank names', () => {
+    const base = samplePayload();
+    const document = buildTravelAnalysisDocument(
+      samplePayload({
+        daily: [
+          {
+            ...base.daily[0]!,
+            startPlace: '21 Myrtle Ave, Thornhill Estate',
+          },
+        ],
+        stops: [
+          stop({
+            place: '21 Myrtle Ave, Thornhill Estate',
+            lat: '-26.1',
+            lng: '28.15',
+            dwellMin: 20,
+          }),
+        ],
+        visits: [
+          {
+            date: '2026-12-10',
+            time: '08:00',
+            client: 'WhatsApp Only Co',
+            siteName: '-',
+            place: '21 Myrtle Ave, Thornhill Estate, Gauteng',
+            method: 'WhatsApp',
+            minutes: 10,
+            lat: '-26.1',
+            lng: '28.15',
+          },
+          {
+            date: '2026-12-10',
+            time: '09:00',
+            client: 'Mixed Client',
+            siteName: '-',
+            place: '21 Myrtle Ave, Thornhill Estate, Gauteng',
+            method: 'WhatsApp',
+            minutes: 5,
+            lat: '-26.1',
+            lng: '28.15',
+          },
+          {
+            date: '2026-12-10',
+            time: '09:30',
+            client: 'Mixed Client',
+            siteName: '-',
+            place: '21 Myrtle Ave, Thornhill Estate, Gauteng',
+            method: 'Telephone',
+            minutes: 5,
+            lat: '-26.1',
+            lng: '28.15',
+          },
+          {
+            date: '2026-12-10',
+            time: '11:00',
+            client: 'Mixed Client',
+            siteName: '-',
+            place: '44 Industrial Rd, Centurion, Gauteng',
+            method: 'Physical',
+            minutes: 30,
+            lat: '-25.86',
+            lng: '28.19',
+          },
+          {
+            date: '2026-12-11',
+            time: '13:00',
+            client: '',
+            siteName: '-',
+            place: '12 Oak St, Midrand, Gauteng',
+            method: 'Physical',
+            minutes: 15,
+            lat: '-25.99',
+            lng: '28.12',
+          },
+          {
+            date: '2026-12-11',
+            time: '14:00',
+            client: '-',
+            siteName: '',
+            place: '12 Oak St, Midrand, Gauteng',
+            method: 'Physical',
+            minutes: 10,
+            lat: '-25.99',
+            lng: '28.12',
+          },
+        ],
+      }),
+      'Fallback',
+    );
+
+    const waOnly = document.clients.find((c) => c.client === 'WhatsApp Only Co');
+    expect(waOnly).toMatchObject({ area: 'Remote', visits: 1, whatsApp: 1, kmFromHome: null });
+
+    const mixed = document.clients.find((c) => c.client === 'Mixed Client');
+    expect(mixed).toMatchObject({ area: '44 Industrial Rd, Centurion', visits: 3, whatsApp: 1 });
+    expect(mixed?.kmFromHome).not.toBeNull();
+    expect(mixed!.kmFromHome!).toBeGreaterThan(20);
+
+    const unnamed = document.clients.find((c) => c.client === 'Unnamed check-in');
+    expect(unnamed).toMatchObject({ siteName: '—', visits: 2, timeLabel: '25m' });
   });
 });
