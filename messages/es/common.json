@@ -288,7 +288,11 @@
       "salesPace": "¿Cómo va el ritmo de ventas este mes?",
       "topReps": "Los 5 mejores vendedores por ingresos este mes",
       "myTravel": "Resume mis viajes de esta semana",
-      "leads": "¿Qué leads siguen sin atender este mes?"
-    }
+      "leads": "¿Qué leads siguen sin atender este mes?",
+      "salesTrends": "Show me Sales trends and top reps this month",
+      "targets": "Show me the Performance (Targets) table this month",
+      "storeYtd": "Show me Store year-to-date sales by branch"
+    },
+    "refusedNotice": "Safety notice"
   }
 }

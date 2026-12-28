@@ -288,7 +288,11 @@
       "salesPace": "Où en est notre rythme de ventes ce mois-ci ?",
       "topReps": "Top 5 des commerciaux par chiffre d’affaires ce mois-ci",
       "myTravel": "Résume mes déplacements de la semaine",
-      "leads": "Quels prospects ne sont pas traités ce mois-ci ?"
-    }
+      "leads": "Quels prospects ne sont pas traités ce mois-ci ?",
+      "salesTrends": "Show me Sales trends and top reps this month",
+      "targets": "Show me the Performance (Targets) table this month",
+      "storeYtd": "Show me Store year-to-date sales by branch"
+    },
+    "refusedNotice": "Safety notice"
   }
 }
