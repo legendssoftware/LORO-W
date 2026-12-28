@@ -30,6 +30,8 @@ import { Loader2Icon, ChevronLeftIcon, ChevronDownIcon, MapPinIcon } from '@/lib
 import { CalendarDays } from 'lucide-react';
 import { CallTargetSplitDialog } from '@/components/staff/call-target-split-dialog';
 import { FuelAllowanceReadout } from './fuel-allowance-readout';
+// Asset transfers involving this user, shown on their profile (feat/asset-transfer).
+import { UserAssetTransfers } from '@/app/assets/components/user-asset-transfers';
 import {
   Check,
   CheckCircle,
@@ -1855,6 +1857,8 @@ export default function UserSettingsPage() {
                             form.getValues('branchUid')
                         )}
                       />
+                      {/* Transfer history for this user (profile) */}
+                      <UserAssetTransfers userUid={user.uid} />
                       {user.clerkUserId ? (
                         <div className="mt-4">
                           <PolicyAgreementForm clerkUserId={user.clerkUserId} />

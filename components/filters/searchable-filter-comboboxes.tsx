@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronsUpDown, User } from 'lucide-react';
+import { Building2, Check, ChevronsUpDown, User } from 'lucide-react';
 import type { UserListItem } from '@/api/endpoints/user';
 import type { BranchListItem } from '@/api/types/branch';
 import { getBranchDisplayLabel } from '@/api/hooks';
@@ -105,7 +105,17 @@ export interface SearchableBranchPickerProps {
   emptySelectionLabel?: string;
   /** When true, list branches under province / region headings. */
   groupByProvince?: boolean;
+  /** Below `md`, show only the flag / branch icon in a square trigger. */
+  compactTriggerOnMobile?: boolean;
 }
+
+/**
+ * Square icon-only trigger below `md`; labelled trigger from `md` up.
+ * `max-md:` variants win over caller widths (e.g. `w-44`, `min-w-[160px]`) without touching desktop sizing.
+ */
+export const compactTriggerClass =
+  'max-md:h-9 max-md:w-9 max-md:min-w-0 max-md:max-w-9 max-md:shrink-0 max-md:justify-center max-md:px-0';
+const compactActiveRingClass = 'ring-2 ring-violet-500/40';
 
 function BranchPickerItems({
   branches,
@@ -153,6 +163,7 @@ export function SearchableBranchPicker({
   withAllOption = true,
   emptySelectionLabel,
   groupByProvince = false,
+  compactTriggerOnMobile = false,
 }: SearchableBranchPickerProps) {
   const { t } = useTranslation('screens');
   const [open, setOpen] = React.useState(false);
@@ -183,17 +194,37 @@ export function SearchableBranchPicker({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-label={triggerLabel}
+          title={triggerLabel}
           className={cn(
             reportsFilterSelectTriggerClass,
             'justify-between font-normal',
-            triggerClassName
+            triggerClassName,
+            compactTriggerOnMobile && compactTriggerClass,
+            compactTriggerOnMobile && selectedBranch && compactActiveRingClass
           )}
         >
-          <span className="flex min-w-0 flex-1 items-center gap-2">
-            {selectedBranch ? <BranchFlag branch={selectedBranch} /> : null}
-            <span className="truncate">{triggerLabel}</span>
+          <span
+            className={cn(
+              'flex min-w-0 items-center gap-2',
+              compactTriggerOnMobile ? 'justify-center md:flex-1 md:justify-start' : 'flex-1'
+            )}
+          >
+            {selectedBranch ? (
+              <BranchFlag branch={selectedBranch} />
+            ) : compactTriggerOnMobile ? (
+              <Building2 className="size-4 shrink-0 text-muted-foreground md:hidden" aria-hidden />
+            ) : null}
+            <span className={cn('truncate', compactTriggerOnMobile && 'hidden md:inline')}>
+              {triggerLabel}
+            </span>
           </span>
-          <ChevronsUpDown className="ml-1 size-4 shrink-0 opacity-50" />
+          <ChevronsUpDown
+            className={cn(
+              'ml-1 size-4 shrink-0 opacity-50',
+              compactTriggerOnMobile && 'hidden md:block'
+            )}
+          />
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -295,6 +326,8 @@ export interface SearchableUserPickerProps {
   onSearchQueryChange?: (query: string) => void;
   /** Shown while a parent is fetching server search results. */
   isSearchLoading?: boolean;
+  /** Below `md`, show only the avatar / person icon in a square trigger. */
+  compactTriggerOnMobile?: boolean;
 }
 
 export function SearchableUserPicker({
@@ -310,6 +343,7 @@ export function SearchableUserPicker({
   searchQuery: searchQueryProp,
   onSearchQueryChange,
   isSearchLoading = false,
+  compactTriggerOnMobile = false,
 }: SearchableUserPickerProps) {
   const { t } = useTranslation('screens');
   const [open, setOpen] = React.useState(false);
@@ -368,13 +402,22 @@ export function SearchableUserPicker({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-label={userTriggerLabel}
+          title={userTriggerLabel}
           className={cn(
             reportsFilterSelectTriggerClass,
             'justify-between font-normal',
-            triggerClassName
+            triggerClassName,
+            compactTriggerOnMobile && compactTriggerClass,
+            compactTriggerOnMobile && selectedUserForTrigger && compactActiveRingClass
           )}
         >
-          <span className="flex min-w-0 flex-1 items-center gap-2">
+          <span
+            className={cn(
+              'flex min-w-0 items-center gap-2',
+              compactTriggerOnMobile ? 'justify-center md:flex-1 md:justify-start' : 'flex-1'
+            )}
+          >
             {selectedUserForTrigger ? (
               <>
                 <Avatar className="h-6 w-6 shrink-0">
@@ -392,16 +435,25 @@ export function SearchableUserPicker({
                       : '—'}
                   </AvatarFallback>
                 </Avatar>
-                <span className="truncate">{userTriggerLabel}</span>
+                <span className={cn('truncate', compactTriggerOnMobile && 'max-md:hidden')}>
+                  {userTriggerLabel}
+                </span>
               </>
             ) : (
               <>
                 <User className="size-4 shrink-0 text-muted-foreground" />
-                <span className="truncate">{userTriggerLabel}</span>
+                <span className={cn('truncate', compactTriggerOnMobile && 'max-md:hidden')}>
+                  {userTriggerLabel}
+                </span>
               </>
             )}
           </span>
-          <ChevronsUpDown className="ml-1 size-4 shrink-0 opacity-50" />
+          <ChevronsUpDown
+            className={cn(
+              'ml-1 size-4 shrink-0 opacity-50',
+              compactTriggerOnMobile && 'max-md:hidden'
+            )}
+          />
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -608,12 +660,11 @@ export function SearchableOptionListPicker({
           className={cn(
             reportsFilterSelectTriggerClass,
             'min-w-0 max-w-full overflow-hidden justify-between font-normal gap-2',
-            compactTriggerOnMobile &&
-              'h-9 w-9 shrink-0 justify-center px-0 sm:w-9 md:h-9 md:justify-between md:px-3',
+            triggerClassName,
+            compactTriggerOnMobile && compactTriggerClass,
             compactTriggerOnMobile &&
               selectedValue !== allOptionValue &&
-              'ring-2 ring-violet-500/40',
-            triggerClassName
+              compactActiveRingClass
           )}
         >
           <span

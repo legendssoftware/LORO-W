@@ -254,5 +254,41 @@
       "contract": "Contrat",
       "temporary": "Temporaire"
     }
+  },
+  "assistant": {
+    "title": "Assistant LORO",
+    "subtitle": "Posez vos questions sur les ventes, objectifs, prospects, appels, tâches et trajets. Recevez le rapport par e-mail, WhatsApp ou imprimez-le.",
+    "open": "Ouvrir l'Assistant LORO",
+    "newChat": "Nouvelle discussion",
+    "greeting": {
+      "morning": "Bonjour, {{name}}",
+      "afternoon": "Bon après-midi, {{name}}",
+      "evening": "Bonsoir, {{name}}",
+      "morningPlain": "Bonjour",
+      "afternoonPlain": "Bon après-midi",
+      "eveningPlain": "Bonsoir"
+    },
+    "intro": "Je peux vous aider sur les ventes, objectifs, prospects, appels, tâches et trajets. Posez une question et je prépare un rapport à envoyer par e-mail, WhatsApp ou à imprimer.",
+    "placeholder": "Posez une question sur vos données ou demandez un rapport…",
+    "send": "Envoyer",
+    "thinking": "Récupération et analyse de vos données…",
+    "transcriptLabel": "Conversation avec l'assistant",
+    "chatFailed": "L'assistant n'a pas pu répondre. Veuillez réessayer.",
+    "actionsLabel": "Actions du rapport",
+    "emailMe": "M'envoyer par e-mail",
+    "whatsappMe": "M'envoyer par WhatsApp",
+    "printPdf": "Télécharger / Imprimer le PDF",
+    "sending": "Envoi…",
+    "preparingPdf": "Préparation du PDF…",
+    "sentEmail": "Rapport envoyé à votre e-mail",
+    "sentWhatsapp": "Rapport envoyé sur votre WhatsApp",
+    "deliveryFailed": "Le rapport n'a pas pu être envoyé",
+    "pdfFailed": "Le PDF n'a pas pu être généré",
+    "suggestions": {
+      "salesPace": "Où en est notre rythme de ventes ce mois-ci ?",
+      "topReps": "Top 5 des commerciaux par chiffre d’affaires ce mois-ci",
+      "myTravel": "Résume mes déplacements de la semaine",
+      "leads": "Quels prospects ne sont pas traités ce mois-ci ?"
+    }
   }
 }

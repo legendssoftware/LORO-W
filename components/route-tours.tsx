@@ -32,9 +32,6 @@ const SettingsTour = dynamic(() =>
 const CallsTour = dynamic(() =>
   import('@/components/calls-tour').then((mod) => mod.CallsTour),
 );
-const ReportsTour = dynamic(() =>
-  import('@/components/reports-tour').then((mod) => mod.ReportsTour),
-);
 const WellbeingTour = dynamic(() =>
   import('@/components/wellbeing-tour').then((mod) => mod.WellbeingTour),
 );
@@ -64,7 +61,6 @@ const TOURS_BY_PATH: Record<string, ComponentType> = {
   '/planning': PlanningTour,
   '/settings': SettingsTour,
   '/calls': CallsTour,
-  '/reports': ReportsTour,
   '/wellbeing': WellbeingTour,
   '/visualiser': VisualiserTour,
   '/performance': PerformanceTour,

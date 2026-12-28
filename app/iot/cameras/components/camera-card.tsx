@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ListThumbnail } from '@/components/standard-list';
 import type { ViewCameraRow } from '@/api/types/view';
 import type { ViewBranchDisplay } from '@/lib/view-branch-display';
 import { cn } from '@/lib/utils';
@@ -16,6 +17,50 @@ function cameraTitle(cam: ViewCameraRow): string {
     cam.viewName?.trim() ||
     cam.mac ||
     cam.viewCameraId
+  );
+}
+
+/** Compact list-view row: camera thumbnail, name, branch, online badge. */
+export function CameraListRow({
+  cam,
+  branchDisplay,
+}: {
+  cam: ViewCameraRow;
+  branchDisplay?: ViewBranchDisplay | null;
+}) {
+  const { t } = useTranslation('screens');
+  const online = Boolean(cam.online);
+  const branchLabel = branchDisplay?.label || cam.viewBranchId || '—';
+  return (
+    <Link
+      href={`/iot/cameras/${encodeURIComponent(cam.viewCameraId)}`}
+      className="flex min-w-0 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+    >
+      <ListThumbnail
+        alt={cameraTitle(cam)}
+        icon={Camera}
+        avatar
+        className="bg-violet-600 text-white"
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium text-foreground">{cameraTitle(cam)}</span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {branchDisplay?.flag ? `${branchDisplay.flag} ` : ''}
+          {branchLabel}
+        </span>
+      </span>
+      <Badge
+        variant="outline"
+        className={cn(
+          'shrink-0 text-[11px]',
+          online
+            ? 'border-green-500 text-green-700 dark:text-green-400'
+            : 'border-red-500 text-red-700 dark:text-red-400'
+        )}
+      >
+        {online ? t('pages.cameras.filters.online') : t('pages.cameras.filters.offline')}
+      </Badge>
+    </Link>
   );
 }
 

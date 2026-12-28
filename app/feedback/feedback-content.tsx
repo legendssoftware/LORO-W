@@ -6,27 +6,28 @@ import { CircleDot, MessageSquare, Search } from 'lucide-react';
 import { useSessionSync, useTokenReady } from '@/api/hooks';
 import { useFeedbackInbox, useFeedbackStats, useUpdateFeedbackMutation } from '@/api/hooks/use-feedback';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
+import { SearchableOptionListPicker } from '@/components/filters/searchable-filter-comboboxes';
 import {
+  ListThumbnail,
   ListViewToggle,
   StandardEntityCard,
   StandardEntityGrid,
   StandardListPagination,
+  useResponsiveViewMode,
   useStandardListPagination,
-  type StandardListViewMode,
 } from '@/components/standard-list';
 import { Button } from '@/components/ui/button';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canAccessFeedback } from '@/lib/access';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
-import { useIsMobile } from '@/hooks/use-mobile';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
 const chartConfig = { value: { label: 'Items', color: 'var(--chart-2)' } } satisfies ChartConfig;
 const PAGE_SIZE_KEY = 'loro:feedback-page-size';
+const FEEDBACK_STATUSES = ['NEW', 'IN_REVIEW', 'RESOLVED', 'CLOSED'] as const;
 
 export function FeedbackContent() {
   const { t } = useTranslation('screens');
@@ -35,9 +36,7 @@ export function FeedbackContent() {
   const ready = isTokenReady && !isLoading;
   const [status, setStatus] = useState('all');
   const [search, setSearch] = useState('');
-  const [viewMode, setViewMode] = useState<StandardListViewMode>('list');
-  const isMobile = useIsMobile();
-  const layoutMode: StandardListViewMode = isMobile ? 'grid' : viewMode;
+  const [layoutMode, setViewMode] = useResponsiveViewMode('feedback', 'list');
   const list = useFeedbackInbox(status === 'all' ? undefined : status, { enabled: ready });
   const stats = useFeedbackStats(backendUserData?.organisation?.ref ?? backendUserData?.uid, { enabled: ready });
   const update = useUpdateFeedbackMutation();
@@ -80,26 +79,22 @@ export function FeedbackContent() {
       title={t('pages.feedback.title')}
       description={t('pages.feedback.description')}
       filters={
-        <>
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="w-[180px]">
-              <CircleDot className="size-4 text-muted-foreground" aria-hidden />
-              <SelectValue placeholder={t('actions.allStatuses')} />
-            </SelectTrigger>
-            <SelectContent>
-              {(['all', 'NEW', 'IN_REVIEW', 'RESOLVED', 'CLOSED'] as const).map((item) => (
-                <SelectItem key={item} value={item}>
-                  <CircleDot className="size-4" aria-hidden />
-                  {item === 'all' ? t('actions.allStatuses') : t(`chrome.feedback.status.${item}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <ListViewToggle value={viewMode} onChange={setViewMode} />
-        </>
+        <SearchableOptionListPicker
+          selectedValue={status}
+          onValueChange={setStatus}
+          options={FEEDBACK_STATUSES.map((item) => ({
+            value: item,
+            label: t(`chrome.feedback.status.${item}`),
+          }))}
+          placeholderLabelWhenAll={t('actions.allStatuses')}
+          triggerIcon={<CircleDot className="text-muted-foreground" aria-hidden />}
+          triggerClassName="md:w-[180px]"
+          compactTriggerOnMobile
+        />
       }
+      toolbarLeading={<ListViewToggle value={layoutMode} onChange={setViewMode} />}
       search={
-        <div className="relative w-56">
+        <div className="relative w-full">
           <Search
             className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden
@@ -146,9 +141,14 @@ export function FeedbackContent() {
               return (
                 <TableRow key={id}>
                   <TableCell>
-                    <span className="flex items-center gap-2">
-                      <MessageSquare className="size-4 text-muted-foreground" aria-hidden />
-                      {row.title ?? row.comments ?? t('chrome.feedback.fallbackTitle')}
+                    <span className="flex items-center gap-3">
+                      <ListThumbnail
+                        alt={row.title ?? t('chrome.feedback.fallbackTitle')}
+                        icon={MessageSquare}
+                      />
+                      <span className="min-w-0 truncate">
+                        {row.title ?? row.comments ?? t('chrome.feedback.fallbackTitle')}
+                      </span>
                     </span>
                   </TableCell>
                   <TableCell>

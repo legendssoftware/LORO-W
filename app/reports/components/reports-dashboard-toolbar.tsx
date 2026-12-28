@@ -46,6 +46,7 @@ import {
 } from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
+import { ReportsActiveFilters } from './reports-active-filters';
 
 /** ERP country codes used by stores/products sales (ALL expands server-side). */
 export const REPORTS_OVERVIEW_ERP_COUNTRIES = [
@@ -355,6 +356,16 @@ export function ReportsDashboardToolbar(props: ReportsDashboardToolbarProps) {
 
   return (
     <div data-slot="reports-dashboard-toolbar">
+      <ReportsActiveFilters
+        className="mb-2"
+        startDate={props.startDate}
+        endDate={props.endDate}
+        branches={props.branches}
+        selectedBranchId={props.selectedBranchId}
+        users={props.users}
+        selectedUserId={props.selectedUserId}
+        selectedCountry={props.selectedCountry}
+      />
       <div className="mb-2 flex w-full min-w-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <Button
           type="button"

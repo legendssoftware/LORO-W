@@ -16,6 +16,7 @@ import {
 import { persistAfterDriverDestroyed } from '@/lib/tour-monthly-persist';
 import { scheduleTourWhenReady } from '@/lib/schedule-tour-when-ready';
 import { usePageTourGate } from '@/contexts/navigation-tour-gate-context';
+import { buildDashboardReportsSteps, revealReportsStep } from '@/components/reports-tour';
 
 
 const SEL_ATTENDANCE = '[data-tour="attendance-button"]';
@@ -123,6 +124,9 @@ function buildDashboardSteps(t: TFunction): DriveStep[] {
     }
   );
 
+  // Reports now live on the dashboard, so their tour steps follow the attendance steps.
+  steps.push(...buildDashboardReportsSteps(t));
+
   return steps;
 }
 
@@ -214,9 +218,14 @@ export function DashboardAttendanceTour() {
               return;
             }
             activeDriver.moveNext();
+            revealReportsStep(activeDriver.getActiveStep()?.element as Element | undefined, activeDriver);
           },
           onPrevClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.movePrevious();
+            revealReportsStep(activeDriver.getActiveStep()?.element as Element | undefined, activeDriver);
+          },
+          onHighlighted: (element, _step, { driver: activeDriver }) => {
+            revealReportsStep(element, activeDriver);
           },
           onCloseClick: (_element, _step, { driver: activeDriver }) => {
             activeDriver.destroy();

@@ -3,7 +3,17 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  CalendarDays,
+  CheckCircle2,
+  CircleX,
+  MapPinCheck,
+  Timer,
+} from 'lucide-react';
+import { StatCard, StatGrid, type StatCardProps } from '@/components/dashboard-kit';
 import { getTaskPlanningReport } from '@/api/endpoints/reports-task-planning';
 import {
   useApiClient,
@@ -45,6 +55,7 @@ import {
 import { ReportsDashboardToolbar } from './reports-dashboard-toolbar';
 import { ReportsChartCard } from './reports-chart-card';
 import { ReportsNamedBarChart } from './reports-named-bar-chart';
+import { ReportsStackedBarChart } from './reports-stacked-bar-chart';
 import { ReportsCallQualityRateRadial } from './reports-call-quality-rate-radial';
 
 type SortKey = 'name' | 'planned' | 'done' | 'accomplishmentPct' | 'jobMinutesTotal';
@@ -65,24 +76,8 @@ function formatJobMinutes(minutes: number): string {
   return `${hours}h ${rest}m`;
 }
 
-function SummaryStat({
-  label,
-  value,
-  sub,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-}) {
-  return (
-    <Card className="shadow-sm">
-      <CardContent className="px-4 py-3">
-        <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
-        {sub ? <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p> : null}
-      </CardContent>
-    </Card>
-  );
+function SummaryStat({ sub, ...props }: Omit<StatCardProps, 'hint'> & { sub?: string }) {
+  return <StatCard {...props} hint={sub} />;
 }
 
 function compareRows(a: TaskPlanningUserRow, b: TaskPlanningUserRow, key: SortKey): number {
@@ -282,14 +277,14 @@ export function ReportsTasksTab() {
         onUserChange={setUserFilter}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryStat label={t('chrome.reports.tasks.plannedVisits')} value={totals.planned.toLocaleString()} sub="Visit plans in this period" />
-        <SummaryStat label={t('chrome.reports.tasks.doneVisits')} value={totals.done.toLocaleString()} sub="Marked completed" />
-        <SummaryStat label={t('chrome.reports.tasks.visited')} value={totals.visited.toLocaleString()} sub="Completed after the visit was due" />
-        <SummaryStat label={t('chrome.reports.tasks.missed')} value={totals.missed.toLocaleString()} sub="Due visits that were not completed" />
-      </div>
+      <StatGrid>
+        <SummaryStat icon={CalendarDays} tone="primary" label={t('chrome.reports.tasks.plannedVisits')} value={totals.planned.toLocaleString()} sub="Visit plans in this period" sparkline={(data.byUser ?? []).map((row) => row.planned)} />
+        <SummaryStat icon={CheckCircle2} tone="chart4" label={t('chrome.reports.tasks.doneVisits')} value={totals.done.toLocaleString()} sub="Marked completed" sparkline={(data.byUser ?? []).map((row) => row.done)} />
+        <SummaryStat icon={MapPinCheck} tone="chart5" label={t('chrome.reports.tasks.visited')} value={totals.visited.toLocaleString()} sub="Completed after the visit was due" sparkline={(data.byUser ?? []).map((row) => row.visited)} />
+        <SummaryStat icon={CircleX} tone="destructive" label={t('chrome.reports.tasks.missed')} value={totals.missed.toLocaleString()} sub="Due visits that were not completed" sparkline={(data.byUser ?? []).map((row) => row.missed)} />
+      </StatGrid>
 
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card className="shadow-sm">
           <CardContent className="flex items-center justify-center px-2 py-4">
             <ReportsCallQualityRateRadial
@@ -311,6 +306,8 @@ export function ReportsTasksTab() {
           </CardContent>
         </Card>
         <SummaryStat
+          icon={Timer}
+          tone="chart7"
           label={t('chrome.reports.tasks.timeAtJob')}
           value={formatJobMinutes(totals.jobMinutesTotal)}
           sub={
@@ -350,6 +347,24 @@ export function ReportsTasksTab() {
           fill={REPORTS_CHART_GREEN}
           yAxisLabel={t('chrome.reports.tasks.plannedVisits')}
           seriesLabel={t('chrome.reports.tasks.plannedVisits')}
+          heightClassName="h-[300px]"
+        />
+      </ReportsChartCard>
+
+      <ReportsChartCard title={t('chrome.reports.tasks.stackedPerPerson')} description={t('chrome.reports.tasks.stackedPerPersonHint')}>
+        <ReportsStackedBarChart
+          data={(data.byUser ?? []).slice(0, 12).map((row) => ({
+            name: row.name,
+            planned: row.planned,
+            done: row.done,
+            missed: row.missed,
+          }))}
+          categoryKey="name"
+          series={[
+            { key: 'done', label: t('chrome.reports.tasks.doneVisits'), color: REPORTS_CHART_GREEN },
+            { key: 'missed', label: t('chrome.reports.tasks.missed'), color: REPORTS_CHART_RED },
+            { key: 'planned', label: t('chrome.reports.tasks.plannedVisits'), color: REPORTS_CHART_BLUE },
+          ]}
           heightClassName="h-[300px]"
         />
       </ReportsChartCard>

@@ -49,6 +49,7 @@ import {
 } from '@/lib/compact-mobile-action';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
+import { ReportsActiveFilters } from './reports-active-filters';
 
 export type ReportsTargetsSortMetric =
   | 'name'
@@ -471,6 +472,17 @@ export function ReportsTargetsToolbar({
 
   return (
     <div data-tour="reports-targets-toolbar">
+      <ReportsActiveFilters
+        className="mb-2"
+        startDate={filterProps.startDate}
+        endDate={filterProps.endDate}
+        dateLabel={filterProps.useAllTime ? t('actions.allTime') : undefined}
+        branches={filterProps.branches}
+        selectedBranchId={filterProps.selectedBranchId}
+        users={filterProps.users}
+        selectedUserId={filterProps.selectedUserId}
+        selectedCountry={filterProps.selectedCountry}
+      />
       <div className="mb-4 flex w-full min-w-0 shrink-0 items-center justify-end gap-2 overflow-x-auto md:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <Button
           type="button"

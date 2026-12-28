@@ -6,15 +6,10 @@ import type { AssetCategory } from '@/api/types/asset';
 import type { UserListItem } from '@/api/endpoints/user';
 import type { BranchListItem } from '@/api/types/branch';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { ResponsiveFilterToolbar } from '@/components/filters/responsive-filter-toolbar';
 import {
   SearchableBranchPicker,
+  SearchableOptionListPicker,
   SearchableUserPicker,
 } from '@/components/filters/searchable-filter-comboboxes';
 import {
@@ -24,7 +19,6 @@ import {
 import { Boxes, Building2, User } from 'lucide-react';
 import { filterGlyphClass } from '@/lib/filter-glyphs';
 import { ASSET_CATEGORY_OPTIONS, assetCategoryIcon } from '../lib/asset-display';
-import { cn } from '@/lib/utils';
 
 type AssetScope = 'mine' | 'org';
 
@@ -48,6 +42,7 @@ export function AssetsFiltersBar({
   onUserSearchQueryChange,
   isUserSearchLoading,
   actions,
+  viewToggle,
 }: {
   canManage: boolean;
   scope: AssetScope;
@@ -68,81 +63,87 @@ export function AssetsFiltersBar({
   onUserSearchQueryChange: (query: string) => void;
   isUserSearchLoading: boolean;
   actions?: ReactNode;
+  /** Grid/list toggle; stays visible on mobile. */
+  viewToggle?: ReactNode;
 }) {
   const { t } = useTranslation('screens');
+  const activeFilterCount =
+    (dateRange.useAllTime ? 0 : 1) +
+    (selectedBranchId !== 'all' ? 1 : 0) +
+    (selectedUserUid !== 'all' ? 1 : 0) +
+    (category !== 'all' ? 1 : 0);
+
   return (
-    <div className="mb-4 flex w-full min-w-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-      <div className="min-w-0 flex-1">
-        <div className="flex w-max max-w-full flex-nowrap items-center gap-2">
+    <ResponsiveFilterToolbar
+      className="mb-4"
+      activeFilterCount={activeFilterCount}
+      leading={viewToggle}
+      filters={
+        <>
           <ListDateRangeFilter value={dateRange} onChange={onDateRangeChange} />
           <SearchableBranchPicker
             branches={branches}
             selectedBranchId={selectedBranchId}
             onBranchChange={onBranchChange}
-            triggerClassName="h-9 w-44 shrink-0"
+            triggerClassName="h-9 md:w-44"
           />
           <SearchableUserPicker
             users={users}
             branches={branches}
             selectedUid={selectedUserUid}
             onUidChange={onUserUidChange}
-            triggerClassName="h-9 w-48 shrink-0"
+            triggerClassName="h-9 md:w-48"
             searchQuery={userSearchQuery}
             onSearchQueryChange={onUserSearchQueryChange}
             isSearchLoading={isUserSearchLoading}
           />
           {canManage ? (
-            <Select value={scope} onValueChange={(value) => onScopeChange(value as AssetScope)}>
-              <SelectTrigger className="h-9 w-48 shrink-0 border-border bg-background" aria-label={t('pages.assets.scopeAria')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="mine">
-                  <User className="size-4 text-muted-foreground" />
-                  {t('pages.assets.myAssets')}
-                </SelectItem>
-                <SelectItem value="org">
-                  <Building2 className="size-4 text-muted-foreground" />
-                  {t('pages.assets.organisation')}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <SearchableOptionListPicker
+              selectedValue={scope}
+              onValueChange={(value) => onScopeChange(value as AssetScope)}
+              includeAllOption={false}
+              options={[
+                {
+                  value: 'mine',
+                  label: t('pages.assets.myAssets'),
+                  icon: <User className="text-muted-foreground" />,
+                },
+                {
+                  value: 'org',
+                  label: t('pages.assets.organisation'),
+                  icon: <Building2 className="text-muted-foreground" />,
+                },
+              ]}
+              triggerClassName="h-9 md:w-48"
+            />
           ) : null}
-          <Select
-            value={category}
+          <SearchableOptionListPicker
+            selectedValue={category}
             onValueChange={(value) => onCategoryChange(value as AssetCategory | 'all')}
-          >
-            <SelectTrigger className="h-9 w-48 shrink-0 border-border bg-background" aria-label={t('pages.assets.categoryAria')}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">
-                <Boxes className="size-4 text-muted-foreground" />
-                {t('pages.assets.allCategories')}
-              </SelectItem>
-              {ASSET_CATEGORY_OPTIONS.map((option) => {
-                const Icon = assetCategoryIcon(option.value);
-                return (
-                  <SelectItem key={option.value} value={option.value}>
-                    <Icon className={cn('size-4', filterGlyphClass(option.value, 'asset'))} />
-                    {option.label}
-                  </SelectItem>
-                );
-              })}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-      <div className="flex shrink-0 flex-nowrap items-center gap-2">
+            options={ASSET_CATEGORY_OPTIONS.map((option) => {
+              const Icon = assetCategoryIcon(option.value);
+              return {
+                value: option.value,
+                label: option.label,
+                icon: <Icon className={filterGlyphClass(option.value, 'asset')} />,
+              };
+            })}
+            placeholderLabelWhenAll={t('pages.assets.allCategories')}
+            triggerIcon={<Boxes className="text-muted-foreground" />}
+            triggerClassName="h-9 md:w-48"
+          />
+        </>
+      }
+      search={
         <Input
           value={searchInput}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={t('pages.assets.searchPlaceholder')}
-          className={cn(filterToolbarSearchInputClassName, 'min-w-[8rem] w-56 max-w-[16rem]')}
+          className={filterToolbarSearchInputClassName}
           aria-label={t('pages.assets.searchAria')}
         />
-        {actions}
-      </div>
-    </div>
+      }
+      actions={actions}
+    />
   );
 }

@@ -21,6 +21,7 @@ import {
   ScanBarcode,
 } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { ListThumbnail } from '@/components/standard-list';
 
 const DEVICE_TYPE_ICONS: Record<string, typeof Cpu> = {
   door_sensor: DoorOpen,
@@ -129,6 +130,47 @@ export function IotDeviceCardSkeleton() {
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+/** Compact list-view row: device type thumbnail, title, location, status badge. */
+export function IotDeviceListRow({
+  device,
+  onClick,
+}: {
+  device: IotDevice;
+  onClick?: () => void;
+}) {
+  const branchLabel = getBranchDisplayLabel(device.branch ?? undefined);
+  const statusStyle = STATUS_BADGE[device.currentStatus] ?? STATUS_BADGE.offline;
+  const viewCamera = isViewCamera(device);
+  const title = viewCamera
+    ? device.displayName?.trim() || branchLabel || device.devicLocation || 'VieW camera'
+    : device.displayName?.trim() || device.deviceID;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full min-w-0 items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+    >
+      <ListThumbnail
+        alt={title}
+        icon={DEVICE_TYPE_ICONS[device.deviceType] ?? Cpu}
+        avatar
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium text-foreground">{title}</span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {device.devicLocation || branchLabel || device.deviceTag}
+        </span>
+      </span>
+      <Badge
+        variant="outline"
+        className={cn('shrink-0 text-[11px] font-medium', statusStyle.className)}
+      >
+        {formatEnumLabel(device.currentStatus)}
+      </Badge>
+    </button>
   );
 }
 

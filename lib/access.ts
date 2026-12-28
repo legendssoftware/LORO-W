@@ -853,7 +853,6 @@ export const STAFF_SIDEBAR_ROUTES: { path: string; label: string }[] = [
     { path: "/rewards", label: "Rewards" },
     { path: "/loyalty", label: "Loyalty" },
     { path: "/planning", label: "Planning" },
-    { path: "/reports", label: "Reports" },
     { path: "/performance", label: "Performance" },
     { path: "/competitors", label: "Competitors" },
     { path: "/visualiser", label: "Competitor Overview" },
@@ -1017,9 +1016,7 @@ export function getAllowedRoutes(
         fullNav.splice(claimsIndex + 1, 0, { path: "/approvals", label: "Approvals" });
     }
 
-    if (canAccessReports(accessLevel)) {
-        fullNav.push({ path: "/reports", label: "Reports" });
-    }
+    // Reports moved onto /dashboard; /reports only redirects there, so it is no longer a nav item.
 
     if (
         canAccessPerformanceTracker({

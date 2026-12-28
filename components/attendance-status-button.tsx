@@ -84,11 +84,11 @@ const actionButtonClass =
 
 /** Desktop/tablet inline remote options — compact md/lg (not oversized). */
 const remoteClockInOptionClass =
-  'min-h-[2.35rem] min-w-0 rounded-xl border-0 px-3 py-2 text-sm font-semibold outline-none ring-0 sm:min-h-10 sm:px-3.5 md:min-h-[2.5rem] md:px-4 md:py-2 md:text-sm lg:min-h-11 lg:px-4 lg:py-2.5 lg:text-base';
+  'min-h-[2.35rem] min-w-0 rounded border-0 px-3 py-2 text-sm font-semibold outline-none ring-0 sm:min-h-10 sm:px-3.5 md:min-h-[2.5rem] md:px-4 md:py-2 md:text-sm lg:min-h-11 lg:px-4 lg:py-2.5 lg:text-base';
 
-/** Mobile dialog only: full-width pill buttons, uppercase labels. */
+/** Mobile dialog only: full-width buttons, uppercase labels. */
 const remoteClockInModalStackedClass =
-  'min-h-12 w-full rounded-full border-0 px-4 py-3.5 text-sm font-semibold uppercase tracking-wide outline-none ring-0';
+  'min-h-12 w-full rounded border-0 px-4 py-3.5 text-sm font-semibold uppercase tracking-wide outline-none ring-0';
 
 /** Solo at-office Start Shift — large primary action, scaled ~0.8× prior steps. */
 const soloStartShiftButtonClass =

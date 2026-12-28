@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Download, Loader2, Lock } from 'lucide-react';
+import { CircleDashed, Download, Flag, Hourglass, Loader2, Lock, Users as UsersIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   useApiClient,
@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { StatCard, StatGrid } from '@/components/dashboard-kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getReportsDataScope } from '@/lib/access';
 import { formatUtcYmd, utcWholeMonthRange } from '@/lib/utils/overview-daily-summary';
@@ -44,6 +45,7 @@ import { ReportsChartCard } from './reports-chart-card';
 import { ReportsDashboardToolbar } from './reports-dashboard-toolbar';
 import { ReportsListPagination, type ReportsPageSize } from './reports-list-pagination';
 import { ReportsPolicySegmentRadial } from './reports-policy-segment-radial';
+import { PolicyCharts } from './policy-charts';
 import { ReportsPolicyTable } from './reports-policy-table';
 import {
   PolicyAcknowledgementCard,
@@ -53,17 +55,6 @@ import {
   PolicyStockIntel,
 } from './reports-policy-workspace';
 import { useTranslation } from 'react-i18next';
-
-function SummaryCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  );
-}
 
 /**
  * Reports > Policy: the sales performance policy scored per employee for a calendar month or custom period,
@@ -348,6 +339,41 @@ export function ReportsPolicyTab() {
 
       {!policyDisabled ? (
         <>
+          <StatGrid>
+            <StatCard
+              label={t('chrome.reports.pol.employees')}
+              value={totals?.users.toLocaleString() ?? '—'}
+              icon={UsersIcon}
+              tone="primary"
+              isLoading={report.isLoading}
+              sparkline={(data?.rows ?? []).map((row) => row.activityPct ?? 0)}
+            />
+            <StatCard
+              label={t('chrome.reports.pol.flaggedVisits')}
+              value={totals?.flaggedVisits.toLocaleString() ?? '—'}
+              icon={Flag}
+              tone="chart1"
+              isLoading={report.isLoading}
+              sparkline={(data?.rows ?? []).map((row) => row.flaggedVisits)}
+            />
+            <StatCard
+              label={t('chrome.reports.pol.incompleteVisits')}
+              value={totals?.incompleteVisits.toLocaleString() ?? '—'}
+              icon={CircleDashed}
+              tone="chart2"
+              isLoading={report.isLoading}
+              sparkline={(data?.rows ?? []).map((row) => row.incompleteVisits)}
+            />
+            <StatCard
+              label={t('chrome.reports.pol.pendingExceptions')}
+              value={totals?.pendingExceptions.toLocaleString() ?? '—'}
+              icon={Hourglass}
+              tone="chart5"
+              isLoading={report.isLoading}
+              sparkline={(data?.rows ?? []).map((row) => row.pendingExceptions)}
+            />
+          </StatGrid>
+
           <div className="grid gap-4 md:grid-cols-3">
             <ReportsChartCard title={t('chrome.reports.pol.standards')} description={t('chrome.reports.pol.employeesByResult')}>
               {report.isLoading || !totals ? (
@@ -404,22 +430,12 @@ export function ReportsPolicyTab() {
             </ReportsChartCard>
           </div>
 
-          {totals ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <SummaryCard title={t('chrome.reports.pol.employees')}>
-                <p className="text-2xl font-semibold tabular-nums">{totals.users.toLocaleString()}</p>
-              </SummaryCard>
-              <SummaryCard title={t('chrome.reports.pol.flaggedVisits')}>
-                <p className="text-2xl font-semibold tabular-nums">{totals.flaggedVisits.toLocaleString()}</p>
-              </SummaryCard>
-              <SummaryCard title={t('chrome.reports.pol.incompleteVisits')}>
-                <p className="text-2xl font-semibold tabular-nums">{totals.incompleteVisits.toLocaleString()}</p>
-              </SummaryCard>
-              <SummaryCard title={t('chrome.reports.pol.pendingExceptions')}>
-                <p className="text-2xl font-semibold tabular-nums">{totals.pendingExceptions.toLocaleString()}</p>
-              </SummaryCard>
-            </div>
-          ) : null}
+          <PolicyCharts
+            totals={totals}
+            rows={data?.rows ?? []}
+            isMultiUser={isMultiUser}
+            branchNames={new Map((branchesQuery.data ?? []).map((branch) => [branch.uid, branch.name || branch.alias || String(branch.uid)]))}
+          />
 
           {queue.data && queue.data.items.length > 0 ? (
             <Card>

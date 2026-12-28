@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { PersonAvatar } from '@/components/person-avatar';
+import { ListThumbnail } from '@/components/standard-list';
 import { assetCategoryIcon, assetCategoryLabel, assetOwnerLabel, assetTitle } from '../lib/asset-display';
 
 export function AssetCardSkeleton() {
@@ -25,6 +26,43 @@ export function AssetCardSkeleton() {
         <Skeleton className="mt-2 h-6 w-24 rounded-md" />
       </CardContent>
     </Card>
+  );
+}
+
+/** Compact list-view row: category thumbnail, title, serial, and owner avatar. */
+export function AssetListRow({
+  asset,
+  showOwner,
+  onClick,
+}: {
+  asset: AssetRecord;
+  showOwner?: boolean;
+  onClick?: () => void;
+}) {
+  const ownerName = assetOwnerLabel(asset);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full min-w-0 items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+    >
+      <ListThumbnail alt={assetTitle(asset)} icon={assetCategoryIcon(asset.category)} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium text-foreground">{assetTitle(asset)}</span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {assetCategoryLabel(asset.category)}
+          {asset.serialNumber ? ` · ${asset.serialNumber}` : ''}
+        </span>
+      </span>
+      {showOwner ? (
+        <PersonAvatar
+          name={ownerName}
+          photoURL={asset.owner?.photoURL}
+          avatar={asset.owner?.avatar}
+          className="size-7 shrink-0"
+        />
+      ) : null}
+    </button>
   );
 }
 

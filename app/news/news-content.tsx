@@ -8,11 +8,11 @@ import { listNews, type NewsItem } from '@/api/endpoints/news';
 import { FeatureDenied, FeatureShell } from '@/components/feature-page';
 import {
   ListViewToggle,
+  useResponsiveViewMode,
   StandardEntityCard,
   StandardEntityGrid,
   StandardListPagination,
   useStandardListPagination,
-  type StandardListViewMode,
 } from '@/components/standard-list';
 import { Button } from '@/components/ui/button';
 import { Input, filterToolbarSearchInputClassName } from '@/components/ui/input';
@@ -25,7 +25,6 @@ import {
   COMPACT_MOBILE_ICON_CLASS,
   CompactMobileLabel,
 } from '@/lib/compact-mobile-action';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { useTranslation } from 'react-i18next';
 import { NEWS_CATEGORIES, NewsPostDialog } from './components/news-post-dialog';
 
@@ -41,9 +40,7 @@ export function NewsContent() {
   const [selected, setSelected] = useState<NewsItem | null>(null);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'news' | 'event' | 'announcement'>('all');
-  const [viewMode, setViewMode] = useState<StandardListViewMode>('list');
-  const isMobile = useIsMobile();
-  const layoutMode: StandardListViewMode = isMobile ? 'grid' : viewMode;
+  const [layoutMode, setViewMode] = useResponsiveViewMode('news', 'list');
 
   const filteredRows = useMemo(() => {
     return (list.data ?? []).filter((row) => {
@@ -90,6 +87,9 @@ export function NewsContent() {
             <CompactMobileLabel>{t('chrome.news.newPost')}</CompactMobileLabel>
           </Button>
         }
+        collapseFiltersOnMobile
+        toolbarLeading={<ListViewToggle value={layoutMode} onChange={setViewMode} />}
+        activeFilterCount={categoryFilter !== 'all' ? 1 : 0}
         filters={
           <>
             <Select
@@ -119,11 +119,10 @@ export function NewsContent() {
                 ))}
               </SelectContent>
             </Select>
-            <ListViewToggle value={viewMode} onChange={setViewMode} />
           </>
         }
         search={
-          <div className="relative w-56">
+          <div className="relative w-full">
             <Search
               className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden

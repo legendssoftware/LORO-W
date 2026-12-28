@@ -30,6 +30,7 @@ import { Smartphone, Laptop, Clock, Building2, Home, House, MapPinX, Van, Target
 import { formatLastSeen } from '@/app/staff/lib/format-last-seen';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import { staffUserViewHref } from '@/app/staff/lib/staff-user-routes';
 import { formatEnumLabel } from '@/lib/format-enum-label';
 import { canManageStaffUsers } from '@/lib/access';
 import { Button } from '@/components/ui/button';
@@ -786,7 +787,13 @@ export function ReportUserCard({
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-foreground truncate">{user.name}</p>
+              <Link
+                href={staffUserViewHref(user.ref)}
+                onClick={(e) => e.stopPropagation()}
+                className="block truncate text-sm font-medium text-foreground hover:text-primary hover:underline"
+              >
+                {user.name}
+              </Link>
               <p className="text-xs text-muted-foreground truncate">
                 {staffMetaLine(user)}
               </p>
@@ -827,9 +834,13 @@ export function ReportUserCard({
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1 flex flex-col gap-0.5">
-              <p className={cn('font-medium text-foreground truncate', isMobile && 'text-sm')}>
+              <Link
+                href={staffUserViewHref(user.ref)}
+                onClick={(e) => e.stopPropagation()}
+                className={cn('truncate font-medium text-foreground hover:text-primary hover:underline', isMobile && 'text-sm')}
+              >
                 {user.name}
-              </p>
+              </Link>
               <a
                 href={`mailto:${user.email}`}
                 onClick={(e) => e.stopPropagation()}

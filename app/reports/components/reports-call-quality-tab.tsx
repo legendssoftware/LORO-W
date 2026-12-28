@@ -82,13 +82,13 @@ function SummaryStat({
   tone?: 'good' | 'bad' | 'neutral';
 }) {
   return (
-    <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
-      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+    <div className="rounded border border-border bg-card p-3 shadow-sm">
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p
         className={cn(
-          'mt-1 text-sm font-semibold tabular-nums',
-          tone === 'good' && 'text-green-700',
-          tone === 'bad' && 'text-red-700',
+          'mt-1 text-lg font-semibold tabular-nums',
+          tone === 'good' && 'text-emerald-600',
+          tone === 'bad' && 'text-destructive',
           (!tone || tone === 'neutral') && 'text-foreground',
         )}
       >
@@ -369,7 +369,7 @@ export function ReportsCallQualityTab() {
 
       <ReportsCallQualitySourceStrip sources={data.sources} />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="shadow-sm">
           <CardContent className="flex items-center justify-center px-2 py-3">
             <ReportsCallQualityRateRadial

@@ -1,14 +1,15 @@
-import { ClipboardList, PhoneCall, ShieldCheck, Sparkles, Target, Users } from 'lucide-react';
+import { ClipboardList, ShieldCheck, Target } from 'lucide-react';
 
-export type ReportsTabId = 'targets' | 'policy' | 'call-quality' | 'insights' | 'tasks' | 'leads-activity';
+export type ReportsSectionId = 'targets' | 'policy' | 'tasks';
 
-export interface ReportsTabDefinition {
-  id: ReportsTabId;
+export interface ReportsSectionDefinition {
+  id: ReportsSectionId;
   label: string;
   icon: typeof Target;
 }
 
-export const REPORTS_TABS: readonly ReportsTabDefinition[] = [
+/** Report sections, in page order. Labels/descriptions live under `pages.reports.sections.<id>`. */
+export const REPORTS_SECTIONS: readonly ReportsSectionDefinition[] = [
   {
     id: 'targets',
     label: 'Targets',
@@ -20,35 +21,29 @@ export const REPORTS_TABS: readonly ReportsTabDefinition[] = [
     icon: ShieldCheck,
   },
   {
-    id: 'call-quality',
-    label: 'Call quality',
-    icon: PhoneCall,
-  },
-  {
-    id: 'insights',
-    label: 'Insights',
-    icon: Sparkles,
-  },
-  {
     id: 'tasks',
     label: 'Tasks & planning',
     icon: ClipboardList,
   },
-  {
-    id: 'leads-activity',
-    label: 'Leads activity',
-    icon: Users,
-  },
 ] as const;
+
+export function isReportsSectionId(value: string | null | undefined): value is ReportsSectionId {
+  return REPORTS_SECTIONS.some((section) => section.id === value);
+}
+
+/** Deep link to a report section, now an anchor on the staff dashboard. */
+export function reportsSectionHref(id: ReportsSectionId): string {
+  return `/dashboard#${id}`;
+}
 
 export function reportsSubtitle(scope: 'org' | 'team' | 'self'): string {
   switch (scope) {
     case 'org':
-      return 'Org performance targets, policy, call quality, tasks and planning, leads activity, and activity intelligence.';
+      return 'Org performance targets, policy, and tasks and planning.';
     case 'team':
-      return 'Your team performance targets, policy, call quality, tasks and planning, leads activity, and activity intelligence.';
+      return 'Your team performance targets, policy, and tasks and planning.';
     case 'self':
-      return 'Your performance targets, policy, tasks and planning, leads activity, and activity intelligence for the selected period.';
+      return 'Your performance targets, policy, and tasks and planning for the selected period.';
     default: {
       const _exhaustive: never = scope;
       return _exhaustive;

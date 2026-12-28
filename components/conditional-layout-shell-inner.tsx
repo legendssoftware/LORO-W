@@ -10,6 +10,7 @@ import { PostAuthRouteHandler } from '@/components/post-auth-route-handler';
 import { SalesWelcomeFlow } from '@/components/sales-welcome-flow';
 import { RouteTours } from '@/components/route-tours';
 import { NavigationTour } from '@/components/navigation-tour';
+import { FloatingAssistantButton } from '@/components/assistant/floating-assistant-button';
 import { usePerformanceWarningPendingSafe } from '@/contexts/performance-warning-pending-context';
 import { useSessionSync } from '@/api/hooks';
 import { isClientPortalUser } from '@/lib/access';
@@ -77,6 +78,7 @@ export function ConditionalLayoutShellInner({ children }: { children: ReactNode 
           </ErrorBoundary>
         </div>
       </div>
+      {profile && !isClient && !blockChrome && <FloatingAssistantButton />}
     </div>
   );
 }

@@ -41,7 +41,6 @@ export const NAVIGATION_TOUR_LINK_PATHS = [
   '/loyalty',
   '/claims',
   '/approvals',
-  '/reports',
   '/performance',
   '/usage',
   '/store',

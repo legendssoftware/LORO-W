@@ -16,7 +16,6 @@ import {
   canAccessCallRecordings,
   canAccessCompetitors,
   canAccessPerformanceTracker,
-  canAccessReports,
   canAccessUserSettings,
   canAccessWellbeingDashboard,
   canAccessDocuments,
@@ -50,7 +49,6 @@ import {
   HandshakeIcon,
   KnowledgeIcon,
   LayoutDashboardIcon,
-  MapPinIcon,
   SettingsIcon,
   UsersIcon,
   VapiSupportCallIcon,
@@ -93,6 +91,7 @@ import {
   PhoneCall,
   IdCard,
   RotateCcw,
+  Route,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FaqModal } from "@/components/faq-modal";
@@ -124,7 +123,7 @@ const ROUTE_ICONS: Record<
 > = {
   "/dashboard": LayoutDashboardIcon,
   "/visualiser": Map,
-  "/visits": MapPinIcon,
+  "/visits": Route,
   "/merchandise": Notebook,
   "/calls": Phone,
   "/leads": HandshakeIcon,
@@ -184,7 +183,6 @@ function getSidebarRoutes(profile: PerformanceAccessUser | null | undefined, app
       if (r.path === "/merchandise") return canAccessMerchandise(accessLevel);
       if (r.path === "/store-operations") return canAccessStoreOperations(accessLevel);
       if (r.path === "/calls") return canAccessCallRecordings(accessLevel);
-      if (r.path === "/reports") return canAccessReports(accessLevel);
       if (r.path === "/wellbeing") return canAccessWellbeingDashboard(accessLevel);
       if (r.path === "/performance") return canAccessPerformanceTracker(profile);
       if (r.path === "/approvals") return canManageApprovals(accessLevel, approvableTypes);
