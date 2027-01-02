@@ -9,6 +9,26 @@
   pointer-events: none;
 }
 
+.paused .loader,
+.paused .clipping,
+.paused .clipping polygon {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader,
+  .clipping,
+  .clipping polygon {
+    animation: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .clipping polygon {
+    filter: none;
+  }
+}
+
 .loader {
   --color-one: #ffbf48;
   --color-two: #be4a1d;

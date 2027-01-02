@@ -466,7 +466,9 @@ export function DashboardContent() {
               />
             </DashboardHero>
 
-            <DashboardNeedsYou />
+            <div className="hidden md:block">
+              <DashboardNeedsYou />
+            </div>
 
             <KpiRail cards={kpiCards} ariaLabel={t('dashboardHome.rail')} dataTour="dashboard-kpi-rail" />
 

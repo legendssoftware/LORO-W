@@ -13,16 +13,18 @@ type AssistantAiLoaderProps = {
   /** Visual scale of the 100px source art. */
   size?: number;
   className?: string;
+  /** Freeze the expensive CSS filters while the chat dialog is open. */
+  paused?: boolean;
 };
 
 /** Glowing orb used as the floating assistant button background. */
-export function AssistantAiLoader({ size = 1, className }: AssistantAiLoaderProps) {
+export function AssistantAiLoader({ size = 1, className, paused = false }: AssistantAiLoaderProps) {
   const maskId = `assistant-ai-clip-${useId().replace(/:/g, '')}`;
   const scaled = LOADER_PX * size;
 
   return (
     <div
-      className={cn(styles.frame, className)}
+      className={cn(styles.frame, paused && styles.paused, className)}
       style={{ width: scaled, height: scaled }}
       aria-hidden
     >
