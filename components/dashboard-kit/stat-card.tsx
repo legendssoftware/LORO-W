@@ -46,6 +46,8 @@ export interface StatCardProps {
   miniDonut?: readonly StatCardMiniDonutSlice[];
   /** Fraction 0..1 drawn as a thin progress bar under the value. */
   progress?: number | null;
+  /** Optional colour for the progress bar; defaults to the card tone. */
+  progressColor?: string;
   isLoading?: boolean;
   isError?: boolean;
   onRetry?: () => void;
@@ -69,6 +71,7 @@ export function StatCard({
   miniBars,
   miniDonut,
   progress,
+  progressColor,
   isLoading,
   isError,
   onRetry,
@@ -152,7 +155,10 @@ export function StatCard({
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
           <div
             className="h-full rounded-full transition-[width]"
-            style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%`, backgroundColor: palette.solid }}
+            style={{
+              width: `${Math.max(0, Math.min(1, progress)) * 100}%`,
+              backgroundColor: progressColor ?? palette.solid,
+            }}
           />
         </div>
       ) : null}

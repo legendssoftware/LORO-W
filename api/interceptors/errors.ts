@@ -120,7 +120,9 @@ export function applyErrorInterceptors(axiosInstance: AxiosInstance): void {
 
       if (!isNetwork) {
         const skipToast = (error.config as { meta?: { skipErrorToast?: boolean } })?.meta?.skipErrorToast;
-        if (!skipToast) {
+        // Grant denials are expected when a page probes tracker-only APIs; do not surface them.
+        const hideGrantDenial = apiError.message === 'You have not been granted performance tracking';
+        if (!skipToast && !hideGrantDenial) {
           const key = getToastKey(apiError);
           const now = Date.now();
           if (key !== lastToastKey || now - lastToastTime >= DEDUP_WINDOW_MS) {

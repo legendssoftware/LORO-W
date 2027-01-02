@@ -86,13 +86,14 @@ import { exportReportsTargets } from '@/app/reports/lib/reports-targets-export';
 import { useLeadIngestion } from '@/app/reports/lib/use-lead-ingestion';
 import { downloadTravelExport } from '@/api/endpoints/reports-travel-export';
 import { QueryErrorBanner } from '@/components/query-error-banner';
+import { MapPinned } from 'lucide-react';
 import { countryOrPlaceNode, knownCountryFlag, labelWithoutLeadingFlag } from '@/lib/filter-glyphs';
 import { getReportsDataScope } from '@/lib/access';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
 import {
   formatUtcYmd,
   resolveTargetsUtcCalendarRange,
-  utcToday,
+  orgToday,
 } from '@/lib/utils/overview-daily-summary';
 import { userListItemInLeadsVisitsReportingCohort } from '@/lib/utils/user-has-performance-target';
 
@@ -217,7 +218,7 @@ export function ReportsOverviewTab() {
     backendUserData?.clerkUserId?.trim() ||
     (backendUserData?.uid != null ? String(backendUserData.uid) : null);
 
-  const today = utcToday();
+  const today = orgToday();
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -288,6 +289,7 @@ export function ReportsOverviewTab() {
         (province) => ({
           value: province,
           label: province,
+          icon: <MapPinned className="size-4 shrink-0 text-muted-foreground" aria-hidden />,
           searchExtra: province,
         })
       ),
@@ -1182,7 +1184,7 @@ export function ReportsOverviewTab() {
   }
 
   function resetDateToToday() {
-    const t = utcToday();
+    const t = orgToday();
     setStartDate(t);
     setEndDate(t);
     setUseAllTime(false);

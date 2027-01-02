@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { formatUtcYmd, utcToday } from '@/lib/utils/overview-daily-summary';
+import { formatUtcYmd, orgToday } from '@/lib/utils/overview-daily-summary';
 
 export function useReportsDateRange(initialStart?: Date, initialEnd?: Date) {
-  const defaultToday = useMemo(() => utcToday(), []);
+  const defaultToday = useMemo(() => orgToday(), []);
   const [startDate, setStartDate] = useState(initialStart ?? defaultToday);
   const [endDate, setEndDate] = useState(initialEnd ?? defaultToday);
 

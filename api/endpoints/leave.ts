@@ -64,6 +64,33 @@ export async function getLeaveInbox(
   };
 }
 
+const LEAVE_INBOX_PAGE_LIMIT = 100;
+
+/** Loads every leave inbox page for the current filters so the list can paginate like Visits. */
+export async function getLeaveInboxAll(
+  client: AxiosInstance,
+  params: Omit<LeaveListFilters, 'page' | 'limit'> = {},
+  opts?: { signal?: AbortSignal }
+): Promise<LeaveRecord[]> {
+  const first = await getLeaveInbox(
+    client,
+    { ...params, page: 1, limit: LEAVE_INBOX_PAGE_LIMIT },
+    opts
+  );
+  const totalPages = first.meta?.totalPages ?? 1;
+  if (totalPages <= 1) return first.data;
+  const rest = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, index) =>
+      getLeaveInbox(
+        client,
+        { ...params, page: index + 2, limit: LEAVE_INBOX_PAGE_LIMIT },
+        opts
+      )
+    )
+  );
+  return [...first.data, ...rest.flatMap((page) => page.data)];
+}
+
 /** GET /leave/report */
 export async function getLeaveReport(
   client: AxiosInstance,

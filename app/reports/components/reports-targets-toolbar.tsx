@@ -3,9 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Download,
+  FileSpreadsheet,
+  FileText,
   Filter,
   Loader2,
   MapPinned,
+  Route,
   Tags,
 } from 'lucide-react';
 import { filterGlyphNode } from '@/lib/filter-glyphs';
@@ -435,6 +438,7 @@ export function ReportsTargetsToolbar({
               disabled={exportDisabled}
               onSelect={() => onExportCsv()}
             >
+              <FileText className="size-4 shrink-0" aria-hidden />
               {t('actions.exportCsv')}
             </DropdownMenuItem>
           ) : null}
@@ -443,6 +447,7 @@ export function ReportsTargetsToolbar({
               disabled={exportDisabled}
               onSelect={() => onExportExcel()}
             >
+              <FileSpreadsheet className="size-4 shrink-0" aria-hidden />
               {t('chrome.reports.exportExcel')}
             </DropdownMenuItem>
           ) : null}
@@ -451,6 +456,7 @@ export function ReportsTargetsToolbar({
               disabled={exportDisabled}
               onSelect={() => onExportPdf()}
             >
+              <FileText className="size-4 shrink-0" aria-hidden />
               {t('actions.exportPdf')}
             </DropdownMenuItem>
           ) : null}
@@ -459,6 +465,7 @@ export function ReportsTargetsToolbar({
               disabled={travelExportLoading || filterProps.useAllTime}
               onSelect={() => onExportTravel()}
             >
+              <Route className="size-4 shrink-0" aria-hidden />
               {t('chrome.reports.travelReportExcel')}
             </DropdownMenuItem>
           ) : null}

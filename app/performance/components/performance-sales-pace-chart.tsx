@@ -22,10 +22,11 @@ import {
 } from '@/app/reports/lib/reports-chart-format';
 import { reportsTooltipRow } from '@/app/reports/lib/reports-chart-tooltip';
 import { formatPerformanceMoney } from '../lib/format';
+import { PROGRESS_CHART_COLOR, TARGET_CHART_COLOR } from '@/lib/target-progress-colors';
 
 const CHART_COLORS = {
-  actual: 'hsl(142 76% 36%)',
-  projected: 'hsl(38 92% 50%)',
+  actual: PROGRESS_CHART_COLOR,
+  projected: TARGET_CHART_COLOR,
 } as const;
 
 function formatPaceDate(value: string): string {
@@ -266,7 +267,7 @@ export function PerformanceSalesPaceChart({
             </ChartContainer>
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-0.5 w-4 bg-[hsl(142_76%_36%)]" />
+                <span className="h-0.5 w-4" style={{ backgroundColor: PROGRESS_CHART_COLOR }} />
                 {t('chrome.performance.pace.sales')}
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -274,7 +275,7 @@ export function PerformanceSalesPaceChart({
                   className="h-0.5 w-4"
                   style={{
                     backgroundImage:
-                      'repeating-linear-gradient(90deg, hsl(38 92% 50%) 0 4px, transparent 4px 7px)',
+                      `repeating-linear-gradient(90deg, ${TARGET_CHART_COLOR} 0 4px, transparent 4px 7px)`,
                   }}
                 />
                 {t('chrome.performance.pace.projectedClose')}

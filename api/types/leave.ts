@@ -7,6 +7,8 @@ export interface LeaveOwnerRef {
   name?: string;
   surname?: string;
   clerkUserId?: string;
+  photoURL?: string | null;
+  avatar?: string | null;
 }
 
 export interface LeaveRecord {

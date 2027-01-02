@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Loader2Icon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, List, Loader2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -86,13 +86,17 @@ export function ReportsListPagination({
             }
           }}
         >
-          <SelectTrigger size="sm" className="h-8 w-[4.5rem]" aria-label={t('actions.rowsPerPage')}>
+          <SelectTrigger size="sm" className="h-8 w-[5.75rem] gap-1.5" aria-label={t('actions.rowsPerPage')}>
+            <List className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {REPORTS_PAGE_SIZE_OPTIONS.map((size) => (
               <SelectItem key={size} value={String(size)}>
-                {size}
+                <span className="flex items-center gap-2">
+                  <List className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  {size}
+                </span>
               </SelectItem>
             ))}
           </SelectContent>

@@ -10,6 +10,7 @@ import {
 } from '@/lib/dashboard-profile-sales-gate';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { PROGRESS_CHART_COLOR, TARGET_CHART_COLOR } from '@/lib/target-progress-colors';
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return v != null && typeof v === 'object' && !Array.isArray(v);
@@ -91,15 +92,7 @@ function getSalesTargetFromPt(pt: Record<string, unknown> | null): {
   };
 }
 
-function getProgressColor(percentage: number, isOverTarget: boolean): string {
-  if (isOverTarget) return '#10B981';
-  if (percentage >= 80) return '#8B5CF6';
-  if (percentage >= 60) return '#3B82F6';
-  if (percentage >= 40) return '#F59E0B';
-  return '#EF4444';
-}
-
-const REMAINING_COLOR = '#E5E7EB';
+const REMAINING_COLOR = TARGET_CHART_COLOR;
 
 /** Mirrors APK TargetGoalCard + targets.tab sales row (semi-donut, achievement / remaining, status). */
 export function DashboardTargetsRadial({
@@ -141,7 +134,7 @@ export function DashboardTargetsRadial({
 
   const percentage = target > 0 ? Math.min((achieved / target) * 100, 100) : 0;
   const isOverTarget = achieved > target;
-  const progressColor = getProgressColor(percentage, isOverTarget);
+  const progressColor = PROGRESS_CHART_COLOR;
   const remaining = Math.max(0, target - achieved);
 
   const periodLabel = useMemo(() => {

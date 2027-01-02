@@ -219,7 +219,7 @@ export function RequestLeaveDialog({
       onSubmit={(event) => void submit(event)}
       isPending={pending}
       submitLabel={t('actions.submit')}
-      contentClassName="sm:max-w-lg"
+      contentClassName="sm:max-w-xl"
     >
       {nav.step === 0 && (
         <div className="grid gap-3">
@@ -236,46 +236,64 @@ export function RequestLeaveDialog({
               }))}
             />
           </IconField>
-          <label className="flex min-w-0 flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">{t('leave.start')}</span>
-            <FormDateButton
-              value={form.startDate}
-              toDate={endDate}
-              aria-label={t('leave.startDate')}
-              onChange={(next) => {
-                const start = next ?? '';
-                const end = form.endDate && start && start > form.endDate ? start : form.endDate;
-                applyDates(start, end);
-              }}
-            />
-          </label>
-          <label className="flex min-w-0 flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">{t('leave.end')}</span>
-            <FormDateButton
-              value={form.endDate}
-              fromDate={startDate}
-              aria-label={t('leave.endDate')}
-              onChange={(next) => {
-                const end = next ?? '';
-                const start = form.startDate && end && end < form.startDate ? end : form.startDate;
-                applyDates(start, end);
-              }}
-            />
-          </label>
-          <IconField icon={Clock} label={t('leave.halfDay')}>
-            <FormOptionPicker
-              value={form.isHalfDay ? 'yes' : 'no'}
-              onValueChange={(value) =>
-                setForm((current) => ({
-                  ...current,
-                  isHalfDay: value === 'yes',
-                  halfDayPeriod: value === 'yes' ? current.halfDayPeriod : '',
-                }))
-              }
-              placeholder={t('leave.halfDay')}
-              options={yesNoOptions}
-            />
-          </IconField>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex min-w-0 flex-col gap-1.5 text-sm">
+              <span className="font-medium text-foreground">{t('leave.start')}</span>
+              <FormDateButton
+                value={form.startDate}
+                toDate={endDate}
+                aria-label={t('leave.startDate')}
+                onChange={(next) => {
+                  const start = next ?? '';
+                  const end = form.endDate && start && start > form.endDate ? start : form.endDate;
+                  applyDates(start, end);
+                }}
+              />
+            </label>
+            <label className="flex min-w-0 flex-col gap-1.5 text-sm">
+              <span className="font-medium text-foreground">{t('leave.end')}</span>
+              <FormDateButton
+                value={form.endDate}
+                fromDate={startDate}
+                aria-label={t('leave.endDate')}
+                onChange={(next) => {
+                  const end = next ?? '';
+                  const start = form.startDate && end && end < form.startDate ? end : form.startDate;
+                  applyDates(start, end);
+                }}
+              />
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <IconField icon={Clock} label={t('leave.halfDay')}>
+              <FormOptionPicker
+                value={form.isHalfDay ? 'yes' : 'no'}
+                onValueChange={(value) =>
+                  setForm((current) => ({
+                    ...current,
+                    isHalfDay: value === 'yes',
+                    halfDayPeriod: value === 'yes' ? current.halfDayPeriod : '',
+                  }))
+                }
+                placeholder={t('leave.halfDay')}
+                options={yesNoOptions}
+              />
+            </IconField>
+            <IconField icon={Wallet} label={t('leave.paid')}>
+              <FormOptionPicker
+                value={form.isPaid ? 'yes' : 'no'}
+                onValueChange={(value) =>
+                  setForm((current) => ({
+                    ...current,
+                    isPaid: value === 'yes',
+                    paidAmount: value === 'yes' ? current.paidAmount : '',
+                  }))
+                }
+                placeholder={t('leave.paid')}
+                options={yesNoOptions}
+              />
+            </IconField>
+          </div>
           {form.isHalfDay && singleDay ? (
             <IconField icon={Sunrise} label={t('leave.halfDayPeriod')}>
               <FormOptionPicker
@@ -292,20 +310,6 @@ export function RequestLeaveDialog({
               />
             </IconField>
           ) : null}
-          <IconField icon={Wallet} label={t('leave.paid')}>
-            <FormOptionPicker
-              value={form.isPaid ? 'yes' : 'no'}
-              onValueChange={(value) =>
-                setForm((current) => ({
-                  ...current,
-                  isPaid: value === 'yes',
-                  paidAmount: value === 'yes' ? current.paidAmount : '',
-                }))
-              }
-              placeholder={t('leave.paid')}
-              options={yesNoOptions}
-            />
-          </IconField>
           {form.isPaid ? (
             <IconField icon={Wallet} label={t('leave.paidAmount')}>
               <div className="relative">
@@ -399,6 +403,7 @@ export function RequestLeaveDialog({
               icon={MessageSquare}
               value={form.motivation}
               placeholder={t('leave.motivationPlaceholder')}
+              className="min-h-32"
               onChange={(event) => setForm((current) => ({ ...current, motivation: event.target.value }))}
             />
           </IconField>

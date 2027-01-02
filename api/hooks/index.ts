@@ -197,6 +197,7 @@ export {
 export {
   useLeaves,
   useLeaveInbox,
+  useLeaveInboxAll,
   useLeaveReport,
   useCreateLeaveMutation,
   useApproveLeaveMutation,
