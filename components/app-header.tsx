@@ -452,12 +452,6 @@ export function AppHeader() {
             </Button>
           </div>
         </div>
-
-        <div className="mt-2 flex justify-center md:hidden">
-          <SignedIn>
-            <HeaderNeedsYou enabled={Boolean(isLoaded && isSignedIn && !isClient)} />
-          </SignedIn>
-        </div>
       </header>
 
       <AnimatePresence>
@@ -480,15 +474,12 @@ export function AppHeader() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.96 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="fixed left-3 right-3 top-[4.25rem] z-[75] origin-top md:hidden"
+              className="fixed left-3 right-3 top-[3.75rem] z-[75] origin-top md:hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_20px_50px_-12px_rgba(0,0,0,0.45)] ring-1 ring-black/5 dark:ring-white/10">
                 <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
                   <HeaderLiveStatus />
-                  <SignedIn>
-                    <HeaderNeedsYou enabled={Boolean(isLoaded && isSignedIn && !isClient)} />
-                  </SignedIn>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
                   <p className="font-body text-sm font-medium text-foreground">
