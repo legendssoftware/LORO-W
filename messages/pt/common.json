@@ -39,6 +39,17 @@
   "home": "Início",
   "menu": "Menu",
   "user": "Utilizador",
+  "header": {
+    "dashboard": "Painel",
+    "needsYou": "Precisa de si:",
+    "live": "Em direto",
+    "offline": "Offline",
+    "down": "Indisponível",
+    "statusGood": "A aplicação está ligada e saudável",
+    "statusBad": "A aplicação responde mas não está saudável",
+    "statusOffline": "Sem ligação ao servidor",
+    "checking": "A verificar a ligação"
+  },
   "placeholders": {
     "firstName": "Maria",
     "surname": "Silva",

@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { ReportsChartCard } from './reports-chart-card';
 import { ReportsGroupedBarChart } from './reports-grouped-bar-chart';
 import { ReportsNamedBarChart } from './reports-named-bar-chart';
-import { REPORTS_CHART_BLUE, REPORTS_CHART_GREEN } from '../lib/reports-dashboard-chart-helpers';
+import { PROGRESS_CHART_COLOR, TARGET_CHART_COLOR } from '@/lib/target-progress-colors';
+import { REPORTS_CHART_GREEN } from '../lib/reports-dashboard-chart-helpers';
 import type { ReportsTargetRow } from '../lib/reports-target-row';
 
 interface TargetsChartsProps {
@@ -78,8 +79,8 @@ export function TargetsCharts({ rows, isLoading }: TargetsChartsProps) {
           categoryKey="name"
           valueKind="money"
           series={[
-            { key: 'current', label: t('reportsKpis.current'), color: REPORTS_CHART_GREEN },
-            { key: 'target', label: t('reportsKpis.target'), color: REPORTS_CHART_BLUE },
+            { key: 'current', label: t('reportsKpis.current'), color: PROGRESS_CHART_COLOR },
+            { key: 'target', label: t('reportsKpis.target'), color: TARGET_CHART_COLOR },
           ]}
         />
       </ReportsChartCard>
@@ -88,8 +89,8 @@ export function TargetsCharts({ rows, isLoading }: TargetsChartsProps) {
           data={activity}
           categoryKey="name"
           series={[
-            { key: 'calls', label: t('reportsKpis.calls'), color: REPORTS_CHART_BLUE },
-            { key: 'callsTarget', label: t('reportsKpis.target'), color: REPORTS_CHART_GREEN },
+            { key: 'calls', label: t('reportsKpis.calls'), color: PROGRESS_CHART_COLOR },
+            { key: 'callsTarget', label: t('reportsKpis.target'), color: TARGET_CHART_COLOR },
           ]}
         />
       </ReportsChartCard>
@@ -98,8 +99,8 @@ export function TargetsCharts({ rows, isLoading }: TargetsChartsProps) {
           data={activity}
           categoryKey="name"
           series={[
-            { key: 'visits', label: t('reportsKpis.visits'), color: REPORTS_CHART_GREEN },
-            { key: 'visitsTarget', label: t('reportsKpis.target'), color: REPORTS_CHART_BLUE },
+            { key: 'visits', label: t('reportsKpis.visits'), color: PROGRESS_CHART_COLOR },
+            { key: 'visitsTarget', label: t('reportsKpis.target'), color: TARGET_CHART_COLOR },
           ]}
         />
       </ReportsChartCard>

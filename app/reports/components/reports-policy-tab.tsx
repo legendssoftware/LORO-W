@@ -1,7 +1,19 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CircleDashed, Download, Flag, Hourglass, Loader2, Lock, Users as UsersIcon } from 'lucide-react';
+import {
+  CheckCircle2,
+  Circle,
+  CircleDashed,
+  ClipboardCheck,
+  Download,
+  Flag,
+  Hourglass,
+  Loader2,
+  Lock,
+  PenLine,
+  Users as UsersIcon,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
   useApiClient,
@@ -20,6 +32,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { StatCard, StatGrid } from '@/components/dashboard-kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getReportsDataScope } from '@/lib/access';
@@ -56,6 +75,54 @@ import {
 } from './reports-policy-workspace';
 import { useTranslation } from 'react-i18next';
 
+type PolicySignedFilter = 'all' | 'yes' | 'no';
+type PolicyStatusFilter = 'all' | 'below_standard' | 'meets_all' | 'not_measurable';
+
+function PolicySignedFilterIcon({ value }: { value: PolicySignedFilter }) {
+  switch (value) {
+    case 'all':
+      return <PenLine className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
+    case 'yes':
+      return <CheckCircle2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
+    case 'no':
+      return <Circle className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
+    default: {
+      const _exhaustive: never = value;
+      return _exhaustive;
+    }
+  }
+}
+
+function isPolicySignedFilter(value: string): value is PolicySignedFilter {
+  return value === 'all' || value === 'yes' || value === 'no';
+}
+
+function isPolicyStatusFilter(value: string): value is PolicyStatusFilter {
+  return (
+    value === 'all' ||
+    value === 'below_standard' ||
+    value === 'meets_all' ||
+    value === 'not_measurable'
+  );
+}
+
+function PolicyStatusFilterIcon({ value }: { value: PolicyStatusFilter }) {
+  switch (value) {
+    case 'all':
+      return <ClipboardCheck className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
+    case 'below_standard':
+      return <Flag className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
+    case 'meets_all':
+      return <CheckCircle2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
+    case 'not_measurable':
+      return <CircleDashed className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
+    default: {
+      const _exhaustive: never = value;
+      return _exhaustive;
+    }
+  }
+}
+
 /**
  * Reports > Policy: the sales performance policy scored per employee for a calendar month or custom period,
  * with radial summaries, a sortable / pageable table, CSV export and (org-wide roles) month finalisation.
@@ -81,8 +148,8 @@ export function ReportsPolicyTab() {
   const [order, setOrder] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<ReportsPageSize>(25);
-  const [signedFilter, setSignedFilter] = useState<'all' | 'yes' | 'no'>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'below_standard' | 'meets_all' | 'not_measurable'>('all');
+  const [signedFilter, setSignedFilter] = useState<PolicySignedFilter>('all');
+  const [statusFilter, setStatusFilter] = useState<PolicyStatusFilter>('all');
 
   const branchesQuery = useBranches({ enabled: isTokenReady && isMultiUser });
   const usersQuery = useQuery({
@@ -237,33 +304,78 @@ export function ReportsPolicyTab() {
             title={t('chrome.reports.pol.searchHint')}
             className="h-9 w-48"
           />
-          <select
-            className="h-9 rounded-md border bg-background px-2 text-sm"
-            aria-label={t('chrome.reports.pol.signature')}
+          <Select
             value={signedFilter}
-            onChange={(event) => {
-              setSignedFilter(event.target.value as 'all' | 'yes' | 'no');
+            onValueChange={(value) => {
+              if (!isPolicySignedFilter(value)) return;
+              setSignedFilter(value);
               setPage(1);
             }}
           >
-            <option value="all">{t('chrome.reports.pol.allSignatures')}</option>
-            <option value="no">{t('chrome.reports.pol.notSigned')}</option>
-            <option value="yes">{t('chrome.reports.pol.signed')}</option>
-          </select>
-          <select
-            className="h-9 rounded-md border bg-background px-2 text-sm"
-            aria-label={t('chrome.reports.pol.standard')}
+            <SelectTrigger className="h-9 w-[11.5rem] gap-2" aria-label={t('chrome.reports.pol.signature')}>
+              <PolicySignedFilterIcon value={signedFilter} />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">
+                <span className="flex items-center gap-2">
+                  <PolicySignedFilterIcon value="all" />
+                  {t('chrome.reports.pol.allSignatures')}
+                </span>
+              </SelectItem>
+              <SelectItem value="no">
+                <span className="flex items-center gap-2">
+                  <PolicySignedFilterIcon value="no" />
+                  {t('chrome.reports.pol.notSigned')}
+                </span>
+              </SelectItem>
+              <SelectItem value="yes">
+                <span className="flex items-center gap-2">
+                  <PolicySignedFilterIcon value="yes" />
+                  {t('chrome.reports.pol.signed')}
+                </span>
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
             value={statusFilter}
-            onChange={(event) => {
-              setStatusFilter(event.target.value as 'all' | 'below_standard' | 'meets_all' | 'not_measurable');
+            onValueChange={(value) => {
+              if (!isPolicyStatusFilter(value)) return;
+              setStatusFilter(value);
               setPage(1);
             }}
           >
-            <option value="all">{t('chrome.reports.pol.allStandards')}</option>
-            <option value="below_standard">{t('chrome.reports.pol.belowStandard')}</option>
-            <option value="meets_all">{t('chrome.reports.pol.meetsStandards')}</option>
-            <option value="not_measurable">{t('chrome.reports.pol.notMeasurable')}</option>
-          </select>
+            <SelectTrigger className="h-9 w-[12.5rem] gap-2" aria-label={t('chrome.reports.pol.standard')}>
+              <PolicyStatusFilterIcon value={statusFilter} />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">
+                <span className="flex items-center gap-2">
+                  <PolicyStatusFilterIcon value="all" />
+                  {t('chrome.reports.pol.allStandards')}
+                </span>
+              </SelectItem>
+              <SelectItem value="below_standard">
+                <span className="flex items-center gap-2">
+                  <PolicyStatusFilterIcon value="below_standard" />
+                  {t('chrome.reports.pol.belowStandard')}
+                </span>
+              </SelectItem>
+              <SelectItem value="meets_all">
+                <span className="flex items-center gap-2">
+                  <PolicyStatusFilterIcon value="meets_all" />
+                  {t('chrome.reports.pol.meetsStandards')}
+                </span>
+              </SelectItem>
+              <SelectItem value="not_measurable">
+                <span className="flex items-center gap-2">
+                  <PolicyStatusFilterIcon value="not_measurable" />
+                  {t('chrome.reports.pol.notMeasurable')}
+                </span>
+              </SelectItem>
+            </SelectContent>
+          </Select>
           </>
         ) : null}
         <div className="ml-auto flex items-center gap-2">

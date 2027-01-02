@@ -39,6 +39,17 @@
   "home": "Home",
   "menu": "Menu",
   "user": "User",
+  "header": {
+    "dashboard": "Dashboard",
+    "needsYou": "Needs you:",
+    "live": "Live",
+    "offline": "Offline",
+    "down": "Down",
+    "statusGood": "App is connected and healthy",
+    "statusBad": "App is reachable but unhealthy",
+    "statusOffline": "No connection to the server",
+    "checking": "Checking connection"
+  },
   "placeholders": {
     "firstName": "Jane",
     "surname": "Smith",

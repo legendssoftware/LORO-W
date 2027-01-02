@@ -328,6 +328,11 @@ function isRemoteVisitMethod(method: string): boolean {
   return REMOTE_VISIT_METHODS.has(method.trim().toLowerCase());
 }
 
+function isPhysicalTravelVisitMethod(method: string): boolean {
+  const normalized = method.trim().toLowerCase();
+  return normalized === 'physical' || normalized === 'in-person' || normalized === 'in_person_visit';
+}
+
 /** Pick the most frequent non-blank label in a merged group, preferring labels without a leading [CODE]. */
 function pickDisplayLabel(values: string[], fallback: string): string {
   const counts = new Map<string, number>();
@@ -435,6 +440,8 @@ export function buildTravelAnalysisDocument(
   const draftedVisits = visitDrafts(payload.visits ?? []);
   const visitsByDate = new Map<string, number>();
   for (const visit of draftedVisits) {
+    if (isRemoteVisitMethod(visit.method) || visit.method.trim().toLowerCase() === 'other') continue;
+    if (!isPhysicalTravelVisitMethod(visit.method)) continue;
     visitsByDate.set(visit.date, (visitsByDate.get(visit.date) ?? 0) + 1);
   }
   const home = homePoint(daily, stops, draftedVisits);

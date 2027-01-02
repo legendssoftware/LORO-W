@@ -21,7 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { matchNamedParty, type MatchedCallParty } from '@/lib/utils/call-party-match';
 import { getReportsDataScope, canAccessCallRecordings } from '@/lib/access';
-import { utcMonthStartThroughToday } from '@/lib/utils/overview-daily-summary';
+import { orgMonthStartThroughToday } from '@/lib/utils/overview-daily-summary';
 import { cn } from '@/lib/utils';
 import {
   fetchReportsOrgUsers,
@@ -203,7 +203,7 @@ export function ReportsCallQualityTab() {
     backendUserData?.clerkUserId?.trim() ||
     (backendUserData?.uid != null ? String(backendUserData.uid) : null);
 
-  const mtdDefault = useMemo(() => utcMonthStartThroughToday(), []);
+  const mtdDefault = useMemo(() => orgMonthStartThroughToday(), []);
   const { startDate, endDate, from, to, setRange } = useReportsDateRange(
     mtdDefault.start,
     mtdDefault.end,

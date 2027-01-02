@@ -17,6 +17,13 @@ export function utcToday(): Date {
   return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()));
 }
 
+export const REPORTS_TIMEZONE = 'Africa/Johannesburg';
+
+/** Org-local calendar today as a UTC-midnight Date, so `formatUtcYmd` stays stable. */
+export function orgToday(now: Date = new Date(), timezone = REPORTS_TIMEZONE): Date {
+  return utcDateFromYmd(formatInTimeZone(now, timezone, 'yyyy-MM-dd'));
+}
+
 /** UTC midnight date from `yyyy-MM-dd`. */
 export function utcDateFromYmd(ymd: string): Date {
   const [y, m, d] = ymd.split('-').map((x) => parseInt(x, 10));
@@ -95,6 +102,18 @@ export function utcMonthStartThroughToday(reference?: Date): {
   const m = ref.getUTCMonth();
   const monthStart = new Date(Date.UTC(y, m, 1));
   return orderUtcCalendarRange(monthStart, utcToday());
+}
+
+/** Org-local calendar: first day of the month through today, inclusive. */
+export function orgMonthStartThroughToday(reference?: Date): {
+  start: Date;
+  end: Date;
+} {
+  const ref = reference ?? orgToday();
+  const y = ref.getUTCFullYear();
+  const m = ref.getUTCMonth();
+  const monthStart = new Date(Date.UTC(y, m, 1));
+  return orderUtcCalendarRange(monthStart, orgToday());
 }
 
 /** Weekdays filled by the ERP visit planner, starting tomorrow. */
@@ -233,8 +252,8 @@ export function getThresholdReferenceUtcDay(
 ): Date {
   const { start, end } = orderUtcCalendarRange(rangeStart, rangeEnd);
   const endYmd = formatUtcYmd(end);
-  const todayYmd = formatUtcYmd(utcToday());
-  if (endYmd > todayYmd) return utcToday();
+  const todayYmd = formatUtcYmd(orgToday());
+  if (endYmd > todayYmd) return orgToday();
   return end;
 }
 
@@ -248,7 +267,7 @@ export function resolveTargetsUtcCalendarRange(rangeStart: Date, rangeEnd: Date)
   isSingleDay: boolean;
 } {
   const { start, end } = orderUtcCalendarRange(rangeStart, rangeEnd);
-  const today = utcToday();
+  const today = orgToday();
   const cappedEnd = formatUtcYmd(end) > formatUtcYmd(today) ? today : end;
   const fromYmd = formatUtcYmd(start);
   const toYmd = formatUtcYmd(cappedEnd);

@@ -212,9 +212,9 @@ export function SearchableBranchPicker({
           >
             {selectedBranch ? (
               <BranchFlag branch={selectedBranch} />
-            ) : compactTriggerOnMobile ? (
-              <Building2 className="size-4 shrink-0 text-muted-foreground md:hidden" aria-hidden />
-            ) : null}
+            ) : (
+              <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            )}
             <span className={cn('truncate', compactTriggerOnMobile && 'hidden md:inline')}>
               {triggerLabel}
             </span>
@@ -254,6 +254,7 @@ export function SearchableBranchPicker({
                     )}
                   />
                   <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
+                    <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                     {allBranchesLabel}
                   </span>
                 </CommandItem>

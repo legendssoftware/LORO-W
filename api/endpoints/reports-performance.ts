@@ -80,6 +80,7 @@ export async function getPerformanceFilterMasterData(
         organisationId: options?.organisationId,
       }),
       timeout: FILTERS_TIMEOUT_MS,
+      meta: { skipErrorToast: true },
     }
   );
   const master = normalizeMasterData(unwrapPerformanceResponse(data));

@@ -8,6 +8,7 @@ import {
   createLeave,
   deleteLeave,
   getLeaveInbox,
+  getLeaveInboxAll,
   getLeaveReport,
   getLeavesByUser,
   rejectLeave,
@@ -42,6 +43,20 @@ export function useLeaveInbox(params: LeaveListFilters, options?: { enabled?: bo
   return useQuery({
     queryKey: [...LEAVE_INBOX_QUERY_KEY, params],
     queryFn: ({ signal }) => getLeaveInbox(client, params, { signal }),
+    enabled: options?.enabled !== false,
+    staleTime: 60 * 1000,
+  });
+}
+
+/** Full filtered inbox, used by the leave list so search and pagination match Visits. */
+export function useLeaveInboxAll(
+  params: Omit<LeaveListFilters, 'page' | 'limit'>,
+  options?: { enabled?: boolean }
+) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: [...LEAVE_INBOX_QUERY_KEY, 'all', params],
+    queryFn: ({ signal }) => getLeaveInboxAll(client, params, { signal }),
     enabled: options?.enabled !== false,
     staleTime: 60 * 1000,
   });
