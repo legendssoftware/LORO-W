@@ -22,14 +22,14 @@ export function FloatingAssistantButton() {
         aria-expanded={open}
         aria-haspopup="dialog"
         className={cn(
-          'fixed right-8 bottom-8 z-50 overflow-visible bg-transparent p-0 print:hidden',
+          'fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 overflow-visible bg-transparent p-0 print:hidden md:right-8 md:bottom-8',
           'transition-transform hover:scale-105',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
           open && 'pointer-events-none scale-90 opacity-0',
         )}
       >
         <span className="relative grid place-items-center">
-          <AssistantAiLoader size={0.72} />
+          <AssistantAiLoader size={0.72} paused={open} />
           <AssistantMark className="pointer-events-none absolute z-10 h-8 drop-shadow-md" />
         </span>
       </button>

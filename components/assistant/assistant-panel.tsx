@@ -86,7 +86,7 @@ function EmptyState({ onPick }: { onPick: (text: string) => void }) {
     : t(`assistant.greeting.${period}Plain`);
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-8 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-4 py-6 text-center md:py-8">
       <div className="flex size-14 items-center justify-center rounded-full bg-primary/10">
         <AssistantMark className="h-9" />
       </div>
@@ -94,9 +94,16 @@ function EmptyState({ onPick }: { onPick: (text: string) => void }) {
         <p className="text-lg font-semibold">{greeting}</p>
         <p className="text-sm text-muted-foreground">{t('assistant.intro')}</p>
       </div>
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex w-full max-w-md flex-col gap-2 md:max-w-none md:flex-row md:flex-wrap md:justify-center">
         {SUGGESTION_KEYS.map((key) => (
-          <Button key={key} type="button" size="sm" variant="secondary" onClick={() => onPick(t(key))}>
+          <Button
+            key={key}
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="h-auto min-h-11 w-full whitespace-normal px-3 py-2 md:min-h-8 md:w-auto"
+            onClick={() => onPick(t(key))}
+          >
             {t(key)}
           </Button>
         ))}
@@ -171,7 +178,10 @@ export function AssistantPanel() {
           </MessageScroller>
         </MessageScrollerProvider>
       )}
-      <form onSubmit={onSubmit} className="flex items-end gap-2 border-t p-3">
+      <form
+        onSubmit={onSubmit}
+        className="flex items-end gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      >
         <Textarea
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -180,9 +190,15 @@ export function AssistantPanel() {
           aria-label={t('assistant.placeholder')}
           maxLength={MAX_MESSAGE_CHARS}
           rows={2}
-          className="max-h-40 min-h-10 resize-none"
+          className="max-h-40 min-h-10 resize-none text-base md:text-sm"
         />
-        <Button type="submit" size="icon" disabled={!draft.trim() || chat.isPending} aria-label={t('assistant.send')}>
+        <Button
+          type="submit"
+          size="icon"
+          className="size-11 md:size-9"
+          disabled={!draft.trim() || chat.isPending}
+          aria-label={t('assistant.send')}
+        >
           <SendIcon aria-hidden />
         </Button>
       </form>
