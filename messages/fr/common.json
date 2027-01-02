@@ -39,6 +39,17 @@
   "home": "Accueil",
   "menu": "Menu",
   "user": "Utilisateur",
+  "header": {
+    "dashboard": "Tableau de bord",
+    "needsYou": "À traiter :",
+    "live": "En direct",
+    "offline": "Hors ligne",
+    "down": "Indisponible",
+    "statusGood": "L'application est connectée et saine",
+    "statusBad": "L'application répond mais n'est pas saine",
+    "statusOffline": "Aucune connexion au serveur",
+    "checking": "Vérification de la connexion"
+  },
   "placeholders": {
     "firstName": "Marie",
     "surname": "Dupont",

@@ -18,10 +18,7 @@ import {
 } from '@/app/reports/lib/reports-chart-format';
 import type { DailySalesRow } from '@/api/types/reports-performance';
 import { formatPerformanceMoney, formatPerformancePercent } from '@/app/performance/lib/format';
-
-const GP_GREEN = 'hsl(142 76% 36%)';
-const GP_RED = 'hsl(0 72% 51%)';
-const GP_THRESHOLD = 15;
+import { PROGRESS_CHART_COLOR, TARGET_CHART_COLOR } from '@/lib/target-progress-colors';
 
 interface DashboardDailySalesChartProps {
   rows: DailySalesRow[];
@@ -39,20 +36,6 @@ function shortDate(ymd: string): string {
   return new Date(2000, month - 1, day).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' });
 }
 
-/** Keeps the previous point on the new colour so the sales line does not break when GP crosses 15%. */
-function salesSeries(rows: DailySalesRow[]): Array<{ salesHigh: number | null; salesLow: number | null }> {
-  return rows.map((row, index) => {
-    const high = row.gpPercentage >= GP_THRESHOLD;
-    const prev = index > 0 ? rows[index - 1] : null;
-    const prevHigh = prev != null && prev.gpPercentage >= GP_THRESHOLD;
-    const bridge = prev != null && high !== prevHigh;
-    return {
-      salesHigh: high || bridge ? row.salesR : null,
-      salesLow: !high || bridge ? row.salesR : null,
-    };
-  });
-}
-
 /** Daily sales and gross profit for the selected period, with the daily target as a reference line. */
 export function DashboardDailySalesChart({
   rows,
@@ -65,22 +48,17 @@ export function DashboardDailySalesChart({
   const { t } = useTranslation('screens');
   const gradientId = useId().replace(/:/g, '');
   const showTarget = dailyTarget != null && dailyTarget > 0;
-  const series = salesSeries(rows);
-  const data = rows.map((row, index) => ({
+  const data = rows.map((row) => ({
     name: shortDate(row.date),
     sales: row.salesR,
     gp: row.gpR,
     gpPct: row.gpPercentage,
-    salesHigh: series[index]?.salesHigh ?? null,
-    salesLow: series[index]?.salesLow ?? null,
     ...(showTarget ? { target: dailyTarget } : {}),
   }));
   const config: ChartConfig = {
-    sales: { label: t('dashboardHome.trends.sales'), color: 'var(--chart-1)' },
-    salesHigh: { label: t('dashboardHome.trends.sales'), color: GP_GREEN },
-    salesLow: { label: t('dashboardHome.trends.sales'), color: GP_RED },
+    sales: { label: t('dashboardHome.trends.sales'), color: PROGRESS_CHART_COLOR },
     gp: { label: t('dashboardHome.trends.gp'), color: 'var(--chart-4)' },
-    target: { label: t('dashboardHome.trends.dailyTarget'), color: 'var(--chart-2)' },
+    target: { label: t('dashboardHome.trends.dailyTarget'), color: TARGET_CHART_COLOR },
   };
 
   return (
@@ -98,8 +76,8 @@ export function DashboardDailySalesChart({
           <ComposedChart data={data} margin={REPORTS_CHART_MARGIN}>
             <defs>
               <linearGradient id={`dailySales-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.6} />
-                <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.05} />
+                <stop offset="5%" stopColor={PROGRESS_CHART_COLOR} stopOpacity={0.6} />
+                <stop offset="95%" stopColor={PROGRESS_CHART_COLOR} stopOpacity={0.05} />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} />
@@ -142,11 +120,10 @@ export function DashboardDailySalesChart({
             />
             <ChartLegend content={<ChartLegendContent />} />
             <Area dataKey="sales" type="monotone" fill={`url(#dailySales-${gradientId})`} stroke="transparent" legendType="none" />
-            <Line dataKey="salesHigh" type="monotone" stroke={GP_GREEN} strokeWidth={2} dot={false} connectNulls={false} legendType="none" />
-            <Line dataKey="salesLow" type="monotone" stroke={GP_RED} strokeWidth={2} dot={false} connectNulls={false} legendType="none" />
+            <Line dataKey="sales" type="monotone" stroke={PROGRESS_CHART_COLOR} strokeWidth={2} dot={false} />
             <Line dataKey="gp" type="monotone" stroke="var(--chart-4)" strokeWidth={2} dot={false} />
             {showTarget ? (
-              <Line dataKey="target" type="linear" stroke="var(--chart-2)" strokeDasharray="4 4" dot={false} />
+              <Line dataKey="target" type="linear" stroke={TARGET_CHART_COLOR} strokeDasharray="4 4" dot={false} />
             ) : null}
           </ComposedChart>
         </ChartContainer>

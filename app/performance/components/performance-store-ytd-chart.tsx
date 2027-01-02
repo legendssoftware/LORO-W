@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Building2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { PerformanceFilters, PerformanceMasterData } from '@/api/types/reports-performance';
 import { usePerformanceStoreYtd } from '@/api/hooks/use-performance-store-ytd';
@@ -96,14 +97,23 @@ export function PerformanceStoreYtdChart({
             setSelectedStoreId(value);
           }}
         >
-          <SelectTrigger className="w-[220px]" size="sm">
+          <SelectTrigger className="w-[220px] gap-2" size="sm">
+            <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <SelectValue placeholder={t('chrome.performance.ytd.selectStore')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{t('chrome.performance.ytd.allStores')}</SelectItem>
+            <SelectItem value="all">
+              <span className="flex items-center gap-2">
+                <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                {t('chrome.performance.ytd.allStores')}
+              </span>
+            </SelectItem>
             {stores.map((store) => (
               <SelectItem key={store.id} value={store.id}>
-                {store.name}
+                <span className="flex items-center gap-2">
+                  <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  {store.name}
+                </span>
               </SelectItem>
             ))}
           </SelectContent>

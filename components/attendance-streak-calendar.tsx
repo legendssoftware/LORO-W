@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckIcon, XIcon } from '@/lib/icons';
-import { CalendarCheck, CalendarOff, CalendarX, Clock, Hourglass } from 'lucide-react';
+import { CalendarCheck, CalendarDays, CalendarOff, CalendarX, Clock, Hourglass } from 'lucide-react';
 import type { KpiRailCard } from '@/components/dashboard-kit';
 import { StatCard } from '@/components/dashboard-kit';
 import {
@@ -429,7 +429,8 @@ export function AttendanceStreakCalendar({
                     onPeriodChange(y, m);
                   }}
                 >
-                  <SelectTrigger className="h-9 w-full rounded border border-border bg-background">
+                  <SelectTrigger className="h-9 w-full gap-2 rounded border border-border bg-background">
+                    <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                     <SelectValue placeholder={t('dashboard.attendance.month')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -437,7 +438,10 @@ export function AttendanceStreakCalendar({
                       const k = `${opt.year}-${opt.month}`;
                       return (
                         <SelectItem key={k} value={k}>
-                          {opt.label}
+                          <span className="flex items-center gap-2">
+                            <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                            {opt.label}
+                          </span>
                         </SelectItem>
                       );
                     })}

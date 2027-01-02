@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { getReportsDataScope } from '@/lib/access';
-import { utcMonthStartThroughToday } from '@/lib/utils/overview-daily-summary';
+import { orgMonthStartThroughToday } from '@/lib/utils/overview-daily-summary';
 import {
   fetchReportsOrgUsers,
   REPORTS_USERS_QUERY_KEY,
@@ -132,7 +132,7 @@ export function ReportsLeadsActivityTab() {
     backendUserData?.clerkUserId?.trim() ||
     (backendUserData?.uid != null ? String(backendUserData.uid) : null);
 
-  const mtdDefault = useMemo(() => utcMonthStartThroughToday(), []);
+  const mtdDefault = useMemo(() => orgMonthStartThroughToday(), []);
   const { startDate, endDate, from, to, setRange } = useReportsDateRange(mtdDefault.start, mtdDefault.end);
   const [branchFilter, setBranchFilter] = useState('all');
   const [userFilter, setUserFilter] = useState('all');

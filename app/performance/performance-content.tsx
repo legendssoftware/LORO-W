@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import {
@@ -77,6 +78,7 @@ const PerformanceConsolidatedStatement = dynamic(
 
 export function PerformanceContent() {
   const { t } = useTranslation('screens');
+  const router = useRouter();
   const { isTokenReady } = useTokenReady();
   const { backendUserData, isSyncing } = useSessionSync();
   const queryClient = useQueryClient();
@@ -105,12 +107,12 @@ export function PerformanceContent() {
 
   const dashboardQuery = usePerformanceDashboard({
     filters,
-    enabled: hydrated && !showConsolidatedView,
+    enabled: hydrated && canAccess && !showConsolidatedView,
     skipCache,
   });
   const masterQuery = usePerformanceMasterData({
     filters,
-    enabled: hydrated,
+    enabled: hydrated && canAccess,
   });
 
   const dashboardData = dashboardQuery.data;
@@ -134,6 +136,11 @@ export function PerformanceContent() {
     }
   }, [skipCache, dashboardQuery.isSuccess, dashboardQuery.data, filters, queryClient, setSkipCache]);
 
+  useEffect(() => {
+    if (!isTokenReady || isSyncing || !hydrated) return;
+    if (!canAccess) router.replace('/dashboard');
+  }, [canAccess, hydrated, isSyncing, isTokenReady, router]);
+
   if (!isTokenReady || isSyncing || !hydrated) {
     return (
       <div className={appPageScrollWrapClass}>
@@ -148,10 +155,7 @@ export function PerformanceContent() {
     return (
       <div className={appPageScrollWrapClass}>
         <main className={cn(appPageMainClass, 'flex min-h-0 flex-1 flex-col')}>
-          <h1 className="text-xl font-semibold">{t('pages.performance.title')}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t('pages.performance.denied')}
-          </p>
+          <LoadingSpinner wrapperClassName="py-24" />
         </main>
       </div>
     );

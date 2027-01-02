@@ -9,6 +9,7 @@ import type { KpiRailCard, StatCardMiniBar, StatCardMiniDonutSlice } from '@/com
 import { formatPerformanceInteger, formatPerformanceMoney, formatPerformancePercent } from '@/app/performance/lib/format';
 import { getPerformanceDatePresets } from '@/app/performance/lib/dates';
 import type { ReportsDataScope } from '@/lib/access';
+import { PROGRESS_CHART_COLOR, TARGET_CHART_COLOR } from '@/lib/target-progress-colors';
 
 const GP_GOOD_FROM = 15;
 const DONUT_COLORS = ['var(--chart-1)', 'var(--chart-5)', 'var(--chart-3)', 'var(--chart-2)', 'var(--chart-4)'] as const;
@@ -61,7 +62,7 @@ export function useSalesKpiCards({ enabled, scope }: SalesKpiOptions): KpiRailCa
     const dailyTarget = summary && daily.length > 0 && summary.totalTarget > 0 ? summary.totalTarget / daily.length : 0;
     const targetBars: StatCardMiniBar[] = daily.map((row) => ({
       value: row.salesR,
-      color: dailyTarget > 0 && row.salesR >= dailyTarget ? 'var(--chart-3)' : 'var(--chart-4)',
+      color: dailyTarget > 0 && row.salesR >= dailyTarget ? PROGRESS_CHART_COLOR : TARGET_CHART_COLOR,
     }));
     const methodTotal = methods.reduce((sum, point) => sum + (Number.isFinite(point.value) ? point.value : 0), 0);
     const topMethod = [...methods].sort((left, right) => right.value - left.value)[0];
@@ -85,10 +86,11 @@ export function useSalesKpiCards({ enabled, scope }: SalesKpiOptions): KpiRailCa
         ...common,
         id: 'sales-target',
         icon: TrendingUp,
-        tone: 'chart4',
+        tone: 'chart3',
         label: t('dashboardHome.sales.target'),
         value: summary ? formatPerformancePercent(summary.performanceRate) : '—',
         progress: summary ? summary.performanceRate / 100 : null,
+        progressColor: PROGRESS_CHART_COLOR,
         hint: summary
           ? t('dashboardHome.sales.targetHint', { target: formatPerformanceMoney(summary.totalTarget, symbol) })
           : undefined,

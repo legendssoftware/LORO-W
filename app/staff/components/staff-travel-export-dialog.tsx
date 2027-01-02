@@ -28,7 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { getQueryErrorMessage } from '@/lib/api/query-error';
-import { formatUtcYmd, utcToday } from '@/lib/utils/overview-daily-summary';
+import { formatUtcYmd, orgToday } from '@/lib/utils/overview-daily-summary';
 import { buildTravelAnalysisDocument } from '@/lib/travel-analysis/build-travel-analysis-document';
 import { downloadTravelAnalysisPdf } from '@/lib/travel-analysis/travel-analysis-pdf';
 
@@ -81,8 +81,8 @@ export function StaffTravelExportDialog({
 }) {
   const client = useApiClient();
   const queryClient = useQueryClient();
-  const [startDate, setStartDate] = useState(utcToday);
-  const [endDate, setEndDate] = useState(utcToday);
+  const [startDate, setStartDate] = useState(orgToday);
+  const [endDate, setEndDate] = useState(orgToday);
   const [fuelPriceInput, setFuelPriceInput] = useState('');
   const [quote, setQuote] = useState<TravelFuelQuote | null>(null);
   const [quoteStale, setQuoteStale] = useState(false);
@@ -94,7 +94,7 @@ export function StaffTravelExportDialog({
 
   useEffect(() => {
     if (!open) return;
-    const today = utcToday();
+    const today = orgToday();
     setStartDate(today);
     setEndDate(today);
     setFuelPriceInput('');
@@ -250,7 +250,7 @@ export function StaffTravelExportDialog({
               setEndDate(end);
             }}
             onReset={() => {
-              const today = utcToday();
+              const today = orgToday();
               setStartDate(today);
               setEndDate(today);
             }}

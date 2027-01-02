@@ -34,7 +34,7 @@ import {
   orderUtcCalendarRange,
   previousMondayToSaturdayUtcRange,
   utcCalendarDateFromLocalPickerDate,
-  utcToday,
+  orgToday,
 } from '@/lib/utils/overview-daily-summary';
 import { resolveUserBranchUid } from '@/app/reports/lib/reports-user-branch';
 import { allCountriesFlagNode, countryOrPlaceNode, knownCountryFlag } from '@/lib/filter-glyphs';
@@ -130,7 +130,7 @@ function ReportsDashboardFilterControls({
     [onRangeChange]
   );
 
-  const today = utcToday();
+  const today = orgToday();
   const isToday =
     formatUtcYmd(startDate) === formatUtcYmd(today) &&
     formatUtcYmd(endDate) === formatUtcYmd(today);
@@ -244,7 +244,7 @@ function ReportsDashboardFilterControls({
               size="sm"
               onClick={() => {
                 skipApplyOnCloseRef.current = true;
-                const today = utcToday();
+                const today = orgToday();
                 onRangeChange({ start: today, end: today });
                 setDateRangePopoverOpen(false);
               }}

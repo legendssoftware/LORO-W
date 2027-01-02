@@ -19,7 +19,7 @@ import {
   resolveCallsLeadsCellProgress,
   targetNum,
 } from '@/lib/utils/target-progress';
-import { formatUtcYmd, utcToday } from '@/lib/utils/overview-daily-summary';
+import { formatUtcYmd, orgToday } from '@/lib/utils/overview-daily-summary';
 import {
   TARGET_WORKING_DAYS_PER_MONTH,
   workingDaysInclusiveYmd,
@@ -611,7 +611,7 @@ export function resolveTargetPeriodEngagementParams(
   }>,
   opts?: { branchId?: number; today?: Date }
 ): EngagementRangeParams | null {
-  const todayYmd = formatUtcYmd(opts?.today ?? utcToday());
+  const todayYmd = formatUtcYmd(opts?.today ?? orgToday());
   for (const source of sources) {
     if (!source.periodStartDate || !source.periodEndDate) continue;
     const from = formatPeriodYmd(String(source.periodStartDate));

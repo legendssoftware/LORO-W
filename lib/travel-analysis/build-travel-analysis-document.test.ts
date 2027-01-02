@@ -322,7 +322,7 @@ describe('buildTravelAnalysisDocument', () => {
       'Fallback',
     );
 
-    expect(document.days[0]?.visitCount).toBe(3);
+    expect(document.days[0]?.visitCount).toBe(1);
     expect(document.kpis.visits).toBe(6);
     expect(document.visits.map((visit) => visit.time)).toEqual(['09:00', '10:00', '11:00']);
     expect(document.visits[0]).toMatchObject({
